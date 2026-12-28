@@ -522,6 +522,8 @@ const CREW_SCREENS=[
   /* the profile of someone followed, opened from their post (Ivan, 22 Dec) */
   {id:'friend followed', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}},{screen:'friend',params:{handle:'oleksandra.bondarenko_lift',name:'Oleksandra Bondarenko-Hrytsenko',follow:true,chat:'ask'}}]"},
   {id:'post', go:CREW_SIGN+CREW_DATA+POST_DATA+"NAV=[{screen:'crew',params:{}},{screen:'post',params:{id:'w1'}}]"},
+  /* the same post for someone who only follows: a line in place of the field (Ivan, 28 Dec: only friends comment) */
+  {id:'post shut', go:CREW_SIGN+CREW_DATA+POST_DATA+"POST.shut=true;NAV=[{screen:'crew',params:{}},{screen:'post',params:{id:'w1'}}]"},
   /* friend competitions (ui/screen-compete.js): the plan board with the consent card, the whole list open, growth, Compare */
   {id:'compete', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare=null;viewSet('compete.tab','plan');viewSet('compete.all','0');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},
   {id:'compete-all', go:CREW_SIGN+COMPETE_DATA+"ST.settings.planShare={v:'yes',at:1};viewSet('compete.tab','plan');viewSet('compete.all','1');viewSet('compete.seen',addDays(weekStart(today()),-7));NAV=[{screen:'crew',params:{}},{screen:'compete'}]"},

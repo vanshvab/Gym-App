@@ -123,6 +123,10 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    знайти»), and more only when the person lets them; of someone under 18, or of unknown age, the name and the nickname only.
    Pronouns are optional and never taken from, or used for, anything else; she/her, he/him, they/them, she/they and he/they are
    read in the reader's language (вона/її, він/його, вони/їх, вона/вони, він/вони), beside the person's own words.
+13. Under an ordinary person's workout only friends comment, and the person themselves (Ivan, 28 Dec: «в коментарі звичайним людям
+    можуть писати лише друзі»). An accepted follower reads and likes, and sees one line in place of the field. What was written
+    before stays. For coaches and nutritionists nothing is decided here. `canComment` (`worker/social.js`), held by
+    `test/comments-friends.test.js`.
 
 ## 6. Stores, partners, accounts
 
