@@ -53,7 +53,7 @@ function suppCard(){
   suppStackNotes().forEach(function(n){
     h+='<div class="spwarn">'+icon('warn',14)+'<span>'+esc(t(n.k==='dupGlp1'?'supp.stack.dupGlp1':'supp.stack.hypoMix',{names:n.names.join(', ')}))+'</span></div>';
   });
-  if(suppOldOn())h+='<button class="spwarn spold" onclick="suppOldNotice()">'+icon('info',14)+'<span>'+
+  if(suppOldOn())h+='<button class="spwarn spold" onclick="suppOldNotice()">'+uiInfoGlyph()+'<span>'+
     esc(suppOldEnd()?t('supp.old.cardOn',{d:suppOldDay()}):t('supp.old.card'))+'</span>'+icon('fwd',14)+'</button>';
   const notes=suppNotes().filter(n=>n.k==='warn');
   if(notes.length)h+='<button class="spwarn" onclick="suppPick()">'+icon('warn',14)+'<span>'+esc(tr(notes[0].t))+(notes.length>1?' · +'+(notes.length-1):'')+'</span></button>';
@@ -206,12 +206,13 @@ function siSeg(name,items,cur,label){
   return'<div class="setrow2"><span>'+esc(label)+'</span><div class="seg soseg" role="radiogroup" aria-label="'+esc(label)+'">'+items.map(it=>
     '<label class="sochip'+(it[0]===cur?' on':'')+'"><input type="radio" name="so_'+name+'" id="so_'+name+'_'+it[0]+'" value="'+it[0]+'"'+(it[0]===cur?' checked':'')+' onchange="soSync();uiDirty(this)">'+esc(it[1])+'</label>').join('')+'</div>';
 }
-function siGrow(e){e.style.height='';e.style.height=e.scrollHeight+'px'}
+/* The note is as tall as its text when the page opens, and stays so while it is typed in: its lines scroll inside, nothing under it moves. */
+function siGrow(e){if(!e.style.height)e.style.height=e.scrollHeight+'px'}
 function viewSuppItem(p){
   const id=p&&p.id, d=suppDef(id), x=suppEntryOf(id); if(!d||!x)return'';
   SO_ID=id;
   /* before the first picture of the screen: a long note takes its height with it, nothing under it moves afterwards */
-  queueMicrotask(function(){const top=NAV.length?NAV[NAV.length-1]:null, key='si:'+id;
+  Promise.resolve().then(function(){const top=NAV.length?NAV[NAV.length-1]:null, key='si:'+id;
     if(!top||top.screen!=='suppItem'||!document.querySelector('.siform'))return;
     if(!(FORMNOW&&FORMNOW.id===key)&&formDraftOf(key))uiFormDraft(key,'.k-screen');soSync()});
   const a=suppAmt(id,0), st=suppStart(d), times=suppSlots(x), wd=t('supp.own.wdShort').split(',');
@@ -228,7 +229,7 @@ function viewSuppItem(p){
       siRow(t('supp.item.food'),siSel('so_food',[['',t('supp.item.foodAny')],['with',t('supp.item.foodWith')],['without',t('supp.item.foodWithout')]],x.food||'',t('supp.item.food')))+
       siRow(t('supp.own.name'),siIn('so_nm',x.name||'',t('supp.item.name'),{max:40,place:tr(d.n)}),'siwide')+
       '<button type="button" class="setrow2 setinline sigo" onclick="suppRemOpen(\''+id+'\')"><span>'+esc(t('supp.rem.title'))+'</span><small>'+esc(suppRemText(suppRem(id)))+'</small>'+icon('fwd',16)+'</button>'+
-      '<label class="setrow2 setinline sinote"><span>'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="1" maxlength="200" placeholder="'+esc(t('supp.item.notePh'))+'" oninput="siGrow(this);uiDirty(this)">'+esc(x.note||'')+'</textarea></label>'+
+      '<label class="setrow2 setinline sinote"><span>'+esc(t('supp.own.note'))+'</span><textarea id="so_note" rows="2" maxlength="200" placeholder="'+esc(t('supp.item.notePh'))+'" oninput="uiDirty(this)">'+esc(x.note||'')+'</textarea></label>'+
     '</div>'+
     '<p class="sm soover sohide" id="so_over" role="status"></p>'+suppLimitHtml(d)+suppSnzHtml(id)+
     '<div class="siend">'+(suppChanged(id)?'<button type="button" class="linkbtn" onclick="suppResetAsk(\''+id+'\')">'+esc(t('supp.item.reset'))+'</button>':'')+

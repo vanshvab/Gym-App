@@ -4,7 +4,7 @@ strings('start',{
   title:      ['Where do we start?','З чого почнемо?'],
   /* what a mesocycle is, behind its (i): the last paragraph (runWhat, ui/screen-onboard.js) */
   whyMesoH:   ['Why it is advised.','Чому радимо його.'],
-  whyMeso:    ['Working in blocks is a common approach in strength training. Workload cannot rise for ever: either the plan ends the climb or fatigue does, and in a mesocycle it is the plan.','Робота блоками — поширений підхід у силових тренуваннях. Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.'],
+  whyMeso:    ['Working in blocks is a common approach in strength training. Workload cannot rise for ever: either the plan ends the climb or fatigue does, and in a mesocycle it is the plan.','Блоками часто працюють у силових тренуваннях. Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.'],
   signin:     ['Sign in','Увійти'],
   fig:        ['Whose figure','Чия фігура'], fig_f:['Woman','Жінка'], fig_m:['Man','Чоловік'],
   placeA:     ['Where: {p}. Change','Де: {p}. Змінити'],

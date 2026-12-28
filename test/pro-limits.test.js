@@ -192,7 +192,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.paid);await run('yearDrop()');eq(await row(),[true,false]);await ev(()=>{NAV=[];yearPlanOpen()});eq((await at()).scr,'yearplan');await run(Y.UNDO)});
   await t('interval workouts: with 5 kept a new one still goes to the calendar and is not kept; the box to keep it leads to Pro and the work is there on Back; one from a file takes no place',async()=>{
     const fill=n=>ev(n=>{ST.stw=[];for(let i=0;i<n;i++)stwSave(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'w'+i,sport:'bike',tpl:'',name:'W'+i}));return stwList().length},n);
-    const build=()=>ev(()=>{NAV=[{screen:'sport',params:{}}];go('calEdit',{sport:'bike'});return NAV.length});
+    const build=()=>ev(()=>{NAV=[{screen:'sport',params:{}}];go('calEdit',{sport:'bike',date:today()});return NAV.length});
     await as(A.free);eq(await fill(5),5);await build();const c=await ev(()=>calList().length);
     await ev(()=>sbSave());eq([await ev(()=>calList().length),await ev(()=>stwList().length)],[c+1,5],'the calendar refused it, or it was kept');
     await as(A.free);await build();await ev(()=>sbMore());eq(await ev(()=>document.querySelector('.sheet [role=checkbox]').getAttribute('aria-checked')),'false');

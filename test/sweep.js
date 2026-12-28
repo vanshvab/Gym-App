@@ -420,7 +420,7 @@ const PTREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000),out=r.c.k==='ride'
 const PLAY=(sp,k,steps,sec)=>"{const e=calPut({date:today()},{id:'sw-pl',name:'',sport:'"+sp+"',tpl:'',steps:stwIds("+steps+")}),n=Date.now(),t0=n-"+sec+"000;ST.settings.sportRun='"+sp+"@'+t0+'@0@c:"+k+":gym:'+t0+':::'+encodeURIComponent(e.id)+'@'+n}NAV=[{screen:'srun'}]";
 /* A swim resting at the wall; the end of a swim starts from it, so each place stands on its own. */
 /* the player of a day on snow, on the lift: the scene after Finish starts from it too, whichever part of a lint it lands in */
-const SNOWLIFT="TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}NAV=[{screen:'srun'}];"+SNREC;
+const SNOWLIFT="TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}"+PTGPS('on')+"NAV=[{screen:'srun'}];"+SNREC;
 const SWIMREST="ST.thr={c:{id:'c',kind:'css',sport:'swim',v:100/115,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('swim','pool',"[{k:'warm',dur:{t:'dist',v:300},tgt:null},{k:'rep',n:4,steps:[{k:'work',dur:{t:'dist',v:100},tgt:{m:'css',lo:100,hi:104}},{k:'rest',dur:{t:'time',v:20},tgt:null}]},{k:'cool',dur:{t:'dist',v:200},tgt:null}]",0)+";{const r=smoRun(),n=Date.now();r.t0=n-490000;r.tp=0;r.c.laps=[[360000,1],[480000,2]];r.c.go={i:2,at:480000,load:100};cardioWrite(r);cardioPause(n)}";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-06-05','2025-07-19','2025-09-04','2025-10-11','2025-12-04','2026-01-03','2026-02-17',
