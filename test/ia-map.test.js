@@ -121,7 +121,7 @@ const SCREEN_OF={
   'sheet:vol settings':'viewProg','sheet:vol zones':'viewProg','sheet:vol dates':'viewProg','sheet:vol gym':'viewProg',
   'nd-stats-all':'viewProg','nd-stats-gym':'viewProg','nd-stats-bike':'viewProg','nd-stats-swim':'viewProg','nd-stats-other':'viewProg',
   'nd-more':'viewMe','nd-cycle-more':'viewMe','nd-cycle-health':'body',
-  'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio','ownapi keys':'ownapi','ownapi full':'ownapi','ownapi first':'ownapi','ownapi new':'ownapiNew','ownapi key':'ownapiKey',
+  'nd-cycle':'cycle','nd-cycle-off':'cycle','nd-connect':'connect','nd-dataio':'dataio','nd-wipe':'wipe','sheet:erase data':'wipe','ownapi keys':'ownapi','ownapi full':'ownapi','ownapi first':'ownapi','ownapi new':'ownapiNew','ownapi key':'ownapiKey',
   'nd-links':'connect','nd-link':'link','nd-link-on':'link','nd-link-lost':'link',   // one service: ready, connected, its access lost
   'nd-history-bike':'endurHist',
   'nd-doctor':'doctor','nd-doctor-local':'doctor',

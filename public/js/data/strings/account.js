@@ -23,7 +23,7 @@ strings('account',{
   'gone.peopleSub': ['Your workouts leave the friends\' feed too', 'Твої тренування зникнуть і зі стрічки друзів'],
   'gone.me':        ['Profile and photo', 'Профіль і фото'],
   'gone.meSub':     ['Your nickname and invite link stop working', 'Нікнейм і лінк-запрошення перестануть працювати'],
-  phone:      ['What is on this phone stays until you erase it: More → Import and export → Erase everything.', 'Записи на цьому телефоні лишаться, доки їх не стерти: «Інше → Імпорт і експорт → Очистити все».'],
+  phone:      ['What is on this phone stays until you erase it: More → Import and export → Erase data.', 'Записи на цьому телефоні лишаться, доки їх не стерти: «Інше → Імпорт і експорт → Стерти дані».'],
   copyFirst:  ['Keep a copy first', 'Спершу збережи копію'],
   copy:       ['Export my data', 'Експортувати мої дані'],
   copySub:    ['One file you can restore from later', 'Один файл, з якого потім можна все відновити'],

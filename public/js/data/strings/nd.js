@@ -172,5 +172,5 @@ strings('nd',{
   ioNote:     ['All your data lives only in this browser. Export a copy before you change phones.','Усі дані лежать лише в цьому браузері. Роби експорт перед зміною телефона.'],
   /* in a toast whose button opens Import and export: two short lines, so the place is the button's */
   ioBroken:   ['Undo that import, then import the file again','Скасуй той імпорт і додай файл ще раз'],
-  ioWipe:     ['Erase everything','Очистити все'],
+  ioWipe:     ['Erase data','Стерти дані'],
 });

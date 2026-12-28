@@ -245,6 +245,7 @@ const SHEETS=[
   ['food analytics', 'anHow', "'exp'"],
   /* the caffeine card's gear: show or hide it, and where bedtime comes from (Ivan, 20 Dec) */
   ['caffeine card',  'cafGear'],
+  ['erase data',     'wipeAsk', "(WIPE={on:{work:true,plans:true,photos:true,me:true},where:'acc',pics:['bp-2026-12-01-front']})"],
   ['caffeine',       'caffeineInfo', "(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}};ST.food.log.push(e);setTimeout(function(){ST.food.log=ST.food.log.filter(function(x){return x!==e})},0);return today()})()"],
   /* last: they leave the gear switched on */
   ['gear: a part', GEAR_SEED+';gearPartSheet', "gearParts(gearThings().find(function(x){return x.base.km>0}).id).now[0].id"],
@@ -525,6 +526,7 @@ const ND_SCREENS=[
   ['partner-mat', nd("TAB='me';viewSet('partner.kind','coach');NAV=[{screen:'partner',params:{}},{screen:'partnerMat',params:{id:'vcard'}}]")],
   ['nd-connect',       nd("NAV=[{screen:'connect'}]")],
   ['nd-dataio',        nd("NAV=[{screen:'dataio'}]")],
+  ['nd-wipe',          nd("NAV=[{screen:'dataio'},{screen:'wipe'}];WIPE={on:{},where:'acc',pics:[]}")],
   /* My API (ui/screen-own-api.js): the keys, three of them (no more room), a new one, the key shown once. The answers
      are the shapes worker/own-api.js gives; the last puts it all back. */
   ...require('./own-api-seed.js').SCREENS.map(s=>[s.id,nd(s.go)]),

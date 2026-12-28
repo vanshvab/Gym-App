@@ -345,6 +345,11 @@ function lastCycleLen(){
 function wipePrivate(){
   PLOCAL=pblank();
   if(!privLocal()){PRIV=pblank();psave()}
+  return privWipeStores();
+}
+/* The stores beside the state, without a word to any other device ("Erase data", data/wipe.js, which says it in its own way). */
+function privWipeStores(){
+  PLOCAL=pblank();
   /* Every owner's store on this phone: "Clear everything erases all data on the phone,
      the private cycle and day records included" (public/privacy.html). */
   try{localStorage.removeItem(PKEY);localStorage.removeItem(PKEY+'.broken')}catch(e){}

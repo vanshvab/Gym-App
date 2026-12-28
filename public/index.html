@@ -5982,6 +5982,13 @@ html:has(#view .k-pin){scroll-padding-top:calc(var(--pintop) + var(--tap) + var(
 .er-ways{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
 .er-ways.one{grid-template-columns:1fr}
 .er-ways .k-btn{width:100%;padding-inline:var(--sp-2)}
+/* Erase data (ui/screen-wipe.js): a kind and what is there of it on two whole lines, the tick at the end. */
+.wipe-lead{margin:0;color:var(--fg-2)}
+.wipe-page .k-row .k-label,.wipe-page .k-row .k-sub,.wipe-ask .k-row .k-label,.wipe-ask .k-row .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.wipe-page .chk[aria-checked="false"]{border-color:var(--fg-3)}
+.wipe-no .k-label,.wipe-no .k-ic{color:var(--fg-3)}
+.wipe-ask{display:flex;flex-direction:column;gap:var(--sp-3)}
+.wipe-ask>p{margin:0}
 .k-row.st-step{gap:var(--sp-3)}
 .k-row.st-step .istep,.k-row.st-step .istep button{height:var(--tap)}
 .k-row.st-me{min-height:80px;gap:var(--sp-4)}
@@ -8700,6 +8707,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/water.js"></script>
 <script src="js/data/strings/week-an.js"></script>
 <script src="js/data/strings/weekly.js"></script>
+<script src="js/data/strings/wipe.js"></script>
 <script src="js/data/strings/wsend.js"></script>
 <script src="js/data/strings/year.js"></script>
 <script src="js/data/strings/zones.js"></script>
@@ -8847,6 +8855,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/imports.js"></script>
 <script src="js/domain/import-tracks.js"></script>
 <script src="js/domain/ride-trace.js"></script>
+<script src="js/domain/wipe.js"></script>
 <script src="js/domain/import-rides.js"></script>
 <script src="js/domain/import-summary.js"></script>
 <script src="js/domain/ocr-columns.js"></script>
@@ -8875,6 +8884,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/zip.js"></script>
 <script src="js/data/import.js"></script>
 <script src="js/data/ride-traces.js"></script>
+<script src="js/data/wipe.js"></script>
 <script src="js/data/import-rides.js"></script>
 <script src="js/data/garmin.js"></script>
 <script src="js/data/import-ai.js"></script>
@@ -8999,6 +9009,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-connect.js"></script>
 <script src="js/ui/export-tables.js"></script>
 <script src="js/ui/screen-erase.js"></script>
+<script src="js/ui/screen-wipe.js"></script>
 <script src="js/ui/screen-admin.js"></script>
 <script src="js/ui/screen-give.js"></script>
 <script src="js/ui/screen-consent.js"></script>
