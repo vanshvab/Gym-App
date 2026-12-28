@@ -10,7 +10,7 @@
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
-  'coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
+  'calGymForecast,coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 const T='2026-12-14';                                      // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -533,6 +533,26 @@ function raceRest(Y){
   eq(set(false,race(1)),[1,false,false,0],'both open, a start tomorrow:');
   eq(set(false,race(0),true),[1,false,false,0],'both open, the start run this morning:');
 }
+/* The calendar lays the gym's open days by the same rule. Thursday 17 Dec, Upper done, Lower open. With no start Lower is
+   laid on today. With a run start on Friday it is laid neither on Thursday nor on Friday; with both days open and a start
+   on Friday, Thursday holds Upper. [the date of Lower, the date of Upper] */
+function raceCal(Y){
+  const set=(upperDone,n)=>{Y.fresh(Y.addDays(T,3));const S=Y.ST;S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:T,kg:80}];
+    const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});
+    const m=Y.newMeso({name:'LU',weeks:5,start:T,goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});
+    S.mesos=[m];Y.activateMeso(m);if(upperDone)S.sessions.push({id:'u1',mesoId:m.id,week:1,dayIdx:1,date:T,exercises:[]});
+    /* every day of the week is a day the person may train on */
+    for(let i=0;i<14;i++)Y.setPlanDay(Y.addDays(T,i),true);
+    if(n!=null)ok(Y.calPut({date:Y.addDays(T,3+n),sport:'run',kind:'race',dist:10,name:''}),'ASSUMPTION BROKEN: the start was not taken');Y.save();
+    const f=Y.calGymForecast(m,Y.addDays(T,13)).filter(x=>x.w===1), at=d=>(f.find(x=>x.d===d)||{}).date||null;return[at(0),at(1)]};
+  const thu=Y.addDays(T,3), fri=Y.addDays(T,4), sat=Y.addDays(T,5);
+  eq(set(true,null),[thu,null],'ASSUMPTION BROKEN: with no start Lower is not laid on Thursday:');
+  eq(set(true,1),[sat,null],'only Lower open, a start on Friday:');
+  eq(set(false,1),[sat,thu],'both open, a start on Friday:');
+  eq(set(true,2),[thu,null],'only Lower open, a start on Saturday:');
+}
+t('the calendar lays no leg day on the day of a start or the day before: Upper takes the date, or nothing does',()=>raceCal(X));
+t('…proved: laid in the program\'s order, Lower stands on the eve of the start',()=>broken('the calendar lays days in order whatever stands ahead','calendar.js',"const k=pool.findIndex(d=>!legsShut(d,at));","const k=0;",raceCal));
 t('a start today or tomorrow: the gym offers no leg day — Upper where it is open, a day of rest where only Lower is left',()=>raceRest(X));
 t('…proved: when leg days are not taken out, Lower is offered on the eve of the start',()=>broken('leg days stay on offer before a start','week-flow.js',"const free=rn?open.filter(i=>!kept(i).length):open,","const free=open,",raceRest));
 t('…proved: when the day card is not told, it says go on the eve of the start',()=>broken('the day card is not told','week-flow.js',"rr=d===today()?weekRaceRest(m,w):null;","rr=null;",raceRest));

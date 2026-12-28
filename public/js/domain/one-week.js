@@ -44,6 +44,12 @@ function wkoAhead(){
 /* A start of today (run already or not) or of tomorrow that loads the legs: on those two days the gym offers no leg work
    at all (coordinator's coach call, 28 Dec: "gym on race day must not offer legs at all, even if leg day is the only one
    left; the day before likewise. Offer rest or upper body"). Our own convention. {date, sport, mus} or null. */
+/* The leg muscles a start on this date or on the day after it will need; [] for none. The gym's days in the calendar
+   (domain/calendar.js calGymForecast) are laid by the same rule the day card follows. */
+function wkoRaceLegs(date){
+  const tm=addDays(date,1), r=calList().filter(x=>x&&!x.off&&!x.skip&&x.kind==='race'&&x.sport!=='gym'&&(x.date===date||x.date===tm));
+  return[...new Set([].concat(...r.map(x=>cardioMuscles(x.sport).filter(k=>CARDIO_REST.LEGS.indexOf(k)>=0))))];
+}
 function wkoRaceNear(){
   const T=today(), tm=addDays(T,1);
   const r=calList().filter(x=>x&&!x.off&&!x.skip&&x.kind==='race'&&x.sport!=='gym'&&x.date>=T&&x.date<=tm).sort((a,b)=>a.date<b.date?-1:1)
