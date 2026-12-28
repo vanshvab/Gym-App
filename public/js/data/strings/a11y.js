@@ -25,4 +25,10 @@ strings('a11y',{
   message:    ['Message','Повідомлення'],
   bodyMap:    ['Muscle map: tap a muscle to open it','Карта мʼязів: торкнись мʼяза, щоб відкрити'],
   islandHide: ['Hide the message','Сховати повідомлення'],
+  /* a computer: the bar between a list and its open page (ui/desktop.js deskLdSplit) */
+  ldResize:   ['Drag to change the width of the list','Потягни, щоб змінити ширину списку'],
+  ldHideList: ['Hide the list','Сховати список'],
+  ldShowList: ['Show the list','Показати список'],
+  ldHidePage: ['Hide the open page','Сховати відкриту сторінку'],
+  ldShowPage: ['Show the page','Показати сторінку'],
 });

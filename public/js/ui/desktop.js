@@ -221,14 +221,26 @@ const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
     },
     list:function(at){return at.i<0?viewFoodTab():viewFoodTab('recipes')},
     lit:function(e){const id=e.params&&e.params.id;return id?'.rcp-card[onclick="rcpOpen(\''+String(id).replace(/[^\w-]/g,'')+'\')"]':''},
-    pick:function(){return t('recipes.pick')}}};
+    pick:function(){return t('recipes.pick')}},
+  /* Chats: the list of conversations on the left, the open one on the right, as a messenger on a computer. */
+  chats:{root:'crew',cls:'dkld-chat',of:function(){return['chat']},
+    at:function(){
+      const s=NAV.map(function(x){return x.screen}), i=s.lastIndexOf('crew');
+      if(typeof crewTab!=='function'||crewTab()!=='chats')return null;
+      if(i<0&&(typeof TAB==='undefined'||TAB!=='crew'))return null;
+      const rest=s.slice(i+1);
+      return !rest.length?{i:i,sec:null}:rest.length===1&&rest[0]==='chat'?{i:i,sec:NAV[i+1]}:null;
+    },
+    list:function(){return viewCrew()},
+    lit:function(){const h=typeof CHAT!=='undefined'&&CHAT&&CHAT.handle;return h?'.cl-thrd[onclick="openChat(\''+String(h).replace(/[^\w.-]/g,'')+'\')"]':''},
+    pick:function(){return t('crewlook.pick')}}};
 /* Which place the stack is in, and where its root stands in it, or null. */
 function deskLdAt(){
   if(typeof NAV==='undefined'||!deskOn(DESK_LD_W))return null;
   for(const k in DESK_LD){const P=DESK_LD[k];
-    if(P.at){const a=P.at();if(a)return{P:P,i:a.i,sec:a.sec};continue}
+    if(P.at){const a=P.at();if(a)return{P:P,k:k,i:a.i,sec:a.sec};continue}
     const i=NAV.map(function(x){return x.screen}).lastIndexOf(P.root);
-    if(i>=0&&NAV.slice(i).every(function(x){return x.screen===P.root||P.of().indexOf(x.screen)>=0}))return{P:P,i:i,sec:NAV[i+1]||null}}
+    if(i>=0&&NAV.slice(i).every(function(x){return x.screen===P.root||P.of().indexOf(x.screen)>=0}))return{P:P,k:k,i:i,sec:NAV[i+1]||null}}
   return null;
 }
 /* body.dkld, and the place's own class beside it where its columns differ. */
@@ -236,6 +248,7 @@ function deskLdCls(on,c){
   const b=document.body.classList;
   for(const k in DESK_LD)if(DESK_LD[k].cls)b.toggle(DESK_LD[k].cls,on&&DESK_LD[k].cls===c);
   b.toggle('dkld',on);
+  if(!on){b.remove('dkld-w','dkld-hl','dkld-hd');document.body.style.removeProperty('--ldw')}
 }
 function deskLdOff(v){
   const l=v.querySelector(':scope>.dkld-l'), d=v.querySelector(':scope>.dkld-d');
@@ -252,7 +265,7 @@ function deskLd(v){
   const l=document.createElement('div'), d=document.createElement('div');
   l.className='dkld-l';d.className='dkld-d';
   if(at.sec){
-    l.classList.add('own');l.innerHTML=at.P.list(at);
+    l.classList.add('own');l.innerHTML=typeof tr==='function'?tr(at.P.list(at)):at.P.list(at);   // the render pass every drawing takes (data/i18n.js)
     /* The list's own Back is not the screen's: the section on the right has its Back. */
     l.querySelectorAll('.k-back,.k-segbar').forEach(function(b){b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true')});   // its room kept: the two titles stay level
     const q=at.P.lit(at.sec), r=q&&l.querySelector(q);
@@ -268,8 +281,88 @@ function deskLd(v){
     kids.forEach(function(n){l.appendChild(n)});
     d.innerHTML='<p class="dkld-pick">'+esc(at.P.pick())+'</p>';d.classList.add('own');
   }
-  v.appendChild(l);v.appendChild(d);
+  v.appendChild(l);v.appendChild(deskLdSplit(at));v.appendChild(d);
   deskLdCls(true,at.P.cls);
+  deskLdSize(at);
+}
+
+/* ---- the bar between the two (Ivan, 28 Dec: «мати можливість розтягувати екрани… або згортати його повністю»,
+   «як це працює у Claude App… їх можна згортати з кожної сторони») ----
+   Dragged, it sets the list's width; its two buttons hide the list or the open page, and bring each back. A double
+   click gives the place its own widths again. The width and what is hidden are view choices of each place
+   ('desk.ld.<place>.w' in px, 0 = the place's own; '.s' = both | det (list hidden) | list (page hidden)).
+   The page is hidden by closing it: Back, and the list takes the window; a row opened brings it back by itself. The
+   list is never hidden while nothing is open on the right. */
+const DESK_LD_MIN=240, DESK_LD_PAGE=340;   // px: the narrowest list a row still reads in, and the narrowest page
+function deskLdView(k){return{w:+viewOf('desk.ld.'+k+'.w',0)||0,s:viewOf('desk.ld.'+k+'.s','both')}}
+function deskLdShown(at){
+  const o=deskLdView(at.k);
+  return o.s==='det'&&at.sec?'det':o.s==='list'&&!at.sec?'list':'both';
+}
+function deskLdSplit(at){
+  const sp=document.createElement('div'), shown=deskLdShown(at);
+  sp.className='dkld-sp';
+  const btn=function(cls,ic,label,fn){return'<button type="button" class="iconbtn plain dkld-spb '+cls+'" aria-label="'+esc(label)+'" onclick="'+fn+'">'+icon(ic,16)+'</button>'};
+  sp.innerHTML='<div class="dkld-grip" role="separator" aria-orientation="vertical" tabindex="0" aria-label="'+esc(t('a11y.ldResize'))+'"></div>'+
+    '<div class="dkld-spbs">'+
+    (shown==='det'?btn('show-l','fwd',t('a11y.ldShowList'),"deskLdSet('both')"):
+     shown==='list'?btn('show-d','back',t('a11y.ldShowPage'),"deskLdSet('both')"):
+     (at.sec?btn('hide-l','back',t('a11y.ldHideList'),"deskLdSet('det')"):'')+(at.sec?btn('hide-d','fwd',t('a11y.ldHidePage'),"deskLdSet('list')"):''))+'</div>';
+  const g=sp.querySelector('.dkld-grip');
+  g.addEventListener('pointerdown',deskLdDrag);
+  g.addEventListener('dblclick',function(){const a=deskLdAt();if(a){viewSet('desk.ld.'+a.k+'.w',0);deskLdSize(a)}});
+  g.addEventListener('keydown',function(e){
+    const a=deskLdAt(); if(!a||(e.key!=='ArrowLeft'&&e.key!=='ArrowRight'))return;
+    e.preventDefault();
+    const l=document.querySelector('#view>.dkld-l'), w=l?l.getBoundingClientRect().width:DESK_LD_MIN;
+    viewSet('desk.ld.'+a.k+'.w',Math.round(deskLdClamp(w+(e.key==='ArrowLeft'?-24:24))));deskLdSize(a);
+  });
+  return sp;
+}
+function deskLdClamp(w){
+  const v=document.getElementById('view'), r=v.getBoundingClientRect(), sp=16+12;   // the bar and the two gaps
+  return Math.max(DESK_LD_MIN,Math.min(w,r.width-sp-DESK_LD_PAGE));
+}
+/* What is stored, laid: the width as --ldw, and what is hidden as a class. */
+function deskLdSize(at){
+  const b=document.body.classList, o=deskLdView(at.k), shown=deskLdShown(at);
+  b.toggle('dkld-hl',shown==='det');b.toggle('dkld-hd',shown==='list');
+  if(o.w&&shown==='both'){b.add('dkld-w');document.body.style.setProperty('--ldw',Math.round(deskLdClamp(o.w))+'px')}
+  else{b.remove('dkld-w');document.body.style.removeProperty('--ldw')}
+  const g=document.querySelector('#view>.dkld-sp .dkld-grip'), l=document.querySelector('#view>.dkld-l');
+  if(g&&l)g.setAttribute('aria-valuenow',String(Math.round(l.getBoundingClientRect().width)));
+}
+/* Hide or bring back a side. The page is hidden by closing it, so Back and the browser's back agree with the screen. */
+function deskLdSet(s){
+  const a=deskLdAt(); if(!a)return;
+  viewSet('desk.ld.'+a.k+'.s',s);
+  if(s==='list'&&a.sec){NAV.splice(a.i+1);render();return}
+  const v=document.getElementById('view'), sp=v&&v.querySelector(':scope>.dkld-sp');
+  if(sp)sp.replaceWith(deskLdSplit(a));
+  deskLdSize(a);
+}
+function deskLdDrag(e){
+  if(e.button!==0)return;
+  const a=deskLdAt(), l=document.querySelector('#view>.dkld-l'); if(!a||!l)return;
+  e.preventDefault();
+  const g=e.currentTarget, x0=e.clientX, w0=l.getBoundingClientRect().width;
+  let w=w0;
+  g.setPointerCapture(e.pointerId);document.body.classList.add('dkld-drag');
+  const move=function(m){
+    w=w0+m.clientX-x0;
+    const b=document.body.classList;
+    b.add('dkld-w');document.body.style.setProperty('--ldw',Math.round(deskLdClamp(w))+'px');
+    b.toggle('dkld-hl',false);
+  };
+  const up=function(){
+    g.removeEventListener('pointermove',move);g.removeEventListener('pointerup',up);g.removeEventListener('pointercancel',up);
+    document.body.classList.remove('dkld-drag');
+    if(w===w0)return;
+    /* Pulled past the narrowest list, the list goes: the button brings it back at the width it had. */
+    if(w<DESK_LD_MIN-80&&a.sec){deskLdSet('det');return}
+    viewSet('desk.ld.'+a.k+'.w',Math.round(deskLdClamp(w)));deskLdSize(a);
+  };
+  g.addEventListener('pointermove',move);g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
 }
 
 /* ---- charts keep a phone's type ----

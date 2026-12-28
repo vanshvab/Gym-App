@@ -124,4 +124,10 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   left, its strips laid as cards up to three abreast, the recipe on the right at a phone's width with «Add to diary» under it.
   A place can name its own `at()` when its root is a tab's mode and not a screen of the stack. Anything opened from a recipe
   (swap search, own recipe) is the full page it always was. More and History stay as they are (each already has its own
-  computer layout). Next: Chat, picture first.
+  computer layout).
+- Chats (Ivan, 28 Dec, of the picture: «Мені окей»): the list of chats on the left, the conversation as a column on the
+  right, the side bar kept. The list drawn beside a page goes through the render pass (`tr`), as every drawing does.
+- The bar between list and page (Ivan, 28 Dec: «розтягувати екрани… або згортати його повністю», «як у Claude App»): on
+  every list-and-detail place. Dragged it sets the list's width; its buttons hide the list or close the page (the list
+  then takes the window) and bring each back; a double click gives back the place's own widths. Kept per place as view
+  choices `desk.ld.<place>.w` / `.s`; `test/desk-list-detail.test.js` drags, hides and reloads.

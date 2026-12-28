@@ -14,6 +14,9 @@
      8. Recipes (Ivan, 28 Dec, of the picture: «Попереднє питання так»): the Food tab's catalogue on the left with its
         strips laid as cards side by side, the recipe on the right, its card lit, another card swaps it, Back returns
         to the catalogue in one step; in the Diary mode nothing of it.
+     9. The bar between the two (Ivan, 28 Dec: «розтягувати екрани… або згортати його повністю»): dragged 200 px right the
+        list is 200 px wider and keeps it after a reload; its button hides the list, and it stays hidden after a reload;
+        the other button closes the page and the list takes the window. Chats: the list of chats beside the open one.
 
      node test/desk-list-detail.test.js */
 const {boot}=require('./probe.js');
@@ -85,6 +88,34 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
     await t(at+' recipes: Back returns to the catalogue in one step',async()=>{const s=await S();ok(s.nav===''&&s.ld&&s.pick,JSON.stringify(s))});
     await p.evaluate(()=>{viewSet('food.scope','log');render()});await p.waitForTimeout(300);
     await t(at+' recipes: the Diary is not laid out',async()=>{const s=await S();ok(!s.ld&&!s.list,JSON.stringify(s))});
+    /* The bar: drag, hide the list, reload, hide the page. */
+    await p.evaluate(()=>{TAB='me';NAV=[];render();go('settings');go('setTrain')});await p.waitForTimeout(400);
+    const lw=()=>p.evaluate(()=>Math.round(document.querySelector('#view>.dkld-l').getBoundingClientRect().width));
+    const w0=await lw(), g=await p.locator('#view>.dkld-sp .dkld-grip').boundingBox();
+    await p.mouse.move(g.x+12,g.y+300);await p.mouse.down();await p.mouse.move(g.x+212,g.y+300,{steps:5});await p.mouse.up();await p.waitForTimeout(300);
+    await t(at+' bar: dragged 200 px, the list is 200 px wider',async()=>{const w=await lw();ok(Math.abs(w-w0-200)<=2,w0+' → '+w)});
+    await p.reload();await p.waitForTimeout(1500);
+    await t(at+' bar: after a reload the width is kept',async()=>{const w=await lw();ok(Math.abs(w-w0-200)<=2&&await p.evaluate(()=>NAV.map(x=>x.screen).join('>'))==='settings>setTrain',w0+' → '+w)});
+    await p.click('#view>.dkld-sp .hide-l');await p.waitForTimeout(300);
+    const vis=()=>p.evaluate(()=>{const f=q=>{const e=document.querySelector(q);return!!e&&e.getClientRects().length>0};return{l:f('#view>.dkld-l'),d:f('#view>.dkld-d'),dw:Math.round(document.querySelector('#view>.dkld-d').getBoundingClientRect().width),nav:NAV.map(x=>x.screen).join('>')}});
+    await t(at+' bar: the list hidden, the page stays',async()=>{const s=await vis();ok(!s.l&&s.d&&s.dw>300&&s.nav==='settings>setTrain',JSON.stringify(s))});
+    await p.reload();await p.waitForTimeout(1500);
+    await t(at+' bar: after a reload the list is still hidden',async()=>{const s=await vis();ok(!s.l&&s.d,JSON.stringify(s))});
+    await p.click('#view>.dkld-sp .show-l');await p.waitForTimeout(300);
+    await t(at+' bar: brought back at the width it had',async()=>{const w=await lw();ok(Math.abs(w-w0-200)<=2,String(w))});
+    await p.click('#view>.dkld-sp .hide-d');await p.waitForTimeout(300);
+    await t(at+' bar: the page closed, the list takes the window',async()=>{const s=await vis(), w=await lw();ok(s.l&&!s.d&&s.nav==='settings'&&w>w0+300,JSON.stringify(s)+' '+w)});
+    await p.click('#view>.dkld-sp .show-d');await p.waitForTimeout(300);
+    await p.evaluate(()=>{viewSet('desk.ld.settings.w',0);viewSet('desk.ld.settings.s','both')});
+    /* Chats: the list beside the open one. */
+    await p.evaluate(()=>{window.signedIn=()=>true;window.api=async()=>{throw new Error('offline')};window.pulse=function(){};crewSet('chats');
+      CREWDATA.chats={threads:[{handle:'olena',name:'Olena',last_body:'7?',last_at:new Date().toISOString(),unread:0},{handle:'taras_k',name:'Taras',last_body:'ok',last_at:new Date().toISOString(),unread:0}]};
+      CHAT={handle:'olena',data:{with:{name:'Olena',handle:'olena'},messages:[{id:'1',mine:false,body:'7?',at:new Date().toISOString()}]}};
+      TAB='me';NAV=[{screen:'crew',params:{}},{screen:'chat',params:{}}];render()});await p.waitForTimeout(400);
+    await t(at+' chats: the list on the left, its chat lit, the conversation beside it with the side bar',async()=>{const s=await S();ok(s.ld&&s.own&&
+      await p.evaluate(()=>{const r=document.querySelector('#view>.dkld-l .cl-thrd.dkld-on'), c=document.querySelector('#view>.dkld-d .chatv'), tb=document.querySelector('nav.tabbar');
+        return!!r&&/olena/.test(r.getAttribute('onclick'))&&!!c&&c.getBoundingClientRect().left>document.querySelector('#view>.dkld-l').getBoundingClientRect().right&&tb.getClientRects().length>0&&
+          !/[\u0001\u0002]/.test(document.querySelector('#view>.dkld-l').textContent)}),JSON.stringify(s))});
     await t(at+' no page errors',async()=>ok(P.clean(),P.errors.join(' | ')));
     await P.close();
   }

@@ -7894,18 +7894,42 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 @media (min-width:1024px){
   body.dkld{--col:1100px}
   #view>.dkld-l{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
-  body.dkld #view{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+  body.dkld #view{display:grid;grid-template-columns:340px 24px minmax(0,1fr);gap:2px;align-items:start}
   #view>.dkld-d{min-width:0;max-width:680px}
   .dkld-l .dkld-on{background-color:var(--ctl)}
   .dkld-pick{margin:132px 0 0;text-align:center;color:var(--fg-3);font-size:var(--fs-sm)}
   /* Recipes: the catalogue is the wide side, its strips laid as cards up to three abreast; the recipe a phone's width. */
   body.dkld-rcp{--col:1200px}
-  body.dkld-rcp #view{grid-template-columns:minmax(0,1fr) clamp(360px,40%,460px)}
+  body.dkld-rcp #view{grid-template-columns:minmax(0,1fr) 24px clamp(360px,40%,460px)}
   body.dkld-rcp #view>.dkld-d{max-width:460px}
   .dkld-rcp .dkld-l .hstrip.rcp-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));overflow:visible}
   .dkld-rcp .dkld-l .rcp-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
   .dkld-rcp .dkld-l .rcp-strip>.rcp-card{max-width:none}
   .dkld-rcp .dkld-l .rcp-card.dkld-on{background-color:transparent;box-shadow:inset 0 0 0 2px var(--fg)}
+  /* Chats: the conversation stands in its column, the height of the window, its own Back put away (the list is beside it). */
+  body.dkld-chat{--col:1100px}
+  body.dkld-chat #view{grid-template-columns:minmax(280px,360px) 24px minmax(0,1fr);padding-top:0}
+  body.dkld-chat #view>.dkld-d{max-width:none}
+  .dkld-chat .dkld-d .chatv{position:sticky;top:0;height:100vh;z-index:auto;border-left:1px solid var(--line)}
+  .dkld-chat .dkld-d .chatv>*{max-width:none}
+  .dkld-chat .dkld-d .chatv .composer{padding-bottom:var(--sp-4)}
+  html.chat-open:has(body.dkld-chat) nav.tabbar{display:flex!important}   /* the side bar stays: the chat is a column, not the whole window */
+  /* The bar between them (deskLdSplit): dragged for the width, its buttons hide a side. */
+  #view>.dkld-sp{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center}
+  .dkld-spbs{order:-1;display:flex;flex-direction:column;gap:var(--sp-1);padding-top:var(--sp-3)}
+  .dkld-spb.iconbtn{width:24px;height:36px;min-width:0;min-height:0;padding:0;border-radius:6px;color:var(--fg-3)}
+  .dkld-grip{flex:1 1 auto;width:24px;cursor:col-resize;position:relative;touch-action:none;outline:none}
+  .dkld-grip::after{content:'';position:absolute;left:11px;top:var(--sp-3);bottom:var(--sp-3);width:2px;border-radius:1px;background:transparent;transition:background-color .15s}
+  #view>.dkld-sp:hover .dkld-grip::after,body.dkld-drag .dkld-grip::after,.dkld-grip:focus-visible::after{background:var(--line-strong)}
+  body.dkld-drag{cursor:col-resize;user-select:none}
+  body.dkld.dkld-w #view{grid-template-columns:var(--ldw) 24px minmax(0,1fr)}
+  body.dkld.dkld-hl #view{grid-template-columns:0 24px minmax(0,1fr)}
+  body.dkld.dkld-hl #view>.dkld-l{display:none}
+  body.dkld #view>.dkld-l{grid-column:1} body.dkld #view>.dkld-sp{grid-column:2} body.dkld #view>.dkld-d{grid-column:3}   /* a hidden side keeps its column */
+  body.dkld.dkld-hd #view{grid-template-columns:minmax(0,1fr) 24px 0}
+  body.dkld.dkld-hd #view>.dkld-d{display:none}
+  body.dkld:is(.dkld-w,.dkld-hl) #view>.dkld-d{max-width:680px}
+  body.dkld-chat:is(.dkld-w,.dkld-hl) #view>.dkld-d{max-width:none}
 }
 @media (min-width:1024px) and (hover:hover){#view>.dkld-l:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
 
