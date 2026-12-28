@@ -303,7 +303,8 @@ function stpBuild(o){
   /* nothing done or planned in the thirty days before: the shortest one */
   const lim=d=>STP_LONG.UP*Math.max(0,...log.filter(a=>a.date<d&&dayGap(a.date,d)<=STP_LONG.DAYS).map(a=>a.km))||STP_DAY.MIN[sp];
   /* fullRun: full weeks in a row, so that lining up with another plan never leaves more than three of them */
-  let full=B.week, topL=0, topW=0, big=false, tight=false, gone=0, fullRun=0;
+  /* a recount carries in how many full weeks already stand before its first one (o.fullRun, stpAgain) */
+  let full=B.week, topL=0, topW=0, big=false, tight=false, gone=0, fullRun=o.fullRun||0;
   for(let k=0;k<n;k++){
     const w=first+k, from=addDays(o.from,7*k), left=n-1-k, race=left===0, tap=left<nTap, off=days.filter(d=>away(addDays(from,d))), back=gone>=STP_AWAY.DAYS&&!off.length, eased=out.length&&out[out.length-1].light,
       /* the lighter week falls where the other plans have theirs, while they reach this far */
@@ -469,6 +470,9 @@ function stpHeld(p,mon){
 }
 /* The coming weeks counted again from what was done: the days ahead of this week, and every week after. What is behind
    stays as it was planned. change: {date, days, size, longOn, fast}. null when there is nothing to count from or no way to the date. */
+/* Full weeks in a row right before week i of the plan: not lighter, not of the taper. A recount in the plan's lighter
+   week, lined up with another plan's lighter weeks, made six full weeks in a row (check 1 on the "yes" path, 28 Dec). */
+function stpFullRun(p,i){let n=0;for(let k=i-1;k>=0;k--){const w=p.weeks[k];if(!w||w.light||w.phase==='taper')break;n++}return n}
 function stpAgain(p,change){
   if(stfIs(p,'c25k'))return null;
   const c=Object.assign({date:p.to,days:p.days,size:p.size,longOn:p.longOn==null?null:p.longOn,fast:p.fast==null?null:p.fast},change,{own:Object.assign({},p.own,(change||{}).own)}), sp=p.sports[0], T=today(), mon=weekStart(T), begun=T>=p.from; if(c.date<=T)return null;
@@ -477,13 +481,17 @@ function stpAgain(p,change){
   const from=begun?mon:p.from, ref=begun?addDays(mon,-1):T, B=stpBase(sp,ref), G=stpGoal(sp,stpGk(p));
   /* what the plan grows from; how big it gets stays what its own start said */
   const peak={week:p.base.week.v,long:B.long};
-  if(begun)B.week=Math.max(B.week,stpHeld(p,mon));
+  /* the plan's last full week that was held is what the next one grows from (S401: over the last full one). The mean
+     of four weeks stands only where no week of the plan was held: it can be above that week too, where the weeks before
+     the plan were bigger than the plan's own, and the next week then came out 13-18 % over the one just done (check 1
+     with Recount pressed, 28 Dec). */
+  if(begun){const held=stpHeld(p,mon);if(held>0)B.week=held}
   /* this week's own workouts count for the longest too */
   B.acts=B.acts.concat(begun?stpActs(sp,mon,T).map(a=>({date:a.date,km:a.km})):[]);
   if(!G||!(B.week>0)||!B.acts.length||!(B.kmh>0))return null;
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T,c.own.aim), race=String(p.race||'').slice(2), done=begun?stpDone(sp,mon,T):0;
   const day=begun?(stpActs(sp,T,T).length?addDays(T,1):T):from, last=f=>[].concat(...p.weeks.map(w=>(w.slots||[]).filter(f).map(s=>addDays(w.from,s.d)))).filter(d=>d<day).pop()||'';
-  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,gym:stpGym(),busy:wkoBusy(sp,from,c.date),calm:wkoCalm(p.id),by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
+  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:wkoBusy(sp,from,c.date),calm:wkoCalm(p.id),by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
   if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}

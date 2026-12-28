@@ -550,5 +550,45 @@ function pull(Y){
 t('a cut in the last eight weeks before a half marathon is said once with the weeks left; earlier, on maintenance or before a 10 km start nothing is said',()=>pull(X));
 t('…proved: with the weeks not counted, nothing is said eight weeks before the start',()=>broken('the last weeks are not counted','one-week.js',"last=long&&p.to>=T&&weeks<=WKO.LAST;","last=false;",pull));
 
+console.log('a recount keeps the rhythm of lighter weeks');
+/* By the rule: outside the taper a plan never has more than three full weeks in a row. A ride plan made on 14 Dec has
+   its first lighter week from 4 Jan. On the Friday of that week (8 Jan) a run plan is made, and Recount is pressed on the
+   ride plan the same day: three full weeks stand behind it, so the week it is pressed in stays the lighter one however
+   the run plan's lighter weeks fall. Counted here off the weeks themselves. */
+function rhythm(Y){
+  person(Y,{});const a=BIKE(Y,[2,4,5]);ok(a,'ASSUMPTION BROKEN: no ride plan');
+  eq(a.weeks.slice(0,4).map(w=>!!w.light),[false,false,false,true],'ASSUMPTION BROKEN: the ride plan\'s first lighter week is not its fourth:');
+  const fri=Y.addDays(T,25);Y.at(fri);
+  /* the weeks between were run and ridden as usual, the rides as the plan had them */
+  for(let w=0;w<4;w++){[[1,8],[3,8],[6,14]].forEach(([d,k])=>{if(7*w+d<25)Y.ST.activities.push({id:'nr'+w+d,type:'run',date:Y.addDays(T,7*w+d),dist:k,dur:k*6,hr:140,source:'manual'})});
+    a.weeks[w].slots.forEach(s=>{if(7*w+s.d<25)Y.ST.activities.push({id:'nb'+w+s.d,type:'bike',date:Y.addDays(T,7*w+s.d),dist:s.km,dur:s.min,hr:140,source:'manual'})})}
+  Y.ST.activities.sort((x,y)=>x.date<y.date?1:-1);Y.save();
+  ok(RUN(Y,[1,3,6]),'ASSUMPTION BROKEN: no run plan on 8 Jan');
+  const x=Y.stpAgain(Y.stpOn('bike'),{});ok(x&&x.b,'ASSUMPTION BROKEN: no recount');
+  let run=0;x.patch.weeks.forEach(w=>{if(w.light||w.phase==='taper')run=0;else if(++run>3)throw new Error(run+' full weeks in a row at '+w.from+': '+x.patch.weeks.slice(0,9).map(w=>w.light?'L':'f').join(''))});
+}
+t('Recount pressed in a plan\'s lighter week, with another plan made that day: never more than three full weeks in a row',()=>rhythm(X));
+t('…proved: when the recount forgets the full weeks behind it, four and more stand in a row',()=>broken('the recount forgets the weeks behind','start-plan.js',"fullRun=o.fullRun||0;","fullRun=0;",rhythm));
+
+/* Someone who began riding five weeks ago: one 40 km ride in each of the first two weeks, then three weeks of 35 + 35 + 60
+   = 130 km. The usual week on 14 Dec is the mean of the last four: (40 + 130 × 3) / 4 = 107.5 km, and the plan's first week
+   is 115 km. It is ridden to the letter. On Tuesday of week 2 the mean of four weeks has become (130 × 3 + 115) / 4 = 126 km,
+   above the week just done. By S401 a full week of the middle size is at most 7 % or 6 km over the last full one,
+   whichever is more: max(115 × 1.07, 115 + 6) = 123.05 km. Recount pressed: week 2 is over 115 and not over 123.05. */
+function grows(Y){
+  Y.fresh(T);const S=Y.ST, day=n=>Y.addDays(T,n);S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:day(-1),kg:80}];
+  const add=(id,d,k)=>S.activities.push({id:id,type:'bike',date:day(d),dist:k,dur:k*2.4,hr:140,source:'manual'});
+  [-5,-4].forEach(w=>add('a'+w,7*w+5,40));[-3,-2,-1].forEach(w=>[[1,35],[3,35],[5,60]].forEach(([d,k])=>add('b'+w+d,7*w+d,k)));
+  S.activities.sort((a,b)=>a.date<b.date?1:-1);Y.save();
+  const p=BIKE(Y,[1,3,5]);ok(p,'ASSUMPTION BROKEN: no plan');eq(p.base.week.v,107.5,'ASSUMPTION BROKEN: the usual week');
+  const w1=p.weeks[0].slots.reduce((n,s)=>n+s.km,0);eq(w1,115,'ASSUMPTION BROKEN: the first week');
+  p.weeks[0].slots.forEach(s=>add('w1'+s.d,s.d,s.km));S.activities.sort((a,b)=>a.date<b.date?1:-1);Y.save();
+  Y.at(day(8));const a=Y.stpAgain(Y.stpOn('bike'),{});ok(a&&a.b,'ASSUMPTION BROKEN: no recount');
+  const w2=a.patch.weeks[1].slots.reduce((n,s)=>n+s.km,0);
+  ok(w2>115,'week 2 does not grow: '+w2);ok(w2<=123.05,'week 2 after the recount is '+w2+' km after a week of 115: over 123.05');
+}
+t('Recount pressed in the plan\'s second week: the next week is not more than the step over the week just done',()=>grows(X));
+t('…proved: counted from the mean of four weeks where it is higher, week 2 jumps past the step',()=>broken('the mean of four weeks over the week held','start-plan.js',"if(begun){const held=stpHeld(p,mon);if(held>0)B.week=held}","if(begun)B.week=Math.max(B.week,stpHeld(p,mon));",grows));
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);
