@@ -61,6 +61,13 @@ function exArtKey(e){
    its video or frames. A test turns it on for a moment to keep checking that a photo and the mannequin never show
    together, so it is a let. */
 let EX_THUMB_PHOTO=false;
+/* Ivan, 28 Dec, of the mannequin pictures made on the machine or with the weight: «То не на техніку. То на іконку. Щоб
+   зрозуміло було що то за вправа». For these movements the thumbnail, everywhere a movement is shown or picked, is our own
+   picture of the mannequin doing it (public/media/ex/icon/<id>.webp, 192 px, cut square around the figure); like the
+   cardio figures it is the mannequin, not a photo, so it shows with EX_THUMB_PHOTO off. The lit mannequin stays under it
+   until it has loaded, and comes back if it fails. */
+const EX_ICON_OWN=['s_bench_press','s_lat_pulldown','s_seated_cable_row','s_barbell_row','s_pull_up','s_back_squat','s_deadlift','s_overhead_press'];
+const exIconOwn=e=>e&&e.id&&EX_ICON_OWN.indexOf(e.id)>=0?'/media/ex/icon/'+e.id+'.webp':'';
 function exPic(e,size,o){
   /* A movement known only by its name (a friend's post, an old import) is looked up by it before anything is drawn. */
   if(e&&!e.id&&e.name&&!musIconKey(e))e=exByNameFig(e);
@@ -78,6 +85,10 @@ function exPic(e,size,o){
   const box=(cls,inner)=>'<span class="exthumb '+cls+'" role="img" aria-label="'+esc(label)+'" style="width:'+s+'px;height:'+s+'px">'+inner+'</span>';
   /* Two pictures in one tile, the page's theme shows one (.pic-dk / .pic-lt, index.html): the dark one as drawn, the
      light one cut out on the light grey tile (Ivan, 22 Dec: «фон… за цим манекеном має бути світлішим»). */
+  const own=exIconOwn(e);
+  if(own){const f='own:'+e.id;
+    return box('ph'+(EX_FIG_IN[f]?' in':''),fig+'<img class="exown" src="'+own+'" alt="" width="'+s+'" height="'+s+'"'+(EX_FIG_IN[f]?' decoding="sync"':' loading="lazy" decoding="async"')+
+      ' onload="exFigIn(this,\''+f+'\')" onerror="this.parentNode.classList.remove(\'in\');this.remove()">')}
   const fk=k?'':exFigKey(e);
   if(fk){
     const pic=(cls,f)=>{const had=EX_FIG_IN[f];

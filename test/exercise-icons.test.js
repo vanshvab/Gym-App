@@ -110,7 +110,7 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
       if(r.display!=='block'||r.h!==0)throw new Error(JSON.stringify(r));
     });
     await t('a movement that names a muscle still shows the mannequin, not an icon',async function(){
-      const r=await p.page.evaluate(function(){const d=document.createElement('div');d.innerHTML=exPic(exById('s_bench_press')||EX.find(function(e){return e.pri.length}),48,{fig:1});
+      const r=await p.page.evaluate(function(){const d=document.createElement('div');d.innerHTML=exPic(exById('s_dumbbell_bench_press')||EX.find(function(e){return e.pri.length&&EX_ICON_OWN.indexOf(e.id)<0}),48,{fig:1});
         return{mt:!!d.querySelector('.exthumb.mt'),icon:!!d.querySelector('use[href^="#exi-"]')}});
       if(!r.mt||r.icon)throw new Error(JSON.stringify(r));
     });
@@ -138,9 +138,12 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
         if(th==='light'&&r.ground!=='rgb(210, 210, 217)')throw new Error('the tile is '+r.ground);
       });
     }
+    /* and the 8 gym movements whose own icon Ivan approved on 28 Dec (EX_ICON_OWN, test/thumb-mannequin.test.js) */
     await t('only those movements have such a picture',async function(){
       const r=await p.page.evaluate(function(){return CAT.filter(function(e){return /<img/.test(exPic(e,48,{fig:1}))}).map(function(e){return e.id}).sort().join(' ')});
-      if(r!==Object.keys(FIG).sort().join(' '))throw new Error(r);
+      const own=await p.page.evaluate(function(){return EX_ICON_OWN.slice()});
+      if(own.length!==8)throw new Error('premise: 8 own icons, got '+own.length);
+      if(r!==Object.keys(FIG).concat(own).sort().join(' '))throw new Error(r);
     });
     const errs=p.errors.filter(function(e){return !/404|Failed to load resource/.test(e)});
     must(!errs.length,'page errors: '+errs.join(' | '));

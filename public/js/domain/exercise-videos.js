@@ -296,12 +296,6 @@ const EXVID_OWN={
   s_bench_press:{file:'s_bench_press',made:'2026-12-28',how:'Recraft image_to_video (Seedance 2.5) from our mannequin; frames looked at',
     note:'one full rep from locked arms; at the bottom the bar comes closer to the upper chest than mid-chest (shown to Ivan)'}
 };
-/* Our own still of the movement for its card (Ivan, 28 Dec: the mannequin on the machine or with the weight, «щоб було
-   дуже гарно видно, що і як»; he looked at each one: «плюс-мінус окей, нехай буде»). Made with Recraft from our figure,
-   technique looked at by eye; public/media/ex/<id>.webp. Shown on the card's Technique tab above the video; the list
-   thumbnails stay the mannequin (CLAUDE.md, Ivan 15 Dec). */
-const EXVID_PIC=['s_lat_pulldown','s_seated_cable_row','s_barbell_row','s_pull_up','s_back_squat','s_deadlift','s_overhead_press'];
-const exVideoPic=id=>EXVID_PIC.indexOf(id)>=0?'/media/ex/'+id+'.webp':'';
 const EXVID_MEDIA='/media/ex/';
 /* our own clip for a movement, or null */
 function exVideoOwn(id){
