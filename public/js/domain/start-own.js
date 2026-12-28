@@ -87,7 +87,7 @@ function stpSofterSlot(s,by){
 const stpM=(sec,end)=>sec*thrAt('pace','run',today())*(end[2]+end[3])/200;
 /* After two hard ones in a row: {w, s, was, now} of the next fast workout, or null. Never beside another question of the plan. */
 function stpSofter(p){
-  if(!p||stpAsk(p))return null;
+  const ask=p&&stpAsk(p); if(!p||ask&&['tired','missed','more'].indexOf(ask.k)<0)return null;
   const l=stpDid(p).filter(x=>x.feel).slice(0,STP_SOFT.ROW), last=stpDid(p)[0]; if(l.length<STP_SOFT.ROW||l.some(x=>x.feel!=='hard')||!last||last.id!==l[0].id)return null;
   const T=today(), by=(p.by||{})[p.sports[0]];
   const next=prepEntries(p).filter(x=>!x.off&&!x.skip&&!prepByHand(x,p)&&(x.kind==='tempo'||x.kind==='int')&&x.date>=T&&['today','planned'].indexOf(calStatus(x))>=0).sort(calOrder)[0]; if(!next)return null;
@@ -96,7 +96,7 @@ function stpSofter(p){
 }
 function stpSofterDo(p){
   const r=stpSofter(p); if(!r)return null;
-  return prepRebuild(p.id,{weeks:p.weeks.map(w=>w.w===r.w?Object.assign({},w,{slots:w.slots.map(s=>s.s===r.was.s?r.now:s)}):w)});
+  return prepRebuild(p.id,{since:stpDecided(p),weeks:p.weeks.map(w=>w.w===r.w?Object.assign({},w,{slots:w.slots.map(s=>s.s===r.was.s?r.now:s)}):w)});
 }
 /* How far it has come: the longest and the biggest week done against the plan's, and how much of the plan up to today. */
 function stpReady(p){

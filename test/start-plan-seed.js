@@ -40,6 +40,13 @@ const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:3
 const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
 const OWN=FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6;
 const FELT="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today())ST.cal[e.id]=e}));const l=calList().filter(x=>x.prep&&x.date<today()).slice(-2);l.forEach(x=>calSet(x.id,{feel:'hard'}));TAB='train';NAV=[{screen:'splanFeel',params:{id:l[1].id}}]};";
+/* the week the plan is in on the calendar from its Monday, as it is after a week of using the app; done up to today; the fast one put on today
+   after two that felt hard; far more run than the week had (domain/start-adapt.js) */
+const LAID="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today()&&!ST.cal[e.id])ST.cal[e.id]=e}));save()};";
+const KEPT=LAID+"{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())];stpWeek(p,w).forEach(r=>{if(r.date<today()&&r.x)ST.activities.push({id:'sprk'+r.date,type:'run',date:r.date,t:'07:30',dist:r.x.dist,dur:r.slot.min,hr:140,source:'manual'})});save()};";
+const TIRED="{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())],x=calList().find(x=>x.prep&&x.prep.w===w.w&&(x.kind==='tempo'||x.kind==='int'))||calList().find(x=>x.prep&&(x.kind==='tempo'||x.kind==='int'));calSet(x.id,{date:today()})};"+KEPT+
+  "calList().filter(x=>x.prep&&x.date<today()).slice(-2).forEach(x=>calSet(x.id,{feel:'hard'}));";
+const MORE=KEPT+"ST.activities.push({id:'sprmore',type:'run',date:weekStart(today()),t:'18:00',dist:40,dur:240,hr:140,source:'manual'});save();";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -60,6 +67,10 @@ const SCREENS=[
   {id:'splanEvent away',go:OWN+at('splanEvent',{sc:'run',k:'away'})},
   /* two runs done and both felt hard: the next fast one is offered softer */
   {id:'splanFeel',go:OWN+FELT},
+  /* one day of the plan (domain/start-adapt.js): the week's first runs missed; a hard run on the day after two that felt hard; far more than planned */
+  {id:'splan missed',go:OWN+LAID+at('splan',{sc:'run'})},
+  {id:'splan tired',go:OWN+TIRED+at('splan',{sc:'run'})},
+  {id:'splan more',go:OWN+MORE+at('splan',{sc:'run'})},
   {id:'splanTune bike',go:FILL+';'+ZERO+BIKE+at('splanTune',{sc:'bike'})},
   {id:'splanSet dist',go:set('dist')+";viewSet('splan.prog','race')"},
   {id:'splanSet mine',go:set('dist')+";viewSet('splan.prog','mine')"},
@@ -84,4 +95,4 @@ const SCREENS=[
   {id:'nd-sport-bike-day',go:FILL+';'+ZERO+BIKE+BIKEDAY+"NAV=[];TAB='train';viewSet('sport.scope','bike');"},
   /* last: it gives back what the others filled in, so no screen after the plans sees their runs */
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

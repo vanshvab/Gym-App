@@ -168,9 +168,36 @@ function splAskCard(p){
     return s.code==='mark'?'<div class="card spl-ask"><p>'+esc(t('splan.bodyMark',{area:tr(s.area)}))+'</p></div>':s.code==='ill'?c(t('splan.bodyIllT'),t('splan.bodyIll',{date:splDay(s.until)}),uiBtn(t('splan.leaveOut'),"calPauseSheet("+(dayGap(today(),s.until)>3?7:3)+",'skip')",'primary')):
       c(t('splan.bodyPregT'),t('splan.bodyPreg'),uiBtn(t('splan.stop'),"splStop('"+sc+"')",'primary'));
   }
+  if(['tired','missed','more'].indexOf(a.k)>=0)return splDayAsk(p,a);
   return a.k==='gone'?c(t('splan.goneT'),t('splan.gone'),'<div class="spl-two">'+uiBtn(t('splan.stop'),"splStop('"+sc+"')")+uiBtn(t('splan.bringBack'),"splBack('"+sc+"')",'primary')+'</div>'):
     a.k==='moved'?c(t('splan.movedT'),t('splan.moved',{date:splDay(a.date)}),again):a.k==='over'?c(t('splan.overT'),t('splan.over',{km:splN(a.km),max:splN(a.max)}),again):
     c(t('splan.lessT'),t('splan.less',{done:splN(a.done),plan:splN(a.plan)}),'<div class="spl-two">'+uiBtn(t('splan.leave'),"splLeave('"+sc+"')")+again+'</div>');
+}
+/* One day of the plan (domain/start-adapt.js): why, what was and what will be, and the ways on. */
+const splSign=s=>s.k==='sleep'?t('sadapt.sSleep',{v:splHM(s.v),u:splHM(s.usual)}):s.k==='hrv'?t('sadapt.sHrv',{v:fmtNum(s.v),u:fmtNum(s.usual)}):s.k==='load'?t('sadapt.sLoad',{n:s.days,of:s.of}):
+  s.k==='sore'?t('sadapt.sSore'):s.k==='feel'?t('sadapt.sFeel',{n:s.n}):s.k==='ill'?t('sadapt.sIll'):t('sadapt.sMark',{area:tr(s.area)});
+function splDayAsk(p,a){
+  const sc=p.sports[0], b=(k,go,cls,o)=>uiBtn(t(k,o),"splDayDo('"+sc+"','"+go+"')",cls), n=x=>spdOf(p,x).name, km=x=>splKm(x.dist||0);
+  const two=(l,r)=>'<div class="spw-2">'+[['spown.was',l],['spown.willBe',r]].map(([k,x])=>'<div><small>'+esc(t(k))+'</small><b>'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div>').join('')+'</div>';
+  const card=(h,say,mid,btn)=>'<div class="card spl-ask" id="spl_day" role="status"><h3>'+esc(h)+'</h3>'+say.filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+mid+'<div class="spl-two">'+btn.join('')+'</div></div>';
+  if(a.k==='more')return card(t('sadapt.moreT'),[t('sadapt.more',{w:a.w,done:splN(a.done),plan:splN(a.plan)})],'',[b('sadapt.ok','leave','primary')]);
+  if(a.k==='missed'){
+    const all=1+a.others.length, h=all>1?t('sadapt.missN',{n:all}):t('sadapt.missT'), out=b(all>1?'sadapt.outN':'sadapt.out','out',a.to?'':'primary'), what=n(a.x)+', '+km(a.x);
+    return a.to?card(h,[all>1?t('sadapt.missOne'):t(a.x.kind==='easy'?'sadapt.missEasy':'sadapt.miss')],two([calWd(a.from),what],[calWd(a.to),what]),[out,b('sadapt.move','move','primary')]):
+      card(h,[t('sadapt.missNo',{name:n(a.x),day:calWd(a.from)})],'',[out]);
+  }
+  const s=a.swap, why=a.signs.map(splSign), day=s&&calWd(s.date), swap=a.first==='swap', on=x=>t('sadapt.onDay',{day,name:x}), easy=splSlotName(a.easy,sc);
+  const easyB=b('sadapt.easy','easy',swap?'':'primary'), btn=s?swap?[b('sadapt.swap','swap','primary',{day}),easyB]:[easyB,b('sadapt.swap','swap','',{day})]:null;
+  return card(t('sadapt.tiredT'),[why.join(' '),s?t(sc==='bike'?'sadapt.swapP_bike':'sadapt.swapP',{day}):t('sadapt.easyP')],
+    swap?two([n(a.x),on(n(s.x))],[n(s.x),on(n(a.x))]):two([n(a.x),km(a.x)],[easy,splKm(a.easy.km)]),btn?btn.concat(b('sadapt.asPlan','leave')):[b('sadapt.asPlan','leave'),easyB]);
+}
+/* The answer to the question that stands now; one that is gone, by a sync or another day, does nothing. */
+function splDayDo(sc,v){
+  const p=stpOn(sc), a=p&&stpAsk(p); if(!a||['tired','missed','more'].indexOf(a.k)<0)return render();
+  if(v==='leave'){staLeave(a,p);haptic('tap');render();return}
+  const day=v==='swap'?a.swap&&a.swap.date:a.to, u=({move:staMove,out:staOut,easy:staEasy,swap:staSwap})[v](p,a); if(!u)return render();
+  haptic('ok');render();
+  toast(t(({move:'sadapt.moved',out:'sadapt.outDone',easy:'sadapt.easyDone',swap:'sadapt.swapDone'})[v],{day:day?calWd(day):''}),{kind:'ok',action:{label:t('cal.undo'),fn(){staUndo(u);render()}}});
 }
 const splWrap=(sc,o)=>'<div class="spl"'+sportAttr(sc)+'>'+uiScreen(Object.assign({compact:true},o))+'</div>';
 function viewSplan(q){
@@ -215,7 +242,7 @@ function splMore(sc){
 function splGo(s,sc){closeSheet();go(s,{sc})}
 function splHow(sc){
   const p=stpOn(sc), U=STP_UP[p?p.size:'mid'], now=p&&p.goal.sec?stpNow(p.goal.km):null;
-  sheet('<h3>'+esc(t('splan.how'))+'</h3>'+[t('splan.how1'),t('splan.how2'),t('splan.how3',{p:Math.round(U.by*100),km:fmtNum(U[sc])}),t('splan.how4'),t('splan.how5'),now?t('splan.how6',{km:splN(now.km),date:splDay(now.date)}):'',t('splan.how7')].filter(Boolean).map(s=>'<p class="anp">'+esc(s)+'</p>').join(''));
+  sheet('<h3>'+esc(t('splan.how'))+'</h3>'+[t('splan.how1'),t('splan.how2'),t('splan.how3',{p:Math.round(U.by*100),km:fmtNum(U[sc])}),t('splan.how4'),t('splan.how5'),t('sadapt.how'),now?t('splan.how6',{km:splN(now.km),date:splDay(now.date)}):'',t('splan.how7')].filter(Boolean).map(s=>'<p class="anp">'+esc(s)+'</p>').join(''));
 }
 function splStop(sc){
   const p=stpOn(sc); if(!p)return;
