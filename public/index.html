@@ -541,7 +541,7 @@ main{padding-block:8px 44px;
     linear-gradient(-45deg,transparent calc(50% - .9px),var(--fg-2) calc(50% - .9px),var(--fg-2) calc(50% + .9px),transparent calc(50% + .9px));
   background-position:calc(100% - var(--sp-4) - 6px) calc(50% + 1px),calc(100% - var(--sp-4)) calc(50% + 1px);background-size:7px 7px,7px 7px;background-repeat:no-repeat}
 /* the label scan (Ivan, 20 Dec): one box at the top, one height for every state, so nothing under it moves */
-.soform .soscan{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:92px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);
+.soform .soscan{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:110px;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-sm);
   background:var(--tile);border:1px solid var(--line);color:var(--fg);font:inherit;text-align:left}
 .soform .soscan.busy{justify-content:center}
 .soform .soscanic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--ctl);color:var(--fg)}
@@ -1004,6 +1004,7 @@ button.bpslot{font:inherit;padding:0}
 .siform .sicard .setrow2>span:first-child{margin-bottom:0;font-size:var(--fs-md);color:var(--fg);font-weight:400}
 .siform .sicard .setrow2:not(.setinline)>span:first-child{margin-bottom:8px}
 .siform .sicard .sptimein{width:84px!important;min-width:0;min-height:var(--tap);font-size:var(--fs-md);font-weight:600}
+.siform .sicard .sptimein::placeholder{color:var(--fg-2);opacity:1}
 .siform .sicard .siwide .sptimein,.siform .sicard .souo .sptimein{width:60%!important}
 .siform .sicard .siunit{width:auto;max-width:138px;min-height:var(--tap);padding:6px 32px 6px 12px;border:0;border-radius:9px;background-color:var(--ctl);color:var(--fg);font-size:var(--fs-md)}
 .siform .sicard .sowhen{align-items:flex-start;gap:0}
@@ -1023,7 +1024,8 @@ button.bpslot{font:inherit;padding:0}
 .siform .sinote:focus-within{flex-direction:column;align-items:stretch;gap:0}
 .siform .sinote:focus-within textarea{text-align:left}
 .siform .soover{margin:var(--sp-3) 0 0}
-.silimit{margin:var(--sp-3) 0 0;display:flex;align-items:center;gap:6px}
+.silimit{margin:var(--sp-3) 0 0;padding-right:var(--sp-3)}
+.siform .spmed{margin-top:var(--sp-4)}
 .siform .siend{display:flex;justify-content:center;gap:var(--sp-6);margin:var(--sp-3) 0 0}
 .siform .siend .linkbtn{min-height:var(--tap)}
 .siform .siend .danger{color:var(--bad)}
