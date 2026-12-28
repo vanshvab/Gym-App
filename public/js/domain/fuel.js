@@ -11,10 +11,11 @@
         long   endurance > 240 min                        part 9   8–12 g/kg
       (Burke, Hawley, Wong, Jeukendrup 2011, J Sports Sci 29(S1):S17 — the g/kg
       ranges; the parts 3:5:7:9 sit inside them.)
-      A day gone is what happened. A day to come is what is planned: the week's
-      training plan (weekTrainPlan — habit or the person's marks) says whether
-      it trains, and the median load of that weekday over the last six weeks
-      says how hard. While the load model is not loaded (`loadDays` absent) the
+      A day gone is what happened. A day to come is what is planned: the
+      workouts that stand in the plan for it (domain/one-week.js) by their
+      Load and minutes, and beside them the week's training plan
+      (weekTrainPlan — habit or the person's marks) with the median load of
+      that weekday over the last six weeks; the harder of the two. While the load model is not loaded (`loadDays` absent) the
       plan alone decides: train or rest, as before.
 
    2. THE SPLIT (§4.2) — the week's carbohydrate (7 × the day's goal) is shared
@@ -98,6 +99,11 @@ function fuelWeekKindsCalc(ws){
         const past=[];for(let w=1;w<=FUEL.WEEKS;w++)past.push(loadOn(addDays(d,-7*w)));
         want=fuelMax('train',fuelKindOf(fuelMedian(past),0)||'train');
       }
+      /* what stands in the plan for the day comes first (docs/brain-spec.md 4.1): the run, ride or swim of a plan to a
+         start, an entry of the calendar, the gym day on its likely date — read from the one week every module reads
+         (domain/one-week.js). A day the person marked as rest stays theirs. */
+      const P=typeof wkoDayPlan==='function'&&!(typeof planMark==='function'&&planMark(d)===false)?wkoDayPlan(d):null;
+      if(P&&P.n)want=fuelMax(want,fuelKindOf(P.known&&hasLoad?P.load:null,P.endMin)||'train');
       k=done?fuelMax(done,want):want;
     }
     out[d]=k;

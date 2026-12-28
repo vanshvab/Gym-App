@@ -1727,7 +1727,9 @@ function dayTargets(d,cycle){
      trained yet would move food around for nothing. */
   const ws0=weekStart(d), from=addDays(ws0,-28), marks=planMarks();
   const known=ST.sessions.some(function(x){return x.date>=from})||!!(ST.draft&&ST.draft.date)||
-    Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)&&planMark(k)!==null});
+    Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)&&planMark(k)!==null})||
+    /* a run, ride or swim that stands in the plan for this week is a schedule too (domain/one-week.js) */
+    (typeof wkoWeek==='function'&&wkoWeek(ws0).days.some(function(x){return x.rows.some(function(r){return r.st==='plan'})}));
   if(!known)return Object.assign({},g,{kind:'flat'});
   const kinds=fuelWeekKinds(ws0), days=Object.keys(kinds).sort();
 
