@@ -403,3 +403,9 @@ function sayKnows(T,V){
   }
   return n;
 }
+/* A plain English name of a food (the AI's suggestion) -> the ids of the catalogue's foods it is, the nearest first. */
+function sayNamed(name){
+  const V=sayVocab('en'), h=sayFind(sayTok(name).filter(function(x){return!x.sep}),V,{mine:[]});
+  const l=h?h.list.map(function(o){return o.b}):[name,name.split(FOOD_WITH)[0]].reduce(function(a,n){return a.length?a:foodMatches(n,FOOD_ALL).slice(0,2).map(function(x){return x.base})},[]);
+  return l.filter(Boolean).slice(0,2);
+}

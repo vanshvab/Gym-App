@@ -25,6 +25,13 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (c) the same PR: the year switch as a slider, the screen of the month by weeks, the running month on the list. Ivan, 27 Dec: «Перемикачі років слайдером», «Додай … тижні. Зроби професійніше. Якісніше. Зручніше».
 - (c) qa-reviewer: checks both (a) and (b); both are built.
 
+## Food by voice (Ivan, 28 Dec 2026)
+«Окей, можна почати розробляти таку штуку. Додати в план розробки.»
+- (a) `foodui`: the microphone in the food search, the sentence read on the phone (`domain/food-say.js`), the found list, one Add with Undo, the keyboard's microphone as the other way. Built, waits for Ivan's yes to the pictures.
+- (b) Ivan: his yes to the consent and privacy lines for "Ask AI" and for the sound that may go to Apple or Google; they go out in the same PR as the code (ground rules 5.3, 5.10).
+- (c) a check on a real iPhone, in Safari and from the home screen: does speech answer there, in Ukrainian too.
+- (d) `later`: on-device recognition in the store app; adding what was said to the plate (PR 703).
+
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
 - Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right; her calorie target on her phone.

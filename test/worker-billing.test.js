@@ -15,7 +15,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true') }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m ? m + ':' : '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)) }
 
 /* the seven AI items, all open or all closed */
-const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, bodyfat: v, periods: v, year: v, strength: v, start: v, api: v });
+const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, supp: v, say: v, bodyfat: v, periods: v, year: v, strength: v, start: v, api: v });
 const DAY = 864e5, Z = s => Date.parse(s), WH = 'whsec_madeup';
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: WH, STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
@@ -39,6 +39,8 @@ async function stand(env, o) {
   /* the 30 testers' places (BILL.testerSeats) are taken by accounts from long before, so that everybody here has the
      ordinary plan; {seats:true} leaves them free */
   if (!(o && o.seats)) for (let i = 1; i <= 30; i++) W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run('seat' + i, 'seat' + i + '@example.no', 'seat' + i, 0);
+  /* the words of a said meal have a yes of their own (worker/consent.js AI_ASKED): here everybody has given it */
+  const user = W.user; W.user = (...x) => { const u = user(...x); W.DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(u.id, 'ai.say', '1'); return u };
   const hook = (raw, sig) => W.call('POST', 'billing/webhook/stripe', raw, null, { 'stripe-signature': sig == null ? S.sign(WH, raw) : sig });
   const send = (type, obj, over) => hook(S.event(type, obj, over));
   const rows = (sql, ...a) => W.DB.db.prepare(sql).all(...a);
@@ -463,6 +465,7 @@ async function stand(env, o) {
     ['ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }],
     ['ai/swap', { from: 's_leg_press', lang: 'en', cands: [{ id: 's_hack_squat', why: ['same'] }, { id: 's_squat', why: ['part'] }] }],
     ['ai/supp-lookup', { name: 'Ashwagandha' }],
+    ['ai/say', { text: 'khinkali' }],
     ['ai/supp-label', { image: JPG }],
     ['ai/weekly', { week, lang: 'en', facts: { week, sessions: { done: 3, plan: 4 }, weight: null, food: null, volume: [], lifts: [], recovery: null, photos: null, decisions: [] } }],
     ['ai/draft', { lang: 'en', goal: null, days: 4, min: 60, level: null, prio: [], pool: { chest: { ex: ['bench'], mev: 6, mrv: 20, mav: 14, opt: false } } }],
@@ -490,7 +493,7 @@ async function stand(env, o) {
   });
   await t('each AI item switched off opens its own calls and no other', async () => {
     /* the item every call belongs to, by the name of the call; a supplement's label is read by the label reader */
-    const OF = { 'ai/explain': 'explain', 'ai/swap': 'swap', 'ai/supp-lookup': 'supp', 'ai/supp-label': 'label', 'ai/weekly': 'weekly', 'ai/draft': 'draft', 'ai/bodyfat-photo': 'bodyfat', 'food/label': 'label' };
+    const OF = { 'ai/explain': 'explain', 'ai/swap': 'swap', 'ai/supp-lookup': 'supp', 'ai/say': 'say', 'ai/supp-label': 'label', 'ai/weekly': 'weekly', 'ai/draft': 'draft', 'ai/bodyfat-photo': 'bodyfat', 'food/label': 'label' };
     for (const k of Object.keys(AIS(true))) {
       const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), o = W.owner('ivan'); W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), o.id);
       is((await W.call('POST', 'admin/pro/switch', { k, pro: false }, o)).status, 200);
@@ -721,7 +724,7 @@ async function stand(env, o) {
   const EXPLAIN = { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' };
   await t('the owner sees every item of Pro with its number, all on; anyone else gets the 404 of a path that is not there', async () => {
     const { W, a, o } = await panel(), r = await W.call('GET', 'admin/pro/items', undefined, o); is(r.status, 200);
-    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['strength', true, null], ['start', true, null], ['integrations', true, 2], ['api', true, null]]);
+    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['supp', true, null], ['say', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['strength', true, null], ['start', true, null], ['integrations', true, 2], ['api', true, null]]);
     for (const who of [a, null]) is([(await W.call('GET', 'admin/pro/items', undefined, who)).status, (await W.call('POST', 'admin/pro/switch', { k: 'label', pro: false }, who)).status], [404, 404]);
     is(W.rows('SELECT * FROM pro_switch').length, 0);
   });

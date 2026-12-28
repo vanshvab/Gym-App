@@ -31,7 +31,6 @@ strings('say',{
   /* what was found */
   usual:      ['usual amount', 'звична порція'],
   last:       ['as last time', 'як минулого разу'],
-  about:      ['about', 'приблизно'],
   which:      ['Which one?', 'Який саме?'],
   noneRow:    ['Not found', 'Не знайдено'],
   other:      ['Other', 'Інше'],
@@ -48,7 +47,20 @@ strings('say',{
   yesterday:  ['yesterday', 'учора'],
   whenT:      ['Which meal', 'Який прийом їжі'],
   add:        ['Add · {kcal} kcal', 'Додати · {kcal} ккал'],
-  addLeft:    {en:{one:'{n} thing left out', other:'{n} things left out'}, uk:{one:'{n} не додано', few:'{n} не додано', many:'{n} не додано', other:'{n} не додано'}},
+  /* AI, for one line the phone does not know */
+  ask:        ['Ask AI', 'Спитати AI'],
+  askT:       ['Ask AI about «{text}»?', 'Спитати AI про «{text}»?'],
+  askTAny:    ['Ask AI about words the app does not know?', 'Питати AI про слова, яких застосунок не знає?'],
+  askB:       ['When you tap “Ask AI”, only those words go to Claude, made by Anthropic in the USA. The rest of the sentence, your name and your diary do not go. AI only names foods to choose from; amounts and calories come from the app’s own list. You can turn this off in Settings, AI.',
+               'Коли натискаєш «Спитати AI», лише ці слова йдуть до Claude від Anthropic (США). Решта речення, твоє імʼя і щоденник туди не йдуть. AI лише називає продукти на вибір, а кількість і калорії беруться з бази застосунку. Вимкнути це можна в налаштуваннях, розділ AI.'],
+  askYes:     ['Allow', 'Дозволити'],
+  askNo:      ['Not now', 'Не зараз'],
+  asking:     ['Asking AI…', 'Питаю AI…'],
+  aiWhich:    ['AI suggests, you choose', 'AI пропонує, вибір за тобою'],
+  aiNone:     ['AI did not recognise it either. Try the search.', 'AI теж не знає такого продукту. Спробуй пошук.'],
+  aiDown:     ['AI is not answering now. Try the search.', 'AI зараз не відповідає. Спробуй пошук.'],
+  aiConsent:  ['AI features are off for your account. They are turned on in Settings, AI.', 'AI-функції для акаунта вимкнено. Увімкнути їх можна в налаштуваннях, розділ AI.'],
+  aiOffline:  ['AI needs the internet. The search over the app’s list works without it.', 'Для AI потрібен інтернет. Пошук у базі застосунку працює й без нього.'],
   clear:      ['Clear the text', 'Стерти текст'],
   macros:     ['P {p} · F {f} · C {c}', 'Б {p} · Ж {f} · В {c}']
 });

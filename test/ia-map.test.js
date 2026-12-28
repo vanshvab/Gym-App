@@ -45,7 +45,7 @@ const MODE_OF={'Зал':'gym','Вело':'bike','Біг':'run','Плавання
 const SCREEN_OF={
   'log mini':'log','log mini hint':'log','log mini next':'log','log mini fold':'log',
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
-  exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion',
+  exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion','say found':'say','sheet:said food: change':'say','sheet:said food: which meal':'say','sheet:said food: language':'say','sheet:said food: ask AI':'say',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
   'splan asks':'splan','splanTune bike':'splanTune','splanPro len':'splanPro','splanPro fast':'splanPro','splanPro events':'splanPro','splanEvent race':'splanEvent','splanEvent away':'splanEvent','splanSet mine':'splanSet','splan bike':'splan','splan none':'splan','splan few':'splan','splanSet dist':'splanSet','splanSet date':'splanSet','splanSet days':'splanSet','splanSet pain':'splanSet','splanSet size':'splanSet','splanSet closed':'splanSet',
   'splanSet free':'splanSet','splanSet trail':'splanSet','splanSet c25k':'splanSet','splanSet solo':'splanSet','splanSet base':'splanSet','splan c25k':'splan','splan trail':'splan','splan base':'splan','nd-sport-run-c25k':'viewTrain','splanSet bike':'splanSet','splanSet bike free':'splanSet','nd-sport-bike-day':'viewTrain','splanSet swim':'splanSet','splanSet swim free':'splanSet','nd-sport-swim-day':'viewTrain','splan swim':'splan','splan swim0':'splan',
@@ -216,7 +216,7 @@ function readIA(text){
 
 /* The search lives where it was opened from (ia.md § 8): the food search
    from the diary, the exercise picker from the gym. */
-const OPENED_FROM={foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
+const OPENED_FROM={say:{tab:'food',mode:'log'},'say found':{tab:'food',mode:'log'},foodSearch:{tab:'food',mode:'log'},foodBasics:{tab:'food',mode:'log'},'food-fill':{tab:'food',mode:'log'},'food-fill-wheel':{tab:'food',mode:'log'},'food-fill-pack':{tab:'food',mode:'log'},pick:{tab:'train',mode:'gym'},'search-exercises':{tab:'train',mode:'gym'},
   'search-country':{tab:'me',mode:null},'search-city':{tab:'me',mode:null},   // the Location screen's searches (Інше → Налаштування → Профіль)
   /* a mode of a tab page in the new design: the page is the tab's, the mode the one it was drawn in */
   'nd-sport-gym':{tab:'train',mode:'gym'},'nd-sport-gym-month':{tab:'train',mode:'gym'},'nd-sport-bike':{tab:'train',mode:'bike'},'nd-sport-run':{tab:'train',mode:'run'},'nd-sport-run-day':{tab:'train',mode:'run'},'nd-sport-run-off':{tab:'train',mode:'run'},'nd-sport-run-done':{tab:'train',mode:'run'},

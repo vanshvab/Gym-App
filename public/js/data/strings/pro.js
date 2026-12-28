@@ -292,6 +292,7 @@ strings('pro',{
   markSwap:   ['AI picks from this list for you', 'AI вибере з цього списку для тебе'],
   markDraft:  ['A block draft written by AI', 'Чернетка блоку від AI'],
   markLabel:  ['AI reads the label from a photo', 'AI читає етикетку з фото'],
+  markSay:    ['AI suggests what a said food could be', 'AI підкаже, що це за продукт'],
   markSupp:   ['AI finds a supplement by its name', 'AI знайде добавку за назвою'],
   markFat:    ['An estimate of body fat from photos', 'Оцінка відсотка жиру за фото'],
   markStats:  ['Statistics older than 3 months', 'Статистика, старша за 3 місяці'],

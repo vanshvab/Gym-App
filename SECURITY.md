@@ -201,7 +201,7 @@ Content-Security-Policy:
 Strict-Transport-Security: max-age=63072000; includeSubDomains
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(), usb=()
+Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()
 X-Frame-Options: DENY
 ```
 

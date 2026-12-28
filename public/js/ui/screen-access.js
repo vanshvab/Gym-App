@@ -42,7 +42,7 @@ function accPermV(k){
 }
 /* The AI features, in their groups (data/ai-feat.js AI_FEATS) and the body-fat estimate. */
 const ACC_AI=[['access.g.train',['explain','weekly','swap','draft']],
-  ['access.g.food',['label','supp']],['access.g.import',['import']]];
+  ['access.g.food',['label','supp','say']],['access.g.import',['import']]];
 /* Each one's texts, as whole keys (test/strings.test.js reads them off the code). */
 const ACC_TXT={
   explain:{ic:'comment',title:'access.f.explain',foot:'access.explain.foot',sent:'access.explain.sent'},
@@ -51,6 +51,7 @@ const ACC_TXT={
   draft:{ic:'meso',title:'access.f.draft',foot:'access.draft.foot',sent:'access.draft.sent'},
   label:{ic:'scan',title:'access.f.label',foot:'access.label.foot',sent:'access.label.sent'},
   supp:{ic:'pill',title:'access.f.supp',foot:'access.supp.foot',sent:'access.supp.sent'},
+  say:{ic:'mic',title:'access.f.say',foot:'access.say.foot',sent:'access.say.sent'},
   import:{ic:'download',title:'access.f.import',foot:'access.import.foot',sent:'access.import.sent'}};
 const accAllOff=()=>typeof aiAllOff==='function'&&aiAllOff();
 function accBfOn(){return!!(ST.settings&&ST.settings.bfAiOn===true)}
@@ -119,11 +120,12 @@ function accAiRow(k,ic,label,on,held){
     '<span class="k-main"><span class="k-label">'+esc(label)+'</span></span></button>'+
     '<button type="button" class="acc-ais" role="switch" aria-checked="'+(!!on)+'" aria-label="'+esc(label)+'"'+(held?' disabled':'')+' onclick="accAiFlip(\''+k+'\','+(!on)+')"><i class="sw" aria-hidden="true"></i></button></div>';
 }
-/* Two of them have a consent of their own that explains what is sent, so a switch in a list never gives it unread:
-   reading programs asks with its own sheet, the body-photo estimate opens its page. Turning off is always one tap. */
+/* Three of them have a consent of their own that explains what is sent, so a switch in a list never gives it unread:
+   reading programs and the words of a said meal ask with a sheet of their own, the body-photo estimate opens its page. Turning off is always one tap. */
 function accAiFlip(k,on){
   if(k==='bodyfat'){if(on)go('accDet',{k:'bodyfat'});else bfaiOff();return}
   if(k==='import'&&on){piConsent(accAiImportOn);return}
+  if(k==='say'&&on){sayAiAsk('');return}   // ui/screen-say.js
   aiFeatSet(k,on);render();
 }
 function accAiImportOn(){aiFeatSet('import',true);render()}

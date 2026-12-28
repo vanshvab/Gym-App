@@ -19,7 +19,7 @@
 const SAY_LANG={uk:'uk-UA',en:'en-US',no:'nb-NO'}, SAY_NAME={uk:'Українська',en:'English',no:'Norsk'};   /* cyr-ok a language's own name */
 const SAY_DEAF=8000, SAY_REST=2500, SAY_LINES=12;
 /* t the text · ed what the person changed, by what was said · w the meal chosen by hand · on '' | 'wait' | 'hear' ·
-   err the key of what went wrong · R the last reading */
+   err the text of what went wrong, by its key · R the last reading */
 let SAY=null, SAYR=null, SAYT=0;
 function sayNow(){
   if(SAY)return SAY;
@@ -51,10 +51,10 @@ function sayField(){const f=$('#sy_t');if(f){try{f.focus({preventScroll:true})}c
 
 /* ---------- listening ---------- */
 function sayListen(){
-  const C=sayCtor(), s=sayEdit(); if(!C){s.err='errNone';sayPaint();sayField();return}
+  const C=sayCtor(), s=sayEdit(); if(!C){s.err='say.errNone';sayPaint();sayField();return}
   sayHush();
   const f=$('#sy_t'); if(f)f.blur();
-  if(typeof navigator!=='undefined'&&navigator.onLine===false&&!/^ap/i.test(navigator.vendor||'')){s.err='errNet';sayPaint();return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false&&!/^ap/i.test(navigator.vendor||'')){s.err='say.errNet';sayPaint();return}
   const r=new C(), me={r:r,base:s.t.trim(),heard:'',any:false,timer:0,over:false};
   SAYR=me;
   r.lang=SAY_LANG[sayLang()];r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
@@ -70,13 +70,13 @@ function sayListen(){
   r.onerror=mine(function(e){
     const c=e&&e.error;
     if(c==='aborted'){sayEnd('');return}
-    sayEnd(me.heard?'':c==='not-allowed'?'errDenied':c==='audio-capture'?'errMic':c==='network'?'errNet':c==='language-not-supported'?'errLang':
-      c==='no-speech'?'errQuiet':'errNone');
+    sayEnd(me.heard?'':c==='not-allowed'?'say.errDenied':c==='audio-capture'?'say.errMic':c==='network'?'say.errNet':c==='language-not-supported'?'say.errLang':
+      c==='no-speech'?'say.errQuiet':'say.errNone');
   });
-  r.onend=mine(function(){sayEnd(me.heard?'':'errQuiet')});
+  r.onend=mine(function(){sayEnd(me.heard?'':'say.errQuiet')});
   s.on='wait';s.err='';
-  try{r.start()}catch(e){sayEnd('errNone');return}
-  wait(SAY_DEAF,function(){sayEnd('errNone')});
+  try{r.start()}catch(e){sayEnd('say.errNone');return}
+  wait(SAY_DEAF,function(){sayEnd('say.errNone')});
   sayPaint();
 }
 /* The end of listening, whoever said it: the browser, the person, or the time that ran out. */
@@ -85,7 +85,7 @@ function sayEnd(err){
   sayHush();
   s.err=err;
   if(heard)viewSet('say.way','mic');
-  else if(/^err(None|Lang|Denied|Mic)$/.test(err))viewSet('say.way','keys');
+  else if(/^say\.err(None|Lang|Denied|Mic)$/.test(err))viewSet('say.way','keys');
   if(heard)haptic('ok');else if(err)haptic('bad');
   sayKeep();sayPaint();
 }
@@ -118,6 +118,7 @@ function sayRows(s){
   return s.R.lines.slice(0,SAY_LINES).map(function(l){
     const n=seen[l.said]=(seen[l.said]||0)+1, k=l.said+(n>1?'#'+n:''), e=s.ed[k];
     let o=Object.assign({},l,{k:k});
+    if(e&&e.ai&&o.state==='none'){const a=e.ai.map(function(b){return basicItem('b:'+b)}).filter(Boolean);if(a.length)Object.assign(o,{state:'ask',alts:a,ai:true})}
     if(e&&e.off)return null;
     if(e&&e.f){const it=sayBack(e.f);if(it)o=Object.assign(sayChoose(o,it),{k:k,mine:true})}
     if(e&&o.state==='ok'&&+e.g>0)Object.assign(o,{o:Object.assign({},o.o,{unit:e.u||null,ug:+e.ug||1,step:+e.st||1}),q:+e.g/(+e.ug||1),guess:false});
@@ -161,6 +162,42 @@ function sayPicked(f){
   SEARCHQ.food='';NAV.pop();
   const s=sayEdit(); if(o)s.ed[k]=Object.assign({},s.ed[k],{f:sayFood(o),g:null});
   sayKeep();render();
+}
+
+/* ---------- AI, for the words this phone does not know ----------
+   Only on a tap, only those words (worker/food-say.js), and only names come back: each is looked for in the app's own
+   list, and the person picks. Shown to somebody signed in who has not turned AI off; a Pro item where Pro is sold. */
+let SAYAI={};   // by line: {busy} or {say}, what to write under it; gone on reload
+const sayAiShown=()=>signedIn()&&!aiAllOff()&&!(aiFeatRec('say')&&!aiFeatRec('say').on)&&!(storeApp()&&proMarked('say'));
+function sayAi(i){
+  const l=sayRows(sayEdit())[i]; if(!l||SAYAI[l.k]&&SAYAI[l.k].busy)return;
+  if(proMarked('say')){proOpen();return}
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){sayAiSay(l.k,t('say.aiOffline'));return}
+  if(!aiFeatOn('say')){sayAiAsk(l.k,l.said);return}
+  sayAiGo(l.k,l.said);
+}
+const sayAiSay=function(k,txt){SAYAI[k]={say:txt};haptic('bad');sayPaint()};
+/* The question of its own, once. No line: the switch in Settings asked. */
+function sayAiAsk(k,said){
+  sheet('<h3>'+esc(said?t('say.askT',{text:said}):t('say.askTAny'))+'</h3>'+uiStack('<p class="sm muted">'+esc(t('say.askB'))+'</p>',
+    '<button type="button" class="k-btn primary" id="sy_yes">'+esc(t('say.askYes'))+'</button>',uiBtn(t('say.askNo'),'closeSheet()','ghost')));
+  $('#sy_yes').onclick=async function(){closeSheet();const up=aiFeatSet('say',true);if(!said){render();return}
+    SAYAI[k]={busy:1};sayPaint();await up;SAYAI[k]=null;sayAiGo(k,said)};
+}
+async function sayAiGo(k,said){
+  SAYAI[k]={busy:1};sayPaint();
+  let r=null;
+  try{r=await api('ai/say',{method:'POST',body:{text:said.slice(0,60)}})}catch(e){r=null}
+  SAYAI[k]=null;
+  if(!r||r.off){
+    const w=r&&r.reason;
+    sayAiSay(k,w==='limit'?aiLimitText(r):w==='consent'?t('say.aiConsent'):t('say.aiDown'));return;
+  }
+  const seen={}, got=[];
+  (r.names||[]).forEach(function(n){sayNamed(n).forEach(function(b){if(!seen[b]&&got.length<4){seen[b]=1;got.push(b)}})});
+  if(!got.length){sayAiSay(k,t('say.aiNone'));return}
+  haptic('ok');
+  const s=sayEdit();s.ed[k]=Object.assign({},s.ed[k],{ai:got});sayKeep();sayPaint();
 }
 
 /* ---------- which meal ---------- */
@@ -224,11 +261,13 @@ function sayRowHtml(l,i){
         uiPadField({id:'sy_q'+i,value:fmtNum(fnum(l.o.d?sayG(l):l.q,1)),label:t('food.bzQty',{name:bzName(l.o)}),max:5,oninput:'sayPad('+i+',this.value)'})+
         '<button type="button" aria-label="'+esc(t('food.bzMoreA',{name:bzName(l.o)}))+'" onclick="sayStep('+i+',1)">'+icon('plus',18)+'</button></span></div>';
   }
+  const a=SAYAI[l.k]||{};
   const x='<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.drop',{name:l.said}))+'" onclick="sayOff('+i+')">'+icon('close',18)+'</button>';
   const b=function(txt,js,pic){return'<button type="button" class="k-chip" onclick="'+js+'">'+(pic||'')+'<span>'+txt+'</span></button>'};
-  return'<div class="syrow syask"><span class="syq"><span class="syname">'+q+'</span><span class="sya">'+esc(t(l.state==='ask'?'say.which':'say.noneRow'))+'</span></span>'+x+
+  return'<div class="syrow syask"><span class="syq"><span class="syname">'+q+'</span><span class="sya">'+(a.busy?uiWaitIn(t('say.asking')):esc(a.say||t(l.ai?'say.aiWhich':l.state==='ask'?'say.which':'say.noneRow')))+'</span></span>'+x+
     '<span class="sych">'+(l.state==='ask'?l.alts.slice(0,3).map(function(o,j){return b(esc(bzName(o)),'sayPick('+i+','+j+')',foodPic(o.x,22))}).join(''):'')+
-      b(esc(t(l.state==='ask'?'say.other':'say.search')),'saySearch('+i+')',icon('search',16))+'</span></div>';
+      b(esc(t(l.state==='ask'?'say.other':'say.search')),'saySearch('+i+')',icon('search',16))+
+      (l.state==='none'&&!a.busy&&!a.say&&sayAiShown()?b(esc(t('say.ask'))+(proMarked('say')?' '+uiPro({in:true}):''),'sayAi('+i+')'):'')+'</span></div>';
 }
 function sayChange(i){
   const l=sayRows(sayEdit())[i]; if(!l)return;
@@ -243,8 +282,8 @@ function sayStat(s){
 }
 /* What went wrong, or how the keyboard's own microphone is used: under the field, over whatever was found. */
 function sayNote(s){
-  const k=s.on?'':s.err||(!s.t&&(!sayCtor()||viewOf('say.way','')==='keys')?'keys':'');
-  return k?'<p class="synote">'+esc(t('say.'+k))+'</p>':'';
+  const k=s.on?'':s.err||(!s.t&&(!sayCtor()||viewOf('say.way','')==='keys')?'say.keys':'');
+  return k?'<p class="synote">'+esc(t(k))+'</p>':'';
 }
 function sayListHtml(s){return'<div class="k-stack" role="status">'+sayNote(s)+'</div>'+sayFound(s)}
 function sayFound(s){

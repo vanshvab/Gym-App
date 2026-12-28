@@ -28,6 +28,7 @@ const GY_SCREENS=[...['myBody','bodyAreas','bodyPlace','bodyRoutine'].map(k=>[k,
   ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
   .map(x=>[x[0],GY_SEED+x[1]]);
 /* Every screen the app can draw, reached the way the app reaches it. */
+const SAY_SEED="TAB='food';SAY={t:LANGUAGE()==='uk'?'два яйця, сир і хачапурі':'two eggs, juice and khachapuri',ed:{},w:null,on:'',err:'',R:null};";
 const SCREENS=[
   ...GY_SCREENS,
   ['pro',           "PROON=true;NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
@@ -65,6 +66,9 @@ const SCREENS=[
   ['access and privacy', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}}]"],
   ['access: AI', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]"],
   ['access: one AI feature', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'explain'}}]"],
+  /* food said in one sentence (ui/screen-say.js, Ivan, 28 Dec): before anything is said, then what was found with one unclear and one unknown */
+  ['say',        "TAB='food';SAY=null;NAV=[{screen:'say',params:{}}]"],
+  ['say found',  SAY_SEED+"NAV=[{screen:'say',params:{}}]"],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   /* Food › Analytics, a tile opened (Ivan, 22 Dec) */
@@ -167,6 +171,10 @@ const SFC_SEED=n=>"(()=>{"+SFC_ASIDE+"ST.draft=null;ST.profile.inj=[];ST.profile
   "out.push({id:'sfc'+i,date:addDays(today(),-1-("+(n-1)+"-i)*5),start:0,dur:3600,entries:E})}ST.sessions=out;viewSet('sfc.lift','s_deadlift')})();";
 const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
 const SHEETS=[
+  ['said food: change', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayChange", '0'],
+  ['said food: which meal', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayWhenSheet"],
+  ['said food: language', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayLangSheet"],
+  ['said food: ask AI', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayAiAsk", "sayRows(SAY)[2].k,sayRows(SAY)[2].said"],
   ['install: steps', 'instShow', "{photos:2,cycle:true,rides:true,gyms:true},true"],
   ['install: a copy first', 'instMsg', "'inst.onlyT','inst.onlyS',uiBtn(t('inst.onlyB'),'closeSheet()','primary')"],
   ['year plan: more', 'yearMore'],
@@ -634,4 +642,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={SFC_SEED,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SAY_SEED,SFC_SEED,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

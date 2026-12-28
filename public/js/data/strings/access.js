@@ -70,6 +70,7 @@ strings('access',{
   'f.draft':      ['Block draft', 'Чернетка блоку'],
   'f.label':      ['Label from a photo', 'Етикетка з фото'],
   'f.supp':       ['Supplement by name', 'Добавка за назвою'],
+  'f.say':        ['Said food not in the list', 'Сказаний продукт, якого немає в базі'],
   'f.import':     ['Programs and files', 'Програми й файли'],
   'f.bodyfat':    ['Body fat from photo', 'Відсоток жиру за фото'],
 
@@ -106,6 +107,8 @@ strings('access',{
   'label.foot':   ['Reads kcal, protein, fat and carbs per 100 g from a photo of a label. Off: you type them from the label.', 'Читає ккал, білки, жири й вуглеводи на 100 г з фото етикетки. Вимкнено: вводиш їх з етикетки.'],
   'label.sent':   ['The photo of the label', 'Фото етикетки'],
   'supp.foot':    ['Says what a supplement or medicine of your own is, from its name. Off: you fill it in yourself.', 'Каже, що це за твоя добавка чи ліки, за назвою. Вимкнено: заповнюєш власноруч.'],
+  'say.foot':     ['Suggests what a food you said could be, when the app’s own list does not know the word. Off: you search for it yourself.', 'Підказує, що це за продукт, коли база застосунку не знає сказаного слова. Вимкнено: шукаєш власноруч.'],
+  'say.sent':     ['Only the words you tapped “Ask AI” on', 'Лише слова, біля яких натиснуто «Спитати AI»'],
   'supp.sent':    ['Only the name in the Name field', 'Лише назва з поля «Назва»'],
   'import.foot':  ['Lays out a program or a file you import: exercises, sets, reps. Reads the display of a cardio machine off your photo. Off: you match the columns and type the figures yourself.', 'Розкладає програму чи файл, які імпортуєш: вправи, сети, повтори. Читає цифри дисплея кардіотренажера з твого фото. Вимкнено: цифри вписуєш і стовпці зіставляєш власноруч.'],
   'import.sent':  ['The file or photo you choose to import; for a table, column names and three rows of numbers', 'Файл чи фото, обрані для імпорту; для таблиці — назви стовпців і три рядки чисел'],

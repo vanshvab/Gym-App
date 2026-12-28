@@ -184,7 +184,7 @@ function proStatsMark(){
 /* ---------- the Pro label (uiPro, ui/kit.js) ---------- */
 /* One row under a rule-made answer: what the AI would add, and the way to the Pro screen. Nothing is taken away for
    it. `from`: the call that draws the sheet the row stands on, so Back returns to that sheet. */
-const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',supp:'pro.markSupp',bodyfat:'pro.markFat'};
+const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',supp:'pro.markSupp',say:'pro.markSay',bodyfat:'pro.markFat'};
 function proMark(feat,from){
   if(!proMarked(feat))return'';
   if(storeApp())return proNote(feat);
