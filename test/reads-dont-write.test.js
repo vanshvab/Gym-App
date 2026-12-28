@@ -38,7 +38,7 @@ const SCREENS=[
   "NAV=[{screen:'body',params:{}}]", "NAV=[{screen:'day',params:{}}]", "NAV=[{screen:'bpCmp',params:{}}]", "NAV=[{screen:'bpCam',params:{}}]", "NAV=[{screen:'bfAi',params:{}}]", "NAV=[{screen:'how',params:{}}]",
   "NAV=[{screen:'strategy',params:{}}]", "NAV=[{screen:'recipes',params:{}}]", "NAV=[{screen:'partner',params:{}}]", "NAV=[{screen:'partnerTip',params:{id:'msg'}}]", "NAV=[{screen:'partnerHome',params:{}}]", "NAV=[{screen:'ambassador',params:{}}]", "NAV=[{screen:'learn',params:{}}]",
   "NAV=[{screen:'plans',params:{}}]", "NAV=[{screen:'planSel',params:{}}]", "NAV=[{screen:'planTags',params:{id:ST.mesos[0].id}}]", "NAV=[{screen:'planTag',params:{}}]",
-  {set:"viewSet('plans.open',planFolders().length?planFolders()[0].id:planFolderAdd('2027'))",go:"NAV=[{screen:'plans',params:{}}]"}, {set:"if(!planFolders().length)planFolderAdd('2027')",go:"NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"},
+  {set:"if(!planFolders().length)planFolderAdd('2027')",go:"NAV=[{screen:'plans',params:{open:planFolders()[0].id}}]"}, {set:"if(!planFolders().length)planFolderAdd('2027')",go:"NAV=[{screen:'planPic',params:{id:planFolders()[0].id}}]"},
   "NAV=[{screen:'planFolder',params:{}}]", "NAV=[{screen:'planLook',params:{id:ST.mesos[0].id}}]",
   /* Location (ui/screen-location.js): set, as proposed by the monthly check, and its two searches */
   "NAV=[{screen:'loc',params:{}}]", "NAV=[{screen:'cafmore',params:{}}]",
