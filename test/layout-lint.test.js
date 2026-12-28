@@ -528,7 +528,8 @@ const CREW_SHEETS=[
   {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
   {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
-  {id:'sheet:pro why', go:PRO_SIGN('free')+"NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i)"},
+  /* the analysis is on Analytics · Gym: chosen here, as with a ride among the workouts the tab opens on all of them */
+  {id:'sheet:pro why', go:PRO_SIGN('free')+"window.__sc=ST.settings.view;ST.settings.view=Object.assign({},__sc,{'stats.scope':'gym'});NAV=[];TAB='prog';render();var i=Math.max(0,COACHLIST.findIndex(function(x){return x.code==='undermev'}));coachSheet(i);coachWhy(i);ST.settings.view=__sc"},
   /* the "⋯" of a post (Ivan, 22 Dec: no block on a post) and its steps; then the "⋯" of a friend's profile and of someone
      only followed, where Block, Unfriend and Unfollow are */
   {id:'sheet:post menu', go:CREW_SIGN+CREW_DATA+"NAV=[{screen:'crew',params:{}}];render();"+POST_SAF+"safDraw()"},

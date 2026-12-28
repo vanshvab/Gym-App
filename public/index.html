@@ -6444,6 +6444,7 @@ button.k-tl:active{background:var(--tile-2)}
 /* The three disciplines' icons on the triathlon card (Ivan's yes to the picture, 22 Dec). */
 .triic{display:grid;place-items:center;width:36px;height:36px;margin-bottom:var(--sp-2);border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
 :root:not([data-pal="classic"]) .triic{background:var(--sport-soft);color:var(--sport)}
+:root[data-text] .triic~b.num{font-size:calc(22px + 17px*(var(--ts,1) - 1))!important}   /* a larger text size; at the usual one the figure is as it was drawn */
 /* A picture tile in two themes, one rule for every set (sports here, cardio and equipment in .exthumb). Dark keeps the
    picture with its own dark ground; light shows a cut-out in its dark graphite on a light grey tile (Ivan, 22 Dec: «перше
    для світлого фона… а то, що зараз для чорного фону»). Both <img> stand in the tile, .pic-dk and .pic-lt; the theme shows

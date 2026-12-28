@@ -419,6 +419,8 @@ const SNREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000);"+SNDAY+".forEach(
 const PTREC="{const r=smoRun(),n=Math.floor((r.tp-r.t0)/1000),out=r.c.k==='ride';for(let s=0;s<=n;s++)trnRecAdd(r,s*1000,{w:out?null:160+s%7,rpm:out?null:88+s%4,hr:Math.min(162,96+Math.round(s/12)),kmh:out?27:null,m:out?s*7.5:null,alt:out?110:null,up:out?Math.floor(s/14):null,dev:'KICKR'},0)}";
 const PLAY=(sp,k,steps,sec)=>"{const e=calPut({date:today()},{id:'sw-pl',name:'',sport:'"+sp+"',tpl:'',steps:stwIds("+steps+")}),n=Date.now(),t0=n-"+sec+"000;ST.settings.sportRun='"+sp+"@'+t0+'@0@c:"+k+":gym:'+t0+':::'+encodeURIComponent(e.id)+'@'+n}NAV=[{screen:'srun'}]";
 /* A swim resting at the wall; the end of a swim starts from it, so each place stands on its own. */
+/* the player of a day on snow, on the lift: the scene after Finish starts from it too, whichever part of a lint it lands in */
+const SNOWLIFT="TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}NAV=[{screen:'srun'}];"+SNREC;
 const SWIMREST="ST.thr={c:{id:'c',kind:'css',sport:'swim',v:100/115,from:'2020-01-01',at:1,src:'typed',off:false}};ST.cal={};"+PLAY('swim','pool',"[{k:'warm',dur:{t:'dist',v:300},tgt:null},{k:'rep',n:4,steps:[{k:'work',dur:{t:'dist',v:100},tgt:{m:'css',lo:100,hi:104}},{k:'rest',dur:{t:'time',v:20},tgt:null}]},{k:'cool',dur:{t:'dist',v:200},tgt:null}]",0)+";{const r=smoRun(),n=Date.now();r.t0=n-490000;r.tp=0;r.c.laps=[[360000,1],[480000,2]];r.c.go={i:2,at:480000,load:100};cardioWrite(r);cardioPause(n)}";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
 const CYCLE_STARTS=['2025-06-05','2025-07-19','2025-09-04','2025-10-11','2025-12-04','2026-01-03','2026-02-17',
@@ -621,10 +623,10 @@ const ND_SCREENS=[
   ['nd-play-end',      nd("ST.settings.sportRun='';if(window.__pl){ST.cal=window.__pl.cal;ST.thr=window.__pl.thr}NAV=[{screen:'cready',params:{mode:'bike',k:'bike',pick:1}}]")],
   /* a day on snow (ui/snow.js); its runs are constructed (test/snow-day.js): the player on a run and on the lift, its list, after Finish, the day, the season */
   ['nd-snow-run',      nd("TRNREC=null;{const n=Date.now(),t0=n-900000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}"+PTGPS('on')+"NAV=[{screen:'srun'}];"+SNREC)],
-  ['nd-snow-lift',     nd("TRNREC=null;{const n=Date.now(),t0=n-1400000;ST.settings.sportRun='snow@'+t0+'@0@c:snowboard:out:'+t0+':::@'+n}NAV=[{screen:'srun'}];"+SNREC)],
+  ['nd-snow-lift',     nd(SNOWLIFT)],
   ['nd-snow-list',     nd("viewSet('ride.page.snow','laps');NAV=[{screen:'srun'}]")],
   ['nd-snow-tiles',    nd("viewSet('ride.page.snow','main');NAV=[{screen:'srun'},{screen:'ptiles',params:{k:'snowboard'}}]")],
-  ['nd-snow-end',      nd("{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
+  ['nd-snow-end',      nd("if(!smoRun()||!smoRun().tp){"+SNOWLIFT+"}{const r=smoRun();r.t1=r.tp;r.tp=0;cardioWrite(r)}NAV=[{screen:'srun'}]")],
   ['nd-snow-day',      nd(""+PTGPS('')+"ST.settings.sportRun='';TRNREC=null;ST.activities=ST.activities.filter(a=>a.id!=='acsn').concat(Object.assign({id:'acsn',type:'snowboard',gtype:'resort_snowboarding',date:today(),t:'10:05',dur:38,hr:131,hrMax:168,elev:565,kcal:400,source:'garmin'},snowOf({key:'resort_snowboarding',start:0,recs:"+SNDAY+"})));NAV=[{screen:'act',params:{id:'acsn'}}]")],
   ['nd-snow-season',   nd("window.__sm=window.__sm||ST.settings.sportModes||'';ST.settings.sportModes='bike,run,-swim,other,snow';"+ndMode('sport.scope','snow')+"NAV=[];TAB='train'")],
   ['nd-snow-off',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acsn');ST.settings.sportModes=window.__sm;NAV=[{screen:'cready',params:{mode:'snow',k:'snowboard',pick:1}}]")],
