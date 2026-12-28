@@ -128,7 +128,8 @@ const wire=pg=>pg.route('**/api/**',r=>r.abort('internetdisconnected'));
 
   await t('under 18 the date of birth stays, and the question says so',async()=>{
     await p.evaluate(o=>{Object.keys(localStorage).forEach(x=>localStorage.removeItem(x));Object.keys(o).forEach(x=>localStorage.setItem(x,o[x]));SAVEHOLD=true},keep);
-    await reload(p);await p.evaluate(()=>{ST.profile.born=2010;ST.profile.bday='2010-05-05';save()});await openIt(p);
+    await reload(p);await p.evaluate(()=>{window.ageBlocked=()=>false;      // an account under 18 is stopped (adults-only.test.js); this rule holds under that screen too
+      ST.profile.born=2010;ST.profile.bday='2010-05-05';save()});await openIt(p);
     const said=await erase(p,['me']);ok(/Дата народження лишиться/.test(said),said);await reload(p);
     is(await p.evaluate(()=>[ST.profile.born,ST.profile.name||'']),[2010,'']);
   });

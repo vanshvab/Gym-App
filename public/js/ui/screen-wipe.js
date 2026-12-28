@@ -6,7 +6,7 @@
    One row per kind (domain/wipe.js) with what is really there; "Everything" ticks them all. Under the list, where it is
    erased. The words are promises: what they say is what data/wipe.js does.
    The ticks live only while the screen is open: a choice of what to destroy is not one to come back to. */
-const WIPE_IC={work:'barbell',plans:'calendar',food:'food',water:'drop',body:'bscale',photos:'camera',cycle:'heart',supps:'pill',watch:'watch',rides:'trendUp',pain:'warn',gyms:'pin',me:'person'};
+const WIPE_IC={work:'barbell',plans:'calendar',food:'food',water:'drop',body:'weight',photos:'camera',cycle:'heart',supps:'pill',watch:'watch',rides:'trendUp',pain:'warn',gyms:'pin',me:'person'};
 let WIPE={on:{},where:'acc',pics:null};
 /* On the sign-in screen there is no screen to open, and what this phone holds there goes whole: straight to the question. */
 async function wipe(){
