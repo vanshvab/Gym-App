@@ -271,7 +271,7 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
   });
   await t('the owner\'s check: one button, both recognisers\' words, the foods in them; his marks stay on this phone without the words',async()=>{
     const o=S.W.owner('ivan','Ivan');S.W.env.VOICE_ON='0';S.W.env.AZURE_SPEECH_KEY='k';S.W.env.AZURE_SPEECH_REGION='norwayeast';
-    await S.W.call('POST','consents',{kind:'ai.voice',granted:true,v:'1'},o);S.net.said='Два яйця, тост і кава з молоком.';
+    await S.W.call('POST','consents',{kind:'ai.voice',granted:true,v:'2'},o);S.net.said='Два яйця, тост і кава з молоком.';
     await run(u=>{CL().token=u.token;CL().user={id:u.id,handle:u.handle,name:u.handle};ADM_TOK=String(u.token);ADM_OWNER={until:Date.now()+9e6};ADM_ASKED=true;aiFeatWrite('voice',true,Date.now());VT=null;NAV=[];go('adminVoice')},{token:o.token,id:o.id,handle:o.handle});
     await S.sound();await p.tap('#vt_go');await p.waitForSelector('.vtres',{timeout:15000});
     const r=await run(()=>[...document.querySelectorAll('.vtres')].map(e=>[e.querySelector('b').textContent,e.querySelector('.vtraw').textContent]));
@@ -281,6 +281,38 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     is(await run(()=>[seenGet('voiceten'),vtScore('Whisper'),vtScore('Azure')]),[{uk:{Whisper:{0:1},Azure:{0:0}}},{n:1,ok:1},{n:1,ok:0}]);
     ok(!(await run(()=>/кава з молоком\./.test(JSON.stringify(Object.assign({},localStorage))))),'the words were kept');
     is(S.P.errors,[]);
+  });
+  await t('VOICE_ON off, Pro on sale: the owner goes the whole way from Admin, voice, photo and note, through his own two questions',async()=>{
+    const o=S.W.owner('ivan2','Ivan'), DB=S.W.DB.db;S.W.env.VOICE_ON='0';S.W.env.PRO_LAUNCH='2020-01-01T00:00:00Z';S.W.env.STRIPE_SECRET_KEY='x';S.W.env.STRIPE_WEBHOOK_SECRET='x';
+    S.net.said='Два яйця, хачапурі.';S.net.say=JSON.stringify({foods:[{i:0,names:['bread, white'],g:60,sure:.9}]});
+    await run(u=>{CL().token=u.token;CL().user={id:u.id,handle:u.handle,name:u.handle};ADM_TOK=String(u.token);ADM_OWNER={until:Date.now()+9e6};ADM_ASKED=true;ST.settings.aiFeat={};
+      ST.food.log=ST.food.log.filter(e=>e.date!==today());formDraftDrop('say');SAY=null;VT=null;seenSet('voice',null);TAB='more';NAV=[];go('adminVoice')},{token:o.token,id:o.id,handle:o.handle});
+    const h0=S.heard.length,s0=S.sent.length;await z(300);await p.tap('[onclick="sayOpen()"]');await z(300);
+    /* voice: his question, then the list */
+    await S.sound();await p.tap('.sytwo button[onclick="sayListen()"]');await z(400);is(await S.log().then(l=>l.slice(-1)),['off'],'the microphone before the yes');is(S.heard.length,h0);
+    is(await p.textContent('.syas h3'),await run(()=>t('say.vAskT')));await p.tap('#sy_vyes');await S.on('hear');await S.on('');
+    is(S.heard.length,h0+1);is(S.sent.length,s0,'Claude was asked before his second yes');is((await S.lines())[0],['Яйце, варене','2']);
+    /* the word the phone does not know: the second question */
+    await run(()=>document.querySelector('.sypick[onclick="sayAiNow()"]').click());await z(400);is(await p.textContent('.syas h3'),await run(()=>t('say.mAskT')));await p.tap('#sy_vyes');await S.on('');await z(300);
+    is(S.sent.length,s0+1);is(await run(()=>sayRows(SAY).map(l=>[sayG(l),l.state])),[[100,'ok'],[60,'ok']]);
+    is(DB.prepare("SELECT kind,granted,v FROM consents WHERE user_id=? AND kind LIKE 'ai.%' ORDER BY kind").all(o.id).map(r=>[r.kind,r.granted,r.v]),[['ai.meal',1,'2'],['ai.voice',1,'2']]);
+    await p.tap('#sy_add');await z(500);is((await S.diary()).map(x=>x[1]),[100,60]);
+    /* the photo with a note */
+    await run(()=>{if(SHEET)closeSheet();TAB='more';NAV=[];go('adminVoice')});await z(300);await p.tap('[onclick="sayOpen()"]');await z(300);await p.tap('.sytwo button[onclick="sayCam()"]');await z(300);
+    const jpg=Buffer.from((await run(()=>{const c=document.createElement('canvas');c.width=900;c.height=1200;c.getContext('2d').fillRect(0,0,900,1200);return c.toDataURL('image/jpeg')})).split(',')[1],'base64');
+    await p.setInputFiles('.syci input',{name:'a.jpg',mimeType:'image/jpeg',buffer:jpg});await S.on('note');await p.fill('#sy_n','половина порції');
+    S.net.say=JSON.stringify({foods:[{i:null,names:['Rice, brown, cooked'],g:90,sure:.9}]});await p.tap('#sy_look');await S.on('scan').catch(()=>{});await S.on('');await z(700);
+    is(S.sent.length,s0+2);ok(JSON.stringify(S.sent.at(-1)).includes('половина порції'));is(await run(()=>sayRows(SAY).map(l=>sayG(l))),[90]);await p.tap('#sy_add');await z(400);is((await S.diary()).map(x=>x[1]),[100,60,90]);
+  });
+  await t('at that same moment another account has no way in, and the server refuses both, whatever it said yes to',async()=>{
+    const u=S.W.user('gala','Gala'), h0=S.heard.length, s0=S.sent.length;for(const k of ['ai.voice','ai.meal'])await S.W.call('POST','consents',{kind:k,granted:true,v:'2'},u);
+    const wav=JSON.parse(S.bodies.filter(x=>/voice/.test(x[0])).at(-1)[1]).wav, img=JSON.parse(S.bodies.filter(x=>/data:image/.test(x[1])).at(-1)[1]).image;
+    is((await S.W.call('POST','ai/voice',{wav,lang:'uk'},u)).data,{off:true,reason:'unset'});is((await S.W.call('POST','ai/voice',{wav,lang:'uk',try:true},u)).data,{off:true,reason:'unset'});
+    is((await S.W.call('POST','ai/meal',{image:img,note:'x',lang:'uk'},u)).data,{off:true,reason:'unset'});is((await S.W.call('POST','ai/meal',{text:'хачапурі',items:['хачапурі'],lang:'uk'},u)).data,{off:true,reason:'unset'});
+    is([S.heard.length,S.sent.length],[h0,s0]);is((await S.W.call('GET','pulse',undefined,u)).data.voice,0);
+    await run(x=>{CL().token=x.token;CL().user={id:x.id,handle:x.handle,name:x.handle};ADM_TOK=null;ADM_OWNER=null;ADM_ASKED=false;ST.settings.aiFeat={};seenSet('voice',null);NAV=[];TAB='food';render();addFoodSheet()},{token:u.token,id:u.id,handle:u.handle});
+    await z(500);ok(!(await p.$('.fsay')),'the card is there');ok(await p.$('.fways'));is(await run(()=>accFeats().filter(k=>AI_ASKED.includes(k))),[]);
+    await run(()=>{NAV=[];TAB='more';render();go('adminVoice')});await z(300);ok(!(await p.$('[onclick="sayOpen()"]')),'Admin opened for another account');
   });
   await t('nothing broke on the page',()=>is(S.P.errors,[]));
   await S.P.close();

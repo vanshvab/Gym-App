@@ -19,7 +19,7 @@ async function stand(env,o){
   const calls=[], st={said:'Два яйця, тост і кава.'}, net=[];
   const W=await H.boot({net:async(u,i)=>{net.push([String(u),i]);if(o&&o.net)return o.net(u,i);throw new Error('network unavailable in tests')},
     env:Object.assign({VOICE_ON:'1',AI:{run:async(m,a)=>{calls.push([m,a]);if(st.fail)throw st.fail;return typeof st.said==='string'?{text:st.said}:st.said}}},env||{})});
-  const yes=async u=>{await W.call('POST','consents',{kind:'ai.voice',granted:true,v:'1'},u);return u};
+  const yes=async u=>{await W.call('POST','consents',{kind:'ai.voice',granted:true,v:'2'},u);return u};
   const say=(u,x)=>W.call('POST','ai/voice',Object.assign({wav:wav(3),lang:'uk'},x||{}),u);
   return{W,calls,st,net,yes,say,rows:()=>W.DB.db.prepare("SELECT * FROM ai_calls WHERE kind='voice'").all()};
 }
@@ -27,6 +27,8 @@ async function stand(env,o){
   const S=await stand(), a=S.W.user('anna','Anna');
   await t('a stranger is refused, and nothing is asked',async()=>{is((await S.W.call('POST','ai/voice',{wav:wav(1),lang:'uk'})).status,401);is(S.calls.length,0)});
   await t('without a yes to this very question nothing leaves, whatever else was allowed',async()=>{is((await S.say(a)).data,{off:true,reason:'consent'});is(S.calls.length,0)});
+  await t('a yes to an earlier wording is not a yes to this one',async()=>{
+    await S.W.call('POST','consents',{kind:'ai.voice',granted:true,v:'1'},a);is((await S.say(a)).data,{off:true,reason:'consent'});is(S.calls.length,0)});
   await S.yes(a);
   await t('said and written down: the model, the language, and the settings against made-up words',async()=>{
     is((await S.say(a)).data,{text:'Два яйця, тост і кава.'});
@@ -71,7 +73,7 @@ async function stand(env,o){
     /* 47 neurons are a minute and half a second: two of 30 s fit, whoever sends them */
     const r=[];for(const u of us)r.push((await T.say(u,{wav:wav(30)})).data);
     is(r.map(x=>x.text?'ok':x.limit),['ok','ok','voiceall']);is(T.calls.length,2);
-    T.W.env.AI_IMPORT_KEY='sk';T.W.env.AI_PROVIDERS='claude';await T.W.call('POST','consents',{kind:'ai.meal',granted:true,v:'1'},us[2]);
+    T.W.env.AI_IMPORT_KEY='sk';T.W.env.AI_PROVIDERS='claude';await T.W.call('POST','consents',{kind:'ai.meal',granted:true,v:'2'},us[2]);
     await T.W.call('POST','ai/meal',{text:'хінкалі',items:['хінкалі'],lang:'uk'},us[2]);ok(T.net.some(x=>/anthropic/.test(x[0])),'Claude was not asked');
   });
   await t('Cloudflare\'s own allowance used up: the same message, nothing counted, the code alone in the log',async()=>{

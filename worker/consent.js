@@ -71,8 +71,9 @@ import { profileTables } from './profile.js';
 export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear', 'safety'];
 /* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
 export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'meal', 'voice', 'import'];
-/* Off until the person has said yes to it, not on until a no: asked by its own question at its first use. */
-const AI_ASKED = ['meal', 'voice'];
+/* Off until the person has said yes to it, not on until a no: asked by its own question at its first use.
+   Its number is the wording a yes has to be for (public/js/data/ai-feat.js AI_ASKED_V): an older yes named other recipients. */
+const AI_ASKED_V = { meal: 2, voice: 2 };
 const AI_FEAT_KINDS = AI_FEATS.map(k => 'ai.' + k);
 const knownKind = k => CONSENT_KINDS.indexOf(k) >= 0 || AI_FEAT_KINDS.indexOf(k) >= 0;
 
@@ -214,8 +215,8 @@ export async function consentRefused(env, userId, kind) {
 export async function aiFeatOff(env, userId, kind) {
   if (!userId || AI_FEATS.indexOf(kind) < 0) return false;
   await consentTables(env);
-  const r = await env.DB.prepare('SELECT granted FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, 'ai.' + kind).first();
-  return AI_ASKED.includes(kind) ? !(r && r.granted) : !!(r && !r.granted);
+  const r = await env.DB.prepare('SELECT granted, v FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, 'ai.' + kind).first();
+  return AI_ASKED_V[kind] ? !(r && r.granted && +r.v >= AI_ASKED_V[kind]) : !!(r && !r.granted);
 }
 
 /* Writes a consent the person gave inside a feature's own request, the first

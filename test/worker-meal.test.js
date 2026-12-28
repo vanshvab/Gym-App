@@ -15,10 +15,13 @@ const RICE={i:null,names:['Rice, brown, cooked'],g:180,sure:.9}, NOTE='смаж�
   const W=await H.boot({net:async(u,i)=>{if(!/anthropic/.test(String(u)))throw new Error('another address: '+u);sent.push(JSON.parse(i.body));
     return new Response(JSON.stringify({content:[{type:'text',text:st.say}],usage:{input_tokens:1450,output_tokens:200}}),{status:200,headers:{'content-type':'application/json'}})},
     env:{VOICE_ON:'1',AI_IMPORT_KEY:'sk-test',AI_IMPORT_MODEL:'claude-haiku-5-5',AI_PROVIDERS:'claude',AI_BURST_MIN:'999',AI_BURST_HOUR:'999'}});
-  const yes=(u,g)=>W.call('POST','consents',{kind:'ai.meal',granted:g!==false,v:'1'},u), a=W.user('anna','Anna');
+  const yes=(u,g)=>W.call('POST','consents',{kind:'ai.meal',granted:g!==false,v:'2'},u), a=W.user('anna','Anna');
   const ask=(b,u)=>W.call('POST','ai/meal',b,u||a), photo=x=>Object.assign({image:IMG,lang:'uk'},x), line=x=>Object.assign({text:SAID,items:['сиром'],lang:'uk'},x);
   await t('a stranger is refused, and nothing is asked',async()=>{is((await W.call('POST','ai/meal',photo())).status,401);is(sent.length,0)});
   await t('without a yes to this very question neither the photo nor the words leave',async()=>{for(const b of [photo(),line()])is((await ask(b)).data,{off:true,reason:'consent'});is(sent.length,0)});
+  await t('a yes to an earlier wording is not a yes to this one',async()=>{
+    await W.call('POST','consents',{kind:'ai.meal',granted:true,v:'1'},a);is((await ask(photo())).data,{off:true,reason:'consent'});is(sent.length,0);
+  });
   await yes(a);
   await t('a photo with its note: names and grams come back, and Claude got exactly the picture and the note',async()=>{
     is((await ask(photo({note:NOTE}))).data,{foods:[RICE]});const s=JSON.stringify(sent[0]);ok(s.includes(IMG.split(',')[1])&&s.includes(NOTE));ok(!/Anna|anna/.test(s),'the name went along');

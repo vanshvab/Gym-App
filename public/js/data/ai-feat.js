@@ -28,8 +28,9 @@
    aiFeatRec / aiFeatWrite, so the two switches cannot disagree (coordinator's
    decision, 21 Dec: «one decision, two places»). */
 const AI_FEATS=['explain','weekly','swap','draft','label','meal','voice','import'];
-/* Asked by its own question before its first use: off until the person said yes (worker/consent.js AI_ASKED). */
-const AI_ASKED=['meal','voice'];
+/* Asked by its own question before its first use: off until the person said yes to this wording of it or a later one. A question
+   that names a new recipient or a new kind of data gets the next number here and in worker/consent.js, and an older yes stops counting. */
+const AI_ASKED_V={meal:2,voice:2}, AI_ASKED=Object.keys(AI_ASKED_V);
 /* The routes each feature is asked through (worker/index.js routes). */
 const AI_FEAT_PATH=[[/^ai\/explain\b/,'explain'],[/^ai\/weekly$/,'weekly'],[/^ai\/swap\b/,'swap'],[/^ai\/draft\b/,'draft'],
   [/^food\/label\b/,'label'],[/^ai\/meal\b/,'meal'],[/^ai\/voice\b/,'voice'],[/^import\/(structure|suggest|vision)\b/,'import']];
@@ -44,12 +45,12 @@ function aiFeatRec(k){
   return r&&typeof r==='object'&&typeof r.on==='boolean'?r:null;
 }
 /* The one place a feature's answer is written: import's goes to its own record. */
-function aiFeatWrite(k,on,at){
+function aiFeatWrite(k,on,at,v){
   if(k==='import'){ST.settings.aiImport={v:!!on,at:at};return}
   if(!ST.settings.aiFeat||typeof ST.settings.aiFeat!=='object')ST.settings.aiFeat={};
-  ST.settings.aiFeat[k]={on:!!on,at:at};
+  ST.settings.aiFeat[k]=AI_ASKED_V[k]?{on:!!on,at:at,v:v||AI_ASKED_V[k]}:{on:!!on,at:at};
 }
-function aiFeatOn(k){const r=aiFeatRec(k);return r?r.on:AI_ASKED.indexOf(k)<0}
+function aiFeatOn(k){const r=aiFeatRec(k), v=AI_ASKED_V[k];return r?r.on&&(!v||+r.v>=v):!v}
 /* A path's feature, or null for a request that is not an AI feature. */
 function aiFeatOf(path){
   const p=String(path||'');
@@ -92,7 +93,7 @@ async function aiFeatSet(k,on){
 async function aiFeatPush(k){
   const r=aiFeatRec(k);
   if(!r||typeof signedIn!=='function'||!signedIn())return;
-  try{await api('consents',{method:'POST',body:{kind:'ai.'+k,granted:r.on,v:'1'}})}catch(e){/* offline: aiFeatSync sends it at the next start */}
+  try{await api('consents',{method:'POST',body:{kind:'ai.'+k,granted:r.on,v:String(r.v||1)}})}catch(e){/* offline: aiFeatSync sends it at the next start */}
 }
 /* At sign-in and start: the account's mirror and this phone's answers, the later
    of the two wins. A record the account does not hold yet is sent; one the
@@ -106,9 +107,10 @@ async function aiFeatSync(){
   for(const k of AI_FEATS){
     const mine=aiFeatRec(k), s=srv['ai.'+k];
     const theirs=s&&typeof s==='object'&&typeof s.granted==='boolean'?s:null;
-    if(mine&&(!theirs||(theirs.granted!==mine.on&&mine.at>(+theirs.at||0))))await aiFeatPush(k);
-    else if(theirs&&(!mine||(mine.on!==theirs.granted&&(+theirs.at||0)>mine.at))){
-      aiFeatWrite(k,theirs.granted,+theirs.at||Date.now());took=true;
+    const other=mine&&theirs&&(theirs.granted!==mine.on||!!AI_ASKED_V[k]&&(+theirs.v||1)!==(+mine.v||1));
+    if(mine&&(!theirs||(other&&mine.at>(+theirs.at||0))))await aiFeatPush(k);
+    else if(theirs&&(!mine||(other&&(+theirs.at||0)>mine.at))){
+      aiFeatWrite(k,theirs.granted,+theirs.at||Date.now(),+theirs.v||1);took=true;
     }
   }
   if(took){save();if(typeof renderBg==='function')renderBg()}

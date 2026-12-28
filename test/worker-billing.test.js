@@ -40,7 +40,7 @@ async function stand(env, o) {
      ordinary plan; {seats:true} leaves them free */
   if (!(o && o.seats)) for (let i = 1; i <= 30; i++) W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run('seat' + i, 'seat' + i + '@example.no', 'seat' + i, 0);
   /* the words of a said meal have a yes of their own (worker/consent.js AI_ASKED): here everybody has given it */
-  const user = W.user; W.user = (...x) => { const u = user(...x); W.DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(u.id, 'ai.meal', '1'); return u };
+  const user = W.user; W.user = (...x) => { const u = user(...x); W.DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(u.id, 'ai.meal', '2'); return u };
   const hook = (raw, sig) => W.call('POST', 'billing/webhook/stripe', raw, null, { 'stripe-signature': sig == null ? S.sign(WH, raw) : sig });
   const send = (type, obj, over) => hook(S.event(type, obj, over));
   const rows = (sql, ...a) => W.DB.db.prepare(sql).all(...a);
