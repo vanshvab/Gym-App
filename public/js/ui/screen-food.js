@@ -41,7 +41,7 @@ function viewFood(){
      week of the phase, why the targets are what they are — and it was
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
-  h+=foodDash();
+  h+=foodDash(ck);
   if(d===today())h+=manualFloorCard()+suggCard(d);
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
@@ -1401,13 +1401,13 @@ function dayItems(d){
    with nothing in them — a ring reading 0 of 2922 says something, and that is
    exactly the screen that used to be empty. (The analytics further down still
    wait for a logged day; those genuinely have nothing to say without one.) */
-function foodDash(){
+function foodDash(ck){
   const d=foodDay(), t=dayTotals(d), g=dayTargets(d);
   return'<div class="dash">'+
     '<div class="dashrow" id="dashrow" onscroll="dashDot(this)">'+
       '<section class="dashcard dday">'+dashDay(t,g,d)+'</section>'+
       '<section class="dashcard">'+dashWeek()+'</section>'+
-      '<section class="dashcard">'+dashEnergy()+'</section>'+
+      '<section class="dashcard">'+dashEnergy(ck)+'</section>'+
     '</div><div class="dashdots" id="dashdots">'+
       '<i class="on"></i><i></i><i></i></div></div>';
 }
@@ -1489,22 +1489,24 @@ function dashDay(t,g,d){
   if(!has)h+='<p class="tiny muted" style="margin:12px 0 0">Цілі ще немає: рушій рахує витрати з їжі та руху ваги. Записуй їжу — це і є ті дані.</p>';
   return h;
 }
-function dashEnergy(){
-  const b=(typeof energyBalance==='function')?energyBalance(30):null;
+/* The same reading as the Energy balance tile under the diary (anRead, ui/screen-food-an.js) and the days it was
+   measured over. A fixed 30 days of its own gave a second figure for one thing (-77 here, -44 there), and dashes to
+   anyone whose log carries only two or three weeks, while the tile had the figure. */
+function dashEnergy(ck){
+  const A=anRead(ck), b=A.e;
   let h='<div class="dashttl">'+esc(t('food.balTitle'))+'</div>';
   if(!b)
     return h+'<p class="tiny muted" style="margin:10px 0 0">'+esc(t('food.balNone')+' '+measureRuleText())+'</p>'+
       '<div class="eqrow" style="margin-top:14px"><div><b class="num">—</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span><div><b class="num">—</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span><div><b class="num">—</b><span>'+esc(t('food.balDiff'))+'</span></div></div>';
-  const s=b.diff>0?'+':'';
-  h+='<div class="tiny dim" style="margin-top:4px">'+esc(t('food.balSpan'))+'</div>'+
+  h+='<div class="tiny dim" style="margin-top:4px">'+esc(t('food.balSpan',{n:A.win}))+'</div>'+
     '<div class="eqrow" style="margin-top:14px">'+
       '<div><b class="num">'+fmtNum(fnum(b.intake))+'</b><span>'+esc(t('food.balFood'))+'</span></div>'+
       '<span class="eq">−</span>'+
       '<div><b class="num">'+fmtNum(fnum(b.tdee))+'</b><span>'+esc(t('food.expTitle'))+'</span></div>'+
       '<span class="eq">=</span>'+
-      '<div><b class="num" style="color:'+(b.diff<0?'var(--hi)':'var(--warn)')+'">'+s+fmtNum(fnum(b.diff))+'</b><span>'+esc(t('food.balDiff'))+'</span></div>'+
+      '<div><b class="num" style="color:'+(A.diff<0?'var(--hi)':'var(--warn)')+'">'+A.bal.v+'</b><span>'+esc(t('food.balDiff'))+'</span></div>'+
     '</div>';
   return h;
 }
@@ -2877,6 +2879,26 @@ function rcSum(){
     '<span class="tiny dim num">'+esc(t('food.rcWhole',{g:fmtNum(fnum(w)),kcal:fmtNum(fnum(r.per.kcal*w/100))}))+'</span>'+
     (r.cook.s>1?'<span class="tiny dim num">'+esc(t('food.rcServing',{g:fmtNum(fnum(w/r.cook.s)),kcal:fmtNum(fnum(r.per.kcal*w/r.cook.s/100))}))+'</span>':'');
 }
+/* The dish's card at the top (Ivan, 28 Dec, of the picture after Lose It!): what one serving comes to, big, with its
+   macros, and under them the figures the page always gave (per 100 g, the whole dish, a serving). A glass keeps its
+   own lines under the parts. Empty until there is something to work out. */
+function rcTop(){
+  const r=rcResult(); if(!r||r.drink)return'';
+  const w=r.cook.w||r.parts.reduce(function(a,x){return a+x.g},0), s=r.cook.s>1?r.cook.s:1, g=w/s, k=g/100;
+  const known=['p','f','c'].every(function(x){return macroKnown(r.per[x])});
+  const fig=function(x,label){return'<div class="rcp-fig m-'+x+'"><b class="num">'+(macroKnown(r.per[x])?esc(t('recipes.grams',{g:fmtNum(Math.round(r.per[x]*k))})):'—')+'</b><span><i></i>'+esc(label)+'</span></div>'};
+  return'<div class="rcp-por"><span><b>'+esc(s>1?t('food.rcTopServing',{g:fmtNum(fnum(g))}):t('food.rcTopWhole',{g:fmtNum(fnum(g))}))+'</b></span>'+
+      (s>1?'<span class="tiny dim">'+esc(t('food.rcTopOf',{n:s}))+'</span>':'')+'</div>'+
+    '<p class="rcp-kcal"><b class="num">'+fmtNum(Math.round(r.per.kcal*k))+'</b><span>'+esc(t('recipes.kcal'))+'</span></p>'+
+    (known?'<div class="rcp-bar" aria-hidden="true">'+[[r.per.p*4,'p'],[r.per.f*9,'f'],[r.per.c*4,'c']].map(function(x){return x[0]>0?'<i class="m-'+x[1]+'" style="flex-grow:'+Math.round(x[0]*10)+'"></i>':''}).join('')+'</div>':'')+
+    '<div class="rcp-figs">'+fig('p',t('recipes.mP'))+fig('f',t('recipes.mF'))+fig('c',t('recipes.mC'))+'</div>'+
+    '<div class="rcsum rc-more" id="rc_sum" role="status">'+rcSum()+'</div>';
+}
+/* The parts of the page that follow the numbers: the card at the top for a dish, the lines under the parts for a glass. */
+function rcSumDraw(){
+  if(RC.drink){const m=$('#rc_sum');if(m)m.innerHTML=tr(rcSum());return}
+  const c=$('#rc_top'); if(c)c.innerHTML=tr(rcTop());
+}
 /* What the glass comes to: its millilitres and energy, its caffeine — with the parts nobody gives a figure for
    named, never counted as none — and the macros of the glass. */
 function rcDrinkSum(r,w){
@@ -2891,7 +2913,7 @@ function rcDrinkSum(r,w){
 function rcDraw(){
   if(RC.rcp){rcpOwnDraw();return}
   const l=$('#rc_list'); if(l)l.innerHTML=tr(rcList());
-  const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
+  rcSumDraw();
   const b=document.querySelector('.k-bar [data-save]');
   if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
@@ -2901,7 +2923,7 @@ function rcGrams(i,el){
   const g=decNum(el.value)*(rcMl(RC.items[i])||1);
   if(g>0&&g<=FOOD_MAX_G)RC.items[i].g=Math.round(g*10)/10;
   rcKeep();
-  const m=$('#rc_sum'); if(m)m.innerHTML=tr(rcSum());
+  rcSumDraw();
   const b=document.querySelector('.k-bar [data-save]'); if(b)b.classList.toggle('k-idle',!(RC.dirty&&rcResult()));
 }
 function rcDrop(i){RC.items.splice(i,1);rcKeep();rcDraw()}
@@ -2967,13 +2989,14 @@ function viewRecipe(){
   const r=rcResult();
   const body='<div id="rc_form">'+uiStack(
     uiField({id:'rc_n',label:t(RC.drink?'food.rcNameDrink':'food.rcName'),value:RC.name,oninput:'rcEdited()'}),
+    RC.drink?'':'<div class="rcp-card2 rcd-top" id="rc_top">'+rcTop()+'</div>',
     '<div id="rc_ph">'+rcPhotoRow()+'</div><input type="file" id="rc_photo" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" hidden onchange="rcPhotoFile(this)">',
     '<div id="rc_list" class="k-stack">'+rcList()+'</div>',
     uiBtn(t(RC.drink?'food.rcAddDrink':'food.rcAddIng'),'rcAdd()',''),
     /* nothing cooks away in a glass */
     RC.drink?'':fdPadField('rc_w',t('food.rcCooked'),RC.w,'rcEdited()'),
     fdPadField('rc_s',t(RC.drink?'food.rcGlasses':'food.rcServings'),RC.s,'rcEdited()'),
-    '<div class="rcsum" id="rc_sum" role="status">'+rcSum()+'</div>')+
+    RC.drink?'<div class="rcsum" id="rc_sum" role="status">'+rcSum()+'</div>':'')+
     '<input type="hidden" id="rc_items" value="'+esc(JSON.stringify(RC.items))+'"></div>';
   const bar=uiBtn(t(RC.drink?'food.rcSaveDrink':'food.rcSave'),'rcSave()','primary'+(RC.dirty&&r?'':' k-idle'),' data-save');
   return uiScreen({title:RC.drink?t(RC.id||RC.key?'food.rcTitleDrink':'food.drinkNew'):RC.id||RC.key?t('food.rcTitle'):t('food.dishNew'),body:body,bar:bar});

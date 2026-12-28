@@ -232,5 +232,10 @@ strings('rec',{
               'Оцінка Garmin від 0 до 100: наскільки тіло в напрузі протягом дня. Рахується з пульсу та HRV, тому реагує не лише на нерви, а й на кофеїн, алкоголь, хворобу і тренування. Межі Garmin: до 25 — спокій, 26–50 — низький, 51–75 — середній, 76–100 — високий. Тут показано середнє за день.'],
   i_steps:   ['How many steps you took in the day. 8–10 thousand is a good target: that much movement clearly helps the heart, sleep and calorie burn. Under 5 thousand is a sedentary day.',
               'Скільки кроків зроблено за день. 8–10 тисяч — добра ціль: стільки руху помітно допомагає серцю, сну й витраті калорій. Менше 5 тисяч — малорухливий день.'],
-  i_note:    ['Usual is your own over the 30 days before, from at least 14 of them; before that a reading is shown without a colour. One day means little: look at the trend.','Норма — твоє власне за 30 днів перед цим, щонайменше з 14 із них; до того показник іде без кольору. Один день мало що значить: дивись на тенденцію.']
+  i_note:    ['Usual is your own over the 30 days before, from at least 14 of them; before that a reading is shown without a colour. One day means little: look at the trend.','Норма — твоє власне за 30 днів перед цим, щонайменше з 14 із них; до того показник іде без кольору. Один день мало що значить: дивись на тенденцію.'],
+  /* what closes the (i) of a reading judged by fixed limits */
+  i_bbLim:   ['The colour goes by these limits; they are the same for everyone.','Колір — за цими межами, вони однакові для всіх.'],
+  i_bbUsual: ['“Usually” next to it is your own average over the 30 days before, from at least 14 of them.','«Зазвичай» поруч — твоє власне середнє за 30 днів перед цим, щонайменше за 14 із них.'],
+  i_stressLim:['These bands are the same for everyone.','Ці межі однакові для всіх.'],
+  i_day:     ['One day means little: look at the trend.','Один день мало що значить: дивись на тенденцію.']
 });

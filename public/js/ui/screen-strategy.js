@@ -197,7 +197,9 @@ function todaySheet(){
   if(!(g.kcal>0))return goalsSheet();
   const isT=t.kind==='train'||t.kind==='hard', d=Math.round(t.kcal-g.kcal);
   const why=t.kind==='flat'?'Однаково щодня.':(isT?'День тренування: вуглеводи перенесено сюди з днів відпочинку.':(t.kind==='deload'?'Делоад: трохи менше палива.':'День відпочинку: частина вуглеводів переїхала на тренувальні дні.'));
-  const from=goalsEstimated()?nutT('food.srcEst')+' '+measureRuleText():
+  /* With enough logged already the model is not waiting for data but for the week analysis to be opened: the same
+     sentence as the phase card on Food. */
+  const from=goalsEstimated()?(checkIn()?nutT('food.originCk'):nutT('food.srcEst')+' '+measureRuleText()):
     (src.kcal==='you'?nutT('food.srcYou'):nutT('food.srcMeas'));
   sheet('<h3>'+esc(tr('Сьогодні'))+'</h3>'+
     '<div class="tdhead"><div><b class="num">'+fmtNum(fnum(t.kcal))+'<small> '+esc(tr('ккал'))+'</small></b>'+
