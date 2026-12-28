@@ -4,8 +4,10 @@ State: built and tested, not sold. The look is the one Ivan approved on 28 Dec 0
 його, працюємо з ним»): box C (graphite, light from inside, thin violet ribbon, the OVERHUMAN wordmark), one box for every
 occasion, the occasion is the greeting only.
 
-- Price (Ivan, 28 Dec 05:41): first month the monthly price, each next month 10 % cheaper than the one before, up to 12
-  months; after a year a twelfth of the yearly price per month. 3 mo 241, 6 mo 417, 12 mo 639, 24 mo 1288 kr.
+- Price (Ivan, 28 Dec 05:41: first month the monthly price, each next month a set share cheaper, the share left to us):
+  the share is solved per currency so that 12 months cost exactly the yearly price (no one gifts Pro to themselves under
+  the yearly plan; coordinator's pick, 28 Dec 12:36); after a year a twelfth of the yearly price per month.
+  89/649: 3 mo 242, 6 mo 420, 12 mo 649, 24 mo 1298. 129/990: 355, 625, 990, 1980.
   Server decides (`worker/gift.js giftPrice`), the page previews (`public/js/domain/gift.js giftTotal`); one test holds them equal.
 - Server: `worker/gift.js`, table `pro_gifts` (schema.sql). Routes gift/inbox, gift/create, gift/open, gift/claim; only the
   account's own gifts; billing rate limit. gift/create checks the whole order and answers `gift.soon` (503): nothing is
