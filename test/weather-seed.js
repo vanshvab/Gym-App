@@ -3,7 +3,7 @@
    (test/worker-weather.test.js holds the two together) and moved by whole days, so that its Tuesday is today: today is dry
    frost and sun, tomorrow has snow on frozen ground from ten. The place has no name: it reads "My location". */
 const S=require('./start-plan-seed.js'), ROWS=require('./fixtures/metno/oslo-cut.json').rows;
-const KEEP="{const by=dayGap('2026-12-29',today())*864e5,n=Date.now();wxSetPlace(59.9,10.8,'');wxKeep(59.9,10.8,{rows:"+JSON.stringify(ROWS)+".map(r=>Object.assign({},r,{t:r.t+by})),upd:n-36e5,exp:n+9e5,at:n})};";
+const KEEP="{const by=dayGap('2026-12-29',today())*864e5,n=Date.now();wxSetPlace(59.9,10.8,'Oslo');wxKeep(59.9,10.8,{rows:"+JSON.stringify(ROWS)+".map(r=>Object.assign({},r,{t:r.t+by})),upd:n-36e5,exp:n+9e5,at:n})};";
 const NONE="wxWipe();", END="setTimeout(wxWipe,0);", PLAN=S.FILL+';'+S.ZERO+S.BIKE+S.BIKEDAY, FREE=S.ZERO+"calPut({date:addDays(today(),1),sport:'bike',kind:'long',dur:180});";
 const at=(sport,n,own)=>"NAV=[{screen:'weather',params:{sport:'"+sport+"',date:addDays(today(),"+n+")"+(own?",id:(calList().find(x=>x.sport==='"+sport+"'&&x.date===addDays(today(),"+n+"))||{}).id":'')+"}}];";
 const SCREENS=[

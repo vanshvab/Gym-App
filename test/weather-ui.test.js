@@ -25,7 +25,7 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')}, is=(a,b,m)=>{if(JSON.str
 
   await t('before a place is chosen the card only invites, and nothing is sent',async()=>{await run(PLAN);await has('#spdcard .wx-line',/^See the best hours/);is(sent.length,0)});
   await t('the first screen says why and what happens to the place; the phone is not asked by itself',async()=>{
-    await tap('#spdcard .wx-line');is(await top(),'weather');await has('#view',/When is it best to go out\?.*rounded to about 11 km and kept on this phone/);is(sent.length,0);
+    await tap('#spdcard .wx-line');is(await top(),'weather');await has('#view',/When is it best to go out\?.*used to about 1 km.*kept on this phone only/);is(sent.length,0);
   });
   await t('a town typed: no GPS, the forecast comes, Back returns to the card, and the card kept its height all along',async()=>{
     let free;gate=new Promise(r=>free=r);await ev(()=>{NAV=[];render()});await P.settled();const h0=await ev(()=>document.getElementById('spdcard').offsetHeight);
@@ -35,7 +35,7 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')}, is=(a,b,m)=>{if(JSON.str
     is([h1,await ev(()=>document.getElementById('spdcard').offsetHeight)],[h0,h0],'the card jumped');await has('#spdcard .wx-line',/^1° · best 18:00–19:00$/);
   });
   await t('what went out: one POST with the rounded place in the body, nothing in the URL; and no place in the state that is synced',async()=>{
-    is(sent.length,1);is(sent[0].postDataJSON(),{lat:59.9,lon:10.8});ok(/\/api\/weather$/.test(sent[0].url()));ok(await ev(()=>!/"lat"|weather/.test(JSON.stringify(ST))),'in the state');
+    is(sent.length,1);is(sent[0].postDataJSON(),{lat:59.91,lon:10.75});ok(/\/api\/weather$/.test(sent[0].url()));ok(await ev(()=>!/"lat"|weather/.test(JSON.stringify(ST))),'in the state');
   });
   await t('the reload keeps the place and the forecast, and asks nothing before it runs out',async()=>{
     await pg.reload();await pg.waitForFunction(()=>typeof render==="function"&&typeof ST==="object"&&typeof signedIn==="function"&&signedIn());await P.settled();await run(HOME);await has('#spdcard .wx-line',/best 18:00–19:00/);is(sent.length,1);
@@ -61,9 +61,25 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')}, is=(a,b,m)=>{if(JSON.str
   await t('the service is down and nothing is kept: a quiet line, no figures, no second request on every draw',async()=>{
     mode='down';const n=sent.length;await run("wxSetPlace(60.39,5.32,'Bergen')");await pg.waitForFunction(()=>/No forecast right now/.test((document.querySelector('#spdcard .wx-line')||{}).innerText||''));await run('0');await run('0');is(sent.length,n+1);ok(!/\d/.test(await text('#spdcard .wx-line')));mode='ok';
   });
-  await t('"Use my location" asks once and keeps only the tenth of a degree',async()=>{
-    await run("WXTRY=0;go('weather',{sport:'bike',date:today()})");await tap('#wx_gps');await pg.waitForFunction(()=>wxMine().fc);is(await ev(()=>[wxMine().lat,wxMine().lon,wxMine().name]),[59.9,10.7,'']);
-    ok(!/59\.91|10\.74/.test(await ev(()=>JSON.stringify(localStorage))),'the exact place is on the phone');
+  await t('"Use my location" keeps and sends only the hundredth of a degree, about a kilometre',async()=>{
+    await run("WXTRY=0;go('weather',{sport:'bike',date:today()})");await tap('#wx_gps');await pg.waitForFunction(()=>wxMine().fc);is(await ev(()=>[wxMine().lat,wxMine().lon,wxMine().name]),[59.91,10.75,'']);
+    is(sent[sent.length-1].postDataJSON(),{lat:59.91,lon:10.75});ok(!/59\.912|10\.746/.test(await ev(()=>JSON.stringify(localStorage))),'the exact place is on the phone');
+  });
+  /* the app put away and opened again */
+  const front=async()=>{await ev(()=>document.dispatchEvent(new Event('visibilitychange')));await pg.waitForFunction(()=>WXREAD&&!WXBUSY);await P.settled()};
+  await t('the app opened again: a walk round the corner asks nothing, a trip to Bergen brings the forecast from there, by itself',async()=>{
+    const n=sent.length;await pg.context().setGeolocation({latitude:59.9201,longitude:10.7501});await front();is(sent.length,n,'after 1 km');is(await ev(()=>wxMine().lat),59.91);
+    await run('0');await run('0');is(sent.length,n,'on a draw');
+    await pg.context().setGeolocation({latitude:60.39299,longitude:5.32415});await run('0');is(await ev(()=>wxMine().lat),59.91,'read again without coming back to the app');
+    await front();is(sent.length,n+1);is(sent[n].postDataJSON(),{lat:60.39,lon:5.32});is(await ev(()=>[wxMine().lat,wxMine().lon,!!wxMine().fc]),[60.39,5.32,true]);
+  });
+  await t('a chosen town stays the town wherever the phone is',async()=>{
+    await ev(()=>{const m=wxMine();wxSetPlace(59.91,10.75,'Oslo');wxKeep(59.91,10.75,m.fc)});const n=sent.length;await ev(()=>{WXREAD=false});await run('0');await P.settled();is([await ev(()=>wxMine().name),sent.length,await ev(()=>WXREAD)],['Oslo',n,false]);
+    await tap('#wx_gps');await pg.waitForFunction(()=>wxHere()&&wxMine().fc);
+  });
+  await t('location no longer allowed: the kept place goes with it and the page invites again',async()=>{
+    const n=sent.length;await ev(()=>{window.__q=navigator.permissions.query;navigator.permissions.query=async()=>({state:'denied'})});await front();is(await ev(()=>wxMine()),null);ok(await pg.$('#wx_pick'));is(sent.length,n);
+    await ev(()=>{navigator.permissions.query=window.__q});await tap('#wx_gps');await pg.waitForFunction(()=>wxHere()&&wxMine().fc);
   });
   await t('switched off: the place is deleted, the line is gone, and it survives the reload; the row brings it back',async()=>{
     await tap('#view .swrow');ok(await ev(()=>wxOff()&&!wxMine().lat));await ev(()=>{NAV=[];render()});await P.settled();is(await text('.wx-line'),null);

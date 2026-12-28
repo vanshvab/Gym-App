@@ -18,9 +18,9 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
   const ask=(b,f,now=NOW)=>W.weatherRoute(b,f,now), clean=()=>{kept.clear();asked.length=0;W.wxReset()};
   const logs=[], log=console.log;
 
-  t('only the place, to one decimal, and the app\'s public name go out',async()=>{
+  t('only the place, to two decimals, and the app\'s public name go out',async()=>{
     clean();const r=await ask({lat:59.91273,lon:10.74609},met('oslo'));is(r.status,200);
-    is(asked[0].url,'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=59.9&lon=10.7');
+    is(asked[0].url,'https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=59.91&lon=10.75');
     is(asked[0].init.headers,{'user-agent':'OVERHUMAN/1.0 (+https://overhuman.app)',accept:'application/json'});
   });
   t('the reply is cut to what is read: the first hour of Oslo as recorded, a missing gust stays missing',async()=>{
@@ -30,8 +30,8 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
     const k=await (await ask({lat:50.5,lon:30.5},met('kyiv'))).json();ok(k.rows.every(r=>r.g===null&&r.th===null));ok(JSON.stringify(k).length<FX('kyiv').body.properties.timeseries.length*160,'not cut');
   });
   t('the forecast the screens are swept with is this recording, cut by this Worker',()=>is(W.wxTrim(FX('oslo').body).rows,FX('oslo-cut').rows));
-  t('two people in one town are one request; after Expires it is asked with If-Modified-Since, and 304 renews the copy',async()=>{
-    clean();await ask({lat:59.91,lon:10.75},met('oslo'));await ask({lat:59.94,lon:10.76},met('oslo'));is(asked.length,1,'asked');
+  t('two people within one square of about a kilometre are one request; after Expires it is asked with If-Modified-Since, and 304 renews the copy',async()=>{
+    clean();await ask({lat:59.901,lon:10.803},met('oslo'));await ask({lat:59.898,lon:10.798},met('oslo'));is(asked.length,1,'asked');
     /* Expires was 14:35:57, half of the hourly update from 14:12 is 14:42: the later of the two */
     await ask({lat:59.9,lon:10.8},met('oslo'),Date.parse('2026-12-28T14:41:00Z'));is(asked.length,1,'asked before its time');
     const late=Date.parse('2026-12-28T14:43:00Z'), r=await (await ask({lat:59.9,lon:10.8},met('oslo',304,{expires:'Mon, 28 Dec 2026 15:20:00 GMT'}),late)).json();
@@ -57,12 +57,16 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
 
   t('a stranger is turned away before anything is asked; a member is answered; no place in any table or log line',async()=>{
     clean();const H=await boot({net:met('oslo')}), a=H.user('anna');console.log=(...x)=>logs.push(x.join(' '));
-    let s,r,g;try{s=await H.call('POST','weather',{lat:59.9127,lon:10.7461});r=await H.call('POST','weather',{lat:59.9127,lon:10.7461},a);g=await H.call('GET','weather',undefined,a)}finally{console.log=log}
+    let s,r,g;try{s=await H.call('POST','weather',{lat:59.9127,lon:10.7461});r=await H.call('POST','weather',{lat:59.9127,lon:10.7461},a,{'cf-connecting-ip':'192.0.2.7'});g=await H.call('GET','weather',undefined,a)}finally{console.log=log}
     is(s.status,401);ok(!s.data.rows);is(r.status,200);ok(r.data.rows.length>50);is(asked.length,1);ok(g.status===404||g.status===405,'GET '+g.status);
-    ok(!/anna|59\.91|Bearer|cf-/i.test(JSON.stringify(asked[0].init.headers)+asked[0].url),'more than the place went out');
+    ok(!/anna|59\.912|10\.746|Bearer|cf-|forwarded|192\.0/i.test(JSON.stringify(asked[0].init.headers)+asked[0].url),'more than the place went out');
     const tables=H.DB.db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all();
     ok(!/59\.9|10\.7/.test(JSON.stringify(tables.map(x=>H.DB.db.prepare('SELECT * FROM "'+x.name+'"').all()))),'the place is in a table');
     ok(!/59\.9|10\.7/.test(logs.join('\n')),'the place is in the log');
+  });
+  t('a burst from many places at once: five a second go on, the rest are told to come back, and the next second is free',async()=>{
+    clean();const st=[];for(let i=0;i<7;i++)st.push((await ask({lat:50+i,lon:10},met('oslo'))).status);
+    is(st,[200,200,200,200,200,429,429]);is(asked.length,5);is((await ask({lat:56,lon:10},met('oslo'),NOW+1000)).status,200);
   });
   t('one member cannot flood it: the 31st request in a quarter of an hour is 429',async()=>{
     clean();const H=await boot({net:met('oslo')}), a=H.user('anna');let l;for(let i=0;i<31;i++)l=await H.call('POST','weather',{lat:59.9,lon:10.8},a,{'cf-connecting-ip':'192.0.2.7'});

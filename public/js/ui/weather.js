@@ -8,7 +8,9 @@
      wxRow(sport)            the way in from the sport's page, also when it is off
      go('weather',{sport,date,id})   the screen: the hours, the hazards, the days ahead, the place and the switch
 
-   Asked for only when a line or the screen is being looked at and the copy has run out: nothing on a timer. The line keeps
+   Asked for only when a line or the screen is being looked at and the copy has run out: nothing on a timer. The phone's
+   location is read again once each time the app comes to the front with the weather in sight, only where it is already
+   allowed, and a new forecast is asked for only when the person has moved (WX_MOVED_KM); no longer allowed: forgotten. The line keeps
    its height from the first draw, so nothing jumps when the forecast arrives. */
 let WXBUSY=false, WXTRY=0, WXHOLD=false, WXSHOWN=false;
 const WX_RETRY_MS=10*60e3;
@@ -18,16 +20,44 @@ const wxDeg=v=>{v=Math.round(v);return(v<0?'−':'')+Math.abs(v)+'°'};
 const wxMs=v=>t('wx.ms',{v:fmtNum(Math.round(v))});
 const wxMm=v=>v<0.05?t('wx.dry'):t('wx.mm',{v:fmtNum(Math.round(v*10)/10)});
 const wxMin=id=>{const x=id&&calGet(id);return x?calPlan(x).min:null};
-function wxNeed(){
-  const m=wxMine(), now=Date.now(); if(!wxOn()||WXBUSY||!signedIn()||now<WXTRY||m.fc&&m.fc.exp>now||navigator.onLine===false||document.hidden)return;
-  WXBUSY=true;
-  api('weather',{method:'POST',body:{lat:m.lat,lon:m.lon}}).then(function(r){
-    if(!r||!Array.isArray(r.rows)||!r.rows.length)throw new Error('weather');
-    /* the service was down and an old copy came: shown with its own time, asked again a little later */
-    if(r.old)WXTRY=Date.now()+WX_RETRY_MS;
-    wxKeep(m.lat,m.lon,{rows:r.rows,upd:r.upd,exp:r.exp,at:Date.now()});
-  }).catch(function(){WXTRY=Date.now()+WX_RETRY_MS}).then(function(){WXBUSY=false;WXHOLD=!WXSHOWN;renderBg()});
+const WX_MOVED_KM=3;
+let WXREAD=false;                                      // the location was read since the app came to the front
+/* What the phone says now: a place, 'no' when it is no longer allowed, null when it cannot be told without asking. */
+async function wxWhere(){
+  try{
+    if(!navigator.geolocation||!navigator.permissions)return null;
+    const s=(await navigator.permissions.query({name:'geolocation'})).state;
+    return s==='denied'?'no':s==='granted'?await locPosition(false,true):null;
+  }catch(e){return null}
 }
+function wxNeed(){
+  if(!wxOn()||WXBUSY||!signedIn()||document.hidden)return;
+  const m=wxMine(), look=wxHere()&&!WXREAD, stale=()=>Date.now()>=WXTRY&&!(m.fc&&m.fc.exp>Date.now())&&navigator.onLine!==false;
+  if(!look&&!stale())return;
+  WXBUSY=true;
+  (async function(){
+    let lat=m.lat, lon=m.lon, moved=false;
+    if(look){
+      WXREAD=true;
+      const p=await wxWhere(); if(wxMine()!==m)return;
+      if(p==='no'){wxForget();return}
+      if(p&&locKm(m.lat,m.lon,p.lat,p.lon)>=WX_MOVED_KM){moved=true;WXTRY=0;lat=wxCoarse(p.lat);lon=wxCoarse(p.lon)}
+    }
+    if(!moved&&!stale())return;
+    let fc=null;
+    try{
+      const r=await api('weather',{method:'POST',body:{lat:lat,lon:lon}});
+      if(!r||!Array.isArray(r.rows)||!r.rows.length)throw new Error('weather');
+      /* the service was down and an old copy came: shown with its own time, asked again a little later */
+      if(r.old)WXTRY=Date.now()+WX_RETRY_MS;
+      fc={rows:r.rows,upd:r.upd,exp:r.exp,at:Date.now()};
+    }catch(e){WXTRY=Date.now()+WX_RETRY_MS}
+    if(wxMine()!==m)return;                            // changed or switched off meanwhile
+    if(moved)wxSetPlace(lat,lon,'');                   // the old place's forecast says nothing about here
+    if(fc)wxKeep(lat,lon,fc);
+  })().then(function(){WXBUSY=false;if(wxMine()===m&&wxFc(Date.now())&&!stale())return;WXHOLD=!WXSHOWN;renderBg()});
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden)return;WXREAD=false;if(document.querySelector('.wx-line,.wx-top'))wxNeed()});
 
 /* ---------- the line ---------- */
 const WX_HIC={thunder:'thunder',ice:'snow',wind:'wind',heat:'sun',cold:'snow',rain:'rain'};
@@ -103,8 +133,7 @@ function wxHazCard(h,d,x,sport){
 /* The same workout indoors. The place is one standing choice per sport, so it is offered on the day itself: made for Wednesday
    it would move today's workout inside too. The card of a plan turns to the indoor place, a workout of its own starts there. */
 function wxIndoorBtn(sport,x){
-  if(!x||x.fact||x.skip)return'';
-  if(x.date!==today())return'<p class="spl-note">'+esc(t('wx.in_later_'+sport))+'</p>';
+  if(!x||x.fact||x.skip||x.date!==today())return'';
   const P=SPD_PL[sport], to=sport==='swim'?P.def:P.alt, plan=stpOn(sport)&&x.prep;
   return plan||!smoRun()?uiBtn(t('wx.in_'+sport),plan?"wxIndoor('"+sport+"')":"cardioOpen({k:'"+P.k[to]+"',plan:"+calArg(x.id)+'})','','id="wx_in"'):'';
 }
@@ -134,7 +163,7 @@ function wxPlaceRows(){
   const l=locPlace(), city=l&&l.city?locCityLabel(l):'';
   return uiList([city&&!(wxOn()&&wxMine().name===city)?uiRow({raw:true,pic:uiPic('pin'),label:'<span translate="no">'+esc(city)+'</span>',sub:esc(t('wx.useCity')),onclick:'wxCity(this)',attr:'id="wx_city"'}):'',
     uiRow({raw:true,pic:uiPic('search'),label:esc(t('wx.pick')),chev:true,onclick:'wxFind()',attr:'id="wx_pick"'}),
-    uiRow({raw:true,pic:uiPic('locate'),label:esc(t('wx.gps')),sub:esc(t('wx.gpsSub')),onclick:'wxGps(this)',attr:'id="wx_gps"'})].filter(Boolean));
+    uiRow({raw:true,pic:uiPic('locate'),label:esc(t('wx.gps')),sub:esc(t(wxHere()?'wx.gpsAgain':'wx.gpsSub')),onclick:'wxGps(this)',attr:'id="wx_gps"'})].filter(Boolean));
 }
 const wxSwitch=()=>uiList([switchRow(t('wx.on'),!wxOff(),'wxToggle')]);
 function viewWeather(p){
@@ -163,9 +192,9 @@ function viewWeather(p){
 }
 
 /* ---------- the place ---------- */
-function wxPlaced(lat,lon,name){wxSetPlace(lat,lon,name);WXTRY=0;haptic('ok')}
+function wxPlaced(lat,lon,name){WXREAD=true;wxSetPlace(lat,lon,name);WXTRY=0;haptic('ok')}
 function wxToggle(v){
-  if(v==='1'){const all=Object.assign({},wxpRead());delete all[POWN];wxpWrite(all);render();return}
+  if(v==='1'){wxForget();render();return}
   const had=wxOn();wxSwitchOff();render();if(had)toast(t('wx.offDone'),{kind:'ok'});
 }
 async function wxCity(btn){
@@ -175,7 +204,7 @@ async function wxCity(btn){
 }
 async function wxGps(btn){
   let pos=null;
-  if(navigator.geolocation)try{pos=await uiBusy(btn,()=>locPosition())}catch(e){pos=null}
+  if(navigator.geolocation)try{pos=await uiBusy(btn,()=>locPosition(false,true))}catch(e){pos=null}
   if(!pos){toast(t('wx.gpsFail'),{kind:'warn'});return}
   wxPlaced(pos.lat,pos.lon,'');renderBg();
 }

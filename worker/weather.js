@@ -7,14 +7,15 @@
      · never ask again before Expires; If-Modified-Since ...... wxAsk
      · wait half of the update interval: 1 h in the Nordics,
        6 h elsewhere (the Locationforecast FAQ) ............... wxWait
-     · at most 4 decimals ..................................... one decimal, wxCell
-     · under 20 requests a second for the whole app ........... one shared answer per cell; nothing on a timer
+     · at most 4 decimals ..................................... two decimals, wxCell
+     · under 20 requests a second for the whole app ........... one shared answer per cell; nothing on a timer; WX_PER_S
      · stop at once on 429 .................................... wxQuiet
      · 203 means the version is being retired: log it ......... wxAsk
      · phones go through a server, so their address stays here . this file
 
-   Privacy. The phone sends a place rounded to 0.1 of a degree (about 11 km north to south) and nothing else goes on: no
-   account, no address. It comes in the body, not in the URL, so it stands in no request log. It is written to no table
+   Privacy. The phone sends a place rounded to 0.01 of a degree (about 1 km north to south; Ivan, 28 Dec: «якщо у людини
+   вмикнена локація, можна показувати точно») and nothing else goes on: no account, no address. Finer would gain nothing:
+   MET's finest grid is 1 km, the temperature in the Nordics (the Locationforecast FAQ and data model, read 28 Dec 2026). It comes in the body, not in the URL, so it stands in no request log. It is written to no table
    and to no log line here; the cache is by the cell, the same for everybody in it. */
 
 export const WX_URL = 'https://api.met.no/weatherapi/locationforecast/2.0/complete';
@@ -22,12 +23,13 @@ export const WX_UA = 'OVERHUMAN/1.0 (+https://overhuman.app)';
 export const WX_KEEP_S = 24 * 3600;               // how long an answer may stand in while the service is down
 export const WX_HALF = { nordic: 30 * 60e3, world: 3 * 3600e3 };
 const WX_QUIET_MS = 10 * 60e3;
+const WX_PER_S = 5;                               // to the service from one running copy of this Worker: a burst waits its turn
 
 /* The place as sent on, or null when it is not one. */
 export function wxCell(b) {
   const lat = b && b.lat, lon = b && b.lon;
   if (typeof lat !== 'number' || typeof lon !== 'number' || !(Math.abs(lat) <= 90) || !(Math.abs(lon) <= 180)) return null;
-  const r = v => { const x = Math.round(v * 10) / 10; return x === 0 ? 0 : x; };
+  const r = v => { const x = Math.round(v * 100) / 100; return x === 0 ? 0 : x; };
   return { lat: r(lat), lon: r(lon) };
 }
 
@@ -52,7 +54,7 @@ export function wxTrim(j) {
 /* When the same cell may be asked again. */
 export const wxWait = (expires, nordic, now) => Math.max(Date.parse(expires || '') || 0, now + (nordic ? WX_HALF.nordic : WX_HALF.world));
 
-let quietTill = 0;
+let quietTill = 0, sec = 0, inSec = 0;
 const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const say = (e, now) => out({ exp: e.exp, upd: e.fc.upd, rows: e.fc.rows, old: e.exp <= now });
 
@@ -67,6 +69,8 @@ export async function weatherRoute(body, fetchFn = fetch, now = Date.now()) {
   /* The last answer stands in, marked old, while the service cannot be asked; with none there is no forecast. */
   const down = status => e ? say(e, now) : out({ error: 'weather.none' }, status);
   if (now < quietTill) return down(429);
+  const s = Math.floor(now / 1000); if (s !== sec) { sec = s; inSec = 0; }
+  if (++inSec > WX_PER_S) return down(429);
   let r, fc;
   try {
     const headers = { 'user-agent': WX_UA, accept: 'application/json' };
@@ -83,4 +87,4 @@ export async function weatherRoute(body, fetchFn = fetch, now = Date.now()) {
   if (cache) await cache.put(ck, new Response(JSON.stringify(e), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=' + WX_KEEP_S } })).catch(() => {});
   return say(e, now);
 }
-export const wxReset = () => { quietTill = 0; };    // the tests start each case from a service that was not throttled
+export const wxReset = () => { quietTill = 0; sec = 0; };    // the tests start each case from a service that was not throttled

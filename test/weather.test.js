@@ -54,7 +54,7 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
 
   /* ---------- a better day for the long one ---------- */
   const MON='2026-12-28', TUE='2026-12-29', WED='2026-12-30';
-  const start=(f)=>{zone('Europe/Oslo');X.wxWipe();X.fresh(MON);X.wxSetPlace(59.91,10.75,'Oslo');X.wxKeep(59.9,10.8,{rows:fc[f||'oslo'].rows,upd:fc.oslo.upd,exp:NOW+18e5,at:NOW})};
+  const start=(f)=>{zone('Europe/Oslo');X.wxWipe();X.fresh(MON);X.wxSetPlace(59.91,10.75,'Oslo');X.wxKeep(59.91,10.75,{rows:fc[f||'oslo'].rows,upd:fc.oslo.upd,exp:NOW+18e5,at:NOW})};
   const long=(d,o)=>X.calPut(Object.assign({date:d,sport:'bike',kind:'long',dur:180},o)), to=x=>(X.wxBetter(X.calGet(x.id))||{}).date||null;
   t('the long ride stands on the icy Wednesday: Tuesday is offered, and nothing moves by itself',()=>{
     /* 17.67 against 10.27 on Tuesday (12-15: 11.8, 8.6, 10.4): 7.4, more than the 4 asked when the day has a hazard */
@@ -75,11 +75,11 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
   t('a forecast older than 18 hours says nothing; further than five days says nothing; no place says nothing',()=>{
     start();ok(X.wxFor('run',TUE,60));is(X.wxFor('run',X.addDays(MON,6),60),null);is(X.wxFor('gym',TUE,60),null);X.at(WED);is(X.wxFor('run',WED,60),null);X.at(MON);X.wxSwitchOff();is(X.wxFor('run',TUE,60),null);
   });
-  t('the place is kept to a tenth of a degree and outside everything that is sent or saved with the account',()=>{
-    start();is([X.wxMine().lat,X.wxMine().lon],[59.9,10.8]);ok(J(X.ST).indexOf('59.9')<0&&J(X.ST).indexOf('weather')<0,'the place is in the state');
+  t('the place is kept to a hundredth of a degree and outside everything that is sent or saved with the account',()=>{
+    start();X.wxSetPlace(59.91273,10.74609,'');is([X.wxMine().lat,X.wxMine().lon],[59.91,10.75]);ok(J(X.ST).indexOf('59.9')<0&&J(X.ST).indexOf('weather')<0,'the place is in the state');
   });
   t('switched off: the place and the forecast are deleted; a reply for a place left behind is dropped',()=>{
-    start();X.wxSwitchOff();is(X.wxMine(),{on:false});ok(X.wxOff()&&!X.wxOn());is(X.wxKeep(59.9,10.8,{rows:[1]}),false);X.wxSetPlace(50.45,30.52,'Kyiv');is(X.wxKeep(59.9,10.8,{rows:[1]}),false);is(X.wxMine().fc,null);
+    start();X.wxSwitchOff();is(X.wxMine(),{on:false});ok(X.wxOff()&&!X.wxOn());is(X.wxKeep(59.91,10.75,{rows:[1]}),false);X.wxSetPlace(50.45,30.52,'Kyiv');is(X.wxKeep(59.91,10.75,{rows:[1]}),false);is(X.wxMine().fc,null);
   });
   t('one owner\'s place never passes to another account; signed out into an account it goes along',()=>{
     start();X.wxOwner('','anna');is(Object.keys(X.wxpRead()),['anna']);X.wxOwner('anna','bohdan');is(Object.keys(X.wxpRead()),['anna']);X.wxWipe();is(X.wxpRead(),{});

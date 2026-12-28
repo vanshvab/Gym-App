@@ -13,11 +13,12 @@ strings('wx',{
   /* the first time */
   whyT:      ['When is it best to go out?','Коли найкраще виходити?'],
   why:       ['The forecast shows the best hours for your workout outside and warns about ice, wind, thunder and heat. For that it needs a place.','Прогноз покаже найкращі години для тренування надворі й попередить про лід, вітер, грозу та спеку. Для цього потрібне місце.'],
-  priv:      ['The place is rounded to about 11 km and kept on this phone. It is not saved in your account.','Місце округлюємо приблизно до 11 км і зберігаємо на цьому телефоні. В акаунті його немає.'],
+  priv:      ['Your location is used to about 1 km, or choose a town. While location is allowed, it is read again when you look at the weather. The place is kept on this phone only, not in your account, and is deleted when you turn the weather off.','Геолокація береться з точністю приблизно до 1 км, або вибери місто. Поки вона дозволена, застосунок зчитує її знову, коли ти дивишся погоду. Місце зберігається лише на цьому телефоні, не в акаунті, і видаляється, коли вимкнеш погоду.'],
   useCity:   ['From your profile','З твого профілю'],
   pick:      ['Choose a town','Вибрати місто'],
   gps:       ['Use my location','Моє місцеперебування'],
-  gpsSub:    ['Asked once, now','Запитаємо один раз, зараз'],
+  gpsSub:    ['To about 1 km','З точністю приблизно до 1 км'],
+  gpsAgain:  ['Moved? Read it again','Місце змінилося? Онови'],
   gpsFail:   ['Your location is not available. Choose a town instead.','Місцеперебування недоступне. Вибери місто.'],
   mine:      ['My location','Моє місцеперебування'],
   find:      ['Find a town','Знайти місто'],
@@ -77,9 +78,6 @@ strings('wx',{
   in_run:    ['Run on the treadmill instead','Бігти на доріжці'],
   in_bike:   ['Ride on the trainer instead','Їхати на станку'],
   in_swim:   ['Swim in the pool instead','Плисти в басейні'],
-  in_later_run:['On the day itself you can switch to the treadmill here.','У день тренування тут можна перейти на доріжку.'],
-  in_later_bike:['On the day itself you can switch to the trainer here.','У день тренування тут можна перейти на станок.'],
-  in_later_swim:['On the day itself you can switch to the pool here.','У день тренування тут можна перейти в басейн.'],
 
   /* another day for the long one */
   betterT:   ['Better weather: {day}','Краща погода: {day}'],
