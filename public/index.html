@@ -4695,6 +4695,10 @@ textarea{resize:vertical;min-height:76px}
 .rcing input{width:84px;flex:none;text-align:right}
 .rcing>.iconbtn,#rc_ph .k-row>.iconbtn{width:var(--tap);height:var(--tap);flex:none}
 .rcsum{display:flex;flex-direction:column;gap:var(--sp-1)}
+/* The own dish's card at the top (screen-food.js rcTop): empty until there is a part; the old lines quiet under the figures. */
+.rcd-top:empty{display:none}
+.rc-more{padding-top:var(--sp-3);border-top:1px solid var(--line)}
+.rc-more>b{font-size:var(--fs-sm);font-weight:600;color:var(--fg-2)}
 /* The diary as meals (dayItems): a card per meal with food in it, the empty
    ones as one row of buttons. A held entry lifts and follows the finger; the
    card under it and the line where it would land are marked. */
