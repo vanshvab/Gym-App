@@ -7,7 +7,7 @@
 const GPSM={id:null,ride:0,st:'',G:null,batt:null,S:{since:null,go:0}};
 /* The one switch of the phone's GPS in a workout. Off: nothing asks for the position, reads it or speaks of it, and a workout
    outdoors has its time, laps and sensors, as indoors. It goes on together with the sentence of the privacy page. */
-let GPS_OPEN=false;
+let GPS_OPEN=true;
 const gpsCan=()=>GPS_OPEN&&typeof navigator!=='undefined'&&!!navigator.geolocation;
 const gpsOut=k=>cardioDef(k).at[0]==='out';
 const gpsWanted=()=>viewOf('ride.gps','1')!=='0';

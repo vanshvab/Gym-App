@@ -108,8 +108,8 @@ const gps=fix=>{
       eq(await E(()=>[document.querySelector('#plt_hv').textContent,[...document.querySelectorAll('#view .plt-v b')].filter(b=>/^[—0]?$/.test(b.textContent)&&!b.closest('.plt-ask')).length]).then(a=>[/^1:0\d$/.test(a[0]),a[1]]),[true,0],k);
       await tap('#plt_lap'); await run(5000); eq(await E(()=>plfTiles(smoRun().c.k,'main',pltSrc(smoRun(),null),false).some(x=>x.id==='lapT')),true,k+' the lap once there are two'); await tap('#cd_pause'); if(!await p.$('#view #sr_stop'))throw new Error(k+' has no Finish')}
   });
-  await t('the switch of GPS off, as it ships: nothing asks for the position and nothing speaks of it, outdoors or in',async()=>{
-    eq(await E(async()=>/let GPS_OPEN=false;/.test(await (await fetch('js/data/gps.js')).text())),true,'off until the privacy page says it');
+  await t('the switch of GPS off: nothing asks for the position and nothing speaks of it, outdoors or in',async()=>{
+    const F=require('fs'),D=path.join(__dirname,'../public/'),R=f=>F.readFileSync(D+f,'utf8'); if(/let GPS_OPEN=true;/.test(R('js/data/gps.js')))eq([/while an outdoor workout runs/,/поки триває тренування надворі/,/mens en utendørs økt pågår/].map((x,i)=>x.test(R(['','uk/','no/'][i]+'privacy.html'))),[true,true,true],'on only with its sentence');
     for(const k of ['ride','run','trail','openwater']){await clean(); await E(()=>{GPS_OPEN=false;__gps.deny=false;__gps.on=false}); await start(k); await run(5000);
       eq(await E(()=>[__gps.on,!!document.querySelector('#plt_state'),!!document.querySelector('#plt_gps'),/GPS/.test(document.querySelector('#view').textContent),document.querySelector('#plt_hv').dataset.id]),[false,false,false,false,'tAll'],k);
       await E(k=>go('pset',{k:k}),k); await run(300); eq(await E(()=>/GPS|Гори|Hills/.test(document.querySelector('#view').textContent)),false,k+' settings')}
