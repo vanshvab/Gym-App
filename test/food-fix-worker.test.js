@@ -87,7 +87,7 @@ const sharedP = W => (shared(W).find(r => r.nutrient === 'p') || {}).value;
   });
 
   await t('a minor, a new account or one with food on 2 days does not count', async () => {
-    const W = await H.boot({ env: KEY });
+    const W = await H.boot({ gate: false, env: KEY });      // the rule under the 18+ door (test/adults-only.test.js), by itself
     const kid = foodOn(W, W.user('kid', 'kid', { born: 2010 }), 30);
     is((await W.call('POST', 'food/fix', yog(4.4), kid)).data, { ok: true, counted: false }, 'minor');
     const fresh = foodOn(W, W.user('fresh'), 30);

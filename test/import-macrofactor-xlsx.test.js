@@ -74,6 +74,7 @@ const cover=X=>X.importCoverage().kinds.map(k=>[k.kind,k.rows.map(r=>[r.src,r.n,
     const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
     const token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+    require('./adult-seed.js')(DB.db,'u1');
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
       .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);

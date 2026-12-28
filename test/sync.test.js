@@ -138,6 +138,7 @@ t('nothing is removed from a synced list without writing the deletion down',()=>
     const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}};
     const token=crypto.randomBytes(32).toString('hex');
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+    require('./adult-seed.js')(DB.db,'u1');
     /* An account that said yes to keeping a copy (worker/consent.js; the gate itself: test/worker-consent.test.js). */
     DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
     /* and to keeping the cycle in it, its own consent (GDPR Art. 9; the gate: test/worker-consent.test.js) */
