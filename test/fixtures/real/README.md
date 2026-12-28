@@ -73,17 +73,3 @@ Swiss Food Composition Database 7.1. Each table's file name and SHA-256, its own
 way of writing figures are in the file; licences in `LICENSES.md`. No person in it. `test/foods-more.test.js`
 compares every figure of the list with it. `test/fixtures/food-queries.txt` — 221 food searches in three
 languages, written before the list was looked at.
-
-`period-calendar-deidentified.pc` — a real Period Calendar (iPhone) backup, shared with
-the owner's consent on 13 Dec 2026, for the cycle-tracking import reader
-(`docs/team/specs/cycle-tracking.md`, 4.2; doc with checks: `docs/team/specs/period-calendar-fixture.md`).
-SHA-256 d208116175e264d106a6160fc365938a8eb6ee69e8adbf81c4ff506226e9b05d, 3 967 bytes.
-The real structure is kept: a Java block-data stream wrapping a ZIP whose `cloud.db`
-(SQLite) holds 58 period rows (20151219..20260425) and 24 note rows.
-
-De-identified how:
-- every date and timestamp moved by one secret number of days (not recorded);
-- free-text notes, the profile name, height, neck and any e-mail blanked; uid = 1;
-- the sexual-activity columns zeroed (a reader must never select them);
-- the obfuscated `1.user` / `1.period` / `1.note` emptied; SQLite vacuumed, no free pages.
-`test/cycle-import.test.js` reads it through the real reader and checks every number against Python sqlite3.

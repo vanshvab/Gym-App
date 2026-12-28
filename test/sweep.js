@@ -392,8 +392,8 @@ const nd=(go)=>"ST.settings.newDesign=true;"+go;
 /* a recipe of ours made one's own: chicken instead of the beef, a carrot added */
 const ndOwnRcp="ST.food.rswap={};ST.food.custom=ST.food.custom.filter(function(d){return!d.rcp});TAB='food';NAV=[{screen:'rcp',params:{id:'chili',n:1}}];rcpMake('chili');rcpOwnPut(0,baseById('chk-raw'));RC.items=RC.items.concat(rcpPart(baseById('carrot'),80));rcpOwnKeep();";
 const ndMode=(k,v)=>"ST.settings.view=Object.assign({},ST.settings.view,{'"+k+"':'"+v+"'});";
-const CYCLE_STARTS=['2025-07-17','2025-08-25','2025-10-12','2025-11-18','2026-01-01','2026-02-09','2026-03-13',
-  '2026-04-16','2026-05-19','2026-07-19','2026-09-07','2026-10-14','2026-11-22'];
+const CYCLE_STARTS=['2025-06-05','2025-07-19','2025-09-04','2025-10-11','2025-12-04','2026-01-03','2026-02-17',
+  '2026-04-03','2026-05-29','2026-07-19','2026-08-31','2026-10-08','2026-11-22'];
 const CYCLE_ON="if(window.__sex0===undefined)window.__sex0=ST.profile.sex;ST.profile.sex='f';setCycle(true);"+
   JSON.stringify(CYCLE_STARTS)+".forEach(function(d){addPeriod(d)});PRIV.ends['2026-11-22']='2026-11-26';psave();";
 /* every block shown again and edit mode ended, as Done and the eyes would leave it */
@@ -574,9 +574,9 @@ const ND_SCREENS=[
   ['nd-cal-step-lap',  nd(BUILD_RUN+"thrSet('power','bike',235,addDays(today(),-60));NAV=[{screen:'cal',params:{}},{screen:'calEdit',params:{sport:'bike'}}];render();SB.steps=stwIds([{k:'warm',dur:{t:'lap',v:0},tgt:stwZoneTgt('power',1)},stwR(3,[stwR(5,[stwS('work',1,'power',110),stwS('rest',1,'power',50)]),stwS('rest',5,'power',50)]),{k:'work',dur:{t:'time',v:600},tgt:{m:'power',lo:60,hi:100,ramp:'up'},cad:{lo:90,hi:95}},{k:'cool',dur:{t:'time',v:600},tgt:{m:'power',lo:40,hi:65,ramp:'down'}}]);SB.was=sbPack();SB.e.params.open='0';SB.more=1")],
   ['nd-sport-reset',   nd("if(window.__thr0){ST.thr=window.__thr0;window.__thr0=null;ST.cal={}}if(window.__acts0)ST.activities=window.__acts0;window.__acts0=null;ST.mind=[];ST.settings.sportModes='';"+
                           ndMode('sport.scope','gym')+ndMode('stats.scope','all')+ndMode('sport.season','')+"NAV=[];TAB='train'")],
-  /* The cycle (🌸). The 13 most recent period starts of the real Period Calendar
-     export (test/fixtures/real/period-calendar-deidentified.pc), every gap kept and
-     the whole run moved 211 days later so the last start falls just before the
+  /* The cycle (🌸). The 13 most recent period starts of the made-up Period Calendar
+     backup (test/fixtures/made/period-calendar.pc), every gap kept and
+     the whole run moved 215 days later so the last start falls just before the
      lints' clocks (5 and 7 Dec) instead of being 7 months stale. The intimate store
      lives beside ST, so the last entry switches tracking off and puts the lifter's
      sex back: the screens that follow on the next pass draw as before. */

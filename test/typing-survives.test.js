@@ -180,7 +180,7 @@ async function main(part){
      Health. The background runs between the typing and
      the tap on Record; then the page is reloaded for real. */
   /* The sweep's cycle screens gave this person a cycle (sweep.js CYCLE_ON:
-     13 real period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
+     13 period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
      whether the account may keep it too, in a sheet over the screen. The
      reload in the cases below is such a start: left unanswered, the question
      opened over Health and the tap on the weight field met the sheet (CI red

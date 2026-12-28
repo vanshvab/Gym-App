@@ -81,7 +81,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 
 ## 🌸 Cycle tracking (new area, Ivan 13 Dec)
 - `ui/screen-cycle.js` (today a sheet; becomes a full screen), new `domain/cycle.js` (predictions: next period, ovulation, fertile window, irregularity flags)
-- cycle import/export readers (Period Calendar .pc, Apple Health, Flo, Clue, generic tables, photo/text) and their fixtures, e.g. `test/fixtures/real/period-calendar-deidentified.pc`; readers plug into the one import pipeline (rule E)
+- cycle import/export readers (Period Calendar .pc, Apple Health, Flo, Clue, generic tables, photo/text) and their fixtures, e.g. `test/fixtures/made/period-calendar.pc`; readers plug into the one import pipeline (rule E)
 - touches other areas only through their owners: weight chart and pace (💊), Today strip (🧩), reminders (🔔), the sync lists (🛡)
 - spec: `docs/team/specs/cycle-tracking.md`; health data under GDPR art. 9, so a privacy/legal check and an expert check before ship (rule D)
 

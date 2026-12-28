@@ -122,7 +122,7 @@ Test column: `file` › test name (abridged). `file` alone means the whole file 
 | D087 | The next-period range is an 80 % prediction interval: sample SD × t(0.90, n−1) × √(1 + 1/n). | Statistics audit F9; cycle audit 2 checked it by hand (±12 on the real data). On branch `wave2/health` (a7dbc113), **not on main**. | `test/cycle.test.js` (on the branch) | `cycle.js` |
 | D088 | Water days (5 before a first day to day 2) show as grey marks on the weight chart. | Ivan, 14 Dec 18:56 (yes). | `test/cycle-app-links.test.js` | `cycleMarks` |
 | D089 | Ovulation from temperature: 6 baseline readings, then 3 higher, the third ≥ 0.2 °C above. | Standard three-over-six rule; cycle audit 2 checked. | `test/cycle.test.js` | `cycle.js` `cycBbtShift` |
-| D090 | Gaps of a pregnancy or a long pause are left out of the cycle model. | Cycle audit 2 (794, 615, 78-day gaps dropped). | `test/cycle-import.test.js` | `cycle.js:94` `cycModel` |
+| D090 | Gaps of a pregnancy or a long pause are left out of the cycle model. | Cycle audit 2 (gaps over 90 days and near twice the usual dropped). | `test/cycle-import.test.js` | `cycle.js:94` `cycModel` |
 
 ## Count
 
