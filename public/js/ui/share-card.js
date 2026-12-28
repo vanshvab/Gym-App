@@ -74,6 +74,7 @@ function shareCanvas(spec){
   if(spec.kind==='month')return shareMonthCanvas(spec);       /* the month's recap, at the end */
   if(spec.kind==='year')return shareYearCanvas(spec);         /* the year's poster, at the end */
   if(spec.kind==='sports')return shareSportsCanvas(spec);     /* the sports of a period (ui/share-sports.js) */
+  if(spec.kind==='sportsfar')return shareFarCanvas(spec);     /* how far its kilometres reach (ui/share-sports.js) */
   if(spec.kind)return shareWorkoutCanvas(spec);   /* the workout card, below */
   const col=shareColors();
   const cv=document.createElement('canvas');
@@ -250,7 +251,9 @@ async function shareSheet(spec){
    (test/share-card.test.js) on every card, shape, theme and language.
    ============================================================ */
 const SHARE_FMT={story:[360,640],post:[360,450],square:[360,360]};
-const SHARE_KINDS=['photo','best','fact'];
+/* The fun fact first (Ivan, 27 Dec: «Якщо ділитися тренуванням, то завжди повинен бути цікавий факт… Ми тому
+   підготовували оці всі, слони і всі картинки»), and the photo card only once there is a photo to put on it. */
+const SHARE_KINDS=['fact','best','photo'];
 /* Every key the card reads is written out whole, so a search for it finds
    its use: an id names its key through these tables, never by gluing. */
 const SHARE_KIND_KEY={photo:'share.kind.photo',best:'share.kind.best',fact:'share.kind.fact'};
@@ -270,7 +273,9 @@ const SHARE_THING_KEY={
   b747:'share.thing.b747',liberty:'share.thing.liberty',a380:'share.thing.a380',
   iss:'share.thing.iss',mriya:'share.thing.mriya',shuttle:'share.thing.shuttle',
   saturnv:'share.thing.saturnv',eiffel:'share.thing.eiffel',pisa:'share.thing.pisa',
-  titanic:'share.thing.titanic',carrier:'share.thing.carrier'
+  titanic:'share.thing.titanic',carrier:'share.thing.carrier',
+  fridge:'share.thing.fridge',washer:'share.thing.washer',caravan:'share.thing.caravan',van:'share.thing.van',yacht:'share.thing.yacht',
+  anchor:'share.thing.anchor',tractor:'share.thing.tractor',foodtruck:'share.thing.foodtruck',groomer:'share.thing.groomer',roller:'share.thing.roller',tram:'share.thing.tram',firetruck:'share.thing.firetruck',londoneye:'share.thing.londoneye'
 };
 const SHARE_WHAT_KEY={
   barbell:'share.what.barbell',plate:'share.what.plate',labrador:'share.what.labrador',
@@ -286,7 +291,29 @@ const SHARE_WHAT_KEY={
   b747:'share.what.b747',liberty:'share.what.liberty',a380:'share.what.a380',
   iss:'share.what.iss',mriya:'share.what.mriya',shuttle:'share.what.shuttle',
   saturnv:'share.what.saturnv',eiffel:'share.what.eiffel',pisa:'share.what.pisa',
-  titanic:'share.what.titanic',carrier:'share.what.carrier'
+  titanic:'share.what.titanic',carrier:'share.what.carrier',
+  fridge:'share.what.fridge',washer:'share.what.washer',caravan:'share.what.caravan',van:'share.what.van',yacht:'share.what.yacht',
+  anchor:'share.what.anchor',tractor:'share.what.tractor',foodtruck:'share.what.foodtruck',groomer:'share.what.groomer',roller:'share.what.roller',tram:'share.what.tram',firetruck:'share.what.firetruck',londoneye:'share.what.londoneye'
+};
+
+/* The true fact under the noun, by the picture drawn (Ivan, 28 Dec): every key written out whole. */
+const SHARE_FACT_KEY={
+  barbell:'share.fact.barbell',plate:'share.fact.plate',labrador:'share.fact.labrador',gorilla:'share.fact.gorilla',grizzly:'share.fact.grizzly',
+  lion:'share.fact.lion',moose:'share.fact.moose',piano:'share.fact.piano',camel:'share.fact.camel',polarbear:'share.fact.polarbear',
+  cow:'share.fact.cow',helicopter:'share.fact.helicopter',cessna:'share.fact.cessna',curiosity:'share.fact.curiosity',libertybell:'share.fact.libertybell',
+  horse:'share.fact.horse',giraffe:'share.fact.giraffe',hippo:'share.fact.hippo',car:'share.fact.car',shark:'share.fact.shark',
+  rhino:'share.fact.rhino',elephant:'share.fact.elephant',trex:'share.fact.trex',orca:'share.fact.orca',hubble:'share.fact.hubble',
+  bus:'share.fact.bus',humpback:'share.fact.humpback',b737:'share.fact.b737',locomotive:'share.fact.locomotive',bluewhale:'share.fact.bluewhale',
+  liberty:'share.fact.liberty',a380:'share.fact.a380',iss:'share.fact.iss',shuttle:'share.fact.shuttle',eiffel:'share.fact.eiffel',
+  pisa:'share.fact.pisa',titanic:'share.fact.titanic',carrier:'share.fact.carrier',raccoonfridge:'share.fact.raccoonfridge',kangaroo:'share.fact.kangaroo',
+  grizzlylog:'share.fact.grizzlylog',grizzlybag:'share.fact.grizzlybag',liondips:'share.fact.liondips',lionpadel:'share.fact.lionpadel',catpiano:'share.fact.catpiano',
+  igloo:'share.fact.igloo',cowmoon:'share.fact.cowmoon',gorillaheli:'share.fact.gorillaheli',raccoonheli:'share.fact.raccoonheli',geese:'share.fact.geese',
+  raccoonrover:'share.fact.raccoonrover',ram:'share.fact.ram',trojan:'share.fact.trojan',giraffecrane:'share.fact.giraffecrane',snail:'share.fact.snail',
+  rhinocar:'share.fact.rhinocar',panda:'share.fact.panda',hippopool:'share.fact.hippopool',frog:'share.fact.frog',walrus:'share.fact.walrus',
+  crab:'share.fact.crab',mole:'share.fact.mole',gulls:'share.fact.gulls',elephantpress:'share.fact.elephantpress',penguins:'share.fact.penguins',
+  trexplank:'share.fact.trexplank',trextennis:'share.fact.trextennis',squirrel:'share.fact.squirrel',octopus:'share.fact.octopus',flamingo:'share.fact.flamingo',
+  ostrich:'share.fact.ostrich',snake:'share.fact.snake',croc:'share.fact.croc',huskies:'share.fact.huskies',sloth:'share.fact.sloth',
+  hamster:'share.fact.hamster',mice:'share.fact.mice',whales:'share.fact.whales'
 };
 
 function shareText(L,c,s,x,y,max,align){
@@ -491,6 +518,8 @@ function shareThingName(id,n){
 }
 /* Ivan, 22 Dec, of the layouts: the number on top and one whole object under it, as large as the room allows. */
 const SHARE_FACT_PX={story:[80,72,64,56,50],post:[80,72,64,56,50],square:[56,50,44]};
+/* the smallest the object may stand beside its fact, page points (the size the card test holds) */
+const SHARE_FACT_ART_MIN=120;
 function shareCardFact(L,c,col,spec,W,H){
   const d=spec.data, f=spec.fact, p=f.day, fmt=spec.fmt, sq=fmt==='square', max=L.right-L.left;
   const big=px=>{c.font=SHARE_BRAND.replace('{px}',px).replace('700','800')};
@@ -529,20 +558,27 @@ function shareCardFact(L,c,col,spec,W,H){
   /* a long name is set smaller rather than cut */
   let nf=sq?17:21;c.font=shareFont(nf,700);
   while(nf>13&&c.measureText(name).width>max)c.font=shareFont(--nf,700);
-  const nameW=c.measureText(name).width, img=spec.art;
+  const nameW=c.measureText(name).width, img=spec.art, fk=SHARE_FACT_KEY[p.scene||p.id], zest=p.line!=null?p.line:fk?t(fk):'';
+  c.font=shareFont(sq?13:14.5,500);
+  const zh=18, lay=zl=>{const zw=Math.max(0,...zl.map(x=>c.measureText(x).width));let best=null;
   /* The number steps down only where that lets the object grow by more than the number loses. */
-  let best=null;
   SHARE_FACT_PX[fmt].forEach(function(px){
     big(px);const nw=c.measureText(num).width, ny=y+px*1.02, qy=ny+(sq?25:32);
     if(nw>max)return;
+    const ly=qy+(sq?18:22);
     const at=img&&shareArtFit((img.naturalWidth||img.width)/(img.naturalHeight||img.height),shareArtLeft(img),
-      {x:L.left,y:L.top+16,w:max,h:floor-L.top-16},words.concat([{y0:ny-px*.78,y1:ny+px*.2,r:L.left+nw},{y0:qy-18,y1:qy+7,r:L.left+nameW}]));
+      {x:L.left,y:L.top+16,w:max,h:floor-L.top-16},words.concat([{y0:ny-px*.78,y1:ny+px*.2,r:L.left+nw},{y0:qy-18,y1:qy+7,r:L.left+nameW}],
+        zl.map((x,i)=>({y0:ly+i*zh-13,y1:ly+i*zh+4,r:L.left+zw}))));
     const score=at?at.h*Math.pow(px/80,.38):0;
-    if(!best||score>best.score)best={score:score,px:px,ny:ny,qy:qy,at:at};
-  });
-  if(!best)best={px:SHARE_FACT_PX[fmt].slice(-1)[0],ny:y+50,qy:y+82,at:null};
+    if(!best||score>best.score)best={score:score,px:px,ny:ny,qy:qy,ly:ly,at:at,zl:zl};
+  });return best};
+  /* The fact stays only where the object keeps its size beside it; on a small square it gives way. */
+  let best=lay(zest?shareWrap(c,zest,max,2):[]);
+  if(best&&best.zl.length&&(!best.at||Math.max(best.at.w,best.at.h)<SHARE_FACT_ART_MIN))best=lay([]);
+  if(!best)best={px:SHARE_FACT_PX[fmt].slice(-1)[0],ny:y+50,qy:y+82,at:null,zl:[]};
   c.fillStyle=col.fg;big(best.px);shareNum(L,c,num,L.left,best.ny,max);
   c.font=shareFont(nf,700);shareText(L,c,name,L.left,best.qy,max);
+  if(best.zl.length&&best.ly){c.fillStyle=col.fg2;c.font=shareFont(sq?13:14.5,500);best.zl.forEach((x,i)=>shareText(L,c,x,L.left,best.ly+i*zh,max))}
   if(!img)L.over.push('art-missing');
   else if(!best.at)L.over.push('art-no-room');
   else sharePaintArt(c,img,best.at);
@@ -611,10 +647,11 @@ function shareFinSpec(){
   const d=ST.draft, sess=shareDraftSess(); if(!d||!sess)return null;
   const data=shareWorkout(sess,sessionMinutes(d,Date.now()));
   const fact=shareFact(sess);
-  const can={photo:true,best:!!data.hero,fact:!!fact};
-  let kind=viewOf('share.kind','photo'); if(!can[kind])kind='photo';
-  const fmt=SHARE_FMT[viewOf('share.fmt','story')]?viewOf('share.fmt','story'):'story';
   const pid=(d.fin&&d.fin.photo)||null, usePhoto=!!pid&&viewOf('share.photo','on')!=='off';
+  /* Without a fact (no picture of an object in the app) the photo card is the one left, with the numbers. */
+  const can={photo:!!pid||!fact,best:!!data.hero,fact:!!fact};
+  let kind=viewOf('share.kind','fact'); if(!can[kind])kind=can.fact?'fact':'photo';
+  const fmt=SHARE_FMT[viewOf('share.fmt','story')]?viewOf('share.fmt','story'):'story';
   return{kind,fmt,data,fact,can,pid,usePhoto,title:data.title||t('share.workout')};
 }
 async function shareFinImg(spec){
@@ -630,7 +667,7 @@ async function shareFinImg(spec){
    cannot be read (it is in the app, so only a broken file), the photo card is drawn. */
 async function shareFinLoad(spec){
   if(spec.kind==='fact'){
-    const yr=spec.fact.year, got=await Promise.all([shareArtLoad(spec.fact.day.id),yr&&spec.fmt==='story'?shareArtLoad(yr.id):null]);
+    const yr=spec.fact.year, got=await Promise.all([shareArtLoad(spec.fact.day.scene||spec.fact.day.id),yr&&spec.fmt==='story'?shareArtLoad(yr.scene||yr.id):null]);
     spec.art=got[0];spec.artYear=got[1];if(!spec.art)spec.kind='photo';
   }
   spec.img=await shareFinImg(spec);
@@ -646,6 +683,9 @@ async function shareFinSheet(){
   const kinds=SHARE_KINDS.filter(k=>spec.can[k]).map(k=>[k,t(SHARE_KIND_KEY[k])]);
   const fmts=Object.keys(SHARE_FMT).map(k=>[k,t(SHARE_FMT_KEY[k])]);
   let ph='';
+  /* With no photo yet, every card offers to add one: the Photo card appears once it is there. */
+  if(spec.kind!=='photo'&&!spec.pid)ph='<div class="k-sec">'+esc(t('share.photo'))+'</div><div class="sharephotos">'+
+    '<button type="button" class="sharepic add" onclick="shareFinPick()">'+icon('camera',20,1.7)+'<span>'+esc(t('share.photoAdd'))+'</span></button></div>';
   if(spec.kind==='photo'){
     ph='<div class="k-sec">'+esc(t('share.photo'))+'</div><div class="sharephotos">'+
       (spec.pid?'<button type="button" class="sharepic" aria-pressed="'+spec.usePhoto+'" aria-label="'+uiAttr(t('share.photoOn'))+'" onclick="shareFinPhotoUse(\'on\')"><img data-photo="'+uiAttr(spec.pid)+'" alt=""></button>':'')+
@@ -689,7 +729,7 @@ function shareFinPhoto(inp){
   const id='w_'+d.id;
   photoShrink(file).then(b=>photoPut(id,b)).then(function(){
     if(ST.draft!==d)return;
-    finSet('photo',id);viewSet('share.photo','on');renderBg();shareFinSheet();
+    finSet('photo',id);viewSet('share.photo','on');viewSet('share.kind','photo');renderBg();shareFinSheet();
   }).catch(function(){toast(t('share.photoFail'),{kind:'bad'})});
 }
 

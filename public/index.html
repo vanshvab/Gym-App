@@ -1837,6 +1837,16 @@ p.fa-note{margin:0;color:var(--fg-3);font-size:var(--fs-xs);text-align:center}
 .cl-rxlift.me{align-items:flex-end}
 .cl-rxlift .clb{transition:none}
 .cl-rxbar{position:absolute;display:flex;gap:2px;padding:4px 6px;border-radius:16px;background:var(--tile);box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.cl-rxlift{overflow:hidden}
+/* what can be done with a held message: a short list under it, like iOS */
+.cl-menu{position:absolute;display:flex;flex-direction:column;width:232px;padding:4px 0;border-radius:var(--r-sm);background:var(--tile);box-shadow:0 6px 24px rgba(0,0,0,.22)}
+.cl-mi{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;height:var(--tap);padding:0 14px;border-radius:0;background:none;color:var(--fg);font:inherit;font-size:16px;text-align:left}
+.cl-mi+.cl-mi{box-shadow:inset 0 1px 0 var(--line)}   /* a hairline that is not a border: the menu floats over the composer, it is not glued to it (layout-lint touch) */
+.cl-mi span{flex:1 1 auto;min-width:0;text-align:left}
+.cl-mi svg{flex:none;color:var(--fg-2)}
+.cl-mi.bad,.cl-mi.bad svg{color:var(--bad)}
+.cl-ed{margin-left:6px;font-size:12px;opacity:.7;white-space:nowrap}
+.cl-quote .cl-gone{padding-right:2px;font-style:italic;opacity:.8}
 .cl-rxe{display:grid;place-items:center;width:var(--tap);height:var(--tap);padding:0;border-radius:var(--r-sm);background:none;color:var(--fg-2);font-size:24px;line-height:1}
 .cl-rxe.on{background:color-mix(in srgb,var(--fg) 14%,transparent)}
 .cl-rxmore{background:color-mix(in srgb,var(--fg) 8%,transparent)}
@@ -3970,6 +3980,11 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-body svg{height:100%;width:auto;max-width:49%;display:block}
 .rc-bot{flex:none}
 /* the month week by week: a column a week, the week tapped told in full under them */
+/* the drawn thing of the month or the year, and the place at the end of its kilometres: one picture, whole, as large as the room */
+.rc-stage.art{justify-content:center;align-items:center}
+.rc-art{display:block;flex:1;min-height:0;width:100%;max-height:340px;object-fit:contain}
+.rc-fact{margin:0;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
+.rc-calc{margin:var(--sp-1) 0 0;font-size:var(--fs-sm);line-height:1.35;color:var(--fg-3)}
 .rc-stage.weeks{padding-bottom:var(--sp-3);justify-content:flex-end}
 .rc-stage.weeks .rc-plot{max-height:330px}
 .rc-stage.weeks .rc-t{border-radius:min(12px,3px + 4%)}.rc-stage.weeks .rc-t.sm{border-radius:3px}
@@ -7714,6 +7729,9 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
   .srchead,.srchbody{padding-left:max(16px,calc((100% - var(--col))/2 + 16px));
     padding-right:max(16px,calc((100% - var(--col))/2 + 16px))}
 
+  /* A chart stretched past a phone's size keeps a phone's lines (its words: deskFitCharts, ui/desktop.js). */
+  svg.dkfit :is(path,line,polyline,polygon,rect,circle,ellipse){vector-effect:non-scaling-stroke}
+
   /* Focus inside a card that clips (a list) is drawn inside the row. */
   .k-list :focus-visible,.card :focus-visible,.anlist :focus-visible{outline-offset:-2px}
 }
@@ -7800,6 +7818,17 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
     padding:var(--sp-4) 0 var(--sp-6);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;
     scrollbar-width:none;display:flex;flex-direction:column;gap:14px}
   #dkside::-webkit-scrollbar{display:none}
+  /* With a mouse nothing says the column goes on below the window's edge, and
+     «Add exercise» stood half under it on a 900 px laptop: the column shows a
+     thin bar while the pointer is on it, as the strips that scroll do. */
+  @media (hover:hover){#dkside:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
+  /* A set row: the weight and the reps keep the width a number needs and stand
+     beside each other; what is left goes to last time's numbers. Spread over
+     the whole column the two figures stood 290 px apart and the fields were
+     280 px wide for «90». */
+  body.dk-work .sethead,body.dk-work .setrow{grid-template-columns:32px minmax(64px,1fr) minmax(0,156px) minmax(0,132px) 48px 40px}
+  body.dk-work .sets.noeffort .sethead,body.dk-work .sets.noeffort .setrow{grid-template-columns:32px minmax(72px,1fr) minmax(0,156px) minmax(0,132px) 40px}
+  body.dk-work .setrow .prev{text-align:left;justify-self:start;padding-left:8px}
   #dkside>*{flex:none}
   .dkcard{background:var(--tile);border-radius:var(--r);padding:var(--sp-4) 20px;display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
   .dkcard h3{margin:0;font-size:var(--fs-md);font-weight:700}
@@ -8330,6 +8359,7 @@ body:has(#view .plv) .sheet:has(.row>.btn.danger.grow) :is(h3,p){text-align:cent
 <script src="js/domain/records.js"></script>
 <script src="js/data/body-things-art.js"></script>
 <script src="js/domain/share-things.js"></script>
+<script src="js/domain/share-far.js"></script>
 <script src="js/domain/training.js"></script>
 <script src="js/domain/distribution.js"></script>
 <script src="js/domain/session-volume.js"></script>

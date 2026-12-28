@@ -115,6 +115,22 @@ weeks(R){
     stage:'<div class="rc-plot">'+bars+cols+'</div>',
     bot:(rest?'<div class="rc-wr">'+rest+'</div>':'')+uiBtn(t('recap.wkOpen'),"recapWeekOpen('"+x.from+"')",'')};
 },
+/* The month's (or the year's) weight as one of the drawn things, with its true fact: the share card's pick (Ivan, 28 Dec:
+   «на всіх тваринах… і місячні… і річні звіти»). */
+fact(R){
+  const p=R.fact, kg=p.total, v=kg>=10000?recapYT(kg)+' '+t('recap.t'):shareKgText(kg)+' '+t('share.kg'), fk=SHARE_FACT_KEY[p.scene]||SHARE_FACT_KEY[p.id];
+  const src=shareArtUrl(p.scene)||shareArtUrl(p.id), name=shareThingName(p.id,p.shown);
+  return{area:'train',num:(p.exact?'':'≈ ')+fmtNum(p.shown),h:name,
+    p:R.year?t('recap.factPY',{v,y:R.ym}):t('recap.factP',{v,at:t(RECAP_AT[recapMi(R.ym)-1])}),a:t('recap.factA',{what:t(SHARE_WHAT_KEY[p.id])}),kind:'art',
+    stage:src?'<img class="rc-art rc-in" src="'+uiAttr(src)+'" alt="" decoding="async">':'',
+    bot:(fk?'<p class="rc-fact">'+esc(t(fk))+'</p>':'')+'<p class="rc-calc">'+esc(t('share.calc',{total:shareKgText(kg),kg:shareKgText(p.kg),what:t(SHARE_WHAT_KEY[p.id])}))+'</p>'};
+},
+/* Its kilometres in runs, rides, walks and swims as a real distance, with the place at the end of it (the share card's). */
+far(R){
+  const F=R.far, v=fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)), say=shspFarSay(F.f);
+  return{area:'train',num:v,unit:t('recap.km'),mid:true,h:say,p:shspFarLen(F.f),a:say,kind:'art',
+    stage:'<img class="rc-art rc-in" src="'+uiAttr(shspFarSrc(F.f,F.kind))+'" alt="" decoding="async">',bot:''};
+},
 rec(R){
   const x=R.rec, N=R.range.days, unit=Math.min(1,x.n*30/200)/x.n;
   const at=R.days.map(d=>({c:x.dates.filter(z=>z<=d.date).length,on:x.dates.indexOf(d.date)>=0}));

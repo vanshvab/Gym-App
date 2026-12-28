@@ -29,6 +29,7 @@ import { inviteRoute, inviteWho, socialWithin, PENDING_OUT_MAX } from './invite.
 import { socialRoute, socialTables, canSeeWorkouts, followRequests, followStateOf, canMessage, chatStateOf, chatRequests } from './social.js';
 import { profileRoute, profileTables, profPrefs, profOpen, profCutPost, profShownSql, profFace, profFaces } from './profile.js';
 import { reactRoute, reactionsFor } from './reactions.js';
+import { replyTarget, editText, msgEdit, msgDelete, msgExtra } from './messages.js';
 import { competeRoute } from './compete.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
@@ -64,7 +65,7 @@ const now = () => Date.now();
    no message held for moderation. `m` is the alias of the messages table in the query. Someone
    no longer a friend, with no yes, is not counted (worker-social-preview.test.js); the list showed
    "1" on such a chat while the badge showed none (worker-chat-list-unread.test.js). */
-const unreadSql = m => `${m}.to_id=?1 AND ${m}.read_at IS NULL
+const unreadSql = m => `${m}.to_id=?1 AND ${m}.read_at IS NULL AND ${m}.deleted_at IS NULL
   AND ${m}.from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted'
                        UNION SELECT owner_id FROM chat_perms WHERE asker_id=?1 AND status='ok'
                        UNION SELECT asker_id FROM chat_perms WHERE owner_id=?1 AND status='ok')
@@ -1716,7 +1717,7 @@ const ROUTES = checkRoutes([
     await safetyTables(env);
     const last = await env.DB.prepare(
       `SELECT m.id, m.body, m.created_at, u.handle, u.name FROM messages m JOIN users u ON u.id=m.from_id
-       WHERE m.to_id=?1 AND m.read_at IS NULL
+       WHERE m.to_id=?1 AND m.read_at IS NULL AND m.deleted_at IS NULL
          AND m.from_id IN (SELECT friend_id FROM friends WHERE user_id=?1 AND status='accepted')
          AND ${notBlockedSql('m.from_id', '?1')} AND ${notHiddenSql('message', 'm.id', 'm.from_id', '?1')}
        ORDER BY m.created_at DESC LIMIT 1`
@@ -2235,9 +2236,9 @@ const ROUTES = checkRoutes([
       await safetyTables(env);      // unreadSql reads the moderation holds
       const { results } = await env.DB.prepare(
         `SELECT u.id, u.handle, u.name,
-                (SELECT body FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                (SELECT body FROM messages m WHERE ((m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)) AND m.deleted_at IS NULL
                  ORDER BY m.created_at DESC LIMIT 1) AS last_body,
-                (SELECT created_at FROM messages m WHERE (m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)
+                (SELECT created_at FROM messages m WHERE ((m.from_id=u.id AND m.to_id=?1) OR (m.to_id=u.id AND m.from_id=?1)) AND m.deleted_at IS NULL
                  ORDER BY m.created_at DESC LIMIT 1) AS last_at,
                 (SELECT COUNT(*) FROM messages m WHERE m.from_id=u.id AND ${unreadSql('m')}) AS unread
          FROM users u
@@ -2267,9 +2268,13 @@ const ROUTES = checkRoutes([
     const mine = await env.DB.prepare("SELECT 1 FROM chat_perms WHERE asker_id=?1 AND owner_id=?2 AND status='ok'").bind(other.id, me.id).first();
     await safetyTables(env);
     const { results } = await env.DB.prepare(
-      `SELECT id, from_id, body, created_at FROM messages
-       WHERE ((from_id=?1 AND to_id=?2) OR (from_id=?2 AND to_id=?1)) AND ${notHiddenSql('message', 'messages.id', 'from_id', '?1')}
-       ORDER BY created_at DESC, rowid DESC LIMIT 100`
+      `SELECT messages.id, messages.from_id, messages.body, messages.created_at, messages.edited_at, messages.reply_to,
+              r.body AS r_body, r.from_id AS r_from, r.deleted_at AS r_gone
+       FROM messages LEFT JOIN messages r ON r.id = messages.reply_to
+         AND ((r.from_id=?1 AND r.to_id=?2) OR (r.from_id=?2 AND r.to_id=?1))
+       WHERE ((messages.from_id=?1 AND messages.to_id=?2) OR (messages.from_id=?2 AND messages.to_id=?1)) AND messages.deleted_at IS NULL
+         AND ${notHiddenSql('message', 'messages.id', 'messages.from_id', '?1')}
+       ORDER BY messages.created_at DESC, messages.rowid DESC LIMIT 100`
     ).bind(me.id, other.id).all();
     await env.DB.prepare('UPDATE messages SET read_at=?1 WHERE from_id=?2 AND to_id=?3 AND read_at IS NULL')
       .bind(now(), other.id, me.id).run();
@@ -2279,7 +2284,7 @@ const ROUTES = checkRoutes([
       with: { handle: other.handle, name: other.name || other.handle,
         pro: await canSee(env, me.id, other.id) && (await proAmong(env, [other.id])).has(other.id) },
       can_send: can, revoke: !!mine,
-      messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at },
+      messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at }, msgExtra(m, me.id),
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
     });
   } },
@@ -2297,11 +2302,26 @@ const ROUTES = checkRoutes([
     const other = await env.DB.prepare('SELECT id FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
     if (!(await canMessage(env, me.id, other.id))) return fail('chat.ask', 403);
+    const rep = await replyTarget(env, me.id, other.id, body.reply_to); if (rep.error) return rep.error;
     if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
-    await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at) VALUES (?1,?2,?3,?4,?5)')
-      .bind(uid(), me.id, other.id, text, now()).run();
+    const id = uid(), at = now();
+    await env.DB.prepare('INSERT INTO messages (id,from_id,to_id,body,created_at,reply_to) VALUES (?1,?2,?3,?4,?5,?6)')
+      .bind(id, me.id, other.id, text, at, rep.id).run();
     later(notify(env, other.id, { kind: 'msg', title: me.name || me.handle, body: text.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin));
-    return json({ ok: true });
+    return json({ ok: true, id, at });
+  } },
+
+  /* Changing one's own words, or taking the message back (worker/messages.js). */
+  { method: 'POST', path: 'messages/edit', auth: 'user', handler: async ({ env, body, me }) => {
+    const held = await modRefusal(env, me); if (held) return held;
+    const e = editText(body); if (e.error) return e.error;
+    if (sexualText(e.text)) return fail('text.sexual');
+    if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
+    return msgEdit(env, me, body, e.text, { canMessage });
+  } },
+  { method: 'POST', path: 'messages/delete', auth: 'user', handler: async ({ env, body, me }) => {
+    if (!(await socialWithin(env, me, 'msg'))) return tooManyMine();
+    return msgDelete(env, me, body);
   } },
 
   /* --- joint sessions --- */

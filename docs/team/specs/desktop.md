@@ -103,3 +103,17 @@ No screen of this work shows a Pro label, a price or a date (Ivan, 24 Dec: Pro i
 - The phone is pixel for pixel the same with the desktop block on and off (`test/desktop.test.js`); every control of the
   phone is on the computer (`test/ui-inventory.test.js` at 1440).
 - The start is no slower: nothing extra is loaded or drawn under 768 px, first draw at 1440 within today's budget.
+
+## 8. 28 Dec: proportions, and the check that nothing is lost
+
+Ivan, 28 Dec: «якість таблиці надто маштабовані, якісь нормальні… При цьому без втрати функціоналу. Постав перевірку на це».
+
+- A chart keeps a phone's type and line: its words are drawn at most 1.15× their size, its lines don't thicken
+  (`deskFitCharts` in `ui/desktop.js`, `svg.dkfit` in the desktop block). Before: 20–25 px axis labels at 1440 on
+  about 30 screens. `test/desk-fit.test.js`.
+- The workout's set table: the weight and the reps keep a number's width side by side, last time's numbers take the rest;
+  the side column shows a scroll bar under the pointer, «Add exercise» no longer sits unreachable under the window's edge.
+- `test/desk-nothing-lost.js` (run as `desk-nothing-lost-1024|1440|1920.test.js`): every screen of the sweep (≈230) at 390 against 1024, 1440 and 1920: every control
+  the phone shows must be visible on the computer as many times. On 28 Dec nothing was lost anywhere.
+- Still open from section 6: groups 7–9 (Analytics/stats/weekly as an overview; history, activities, recipes, chat and
+  settings/More as list and detail) are a 720 px strip today.

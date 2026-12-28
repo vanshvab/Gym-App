@@ -140,6 +140,21 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
       ok(P.clean(),'page errors: '+P.errors.join(' | '));
       await P.page.evaluate(()=>{viewSet('share.kind','photo');closeSheet();NAV=[];render()});
     });
+    /* Ivan, 27 Dec: «ти мені скидаєш поділитися фото без фото сторіс». A Photo card left chosen from before, with no
+       photo on this workout, is not what the sheet opens on: the fun fact is, and there is no Photo chip to pick. */
+    await t(tag+': with no photo the sheet opens on the fun fact and offers no empty Photo card',async()=>{
+      await P.page.evaluate(a=>{eval(a);viewSet('share.kind','photo');closeSheet();NAV=[];render()},ART_ON);
+      await P.screen(OPEN,'#fin_place');
+      must(!(await P.value('!!(ST.draft.fin&&ST.draft.fin.photo)')),'the seeded workout already has a photo');
+      await P.page.evaluate(()=>{shareFinSheet()});
+      await P.page.waitForFunction(()=>!!document.querySelector('#scrim .sharefinbox'),null,{timeout:5000});
+      const r=await P.value("({kind:shareFinSpec().kind,chips:[...document.querySelectorAll('#scrim .k-chip')].map(function(b){return (b.getAttribute('onclick')||'').slice(0,24)}),add:!!document.querySelector('#scrim .sharepic.add')})");
+      ok(r.kind==='fact','the sheet opened on '+r.kind);
+      ok(r.chips[0]&&r.chips[0].indexOf("shareFinKind('fact'")===0,'the first chip is not Fun fact: '+JSON.stringify(r.chips));
+      ok(!r.chips.some(c=>c.indexOf("shareFinKind('photo'")===0),'a Photo chip with no photo: '+JSON.stringify(r.chips));
+      ok(r.add,'no way to add a photo from the sheet');
+      await P.page.evaluate(a=>{viewSet('share.kind','photo');closeSheet();NAV=[];render();eval(a)},ART_OFF);
+    });
     await t(tag+': with pictures, Fun fact opens at once and its picture is fetched from img/things before the card is drawn',async()=>{
       await P.page.evaluate(ART_ON);
       await P.screen(OPEN,'#fin_place');
@@ -171,18 +186,28 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
           Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
           const w=shareWorkout(ST.sessions[0],60), out=[], proto=CanvasRenderingContext2D.prototype, draw=proto.drawImage, fill=proto.fillText;
           for(const x of SHARE_THINGS){
-            const art=await shareArtLoad(x.id);
             /* Ivan, 22 Dec, of these three pictures: «це не подоб, просто видали». They stay out until he takes new ones. */
-            if(['b747','saturnv','mriya'].indexOf(x.id)>=0){if(art||shareHasArt(x.id))out.push(x.id+': the picture Ivan removed is back');continue}
-            if(!art){out.push(x.id+': no picture');continue}
+            if(['b747','saturnv','mriya'].indexOf(x.id)>=0){if(shareScenes(x.id).length)out.push(x.id+': the picture Ivan removed is back');continue}
+            /* every picture the object can be drawn with: its own and its drawn scenes (22 Dec) */
+            const pics=shareScenes(x.id);
+            if(!pics.length){out.push(x.id+': no picture');continue}
+            for(const pic of pics){
+            const art=await shareArtLoad(pic);
+            if(!art){out.push(pic+': the picture does not load');continue}
             shareArtLeft(art);
             for(const fmt of['story','post','square']){
               const calls=[], texts=[], day={id:x.id,kg:x.kg,fam:x.fam,n:2.5,shown:2.5,exact:false,total:x.kg*2.5};
               proto.drawImage=function(im){if(im===art)calls.push([].slice.call(arguments,1));return draw.apply(this,arguments)};
               proto.fillText=function(s,tx,ty){const m=this.measureText(s);if(this.textAlign!=='right'&&this.textAlign!=='center'&&this.textAlign!=='end')texts.push({s,x0:tx-m.actualBoundingBoxLeft,x1:tx+m.actualBoundingBoxRight,y0:ty-m.actualBoundingBoxAscent,y1:ty+m.actualBoundingBoxDescent});return fill.apply(this,arguments)};
-              try{shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total}),fact:{day,year:null,yearKg:0,lead:2},art})}
+              let cv0=null;
+              try{cv0=shareWorkoutCanvas({kind:'fact',fmt,data:Object.assign({},w,{vol:day.total,scene:pic}),fact:{day:Object.assign(day,{scene:pic}),year:null,yearKg:0,lead:2},art})}
               finally{proto.drawImage=draw;proto.fillText=fill}
-              const at=x.id+' '+fmt+': ';
+              const at=pic+' '+fmt+': ';
+              /* the true fact under the noun (Ivan, 28 Dec, variant C): there, whole, never cut */
+              const fact=t(SHARE_FACT_KEY[pic]);
+              if(!SHARE_FACT_KEY[pic])out.push(at+'no fact');
+              else if(fmt!=='square'&&!texts.some(q=>fact.indexOf(q.s)===0))out.push(at+'the fact is not drawn');
+              if(cv0&&cv0.shareCut.length)out.push(at+'cut: '+cv0.shareCut.join(' | '));
               if(calls.length!==1||calls[0].length!==4){out.push(at+calls.length+' drawings');continue}
               const [px,py,pw,ph]=calls[0], S=SHARE_FMT[fmt];
               if(Math.abs(pw/ph-art.naturalWidth/art.naturalHeight)>.01)out.push(at+'out of shape');
@@ -192,6 +217,7 @@ const OPEN="NAV=[];beginDay(ST.mesos[0],0,mesoWeek(ST.mesos[0]));"+
               const cv=document.createElement('canvas');cv.width=S[0];cv.height=S[1];const c=cv.getContext('2d');c.drawImage(art,px,py,pw,ph);
               texts.forEach(q=>{const x0=Math.max(0,Math.floor(q.x0)),y0=Math.max(0,Math.floor(q.y0)),dw=Math.ceil(q.x1)-x0,dh=Math.ceil(q.y1)-y0;if(dw<1||dh<1)return;
                 const d=c.getImageData(x0,y0,dw,dh).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>60)n++;if(n)out.push(at+'stands on "'+q.s+'"')});
+            }
             }
           }
           Object.keys(THINGS_ART).forEach(k=>delete THINGS_ART[k]);Object.assign(THINGS_ART,was);Object.keys(SHARE_ART_IMG).forEach(k=>delete SHARE_ART_IMG[k]);
