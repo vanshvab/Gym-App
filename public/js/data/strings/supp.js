@@ -75,7 +75,7 @@ strings('supp',{
   'card.out':['{name}: none left','{name}: закінчилось'], 'card.site':['Next: {s}','Далі: {s}'],
   /* the schedule in a few words, for the list */
   'sched.daily':['every day','щодня'], 'sched.train':['training days','у дні тренувань'], 'sched.prn':['as needed','за потреби'],
-  'sched.every':[{one:'every {n} day',other:'every {n} days'},{one:'раз на {n} день',few:'раз на {n} дні',many:'раз на {n} днів',other:'раз на {n} дня'}], 'sched.cycle':['{on} wk on, {off} wk off','{on} тиж. прийому, {off} тиж. перерви'],
+  'sched.every':{en:{one:'every {n} day',other:'every {n} days'},uk:{one:'раз на {n} день',few:'раз на {n} дні',many:'раз на {n} днів',other:'раз на {n} дня'}}, 'sched.cycle':['{on} wk on, {off} wk off','{on} тиж. прийому, {off} тиж. перерви'],
   'sched.times':{en:{one:'{n} time a day',other:'{n} times a day'},uk:{one:'{n} раз на день',few:'{n} рази на день',many:'{n} разів на день',other:'{n} разу на день'}},
   /* what one serving holds, and the label scan (Ivan, 20 Dec) */
   'comp.title':['What one serving holds','Склад однієї порції'],
