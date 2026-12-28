@@ -275,6 +275,16 @@ const RELOAD=async function(p){
     ok(snap.keys.indexOf('forms')<0,'the draft is in what gets pushed to the account: '+JSON.stringify(snap.keys));
   });
 
+  /* 28 Dec: 130 and 260 typed over 40 and 20, Back at once, and the older numbers were in the form again. */
+  await p.page.evaluate(function(){msSheet()});await p.page.waitForTimeout(300);
+  const quick=await p.page.evaluate(async function(){
+    const el=document.querySelector('#ms_waist'), put=function(v){el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}, wait=ms=>new Promise(r=>setTimeout(r,ms));
+    put('84.2');await wait(400);const was=ST.forms[FORMNOW.id].f.ms_waist, id=FORMNOW.id;
+    put('85.9');document.body.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));closeSheet();await wait(700);
+    return{was,now:ST.forms[id].f.ms_waist};
+  });
+  t('what was typed last is kept when Back follows it at once',function(){is(quick,{was:'84.2',now:'85.9'})});
+
   t('nothing in all of that threw',function(){ok(p.clean(),p.errors.join(' ; '))});
 
   await p.close();
