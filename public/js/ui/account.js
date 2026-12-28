@@ -31,7 +31,7 @@ function authLeave(way){
   uiFormKeep();FORMNOW=null;               // the email being typed waits for a return; the form that goes away does not save itself empty
   SIGN_LEAVE=way;render();
   clearTimeout(AUTHBACK);AUTHBACK=setTimeout(authStay,20000);
-  setTimeout(function(){location.href='/api/auth/'+way+'/start'},50);     // drawn first
+  setTimeout(function(){location.href='/api/auth/'+way+'/start?ask=1'},50);     // drawn first
 }
 function authStay(){clearTimeout(AUTHBACK);if(!SIGN_LEAVE)return;SIGN_LEAVE='';render()}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('pageshow',function(e){if(e.persisted)authStay()});
@@ -79,13 +79,13 @@ async function authApple(){
   say('');
   try{
     const r=await uiBusy($('#au_apple'),async()=>{
-      const n=await api('auth/apple/nonce',{method:'POST',body:{}});
+      const n=await api('auth/apple/nonce',{method:'POST',body:{ask:1}});
       let a;
       try{a=await shellHas('appleSignIn')({nonce:n.nonce})}
       catch(e){if(e&&e.code==='canceled')return null;throw e}
       return api('auth/apple',{method:'POST',body:{id:n.id,token:a.identityToken,code:a.authorizationCode,given:a.givenName||'',family:a.familyName||''}});
     });
-    if(r)authLanded(r);
+    if(r&&r.fresh)authFresh('apple',r.key);else if(r)authLanded(r);
   }catch(e){
     const c=e&&e.code;
     say(APPLE_SAY[c]?appleSay(c):/^(offline|unreachable|timeout|server|refused)$/.test(c)?tr(e.message):appleSay(c));
@@ -100,18 +100,51 @@ async function authApple(){
    that a reload cannot try to spend it twice. */
 async function authLanding(){
   const q=new URLSearchParams(location.search);
-  const code=q.get('signin'), err=q.get('signin_error');
-  if(!code&&!err)return false;
-  q.delete('signin');q.delete('signin_error');
+  const code=q.get('signin'), err=q.get('signin_error'), fresh=q.get('signin_new');
+  if(!code&&!err&&!fresh)return false;
+  q.delete('signin');q.delete('signin_new');q.delete('signin_error');
   const rest=q.toString();
   history.replaceState(null,'',location.pathname+(rest?'?'+rest:'')+location.hash);
   if(err){toast(/^apple\./.test(err)?appleSay(err):err);return false}
+  if(!code){if(WAY_NAME[fresh]&&!signedIn())authFresh(fresh);return false}
   SIGN_LAND=true;render();                    // "Signing in…" in place of the form (ui/screen-signin.js)
   try{
     const r=await api('auth/exchange',{method:'POST',body:{code}});
     SIGN_LAND=false;authLanded(r);
     return true;
   }catch(e){SIGN_LAND=false;render();toast(tr(e.message)||'Не вдалось завершити вхід');return false}
+}
+/* ---------- nobody has the address Apple or Google gave ----------
+   Ivan, 24 Dec: a second account is never made in silence. The person says whether they have one already; "yes" is signing in
+   to it, and that session adds the new way in. What the provider proved waits on the server, under a cookie this code cannot
+   read (worker/oauth.js oauthNew; the App Store app has no cookies there and keeps the key itself); here is only which provider and which step, kept because iOS stops the app while the
+   person reads the letter with the code. It is with the session's own part of the state, which never syncs. */
+const WAY_NAME={apple:'Apple',google:'Google'}, FRESH_MS=29*60*1000;     // a minute less than the server waits
+const freshNow=()=>{const f=CL().fresh;return f&&WAY_NAME[f.via]&&Date.now()-f.at<FRESH_MS?f:null};
+function authFresh(via,key){CL().fresh={via,key:key||'',at:Date.now(),step:'ask'};signinSent(false);render()}
+function freshStep(step){const f=freshNow();if(f)f.step=step;signinSent(false);render()}
+async function freshNo(){
+  const key=(CL().fresh||{}).key||'';       // read first: putting another account's state aside takes it along
+  const say=x=>{const el=$('#au_msg');if(el)el.textContent=x};
+  /* This phone still holds another account's unsent changes: the sign-in would be refused, so no account is made for it. */
+  if(typeof syncArrive==='function'&&syncArrive({id:'new'})){authRefuse(null);return}
+  say('');
+  try{const r=await uiBusy($('#au_new'),()=>api('auth/new',{method:'POST',body:{key}}));CL().fresh=false;authLanded(r)}
+  catch(e){
+    if(e.code==='link.gone'){CL().fresh=false;SIGN_MSG=e.message;save();render()}
+    else say(tr(e.message));
+  }
+}
+/* Signed in to the account they have: the new way in is added to it, with what it knows for the empty places. */
+async function freshLink(f){
+  const way=WAY_NAME[f.via];
+  try{
+    const r=await api('auth/link',{method:'POST',body:{key:f.key}}), c=CL();
+    if((r.named&&!c.named)||r.photo)c.via=r.via;
+    if(r.photo)c.photoIn=1;
+    if(r.named)c.named=r.named;
+    save();toast(t('signin.linked',{way}),{kind:'ok'});
+  }catch(e){toast(e.code==='link.taken'?t('signin.linkTaken',{way}):t('signin.linkNo',{way}),{kind:'warn'})}
 }
 /* What happens once a session exists, whichever door it came through. */
 let LANDING=false;      // signed in a moment ago: the account's answers and its copy are on their way
@@ -126,8 +159,10 @@ function authLanded(r){
      may still hold another account's state that never reached it (its session ran out
      with changes unsent): then this sign-in is not kept, and the person is told which
      account to sign into first (data/sync.js syncArrive). */
+  const add=freshNow();                       // read first: another account's state put aside takes it along
   const no=typeof syncArrive==='function'?syncArrive(r.user):'';
   if(no){authRefuse(r,no);return}
+  CL().fresh=false;
   authKeep(r);
   signinSent(false);
   if(typeof closeSheet==='function')closeSheet();
@@ -139,7 +174,7 @@ function authLanded(r){
   /* The account's consents decide whether there is a copy to fetch; the two
      questions are asked here, at sign-in, if the account has no answer yet. */
   LANDING=true;
-  (typeof consentLoad==='function'?consentLoad():Promise.resolve()).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
+  (add&&add.step==='in'?freshLink(add):Promise.resolve()).then(()=>typeof consentLoad==='function'?consentLoad():null).then(()=>{if(typeof consentAsk==='function')consentAsk();return syncNow(true)})
     .then(()=>{LANDING=false},e=>{LANDING=false;throw e}).then(()=>cloudPush()).then(()=>{renderBg();if(typeof avaPush==='function')avaPush();if(typeof aiFeatSync==='function')aiFeatSync()});render();
 }
 /* The new session is given back to the server unused: its token was never kept. */
@@ -149,7 +184,7 @@ function authRefuse(r,why){
   const say=h?t('account.in.other',{handle:h}):t('account.in.otherAnon');   // why: 'other', the one refusal
   toast(say,{kind:'warn'});
   signinSent(false);SIGN_MSG=say;             // and it stays on the form after the toast has gone
-  api('auth/logout',{method:'POST',body:{},headers:{authorization:'Bearer '+r.token}}).catch(function(){});
+  if(r)api('auth/logout',{method:'POST',body:{},headers:{authorization:'Bearer '+r.token}}).catch(function(){});
   render();
 }
 async function authRequest(){
@@ -170,7 +205,7 @@ async function authVerify(){
   if(code.length<6){toast(t('signin.noCode'));return}
   $('#au_msg').textContent='';
   try{
-    const r=await uiBusy($('#au_vgo'),()=>api('auth/verify',{method:'POST',body:{email:CL().email,code}}));
+    const r=await uiBusy($('#au_vgo'),()=>api('auth/verify',{method:'POST',body:{email:CL().email,code,have:!!(freshNow()&&freshNow().step==='in')}}));
     authLanded(r);
   }catch(err){const el=$('#au_msg');if(el)el.textContent=tr(err.message)}
 }

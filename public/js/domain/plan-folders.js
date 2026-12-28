@@ -158,12 +158,16 @@ function planLook(m){
   return{color:planHueOk(P.pcolor[id]),icon:planIconOk(P.picon[id]),note:typeof P.pnote[id]==='string'?P.pnote[id]:'',goal:typeof P.pgoal[id]==='string'?P.pgoal[id]:''};
 }
 const planNoteClean=(t,max)=>String(t==null?'':t).replace(/\s+/g,' ').trim().slice(0,max||PLAN_NOTE_MAX);
+/* The note is kept as typed (Ivan, 14 Dec: a warm-up written as a column of 1, 2, 3 points with indents came back as
+   one line): \r\n is one newline, blank lines before the text and spaces after it go, nothing inside it is touched.
+   The goal stays one line (planNoteClean). */
+const planNoteLines=t=>String(t==null?'':t).replace(/\r\n?/g,'\n').replace(/^(?:[ \t]*\n)+/,'').replace(/\s+$/,'').slice(0,PLAN_NOTE_MAX);
 function planLookSet(m,look){
   if(!m||!look)return false;
   const P=plansEdit(), was=planLook(m); let moved=false;
   if(look.color!==undefined&&planHueOk(look.color)!==was.color){P.pcolor[m.id]=planHueOk(look.color);moved=true}
   if(look.icon!==undefined&&planIconOk(look.icon)!==was.icon){P.picon[m.id]=planIconOk(look.icon);moved=true}
-  if(look.note!==undefined&&planNoteClean(look.note)!==was.note){P.pnote[m.id]=planNoteClean(look.note);moved=true}
+  if(look.note!==undefined&&planNoteLines(look.note)!==was.note){P.pnote[m.id]=planNoteLines(look.note);moved=true}
   if(look.goal!==undefined&&planNoteClean(look.goal,PLAN_GOAL_MAX)!==was.goal){P.pgoal[m.id]=planNoteClean(look.goal,PLAN_GOAL_MAX);moved=true}
   if(look.name!==undefined){const n=String(look.name).replace(/\s+/g,' ').trim().slice(0,60);if(n&&n!==m.name){m.name=n;moved=true}}
   return moved?save():false;

@@ -759,6 +759,11 @@ function uiTile(o){
 }
 /* o.aria: the full name, where the visible label is only a part of it ("Minutes" of 400 m). */
 function uiField(o){
+  /* rows: a text of several lines (a programme's note), so Enter makes a new line. */
+  if(o.rows)return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
+    '<textarea class="k-area" id="'+o.id+'" rows="'+o.rows+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+
+    (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+'>'+
+    esc(o.value==null?'':String(o.value))+'</textarea></label>';
   return'<label class="k-field">'+(o.label?'<span class="k-flabel">'+esc(tr(o.label))+'</span>':'')+
     '<input type="'+(o.type||'text')+'"'+(o.aria?' aria-label="'+esc(o.aria)+'"':'')+(o.mode?' inputmode="'+o.mode+'"':'')+' id="'+o.id+'" autocomplete="off"'+
     (o.place?' placeholder="'+esc(tr(o.place))+'"':'')+(o.oninput?' oninput="'+uiAttr(o.oninput)+'"':'')+
