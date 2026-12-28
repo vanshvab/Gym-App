@@ -20,6 +20,9 @@ const recapP2=n=>String(n).padStart(2,'0');
 const recapY=ym=>ym.slice(0,4), recapMi=ym=>+ym.slice(5,7);
 const RECAP_M=['recap.m.1','recap.m.2','recap.m.3','recap.m.4','recap.m.5','recap.m.6','recap.m.7','recap.m.8','recap.m.9','recap.m.10','recap.m.11','recap.m.12'];
 const RECAP_IN=['recap.in.1','recap.in.2','recap.in.3','recap.in.4','recap.in.5','recap.in.6','recap.in.7','recap.in.8','recap.in.9','recap.in.10','recap.in.11','recap.in.12'];
+/* The keys of the distance screens, written out so each one is found where it is used. */
+const RECAP_FAR_DID={run:'recap.farDid.run',bike:'recap.farDid.bike',swim:'recap.farDid.swim'};
+const RECAP_FAR_IN={run:'recap.farIn.run',bike:'recap.farIn.bike'}, RECAP_FAR_ALLIN={run:'recap.farAllIn.run',bike:'recap.farAllIn.bike'};
 const RECAP_AT=['recap.at.1','recap.at.2','recap.at.3','recap.at.4','recap.at.5','recap.at.6','recap.at.7','recap.at.8','recap.at.9','recap.at.10','recap.at.11','recap.at.12'];
 const RECAP_SP={run:'recap.run',swim:'recap.swim',bike:'recap.bike',other:'recap.other'};
 const RECAP_SPN={run:'recap.nRun',swim:'recap.nSwim',bike:'recap.nBike',other:'recap.nOther'};
@@ -130,10 +133,10 @@ fact(R){
    окремо плавання»): what was done and when, then what it is about as far as, and what a machine counted of it. */
 far(R,i){
   const F=R.fars[i||0], n=x=>fmtNum(x<100?Math.round(x*10)/10:Math.round(x)), say=shspFarSay(F.f), len=shspFarLen(F.f);
-  const when=R.year?t('recap.farY',{y:R.ym}):t(RECAP_AT[recapMi(R.ym)-1]), what=t('recap.farDid.'+F.kind,{when});
+  const when=R.year?t('recap.farY',{y:R.ym}):t(RECAP_AT[recapMi(R.ym)-1]), what=t(RECAP_FAR_DID[F.kind]||RECAP_FAR_DID.run,{when});
   return{area:'train',num:n(F.km),unit:t('recap.km'),mid:true,h:what,p:len?t('recap.farIs',{say,len}):t('recap.farIsLap',{say}),a:say,kind:'art',
     stage:'<img class="rc-art rc-in" src="'+uiAttr(shspFarSrc(F.f,F.kind,F.prev))+'" alt="" decoding="async">',
-    bot:F.inKm>0?'<p class="rc-calc">'+esc(t(F.inKm>=F.km?'recap.farAllIn.'+F.kind:'recap.farIn.'+F.kind,{km:n(F.inKm)}))+'</p>':''};
+    bot:F.inKm>0?'<p class="rc-calc">'+esc(t((F.inKm>=F.km?RECAP_FAR_ALLIN:RECAP_FAR_IN)[F.kind]||'recap.farIn.run',{km:n(F.inKm)}))+'</p>':''};
 },
 far1(R){return RECAP_SCREENS.far(R,1)},
 far2(R){return RECAP_SCREENS.far(R,2)},
