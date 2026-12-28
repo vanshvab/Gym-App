@@ -11,7 +11,7 @@
        asks first and deletes the copy on the server; the phone keeps its data;
      - in English nothing in the questions is left in Ukrainian;
      - an account that agreed under wording 1 keeps its cycle on the phone and is asked once
-       whether to keep it with the account too (decision of 15 Dec).
+       about the copy again (its list names more, 28 Dec), then whether to keep the cycle with the account too (15 Dec).
    If Playwright is missing it says so and exits 0. */
 const {boot}=require('./probe.js');
 const H=require('./worker-harness.js');
@@ -98,9 +98,15 @@ async function run(lang){
    under wording 1 — which said the cycle never leaves the phone — keeps its cycle on the phone and is asked
    once whether to keep it with the account too; "not now" is asked again no sooner than 30 days later.
    Real first days from the de-identified Period Calendar backup. */
+/* The push itself is waited for, not a fixed time: an answer starts a sync of its own, and a change made while
+   it runs goes with the next one. What never arrives comes back as it is, and the check on it fails. */
+async function pushed(page,stored,word){
+  for(let i=0;i<60&&stored().indexOf(word)<0;i++)await page.waitForTimeout(250);
+  return stored();
+}
 async function runCycle(lang){
   const W=await H.boot();
-  const a=W.user('vera','Vera');                          // both consents given, wording 1
+  const a=W.user('vera','Vera',{syncV:'1'});              // both consents given, wording 1
   const calls=[];
   const p=await boot({wire:pg=>wire(pg,W,calls),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.sex='f';save();"});
   if(!p)return null;
@@ -112,10 +118,13 @@ async function runCycle(lang){
   await p.page.evaluate(()=>localStorage.setItem('overhuman.private.v1',JSON.stringify({v:1,cycle:{has:true,asked:'2016-11-01'},
     periods:['2016-11-01','2016-12-24'],ends:{'2016-12-24':'2016-12-28'},days:{'2016-12-24':{flow:2}},ask:true})));
   await p.page.reload({waitUntil:'load'});
+  /* wording 1 did not name everything the copy holds, so the copy is asked first (28 Dec), and the cycle after its yes */
+  await p.page.waitForSelector('#scrim .cnsheet[data-consent="sync"][data-again]',{timeout:8000});
+  await p.page.click('#scrim .cnsheet [data-yes]');
   await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
   o.first=await asked();
-  await p.page.evaluate("ST.profile.name='Vera';save();syncNow(false)"); await p.page.waitForTimeout(1000);
-  o.beforeYes=stored();
+  await p.page.evaluate("ST.profile.name='Vera';save();syncNow(false)");
+  o.beforeYes=await pushed(p.page,stored,'Vera');
   await p.page.click('#scrim .cnsheet [data-no]');
   await p.page.waitForFunction(()=>!document.querySelector('#scrim .cnsheet'),null,{timeout:8000});
   o.laterKept=await p.value("JSON.parse(localStorage.getItem('overhuman.private.v1')).later>0");
@@ -161,8 +170,8 @@ async function runNew(lang){
   }
   await p.page.waitForSelector('#scrim .cnsheet[data-consent="cycle"]',{timeout:8000});
   o.cycleQ=await asked(); o.kinds.push(o.cycleQ.kind);
-  await p.page.evaluate("syncNow(false)"); await p.page.waitForTimeout(1500);
-  o.beforeYes=stored();
+  await p.page.evaluate("syncNow(false)");
+  o.beforeYes=await pushed(p.page,stored,'Nina');
   o.footerBefore=await p.page.evaluate(()=>cyPrivText());
   await p.page.click('#scrim .cnsheet [data-yes]');
   await p.page.waitForFunction(()=>!document.querySelector('#scrim .cnsheet'),null,{timeout:8000});
@@ -235,9 +244,10 @@ async function runCard(lang){
   o.card=await openCycle();
   await p.page.click('[data-cycle="ask"] .k-btn.ghost');
   await p.page.waitForFunction(()=>!document.querySelector('[data-cycle="ask"]'),null,{timeout:8000});
-  await p.page.evaluate("syncNow(false)"); await p.page.waitForTimeout(1200);
+  await p.page.evaluate("syncNow(false)");
+  o.afterNo=await pushed(p.page,stored,'Olia');
   o.laterKept=await p.value("JSON.parse(localStorage.getItem('overhuman.private.v1')).later>0");
-  o.cycleAfterNo=cycleRow(); o.afterNo=stored();
+  o.cycleAfterNo=cycleRow();
   await p.page.reload({waitUntil:'load'}); await p.page.waitForTimeout(1200);
   o.cardAgain=await p.page.evaluate(()=>{closeSheet();NAV=[];go('cycle');return !!document.querySelector('[data-cycle="ask"]')});
   await p.page.evaluate(()=>{const k='overhuman.private.v1',x=JSON.parse(localStorage.getItem(k));x.later=Date.now()-31*864e5;localStorage.setItem(k,JSON.stringify(x))});
@@ -263,11 +273,11 @@ async function runCard(lang){
         ok(c.beforeYes.indexOf('2016-12-24')<0&&c.beforeYes.indexOf('2016-11-01')<0,'a cycle date reached the account before the yes');
       });
       t(L+'"not now" keeps the copy, is kept as a date, and is not asked again on the next start',function(){
-        is(c.laterKept,true);is(c.consentAfterNo,{granted:1,v:'1'});is(c.cycleAfterNo,null,'"not now" was recorded as an answer');is(c.askedAgain,null);
+        is(c.laterKept,true);is(c.consentAfterNo,{granted:1,v:H.SYNC_V});is(c.cycleAfterNo,null,'"not now" was recorded as an answer');is(c.askedAgain,null);
       });
-      /* The yes is the cycle's own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): the copy's answer is untouched. */
+      /* The yes is the cycle's own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): the copy's answer, given at the start, is untouched. */
       t(L+'a month later, yes: the cycle\'s own consent on the server and every entry in the account',function(){
-        is([c.cycleAfterYes,c.consentAfterYes],[{granted:1,v:'1'},{granted:1,v:'1'}]);
+        is([c.cycleAfterYes,c.consentAfterYes],[{granted:1,v:'1'},{granted:1,v:H.SYNC_V}]);
         ok(c.afterYes.indexOf('2016-12-24')>=0&&c.afterYes.indexOf('2016-11-01')>=0,'not in the account');
         is(c.periods,['2016-11-01','2016-12-24']);is(c.oldKey,null);
       });
@@ -341,7 +351,7 @@ async function runCard(lang){
     });
     t(L+'the copy question says what is kept, where, what never leaves the phone and how to undo it',function(){
       const x=o.first.text;
-      ok(lang==='uk'?/вага[\s\S]*щоденник їжі[\s\S]*Cloudflare[\s\S]*Цикл[\s\S]*Вимкнути/.test(x):/weight[\s\S]*food diary[\s\S]*Cloudflare[\s\S]*cycle[\s\S]*turn it off/.test(x),x);
+      ok(lang==='uk'?/Травми[\s\S]*Вага[\s\S]*Щоденник їжі[\s\S]*Cloudflare[\s\S]*Цикл[\s\S]*Вимкнути/.test(x):/Injuries[\s\S]*Weight[\s\S]*Food diary[\s\S]*Cloudflare[\s\S]*cycle[\s\S]*turn it off/.test(x),x);
     });
     /* The question names who receives the data: Anthropic and no one else. */
     t(L+'the AI question names who receives it: Anthropic, and no one else',function(){

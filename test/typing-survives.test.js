@@ -92,7 +92,7 @@ async function main(part){
   });
   /* Signed in, sync consented, and the account seeded from this device. */
   await pg.evaluate(()=>{CL().token='t';CL().user={id:1,email:'lifter@example.com',handle:'lifter'};
-    CL().consent={sync:{granted:true,at:Date.now(),v:'1'}};save()});
+    CL().consent={sync:{granted:true,at:Date.now(),v:CONSENT_V.sync}};save()});
   const idle=async()=>{
     for(let i=0;i<60;i++){
       const busy=await pg.evaluate(()=>!!(SYNCING||PULSEBUSY||(typeof GBUSY!=='undefined'&&GBUSY)));

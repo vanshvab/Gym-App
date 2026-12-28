@@ -42323,6 +42323,62 @@
   "block": "coach",
   "view": "як є"
  },
+ "sheet:consent copy again|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy again",
+  "view": "як є"
+ },
+ "sheet:consent copy again|button|Keep a copy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy again",
+  "view": "як є"
+ },
+ "sheet:consent copy again|button|Only on this phone": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy again",
+  "view": "як є"
+ },
+ "sheet:consent copy again|link|Privacy policy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy again",
+  "view": "як є"
+ },
+ "sheet:consent copy|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy",
+  "view": "як є"
+ },
+ "sheet:consent copy|button|Keep a copy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy",
+  "view": "як є"
+ },
+ "sheet:consent copy|button|Only on this phone": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy",
+  "view": "як є"
+ },
+ "sheet:consent copy|link|Privacy policy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent copy",
+  "view": "як є"
+ },
  "sheet:coverage|button|Close": {
   "tab": "me",
   "mode": null,

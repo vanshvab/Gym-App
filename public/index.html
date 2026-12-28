@@ -960,6 +960,11 @@ button.bpslot{font:inherit;padding:0}
 .safpic{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:var(--r-sm);background:var(--ctl)}
 .cnsheet .k-stack>h3,.cnsheet .k-stack>p{margin:0}
 .cnfact{color:var(--fg-2)}
+.cn-health{--cn:var(--acc-health)}.cn-train{--cn:var(--acc-train)}.cn-food{--cn:var(--acc-food)}
+.k-ic[class*="cn-"]{color:var(--cn);background:color-mix(in srgb,var(--cn) 14%,var(--tile))}
+.cnsheet .k-row{padding-left:0;padding-right:0}
+/* The two answers stand on the sheet's bottom edge, over its bottom padding; a long list fades out under them. */
+.cnacts{--pb:max(22px,calc(env(safe-area-inset-bottom,0px) + 8px));position:sticky;bottom:calc(-1*var(--pb));display:flex;flex-direction:column;gap:var(--sp-2);margin-bottom:calc(-1*var(--pb));padding:var(--sp-5) 0 var(--pb);background:linear-gradient(180deg,transparent,var(--tile) var(--sp-5))}
 .cnlink{align-self:center;color:var(--fg-2);padding:var(--sp-3)}
 .sppick{display:flex;align-items:center;gap:12px;padding:0 14px 0 16px;border-bottom:1px solid var(--line)}
 .menu .sppick:last-child{border-bottom:0}
@@ -8644,6 +8649,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/bodyfat.js"></script>
 <script src="js/domain/age-policy.js"></script>
 <script src="js/domain/moderation.js"></script>
+<script src="js/domain/copy-list.js"></script>
 <script src="js/domain/compete.js"></script>
 <script src="js/domain/photofat.js"></script>
 <script src="js/domain/food.js"></script>

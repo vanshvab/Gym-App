@@ -67,11 +67,13 @@ export const ADMIN = {
   trendDays: 8,             // daily totals drawn on the Active tile: a week and today
   sessions: 10,             // newest sessions listed on a health read
   /* The sync-consent version whose wording tells the person the owner can open
-     their copy when they ask (legal review §2). '1' and '2' are other wordings
-     ('2' is the cycle's own question, data/consent.js); this one and its
-     version come in their own change, after Ivan's yes. Until a consent
-     at this version exists, 'request' opens nobody's data. */
-  syncConsentV: 3,
+     their copy when they ask (legal review §2). No wording in use says so
+     ('1', '2' and '3' speak of other things, data/consent.js), so the number
+     stands far past them all and 'request' opens nobody's data. The wording
+     that does say it comes in its own change, after Ivan's yes, and sets this
+     to its own version; raising CONSENT_V.sync for any other reason must not
+     reach it (test/worker-admin-gate.test.js). */
+  syncConsentV: 1000,
 };
 export const HEALTH_REASONS = ['request', 'legal'];
 
