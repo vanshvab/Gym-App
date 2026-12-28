@@ -2053,6 +2053,9 @@ function quickFood(i){
   if(rcpPicking()){rcpPicked(x);return}
   const g=lastPortion(x);
   if(rcPicking()){rcPut(x,g);return}
+  /* A plate is started: the + puts the food on it, in its last amount, and nothing goes in yet. */
+  bzMode();
+  if(BZSEL.length){bzPut(bzItemOf(x,g,x.unit,x.qty));bzMark();haptic('light');return}
   const tip=logFood(Object.assign(foodCore(x),{name:typeof baseName==='function'?baseName(x):x.name,
     date:foodDay(),t:pickTime(),g:g,qty:x.qty,unit:x.unit,meal:'Прийом',mid:FMEAL}));
   /* On the search nothing is redrawn: the search shows no day, and the day is
@@ -2271,8 +2274,34 @@ function viewPortion(){
       (units.length>1?'<button type="button" class="pfusfx" id="pf_ub" aria-haspopup="dialog" aria-label="'+esc(t('food.unitOf',{unit:tr(unitShown(units[u].n))}))+'" onclick="pfUnitSheet()">'+
         '<span id="pf_ul">'+esc(pfUnitShort(units[u].n))+'</span><span class="pfg num" id="pf_geq">'+esc(pfGeq(g))+'</span>'+icon('down',16)+'</button>'
        :'<span class="fdunit" id="pf_ul">'+esc(unitShown(units[u].n))+'</span>')+'</label>'+
-    uiBtn(picking?t(RC.drink?'food.rcAddToDrink':'food.rcAddTo'):t('food.addMore'),'savePortion()','primary',' id="pf_add"')+'</div></div>';
+    pfAddBtns(picking)+'</div></div>';
   return uiScreen({body:body,bar:bar,right:right});
+}
+/* Add, and the plate beside it (Ivan, 28 Dec). With nothing on the plate one food still goes in with one tap, Add, as
+   before, and the bowl starts a plate; once a plate is started, the food goes onto it and Add is said there. */
+function pfAddBtns(picking){
+  if(picking)return uiBtn(t(RC.drink?'food.rcAddToDrink':'food.rcAddTo'),'savePortion()','primary',' id="pf_add"');
+  bzMode();
+  if(BZSEL.length)return uiBtn(t('food.plateToBtn'),'pfToPlate()','primary',' id="pf_plate"');
+  return'<button type="button" class="iconbtn pfplate" id="pf_plate" aria-label="'+esc(t('food.plateToBtn'))+'" onclick="pfToPlate()">'+icon('bowl',24)+'</button>'+
+    uiBtn(t('food.addMore'),'savePortion()','primary',' id="pf_add"');
+}
+/* The food, in the amount on the page, onto the plate; back to the search for the next one. */
+function pfToPlate(){
+  const again=function(){const q=$('#pf_q');if(q&&typeof padOpen==='function')padOpen(q)};
+  const g=pfGrams(); if(!(g>0)){toast(t('food.bzQty',{name:fName(PF)}));again();return}
+  if(!foodAmountOk(g)){toast(pfOverText());again();return}
+  const u=PFU[+(($('#pf_u')||{}).value)||0];
+  bzMode();
+  bzPut(bzItemOf(PF,g,u.n,decNum($('#pf_q').value)));
+  PFST=null;
+  while(NAV.length&&NAV[NAV.length-1].screen==='portion')NAV.pop();
+  if(SHEET)closeSheet();
+  if(NAV.length&&NAV[NAV.length-1].screen==='search')render();else openSearch('food');
+  haptic('light');
+  toast(t('food.plateOn',{n:BZSEL.length}),{kind:'ok'});
+  /* The banner names the count of this moment; bzMark takes it away once the count moves on. */
+  const isl=document.getElementById('island');if(isl)isl.dataset.plate=BZSEL.length;
 }
 /* The unit at the end of the amount: its name, without a weight it carries in
    brackets — the grams after it say the weight. */
