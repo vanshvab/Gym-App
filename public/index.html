@@ -7436,9 +7436,9 @@ button[aria-busy="true"]:disabled{opacity:1}
 /* An open folder (screen-plans.js, plansOpen; Vanshvab, 27 Dec): the page blurs under a veil, tab bar included, and the
    folder is a card in the middle, grown out of its tile. Its list scrolls inside it; the page behind stays still. */
 html:has(#plfo){overflow:hidden}
-body:has(#plfo) nav.tabbar{z-index:0}
 /* A sideways strip scrolls on a layer of its own, which a backdrop blur does not reach in Chromium: it is blurred itself. */
-.plv:has(#plfo) .plstrip{filter:blur(18px)}
+body:has(>#plfo) nav.tabbar{z-index:0}
+body:has(>#plfo) .plstrip{filter:blur(18px)}
 .plfo{position:fixed;inset:0;z-index:35;display:grid;place-items:center;padding:calc(env(safe-area-inset-top,0px) + var(--sp-5,24px)) var(--sp-4,16px) calc(var(--safe-b,0px) + var(--sp-5,24px))}
 .plfo-veil{position:absolute;inset:0;margin:0;padding:0;border:0;border-radius:0;background:color-mix(in srgb,var(--bg) 50%,transparent);
   -webkit-backdrop-filter:blur(22px) saturate(1.1);backdrop-filter:blur(22px) saturate(1.1);touch-action:none;cursor:default}

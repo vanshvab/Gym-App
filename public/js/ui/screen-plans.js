@@ -161,7 +161,7 @@ function planTileHtml(g,open){
    add one. The veil behind it is the way out for a finger; the ✕ for everyone else. */
 function planOpenHtml(g,D){
   const f=g.folder, shut=esc(t('plans.folderClose'));
-  return'<div class="plfo" id="plfo" role="dialog" aria-modal="true" aria-label="'+esc(f.name)+'">'+
+  return'<div class="plfo plv" id="plfo" role="dialog" aria-modal="true" aria-label="'+esc(f.name)+'">'+
     '<button type="button" class="plfo-veil" tabindex="-1" aria-label="'+shut+'" onclick="plansFolderShut()"></button>'+
     '<div class="plfo-card"><div class="plfo-in plgroup plfolder" data-folder="'+esc(f.id)+'" data-dropf="'+esc(f.id)+'">'+
     '<div class="plsech plfo-head"><span class="plfo-pic" aria-hidden="true"><img src="'+planPicSrc(f.pic)+'" alt="" width="56" height="56" decoding="async"></span>'+
@@ -509,6 +509,11 @@ function viewPlanLook(p){
 }
 const planFormId=(pre,idSel)=>{const e=document.querySelector(idSel);return pre+':'+((e&&e.value)||'new')};
 function plansAfterRender(now){
+  /* An open folder stands on the body, not inside the page: the page is moved by a transform while it slides in
+     (ui/transition.js) and scaled under a sheet, and a fixed layer inside a transformed one is pinned to that layer
+     instead of the screen — the card stood 75 px off and then jumped (screen-stability, 28 Dec). */
+  document.querySelectorAll('body > .plfo').forEach(function(e){e.remove()});
+  const fo=now==='plans'&&V().querySelector('#plfo'); if(fo)document.body.appendChild(fo);
   /* Back on the list, the folder a programme was being added to is not remembered. */
   const at=NAV[NAV.length-1]; if(now==='plans'&&at&&at.params&&at.params.dir&&!SHEET)at.params.dir='';
   const form=now==='planFolder'?['pf','#pf_id','#pf_form','#pf_name',FOLDER_NAME_MAX]:now==='planLook'?['pl','#pl_id','#pl_form','#pl_name',60]:
