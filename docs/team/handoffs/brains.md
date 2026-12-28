@@ -4,6 +4,23 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
 `domain/recovery.js`, `domain/soreness.js`, `domain/load.js`, `domain/day-ready.js`, `domain/explain.js`,
 `ui/screen-learn.js`, `ui/sore-checkin.js`, `ui/ready-hint.js`.
 
+
+## 28 Dec: one week of one person (branch `pr/one-week-1228`, LOCAL ONLY — not pushed, Ivan sees it first)
+- Ivan: «Чи не виникає конфліктів за планами по залу, з планами вело, з планами по бігу, якщо людина всім займається одночасно? … Чи все воно комунікує між собою?»
+- Spec: `docs/team/specs/one-week.md`. The one reading: `domain/one-week.js` (`wkoWeek`, `wkoReady`, `wkoDay`, `wkoNow`, `wkoBusy`, `wkoCalm`,
+  `wkoClash`, `wkoTotal`, `wkoCut`, `wkoGym`, `wkoAsk`, `wkoApply`, `wkoOut`, `wkoLeave`, `wkoUndo`). Card: `ui/week-ask.js`. Words: `data/strings/wko.js`. Source: S540.
+- Other zones' files changed for it: `start-plan.js` (`stpLongDay`, `stpPick` `at`, `stpBuild` `busy`/`calm`/`fullRun`/`sunFast`, `stpIll`, `stpAway`, `stpSwaps` `meets`),
+  `start-adapt.js` (signs `pulse`, `legs`; the long one shorter), `prep.js` (`prepStop` takes hand-moved workouts, `prepBack`), `fuel.js` (`fuelWeekWhy`, `fuelDayWhy`),
+  `nutrition.js` (week gate, cache key, `trainDaysPerWeek`, deload on a long day), `activities.js` (`recoveryRead`), `screen-start.js`, `sport-day-card.js`, `day-card.js`,
+  `screen-activities.js`, `rcv.js`.
+- Decisions that wait for Ivan: the card wording (three sentences of the recovery card reworded, two added); an open illness stops plans past day 7 (the old
+  rule made the hard day easy from day 8; `test/start-adapt.test.js` now states the new rule); a hard cut suggests the size below (with the present floor every
+  person who trains for a plan and cuts is "at the floor"); the 1.3 line of the week; the long ride on a weekday when Sunday is taken.
+- Open: quiet lines for low energy and for carbohydrate around long sessions (check 2, F3) are not built; training in the expenditure estimate (check 8, B) and the
+  cut that runs faster than chosen (check 7, 6) are proposals only; strength before a start (check 7, 2) is not built; the Strategy badge and headline (check 2, F4, F5)
+  and the week's count of workouts (check 8, E) are untouched; a swim's minutes differ between its plan row and its calendar entry; layout-lint, a11y-lint,
+  nav-back and the full suite were not run.
+
 ## 24 Dec 2026: today's budget inside a running workout (Ivan: «показувати за будь-якого старту»)
 
 - `readyRowHTML` (ui/ready-hint.js) draws the day card's row in the logger, above the warm-up: once a day, silent once
