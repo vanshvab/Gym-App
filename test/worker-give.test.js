@@ -22,7 +22,7 @@ async function stand(env) {
   W.DB.db.prepare('UPDATE sessions SET created_at = ?').run(Date.now());
   const rows = (q, ...a) => W.DB.db.prepare(q).all(...a).map(r => Object.assign({}, r));
   const signUp = async email => { const n = mail.length; is((await W.call('POST', 'auth/request', { email, lang: 'en' })).status, 200, 'code asked');
-    const code = String(mail[n].subject).match(/\d{6}/)[0], r = await W.call('POST', 'auth/verify', { email, code }); is(r.status, 200, JSON.stringify(r.data)); return Object.assign({ token: r.data.token }, r.data.user) };
+    const code = String(mail[n].subject).match(/\d{6}/)[0], r = await W.join(W.call('POST', 'auth/verify', { email, code, date: 1 })); is(r.status, 200, JSON.stringify(r.data)); return Object.assign({ token: r.data.token }, r.data.user) };
   return Object.assign(W, { anna, ben, ivan, rows, mail, signUp, grant: (b, who) => W.call('POST', 'admin/pro/grant', b, who || ivan), revoke: (b, who) => W.call('POST', 'admin/pro/revoke', b, who || ivan),
     given: async who => (await W.call('GET', 'admin/pro/given', undefined, who || ivan)).data, plan: async who => (await W.call('GET', 'billing/me', undefined, who)).data });
 }
