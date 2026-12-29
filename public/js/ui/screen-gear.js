@@ -28,7 +28,7 @@ const GR_KIND={bike:'gear.kBike',trainer:'gear.kTrainer',runshoes:'gear.kRun',hi
 const GR_PART={chain:'gear.pChain',crank:'gear.pCrank',derailleur:'gear.pDerail',cassette:'gear.pCassette',chainring:'gear.pRing',groupset:'gear.pGroup',drive:'gear.pDrive',pads:'gear.pPads',tyre:'gear.pTyre',cable:'gear.pCable',
   fork:'gear.pFork',saddle:'gear.pSaddle',insole:'gear.pInsole',binding:'gear.pBinding',skin:'gear.pSkin',cleat:'gear.pCleat',other:'gear.pOther'};
 const GR_CARE={check:'gear.cCheck',rotate:'gear.cRotate',calib:'gear.cCalib',lube:'gear.cLube',service:'gear.cService',wax:'gear.cWax',edge:'gear.cEdge',proof:'gear.cProof',other:'gear.cOther'};
-const GR_IC={bike:'bike',trainer:'bike',runshoes:'run',hikeshoes:'hike',snowboard:'ski',ski:'ski',bikeshoes:'footsteps',snowboots:'footsteps',other:'other'};
+const GR_IC={bike:'bike',trainer:'bike',runshoes:'run',hikeshoes:'hike',snowboard:'ski',ski:'ski',bikeshoes:'footsteps',snowboots:'footsteps',other:'bag'};
 const GR_HUE={bike:'bike',trainer:'bike',runshoes:'run',hikeshoes:'hike',snowboard:'snow',ski:'snow',bikeshoes:'bike',snowboots:'snow'};
 const GR_DEF={bike:'gear.defBike',trainer:'gear.defTrainer',bikeshoes:'gear.defShoe',runshoes:'gear.defRun',hikeshoes:'gear.defHike',snowboard:'gear.defBoard',ski:'gear.defSki',snowboots:'gear.defSki'};
 const GR_SNOW={snowboard:1,ski:1,snowboots:1};
@@ -56,13 +56,17 @@ const grBig=(v,m)=>'<span class="gr-v">'+actFig(grSay(v,m))+'</span>';
 const grBar=(f,due)=>'<span class="cal-tr'+(due?' gr-over':'')+'" aria-hidden="true"><i style="width:'+Math.min(100,Math.max(0,f*100)).toFixed(1)+'%"></i></span>';
 const grDueTag=()=>'<span class="gr-due">'+icon('bell',14)+esc(t('gear.due'))+'</span>';
 const grHue=x=>x&&GR_HUE[x.kind]||'';
-/* The drawing of each kind (img/gear, 29 Dec, its style approved on the bike tile: «Воно окей виглядає»); «other» keeps
-   its line icon. The person's own photo of the thing lies over the drawing. */
-const GR_ART={thing:['bike','trainer','runshoes','hikeshoes','bikeshoes','snowboard','ski','snowboots'],
-  part:['chain','cassette','chainring','crank','derailleur','groupset','drive','pads','tyre','cable','fork','saddle','insole','cleat','binding','skin']};
-const grArt=x=>x&&(GR_ART[x.k==='part'?'part':'thing']||[]).indexOf(x.kind)>=0?'<img class="gr-art" src="img/gear/'+(x.k==='part'?'part-':'')+x.kind+'.webp" alt="" decoding="async">':'';
+/* The drawing of each kind (img/gear, 29 Dec, its style approved on the bike tile: «Воно окей виглядає»), «other» a crate
+   and a bolt. The person's own photo of the thing lies over the drawing. */
+const GR_ART={thing:['bike','trainer','runshoes','hikeshoes','bikeshoes','snowboard','ski','snowboots','other'],
+  part:['chain','cassette','chainring','crank','derailleur','groupset','drive','pads','tyre','cable','fork','saddle','insole','cleat','binding','skin','other']};
+/* Gear itself, a bag (29 Dec, Ivan: «Да, іконки окей»), on its row in More and on a sport's page. */
+const grGearPic=()=>'<span class="k-ic gr-pic" aria-hidden="true"><img class="gr-art" src="img/gear/gear.webp" alt=""></span>';
+const grArt=x=>x&&(GR_ART[x.k==='part'?'part':'thing']||[]).indexOf(x.kind)>=0?'<img class="gr-art" src="img/gear/'+(x.k==='part'?'part-':'')+x.kind+'.webp" alt="">':'';
 const grPic=(x,big)=>{const a=grArt(x);return'<span class="k-ic gr-pic'+(big?' gr-big':'')+'"'+(grHue(x)&&!a?sportAttr(grHue(x)):'')+' aria-hidden="true">'+(a||grIcon(GR_IC[x.kind]||'other',big?28:20))+(x.pic?'<img data-photo="gear-'+safeId(x.id)+'" alt="">':'')+'</span>'};
 const grPartPic=p=>grArt(p)?grPic(p):'';
+/* A kind to choose, before any thing of it exists: its drawing, or the app's tag for «something else». */
+const grKindPic=(kind,part)=>'<span class="gr-kp" aria-hidden="true">'+grArt({k:part?'part':'thing',kind:kind})+'</span>';
 const grSec=(k,html,note)=>'<div class="k-group"><div class="sectitle">'+esc(t(k))+'</div>'+html+(note?'<p class="gr-nt">'+esc(note)+'</p>':'')+'</div>';
 const grScr=(hue,o,blocks)=>'<div class="gr">'+uiScreen(Object.assign({},o,{body:hue?sportIn(hue,uiBlocks(blocks)):uiBlocks(blocks)}))+'</div>';
 const grGone=()=>grScr('',{title:t('gear.title')},['<div class="card"><p class="sm muted">'+esc(t('gear.gone'))+'</p></div>']);
@@ -99,13 +103,13 @@ const grSub=(s,extra)=>(s.due?grDueTag()+'<br>':'')+[s.sub,extra].filter(Boolean
 function gearRow(sc){
   if(!GEAR_OPEN)return'';
   const due=gearDue().length, type={bike:'bike',run:'run'}[sc], d=type?gearDefault(type):null, loose=due||!gearThings().length?0:grLoose().length;
-  return uiRow({cls:'gr-in',pic:uiPic('bike'),raw:true,label:esc(t('gear.title')),sub:esc(due?t('gear.rowDue',{n:due}):loose?t('gear.noGearN',{n:loose}):d?t('gear.rowDef',{name:d.name}):t('gear.rowSub')),chev:true,onclick:loose&&!due?"go('gearOld')":"go('gear')"});
+  return uiRow({cls:'gr-in',pic:grGearPic(),raw:true,label:esc(t('gear.title')),sub:esc(due?t('gear.rowDue',{n:due}):loose?t('gear.noGearN',{n:loose}):d?t('gear.rowDef',{name:grLabel(d)}):t('gear.rowSub')),chev:true,onclick:loose&&!due?"go('gearOld')":"go('gear')"});
 }
 /* The row in More: all the gear in one place, by kind (Ivan, 29 Dec: «загальний gears повинен бути в іншому»). */
 function gearMoreRow(){
   if(!GEAR_OPEN)return'';
   const due=gearDue().length, n=gearThings().length;
-  return uiBlocks([uiList([uiRow({cls:'gr-more',pic:uiPic('bike'),raw:true,label:esc(t('gear.title')),sub:esc(due?t('gear.rowDue',{n:due}):n?t('gear.things',{n:n}):t('gear.rowSub')),chev:true,onclick:"go('gear')"})])]);
+  return uiBlocks([uiList([uiRow({cls:'gr-more',pic:grGearPic(),raw:true,label:esc(t('gear.title')),sub:esc(due?t('gear.rowDue',{n:due}):n?t('gear.things',{n:n}):t('gear.rowSub')),chev:true,onclick:"go('gear')"})])]);
 }
 /* What the thing is taken for by default, in words: '' when for nothing. */
 function grDefSay(x){
@@ -124,7 +128,7 @@ function grLoose(x){
 }
 function viewGear(){
   const T=gearThings(), out=gearThings({out:true}), due=gearDue(), names=grNames(), shelf=gearShelf(), B=[];
-  if(!T.length&&!out.length)B.push('<div class="card gr-first"><p class="sm muted">'+esc(t('gear.empty'))+'</p>'+uiBtn(t('gear.add'),"go('gearEdit')",'primary')+'</div>');
+  if(!T.length&&!out.length)B.push('<div class="card gr-first"><div class="gr-strip" aria-hidden="true">'+['bike','runshoes','ski','snowboard'].map(k=>grKindPic(k)).join('')+'</div><p class="sm muted">'+esc(t('gear.empty'))+'</p>'+uiBtn(t('gear.add'),"go('gearEdit')",'primary')+'</div>');
   if(due.length)B.push(grSec('gear.due',uiList(due.map(function(c){
     const of=gearGet(c.of), th=of.k==='part'?gearGet(gearHost(of)):of, s=grStand(c);
     return uiRow({pic:grPic(th),raw:true,label:esc(of.k==='part'?grLabel(of):c.kind==='check'?grLabel(of):grLabel(c)),sub:(of.k==='thing'&&c.kind==='check'?'':'<span translate="no">'+esc(th.name)+'</span> · ')+s.sub,chev:true,onclick:grGo('gearItem',{id:th.id})})}))));
@@ -223,7 +227,7 @@ function viewGearItem(p){
   if(!x.out&&x.sports.length)B.push(grSec('gear.forWhat',uiList([grDefRows(x)])));
   if(P.was.length)B.push(grSec('gear.history',uiList(P.was.map(grWasRow))));
   const last=R.slice(-2).reverse().map(r=>grRideRow(r));
-  last.push(R.length?uiRow({pic:'<span class="k-ic" aria-hidden="true">'+grIcon(GR_IC[x.kind],20)+'</span>',raw:true,label:esc(t('gear.allRides')),value:fmtNum(R.length),chev:true,onclick:grGo('gearAll',{id:x.id})}):uiRow({raw:true,label:esc(t('gear.noRides'))}));
+  last.push(R.length?uiRow({pic:grPic(x),raw:true,label:esc(t('gear.allRides')),value:fmtNum(R.length),chev:true,onclick:grGo('gearAll',{id:x.id})}):uiRow({raw:true,label:esc(t('gear.noRides'))}));
   B.push(grSec('gear.recent',uiList(last)));
   const end=[];
   if(!x.out&&!bike&&!GR_SNOW[x.kind]&&!P.now.length)end.push(uiRow({pic:uiPic('plus'),raw:true,label:esc(t('gear.addPart')),onclick:grGo('gearPart',{g:x.id})}));
@@ -270,7 +274,7 @@ const grNumV=v=>v>0?fmtNum(v,{useGrouping:false}):'';
 const grTwo=(a,b)=>'<div class="cal-two">'+a+b+'</div>';
 const grNote=s=>'<p class="gr-nt">'+esc(s)+'</p>';
 /* The kinds, all on the screen at once (Ivan, 24 Dec): nothing waits behind a sideways scroll. */
-const grGrid=(id,cur,l,two)=>'<div class="gr-kinds'+(two?' two':'')+'" role="group">'+l.map(k=>'<button type="button" class="gr-kind'+(k[0]===cur?' on':'')+'" aria-pressed="'+(k[0]===cur)+'" onclick="'+grJs('grSet',id,k[0])+'">'+(k[2]?grIcon(k[2],22):'')+'<span>'+esc(t(k[1]))+'</span></button>').join('')+'</div>';
+const grGrid=(id,cur,l,two)=>'<div class="gr-kinds'+(two?' two':'')+'" role="group">'+l.map(k=>'<button type="button" class="gr-kind'+(k[0]===cur?' on':'')+'" aria-pressed="'+(k[0]===cur)+'" onclick="'+grJs('grSet',id,k[0])+'">'+(k[2]||'')+'<span>'+esc(t(k[1]))+'</span></button>').join('')+'</div>';
 const grSave=js=>uiBtn(t('gear.save'),js,'primary gr-go k-idle',' data-save');
 /* Which measures a reminder can count in, for what it looks after. */
 const grMeasures=kind=>GR_SNOW[kind]?['days','h','cal']:['km','h','n','cal'];
@@ -299,7 +303,7 @@ const GR_GROUPS=[['gear.gBike',['bike','trainer']],['gear.gShoe',['runshoes','hi
 const GR_MAIN=['bike','trainer','runshoes','hikeshoes','ski','snowboard','other'], GR_FOOT=['bikeshoes','snowboots'];
 function viewGearEdit(p){
   const id=p&&p.id, x=id?gearGet(id):null; if(id&&(!x||x.k!=='thing'))return grGone();
-  const k0=x?x.kind:'bike', kind=grVal('gr_kind',k0), K=GEAR_KINDS[kind], b=x&&x.base||{}, snow=GR_SNOW[kind], B=[], tile=k=>[k,GR_KIND[k],GR_IC[k]];
+  const k0=x?x.kind:'bike', kind=grVal('gr_kind',k0), K=GEAR_KINDS[kind], b=x&&x.base||{}, snow=GR_SNOW[kind], B=[], tile=k=>[k,GR_KIND[k],grKindPic(k)];
   let h='';
   if(!x)h+=uiHidden('gr_kind',k0)+'<div class="k-group">'+grGrid('gr_kind',kind,GR_MAIN.map(tile))+'<div class="k-sec">'+esc(t('gear.kFoot'))+'</div>'+grGrid('gr_kind',kind,GR_FOOT.map(tile),1)+'</div>';
   h+=grTwo(grField('gr_brand',t('gear.brand'),x?x.brand||'':'',{max:GR_NAME_MAX,ph:t('gear.brandPh')}),grField('gr_name',t('gear.name'),x?x.name:'',{max:GR_NAME_MAX,ph:t('gear.namePh')}));
@@ -419,7 +423,7 @@ function viewGearPart(p){
   const x=p&&p.id?gearGet(p.id):null, g=x?gearGet(x.on[x.on.length-1].g):gearGet(p&&p.g); if(p&&p.id?!x||x.k!=='part':!g)return grGone();
   const kinds=g?GEAR_KINDS[g.kind].parts:[], k0=x?x.kind:kinds[0], kind=grVal('gr_kind',k0), snow=g&&GR_SNOW[g.kind], b=x&&x.base||{}, B=[];
   let h=''; if(!x&&g&&!snow)B.push(grScanRow());
-  if(!x)h+=uiHidden('gr_kind',k0)+grGrid('gr_kind',kind,kinds.map(k=>[k,GR_PART[k]]));
+  if(!x)h+=uiHidden('gr_kind',k0)+grGrid('gr_kind',kind,kinds.map(k=>[k,GR_PART[k],grKindPic(k,1)]));
   h+=grTwo(grField('gr_brand',t('gear.brand'),x?x.brand||'':'',{max:GR_NAME_MAX,ph:t('gear.brandPh')}),grField('gr_name',t('gear.name'),x?x.name:'',{max:GR_NAME_MAX,ph:t(kind==='other'?'gear.namePh':'gear.partNote')}));
   h+=snow?grField('gr_days',t('gear.baseDays'),grNumV(b.days),{mode:'numeric',ph:t('gear.swapPh'),max:6}):grField('gr_km',t('gear.baseKm'),grNumV(b.km),{mode:'decimal',ph:t('gear.swapPh'),max:8});
   if(!x)h+=grField('gr_from',t('gear.partFrom'),today(),{type:'date',max:today()})+grNote(t('gear.partFromS'));
@@ -618,7 +622,7 @@ function gearActRows(a){
   const row=function(slot){
     const x=gearOf(a,slot), l=gearFor(r.type,slot), ask=!slot&&r.how==='ask'; if(!x&&!l.length&&!ask)return'';
     const u=x&&gearUsed(x.id), m=x&&grMain(x.kind,u);
-    return uiRow({cls:'gr-act',pic:x?grPic(x):'<span class="k-ic" aria-hidden="true">'+grIcon(slot?'footsteps':'other',20)+'</span>',raw:true,label:x?'<span translate="no">'+esc(grLabel(x))+'</span>':esc(t('gear.actNone')),
+    return uiRow({cls:'gr-act',pic:x?grPic(x):uiPic('minus'),raw:true,label:x?'<span translate="no">'+esc(grLabel(x))+'</span>':esc(t('gear.actNone')),
       sub:esc(x?t(slot?'gear.actFoot':'gear.actMain',{v:grSay(u[m],m)}):ask?t('gear.actFile',{name:r.file}):t(slot?'gear.pickNoneF':'gear.pickNone')),chev:true,onclick:"gearPick('"+safeId(a.id)+"','"+slot+"')"});
   }, rows=[row(''),row('foot')].filter(Boolean);
   return rows.length?uiList(rows):'';
@@ -639,7 +643,7 @@ function gearStartRow(type,slot){
   if(!GEAR_OPEN)return'';
   const l=gearFor(type,slot||''); if(!l.length)return'';
   const d=gearDefault(type,slot||''), u=d&&gearUsed(d.id), m=d&&grMain(d.kind,u);
-  return uiRow({cls:'gr-start',pic:d?grPic(d):'<span class="k-ic" aria-hidden="true">'+grIcon(slot?'footsteps':'other',20)+'</span>',raw:true,
+  return uiRow({cls:'gr-start',pic:d?grPic(d):uiPic('minus'),raw:true,
     label:d?'<span translate="no">'+esc(grLabel(d))+'</span>':esc(t(slot?'gear.pickNoneF':'gear.pickNone')),sub:esc(d?grSay(u[m],m):t('gear.startSub')),chev:true,onclick:"gearStartPick('"+safeId(type)+"','"+(slot||'')+"')"});
 }
 function gearStartPick(type,slot){
