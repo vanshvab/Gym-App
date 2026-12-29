@@ -6840,14 +6840,12 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .rt-off svg{flex:none;margin-top:2px}.rt-off span span{display:block;font-size:var(--fs-md);line-height:1.35}.rt-off b{display:block;font-size:var(--fs-xl);line-height:1.25}
 .rt-off.out{background:#FFB020;color:#0B0B0D}.rt-off.out b{font-size:var(--fs-2xl)}
 .rt-off.gps{background:var(--tile)}
-/* Maps on phone (ui/screen-mapreg.js): the map pinned under Back, shrinking to a strip on scroll; picked in the area's hue
+/* Maps on phone (ui/screen-mapreg.js): the map at the top of the page, scrolling with it. Not sticky: nothing in the
+   page is stuck to the top by the scroll (test/back-steady.test.js, the shaking Back of 28 Dec). Picked in the area's hue
    with a glow, on the phone a lighter grey, not offered yet dimmer */
-.mr-mapw{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:3;height:260px;padding:var(--sp-2);border-radius:var(--r);background:var(--tile);
-  box-shadow:0 0 0 var(--sp-2) var(--bg);transition:height .25s ease,margin-bottom .25s ease}
+.mr-mapw{height:260px;padding:var(--sp-2);border-radius:var(--r);background:var(--tile)}
 .mr .k-bar>.k-btn{flex:1 1 auto}
 .mr-row .iconbtn{min-width:44px;min-height:44px}
-/* the room the map gives up stays below it as margin, so nothing under it moves when it shrinks (screen-stability: Back at a scroll) */
-.mr-mapw.small{height:96px;margin-bottom:164px;box-shadow:0 0 0 var(--sp-2) var(--bg),0 -60px 0 var(--sp-2) var(--bg)}
 .mr-map{display:block;width:100%;height:100%;cursor:pointer}
 .mr-map path{fill:var(--fg-3);fill-opacity:.35;stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke;transition:fill .2s,fill-opacity .2s}
 .mr-map path.have{fill:var(--fg-2);fill-opacity:.8}
@@ -6859,7 +6857,7 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .mr-leg i{width:12px;height:12px;border-radius:3px;background:var(--fg-2)}
 .mr-leg i.on{background:var(--acc)}
 .mr-held .k-label{color:var(--fg-2)}
-@media (prefers-reduced-motion:reduce){.mr-mapw,.mr-map path{transition:none}}
+@media (prefers-reduced-motion:reduce){.mr-map path{transition:none}}
 /* My routes (ui/screen-myroutes.js): the line in the area's hue, the rest monochrome */
 .myr-th{width:40px;height:40px;border-radius:10px;background:var(--tile);display:block}
 .myr-th path,.myr-on path{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}

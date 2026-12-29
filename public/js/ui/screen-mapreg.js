@@ -103,5 +103,3 @@ function mrDel(id){
   });
 }
 /* Scrolled, the map is a strip pinned at the top; back at the top it is whole again. */
-function mrScroll(){const w=document.getElementById('mr-mapw');if(w)w.classList.toggle('small',(window.scrollY||0)>60)}
-window.addEventListener('scroll',mrScroll,{passive:true});

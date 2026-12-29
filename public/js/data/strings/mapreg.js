@@ -25,5 +25,5 @@ strings('mapreg',{
   delT:    ['The map of this region goes from the phone. You can download it again at any time.','Карта цієї області зникне з телефону. Її можна завантажити знову будь-коли.'],
   delY:    ['Delete','Видалити'],
   deleted: ['Deleted','Видалено'],
-  note:    ['Maps take space only on this phone and work with no signal. Map data © OpenStreetMap contributors and Overture Maps, ODbL.','Карти займають місце лише на цьому телефоні й працюють без зв’язку. Дані карт © учасники OpenStreetMap і Overture Maps, ODbL.']
+  note:    ['Maps take space only on this phone and work with no signal. Map data © OpenStreetMap contributors and Overture Maps, ODbL.','Карти займають місце лише на цьому телефоні й працюють без зв’язку. Дані карт © учасники OpenStreetMap і Overture, ліцензія ODbL.']
 });

@@ -391,6 +391,8 @@ const LANG_SHEETS=[
 const UK_ALLOWED=new Set([
   /* Routes: the places of the one real route in the fixture, the standard its time comes from, a satellite programme */
   'Gjendesheim','Besseggen','Memurubu','Gjendesheim-Besseggen-Memurubu','Veslfjellet','DIN','Copernicus','Sentinel',
+  /* Maps on phone: whose map data it is and its licence (data/strings/mapreg.js note) */
+  'OpenStreetMap','Overture','ODbL',
   'GPS','yr','no','varsom',   // the safety note before a route is followed names GPS and the Norwegian weather and avalanche sites yr.no and varsom.no
   'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Wahoo','Polar','Hammerhead','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
