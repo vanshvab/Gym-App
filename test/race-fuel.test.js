@@ -112,17 +112,17 @@ t('tested: a food eaten on a day with a long session, before today',()=>{
    05-15 (Lis 2018: 6 days); little fibre 2 days → 05-14 to 05-15; a start as a workout, 1 day → 05-15. */
 t('the stomach plan: dates for a main start, easier food only when it acts up, one light day for a workout start',()=>{
   const P=X.rfGutPlan(ultra,{trouble:false,untested:2});
-  is(P.map(x=>x.k),['test','fibre','morning','way','pain']);
+  is(P.map(x=>x.k),['test','fibre','morning','way','heat','sos','pain']);
   is(P[0],{k:'test',from:'',to:'2026-05-09',n:2});
   is(P[1],{k:'fibre',from:'2026-05-14',to:'2026-05-15'});
   is(P[3].every,20);
   const Q=X.rfGutPlan(ultra,{trouble:true,untested:0});
-  is(Q.map(x=>x.k),['low','fibre','morning','way','pain'],'nothing to test when every food was tried');
+  is(Q.map(x=>x.k),['low','fibre','morning','way','heat','sos','pain'],'nothing to test when every food was tried');
   is(Q[0],{k:'low',from:'2026-05-10',to:'2026-05-15'});
   const W=X.rfGutPlan(Object.assign({},ultra,{prio:'train',dur:100,dist:20}),{});
   is(W.find(x=>x.k==='fibre'),{k:'fibre',from:'2026-05-15',to:'2026-05-15'});
   const S=X.rfGutPlan(Object.assign({},ultra,{dur:45,dist:10}),{});
-  is(S.map(x=>x.k),['fibre','morning','pain'],'a 45-min start: no eating on the way');
+  is(S.map(x=>x.k),['fibre','morning','sos','pain'],'a 45-min start: no eating on the way, no heat line');
 });
 t('a start run as a workout is not loaded for',()=>{
   is(X.rfLoadDays(Object.assign({},ultra,{prio:'train'}),75),[]);
@@ -142,12 +142,16 @@ t('reminders: at 20, 40, 60 min, once each, never for minutes already passed',()
   is(X.rfRemind(mid,60*60,o).cue.n,3);
   is(X.rfRemindFrom(5*60,o),{n:-1});
 });
-t('what a recording is reminded of: the race plan on its day, a planned long ride, any run from 45 min, never a swim',()=>{
+/* Thomas 2016: nothing under 45 min, 30–60 g/h from 1 h; so a session of unknown length is reminded from 75 min at the
+   band's floor, 30 g/h = 10 g a reminder, with sips and no ml; a calendar session of 50 min never. */
+t('what a recording is reminded of: the race plan on its day, a planned long ride, an open run from 75 min, never a short one or a swim',()=>{
   X.ST.food.race=null;
   is(X.rfRemindOn(),true,'on until switched off');
   const ride=X.rfRemindFor({sport:'bike',min:180,date:'2026-05-01'});
   is(ride,{gph:60,ml:500,first:20,every:20,items:[]},'3 h planned: 30–60, 60 by default');
-  is(X.rfRemindFor({sport:'run',min:null,date:'2026-05-01'}),{gph:60,ml:500,first:45,every:20,items:[]},'not planned: from the 45th minute, the band of 2 h');
+  is(X.rfRemindFor({sport:'run',min:null,date:'2026-05-01'}),{gph:30,ml:null,first:75,every:20,items:[]},'not planned: from the 75th minute, 30 g, sips');
+  is(X.rfRemindFor({sport:'run',min:50,date:'2026-05-01'}),null,'a planned 50-min jog: nothing');
+  is(X.rfRemind(null,75*60,{gph:30,ml:null,first:75,every:20,items:[]}).cue,{n:1,g:10,ml:null,item:null});
   is(X.rfRemindFor({sport:'swim',min:120,date:'2026-05-01'}),null);
   X.ST.cal.r1={id:'r1',date:'2026-05-16',t:360,sport:'run',kind:'race',dur:840,dist:100};
   X.rfEdit({on:true,cal:'r1',kit:[{n:'Gel',c:25}]});

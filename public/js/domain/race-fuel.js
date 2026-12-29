@@ -55,9 +55,12 @@ const RFUEL={  // @source S730
      TEST_BY      days before the start by which every food of the way has been tried on a long session
      EVERY        minutes between reminders on the way: small amounts often rather than much at once
                   (Jeukendrup 2014; coaches' practice of every 15–20 min, D)
-     FIRST_RACE   the first reminder of a start, minutes in; FIRST_LONG of a long session not planned as one
-     LONG_MIN     a session of the calendar this long or longer is reminded from FIRST_RACE                     */
-const RFGUT={LOW_DAYS:6,FIBRE_DAYS:2,TEST_BY:7,EVERY:20,FIRST_RACE:20,FIRST_LONG:45,LONG_MIN:90};  // @source S731
+     FIRST_RACE   the first reminder of a start, minutes in; FIRST_LONG of a session the calendar does not plan
+                  (Thomas 2016: under 45 min nothing, 45–75 min only for hard work, 30–60 g/h from 1 h; coaches 60–90)
+     LONG_MIN     a session of the calendar this long or longer is reminded from FIRST_RACE; a planned one shorter
+                  than SHORT_MIN never
+     OPEN_G       g an hour on a session of unknown length: the floor of the 1–2.5 h band, with sips, no ml figure  */
+const RFGUT={LOW_DAYS:6,FIBRE_DAYS:2,TEST_BY:7,EVERY:20,FIRST_RACE:20,FIRST_LONG:75,LONG_MIN:90,SHORT_MIN:75,OPEN_G:30};  // @source S731
 
 const rfState=()=>{const f=ST.food;return f&&f.race&&typeof f.race==='object'?f.race:null};
 const rfOn=()=>{const r=rfState();return!!(r&&r.on)};
@@ -237,7 +240,10 @@ function rfWrite(o){
      'fibre'   little fibre and fat: the FIBRE_DAYS before (one for a start run as a workout or under LOAD_SHORT min)
      'morning' the last meal: familiar food, little fibre, fat and protein; coffee only if it is usual
      'way'     every EVERY minutes a little, a gel with water, not more than the stomach has practised
-     'pain'    painkillers such as ibuprofen make it worse (the person asks a doctor; nothing here is about a medicine)
+     'heat'    a hot day: start well hydrated, ease the pace (Snipe 2017: 2 h at 35 °C, more gut injury and nausea)
+     'sos'     when the stomach turns: ease off, sip water, pause eating a few minutes; blood or lasting pain → a doctor
+     'pain'    anti-inflammatory painkillers (ibuprofen, aspirin, naproxen) can harm the gut lining (van Wijck 2012);
+               the person asks a doctor and never stops a prescribed medicine (nothing here advises a medicine)
    Returns codes and dates only. */
 function rfGutPlan(R,o){
   if(!R||!R.date)return[];
@@ -247,6 +253,8 @@ function rfGutPlan(R,o){
   out.push({k:'fibre',from:addDays(d,short?-1:-RFGUT.FIBRE_DAYS),to:addDays(d,-1)});
   out.push({k:'morning',from:d,to:d});
   if(R.dur>RFUEL.LOAD_SHORT)out.push({k:'way',from:d,to:d,every:RFGUT.EVERY});
+  if(R.dur>RFUEL.LOAD_SHORT)out.push({k:'heat',from:d,to:d});
+  out.push({k:'sos',from:d,to:d});
   out.push({k:'pain',from:d,to:d});
   return out;
 }
@@ -257,7 +265,8 @@ function rfGutPlan(R,o){
    is the mem of a recording opened again in the middle: nothing is said for what has passed. mem is kept by the caller, never stored.
    rfRemindFor(o) → the o for a recording: {sport, min (planned minutes or null), date}. A start of that day with its
    plan gives the plan's numbers from the 20th minute; a session planned for LONG_MIN or more the band's from the
-   20th; any other run or ride from the 45th, at the band of two hours. null: off, or a swim, or nothing to say. */
+   20th; one planned under SHORT_MIN nothing; any other run or ride from the 75th at OPEN_G with sips (ml null).
+   null: off, or a swim, or nothing to say. */
 function rfRemind(mem,sec,o){
   const M=Object.assign({n:-1},mem||{}); if(!o||!(sec>=0))return{mem:M,cue:null};
   const min=sec/60; if(min<o.first)return{mem:M,cue:null};
@@ -265,7 +274,7 @@ function rfRemind(mem,sec,o){
   if(n<=M.n)return{mem:M,cue:null};
   M.n=n;
   const part=o.every/60, it=o.items&&o.items.length?o.items[n%o.items.length]:null;
-  return{mem:M,cue:{n:n+1,g:Math.round(o.gph*part),ml:Math.round(o.ml*part/10)*10,item:it}};
+  return{mem:M,cue:{n:n+1,g:Math.round(o.gph*part),ml:o.ml>0?Math.round(o.ml*part/10)*10:null,item:it}};
 }
 /* A recording opened again in the middle: what has passed is not said again. */
 function rfRemindFrom(sec,o){return{n:o&&sec/60>=o.first?Math.floor((sec/60-o.first)/o.every):-1}}
@@ -276,7 +285,10 @@ function rfRemindFor(o){
   if(r&&r.on&&R&&R.date===o.date&&R.sport===o.sport){
     const P=rfPlanNow(); if(P&&P.gph>0)return{gph:P.gph,ml:P.ml,first:RFGUT.FIRST_RACE,every:RFGUT.EVERY,items:(r.kit||[]).filter(x=>x&&+x.c>0).map(x=>x.n)};
   }
-  const planned=+o.min>=RFGUT.LONG_MIN, b=rfBand(planned?+o.min:RFGUT.LONG_MIN+30,o.sport,!!(r&&r.gut));
-  if(!(b.def>0))return null;
-  return{gph:b.def,ml:RFUEL.ML_DEF,first:planned?RFGUT.FIRST_RACE:RFGUT.FIRST_LONG,every:RFGUT.EVERY,items:[]};
+  if(+o.min>0&&+o.min<RFGUT.SHORT_MIN)return null;              // planned short: nothing to eat on the way
+  if(+o.min>=RFGUT.LONG_MIN){
+    const b=rfBand(+o.min,o.sport,!!(r&&r.gut)); if(!(b.def>0))return null;
+    return{gph:b.def,ml:RFUEL.ML_DEF,first:RFGUT.FIRST_RACE,every:RFGUT.EVERY,items:[]};
+  }
+  return{gph:RFGUT.OPEN_G,ml:null,first:RFGUT.FIRST_LONG,every:RFGUT.EVERY,items:[]};
 }

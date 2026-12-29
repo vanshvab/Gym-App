@@ -15,7 +15,7 @@ function rfbPlanned(sport,date){
   const x=(typeof calList==='function'?calList():[]).filter(e=>e&&e.date===date&&e.sport===sport&&!e.off&&+e.dur>0);
   return x.length?Math.max.apply(null,x.map(e=>+e.dur)):null;
 }
-const rfbText=c=>c.item?t('rfuel.sayItem',{g:c.g,ml:c.ml,name:c.item}):t('rfuel.say',{g:c.g,ml:c.ml});
+const rfbText=c=>c.ml==null?t('rfuel.saySip',{g:c.g}):c.item?t('rfuel.sayItem',{g:c.g,ml:c.ml,name:c.item}):t('rfuel.say',{g:c.g,ml:c.ml});
 function rfBeat(now){
   now=now||Date.now(); const r=typeof smoRun==='function'?smoRun():null;
   const sp=r&&r.c&&!r.t1?rfbSport(r.c.k):'';
@@ -31,7 +31,7 @@ function rfBeat(now){
   if(!x.cue)return;
   const text=rfbText(x.cue);
   haptic('heavy');
-  toast(t('rfuel.sayT'),{kind:'info',icon:'drop',sub:x.cue.item?t('rfuel.saySubItem',{g:x.cue.g,ml:x.cue.ml,name:x.cue.item}):t('rfuel.saySub',{g:x.cue.g,ml:x.cue.ml}),action:{label:t('rfuel.remindOff'),fn:function(){rfEdit({remind:false});toast(t('rfuel.remindOffDone'),{kind:'ok'})}}});
+  toast(t('rfuel.sayT'),{kind:'info',icon:'drop',sub:x.cue.ml==null?t('rfuel.saySubSip',{g:x.cue.g}):x.cue.item?t('rfuel.saySubItem',{g:x.cue.g,ml:x.cue.ml,name:x.cue.item}):t('rfuel.saySub',{g:x.cue.g,ml:x.cue.ml}),action:{label:t('rfuel.remindOff'),fn:function(){rfEdit({remind:false});toast(t('rfuel.remindOffDone'),{kind:'ok'})}}});
   if(typeof voiceOn==='function'&&voiceOn()&&typeof voiceCan==='function'&&voiceCan()&&typeof voiceSay==='function')voiceSay(text,{prio:3,kind:'fuel'});
 }
 if(typeof setInterval==='function')setInterval(function(){if(typeof document!=='undefined'&&!document.hidden)try{rfBeat()}catch(e){}},5000);

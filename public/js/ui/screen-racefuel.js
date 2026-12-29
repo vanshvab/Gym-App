@@ -108,6 +108,8 @@ function rfGutList(R,r,P){
   const step=x=>{
     if(x.k==='test')return rfStep(when(x),t('rfuel.gTestT'),t('rfuel.gTestSub',{n:x.n}),'');
     if(x.k==='way')return rfStep(t('rfuel.gWayW'),t('rfuel.gWayT',{n:x.every}),t('rfuel.gWaySub',{g:P.gph}),'');
+    if(x.k==='heat')return rfStep(t('rfuel.gHeatW'),t('rfuel.gHeatT'),t('rfuel.gHeatSub'),'');
+    if(x.k==='sos')return rfStep(t('rfuel.gSosW'),t('rfuel.gSosT'),t('rfuel.gSosSub'),'');
     if(x.k==='pain')return rfStep(t('rfuel.gPainW'),t('rfuel.gPainT'),t('rfuel.gPainSub'),'');
     if(x.k==='morning')return rfStep(t('rfuel.morning'),t('rfuel.gMornT'),t('rfuel.gMornSub'),'');
     if(x.k==='low')return rfStep(when(x),t('rfuel.gLowT'),t('rfuel.gLowSub'),'');
