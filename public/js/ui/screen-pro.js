@@ -80,7 +80,7 @@ function viewProStore(){
       (over?proP('pro.failRecApp'):v.k==='failing'?proP('pro.fail'):v.k==='ending'?proP('pro.endingSub'):v.k==='tester'&&m.seat?proP('pro.first',{n:m.seat.of}):'')+
       (ends?proP('pro.heldAfter'):'')+(m.pro&&aiAllOff()?proP('pro.aiOff'):'');
   }
-  return'<div class="pro">'+uiScreen({body:proHero(v)+'<div class="pro-top"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+mid+'</div>'+(m&&v&&proHeld()?proManage(v,m):'')})+'</div>';
+  return'<div class="pro">'+uiScreen({body:proHero(v)+'<div class="pro-top"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true,max:proTier()==='max'})+'</h2>'+mid+'</div>'+(m&&v&&proHeld()?proManage(v,m):'')})+'</div>';
 }
 
 /* ---------- the pictures ---------- */
@@ -566,13 +566,13 @@ function viewPro(){
   else if(!m)mid=uiWait(t('pro.load'),{start:true});
   else if(!why&&proDone(v))mid=proPaid(v,m)+(m.pro&&aiAllOff()?proP('pro.aiOff'):'');
   else if(!why&&!PROUI.back&&proMine(v))return'<div class="pro pro-mine-page">'+uiScreen({body:'<div class="pro-hero" data-pic="mine" aria-hidden="true">'+proImg('mine')+'</div>'+
-      '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proMineTop(v,m)+(m.pro&&aiAllOff()?proP('pro.aiOff'):'')+'</div>'+
+      '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true,max:proTier()==='max'})+'</h2>'+proMineTop(v,m)+(m.pro&&aiAllOff()?proP('pro.aiOff'):'')+'</div>'+
       proGiftDoor()+proList(true)+proManage(v,m)})+'</div>';
   else mid=why?proGo(v):proStand(v,m);
   /* paid a moment ago or not gone through: the state is the whole screen, and what Pro adds is not sold again */
   const one=!!(m&&v)&&!why&&(proDone(v)||v.k==='failing'&&!PROUI.back);
   const body=proHero(v)+
-    '<div class="pro-top'+(one?' one':'')+(one&&proDone(v)&&Date.now()-(PROUI.glad||0)<1200?' glad':'')+'"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
+    '<div class="pro-top'+(one?' one':'')+(one&&proDone(v)&&Date.now()-(PROUI.glad||0)<1200?' glad':'')+'"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true,max:proTier()==='max'})+'</h2>'+proBackBlock()+proWhyBlock()+mid+'</div>'+
     (m&&v?proManage(v,m):'')+(m&&v&&!one?proGiftDoor():'')+(one?'':proList())+(m&&v?proAfterwards(v)+proAge(v):'');
   return'<div class="pro">'+uiScreen({body:body})+'</div>';
 }
