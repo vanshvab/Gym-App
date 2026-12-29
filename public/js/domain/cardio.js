@@ -6,11 +6,15 @@
    It is the session with a clock the app already had (ST.settings.sportRun, domain/sport-modes.js), with one more
    field that says what is being done:
 
-     '<mode>@<t0>@<t1|0>@c:<kind>:<place>:<started>:<draft>:<exercise>:<plan>[@<paused at>]'
+     '<mode>@<t0>@<t1|0>@c:<kind>:<place>:<started>:<draft>:<exercise>:<plan>[:<go>:<laps>:<auto>][@<paused at>]'
 
    t0 moves on by the length of every pause, so the clock never counts one; <started> is the real start. <draft> and
    <exercise> are set when it was started from a gym workout: it is then written into that workout's own set and is
    no record of its own (sessBlocks, domain/activities.js, shows it in its sport). <plan> is the calendar entry it does.
+   <go> is '<step>-<ms>-<load>': the step the person went to by hand, when, and the load in per cent (domain/step-play.js). It is
+   written only once they do, so a session from before 28 Dec reads the same, and a copy that knows no <go> skips it.
+   <laps> are the laps so far, '<ms>-<metres>' in base 36 with dots between; <auto> is 'a' while the pause is one that came by itself
+   at a stop (both domain/gps-live.js). What is empty at the end is left out.
 
    Pure: no DOM. */
 
@@ -33,6 +37,8 @@ const CARDIO=[
   {k:'ride',      mode:'bike', type:'bike',     g:'cycling',          fam:'bike', ex:'',                 at:['out'],dist:true,elev:true},
   {k:'walk',      mode:'walk', type:'walk',     g:'walking',          fam:'walk', ex:'s_walk',           at:['out'],dist:true},
   {k:'hike',      mode:'hike', type:'hike',     g:'hiking',           fam:'hike', ex:'',                 at:['out'],dist:true,elev:true},
+  {k:'snowboard', mode:'snow', type:'snowboard',g:'resort_snowboarding',fam:'snow',ex:'',                at:['out']},
+  {k:'ski',       mode:'snow', type:'ski',      g:'resort_skiing',    fam:'snow', ex:'',                 at:['out']},
   {k:'pool',      mode:'swim', type:'swim',     g:'lap_swimming',     fam:'swim', ex:'s_swimming',       at:['pool'],dist:true},
   {k:'openwater', mode:'swim', type:'swim',     g:'open_water_swimming',fam:'swim',ex:'',                at:['out'],dist:true}
 ];
@@ -41,6 +47,7 @@ const cardioDef=k=>CARDIO.find(c=>c.k===k)||null;
 /* What can be started at a place (swimming starts from its own page), and what belongs to a sport. */
 const cardioAt=place=>CARDIO.filter(c=>c.at.indexOf(place)>=0&&c.mode!=='swim');
 const cardioOf=mode=>mode==='other'?[]:CARDIO.filter(c=>c.mode===mode);
+const swimIs=r=>!!(r&&r.c)&&cardioDef(r.c.k).mode==='swim';
 /* The kind of a movement of the catalogue; a lifter's own movement goes by its discipline. */
 function cardioOfEx(ex){
   if(!ex||typeof exTrack!=='function'||exTrack(ex)!=='dist')return null;
@@ -53,9 +60,13 @@ const cardioPart=v=>encodeURIComponent(v||'');
 const cardioUnpart=v=>{try{return decodeURIComponent(v||'')}catch(e){return''}};
 function cardioRead(s){
   const p=String(s||'').split(':'); if(p[0]!=='c'||!cardioDef(p[1]))return null;
-  return{k:p[1],at:p[2]||'',s0:+p[3]||0,draft:cardioUnpart(p[4]),ex:cardioUnpart(p[5]),plan:cardioUnpart(p[6])};
+  return{k:p[1],at:p[2]||'',s0:+p[3]||0,draft:cardioUnpart(p[4]),ex:cardioUnpart(p[5]),plan:cardioUnpart(p[6]),go:cardioGoRead(p[7]),laps:lapRead(p[8]),auto:p[9]==='a'?1:0};
 }
-const cardioText=c=>['c',c.k,c.at||'',c.s0,cardioPart(c.draft),cardioPart(c.ex),cardioPart(c.plan)].join(':');
+function cardioGoRead(s){const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?{i:+m[1],at:+m[2],load:+m[3]}:null}
+function cardioText(c){
+  const more=[c.go?[c.go.i,c.go.at,c.go.load||100].join('-'):'',c.laps?lapText(c.laps):'',c.auto?'a':'']; while(more.length&&!more[more.length-1])more.pop();
+  return['c',c.k,c.at||'',c.s0,cardioPart(c.draft),cardioPart(c.ex),cardioPart(c.plan)].concat(more).join(':');
+}
 function cardioWrite(r){
   ST.settings.sportRun=[cardioDef(r.c.k).mode,r.t0,r.t1||0,cardioText(r.c)].concat(r.tp?[r.tp]:[]).join('@');return save();
 }
@@ -66,7 +77,7 @@ function cardioStart(k,o,now){
   return cardioWrite({t0:now,t1:0,c:{k:k,at:d.at.indexOf(o.at)>=0?o.at:d.at[0],s0:now,draft:o.draft,ex:o.ex,plan:o.plan}});
 }
 function cardioPause(now){const r=smoRun();if(!r||!r.c||r.t1||r.tp)return false;r.tp=now||Date.now();return cardioWrite(r)}
-function cardioGo(now){const r=smoRun();if(!r||!r.c||r.t1||!r.tp)return false;r.t0+=(now||Date.now())-r.tp;r.tp=0;return cardioWrite(r)}
+function cardioGo(now){const r=smoRun();if(!r||!r.c||r.t1||!r.tp)return false;r.t0+=(now||Date.now())-r.tp;r.tp=0;r.c.auto=0;return cardioWrite(r)}
 /* Stopped while paused: the time ends where the pause began. */
 function cardioStop(now){const r=smoRun();if(!r||!r.c||r.t1)return false;r.t1=r.tp||now||Date.now();r.tp=0;return cardioWrite(r)}
 /* The workout was not started here: nothing ran, and the time is read off the display or typed. */
@@ -90,8 +101,9 @@ function cardioRecord(r,f,name){
   ['dist','hr','elev'].forEach(k=>{if(f[k]>0)a[k]=f[k]});
   if(f.rpe>=1&&f.rpe<=10)a.rpe=f.rpe;
   if(f.note)a.note=String(f.note).slice(0,500);
+  if(f.pool>0)a.pool=f.pool; if(f.laps)a.laps=f.laps;                                   // a planned swim: its repeats, as they were tapped
   if(f.disp){a.disp=f.disp;if(f.disp.hrMax&&!(f.disp.hrMax<a.hr))a.hrMax=f.disp.hrMax}
-  return a;
+  return typeof trnInto==='function'?trnInto(a,r,f):a;                                 // the seconds of a trainer and the sensors (domain/trainer.js)
 }
 /* Saved: into the workout it was started from, or as an activity. Returns 'set', 'act'. */
 function cardioSave(f,name){
@@ -104,6 +116,6 @@ function cardioSave(f,name){
     smoRunClear(); return'set';
   }
   const a=cardioRecord(r,f,name); addAct(a);
-  if(r.c.plan&&typeof calFact==='function'){const x=acts().find(y=>y.source==='manual'&&y.mach===a.mach&&y.date===a.date&&y.t===a.t);if(x)calFact(r.c.plan,{k:'act',id:x.id})}
+  if(r.c.plan&&typeof calFact==='function'){const x=acts().find(y=>(y.source==='manual'||y.ext&&y.ext===a.ext)&&y.mach===a.mach&&y.date===a.date&&y.t===a.t);if(x)calFact(r.c.plan,{k:'act',id:x.id})}
   smoRunClear(); return'act';
 }

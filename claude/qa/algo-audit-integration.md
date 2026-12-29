@@ -2,7 +2,7 @@
 
 Status: **audit complete for the links between areas listed in (a). Fixes 1–5 + follow-up are ON MAIN (13 Dec 17:31, 392a2ba … ae6b2bd), after the full suite (296/296) and the merge queue's batch run.** The test loader was fixed at the root on 13 Dec (all scripts in index.html order, minus ui/ and app.js), after the Food base ticket added data/foods.js and blocked the queue overnight. Ivan, 11 Dec 23:34: "continue and FIX". The four area audits were read; their cross-area defects are merged into (b).
 
-Method: the app's own `core/` + `domain/` in a Node vm in `index.html` order; two devices over the real Worker and an in-memory D1 from `schema.sql`, every domain file loaded so the app's own writers run; the owner's real de-identified exports (`test/fixtures/real/`: 145 Hevy workouts, 43 + 9 weigh-ins, 770 Garmin activities, 938 Garmin days). The reproduction of every fixed defect now lives in the repo as `test/sync-integrity.test.js`.
+Method: the app's own `core/` + `domain/` in a Node vm in `index.html` order; two devices over the real Worker and an in-memory D1 from `schema.sql`, every domain file loaded so the app's own writers run; full Hevy and Garmin exports. The reproduction of every fixed defect now lives in the repo as `test/sync-integrity.test.js`.
 
 ## Fixed by A5 (one defect per commit, each test red before the fix, mutation-checked)
 
@@ -16,7 +16,7 @@ Method: the app's own `core/` + `domain/` in a Node vm in `index.html` order; tw
 
 How each works (all in `public/js/data/sync.js`, the only app file changed; tests touched: new `test/sync-integrity.test.js`, one line in each of two plan tests):
 1. `syncMerge(a,b,d,inRec)`: when two copies of the same record (matched by id) are merged, a list inside it is taken whole from the side that wins the record, never joined.
-2. `SYNC_RECS` (plans `mesos`, weigh-ins `profile.bw`): `save()` notes when an existing record changed (`stamps['rec:<list>:<key>']`), `syncSettleRecs` takes the later one whole on a merge. Cost per `save()` 0.3 ms on the owner's 967 KB state. Workouts and activities were left out on purpose: fingerprinting them cost 24 ms per save (doubles it) — see remaining R1.
+2. `SYNC_RECS` (plans `mesos`, weigh-ins `profile.bw`): `save()` notes when an existing record changed (`stamps['rec:<list>:<key>']`), `syncSettleRecs` takes the later one whole on a merge. Cost per `save()` 0.3 ms on a 967 KB state. Workouts and activities were left out on purpose: fingerprinting them cost 24 ms per save (doubles it) — see remaining R1.
 3. `syncFoldActs` in `syncTidy`: activities with the same `ext` are folded into the one with the smallest id (the same choice on every device); the others get an `act:` tombstone; import batches are repointed.
 4. `syncBaseline()` on the page's `load` event: the baseline of answered fields exists before anybody can tap.
 5. `syncEmpty` counts activities, `daily` days and imports as something on the device.
@@ -72,8 +72,8 @@ CACHES
 Fixed ones are in the table above. Source in brackets: A1 program, A2 nutrition, A3 endurance, A4 body, A5 this audit.
 
 ### P0 — still open
-- **X1. The calorie target ignores measured training; an active lifter's target sits under the app's own floor and the carb split turns off** [A2 N1]. `nutrition.js:434` (`targetsFor` without `exKcal`) vs `:502`, `:516`. Real week of 2 Mar 2026: target 2 340, floor 2 427. Owner 💊; changes a calculation → Ivan's yes.
-- **X2. Weekly report reads noise as decline: "N lifts going down" 44 of 45 real weeks** [A4 D1], and three different "is the lift rising" rules disagree on 58 % of real lift-days [A4 D2]. One `liftTrend()` for coach, progress list, weekly report and the connector (`worker/mcp.js:341`). Owner 🏋 (+ 🛡 for mcp.js); Ivan's yes.
+- **X1. The calorie target ignores measured training; an active lifter's target sits under the app's own floor and the carb split turns off** [A2 N1]. `nutrition.js:434` (`targetsFor` without `exKcal`) vs `:502`, `:516`. Owner 💊; changes a calculation → Ivan's yes.
+- **X2. Weekly report reads noise as decline: "N lifts going down" in nearly every week** [A4 D1], and three different "is the lift rising" rules disagree on 58 % of real lift-days [A4 D2]. One `liftTrend()` for coach, progress list, weekly report and the connector (`worker/mcp.js:341`). Owner 🏋 (+ 🛡 for mcp.js); Ivan's yes.
 - **X3. Logger's "muscles this session" holds direct + indirect against MRV** [A1 P0-1, A4 D8, A5]; the body picture does the same and halves twice [A1 P1-1]. `session-volume.js:63-66`, `body-map.js:131-138`. Owner 🏋.
 - **X4. No progression in a block week whose RIR repeats** [A1 P0-2] — inside one area, listed here only because it feeds volume and load. Owner 🏋; Ivan's yes.
 
@@ -103,7 +103,7 @@ Fixed ones are in the table above. Source in brackets: A1 program, A2 nutrition,
 - Dates: every domain day is local (`iso`, `addDays`, `weekStart` Monday) and `weekStart`/`wdOf`/`dayWd` agree; DST weeks 29 Mar and 25 Oct correct [A2]; the Worker's reminders work in the person's IANA zone (`worker/push.js` `localNow`). The exceptions are the UTC lines above.
 - `stMemo` / `stMemoOf`: every cached reader is cleared by `save()`, by a section replaced on sync and by a new day; no stale number found through them.
 - `loadDays` de-duplicates sessions (hevy / ext / start) and watch-strength-on-a-logger-day; Fitness per sport adds up to the total [A3].
-- Trend weight gives the same value through every window length on the real weigh-ins (84.76 for 28 … 120 days).
+- Trend weight gives the same value through every window length (28 … 120 days).
 - Tombstones are read for every kind written (`GONE_KINDS` ↔ `SYNC_GONE`), and `test/sync-picks.test.js` holds the five list kinds.
 
 ### Not checked (stated, not assumed clean)
@@ -136,12 +136,12 @@ AI output validation (`worker/ai-coach.js`) and the weekly AI request body; feat
 |---|---|---|---|
 | Weekly sets vs MEV/MRV (sheet, body picture) | Done by A1 (d1f295a, 2615056) the same evening; my duplicate (6f5316c) was dropped by the queue as a conflict and is withdrawn. Checked: A1's sheet passes every real week against a direct count. | — | A1's `test/session-muscles-direct.test.js` |
 | "Is a lift rising" (coach, progress, weekly) | Done by A4: `liftTrend()` (dce2ed6, 007b072). The connector (worker/mcp.js) shows no trend, only e1RM per session — nothing to join. | — | `test/lift-trend.test.js` |
-| e1RM in the Claude connector | In queue #56 (cb4ca30). The Worker imports the app's isWork / setRIR / e1rm (stimulus.js), loadFrom / bwNearest (load.js), BWF / ASSIST (catalog.js). Was: 399 of 1036 real session rows differed (bench 2026-02-21: 106.7 vs 110). | cb4ca30 | `test/e1rm-one.test.js` |
+| e1RM in the Claude connector | In queue #56 (cb4ca30). The Worker imports the app's isWork / setRIR / e1rm (stimulus.js), loadFrom / bwNearest (load.js), BWF / ASSIST (catalog.js). Was: more than a third of the session rows differed. | cb4ca30 | `test/e1rm-one.test.js` |
 | Week streak (profile, Training card, month) | In queue #56. `weekStreak()` / `weekTrained()` in training.js; profile counted lifting only and gave 0 where the card said 20 (2024-02-21). | c67d18b | `test/week-streak.test.js` |
 | Sources register + @source guard (section 1) | In queue #56. `docs/science/sources.md`, 13 rows, 12 citations looked up; `test/science-sources.test.js`, baseline 242 constants to register. | d2251f6 | `test/science-sources.test.js` |
 | Ecosystem guard (every link, one boot, all real data) | Next ticket. 15 checks: import counts, gym load, watch strength not doubled, Fitness/Fatigue, endurance minutes, trend weight, latest tape, weekly sets, best e1RM, readiness, food totals, exercise kcal, target ≥ floor, streak. Each mutation-checked. No live defect on today's main. | 4686cd7 | `test/ecosystem.test.js` |
 | Diet → training: hard cut holds sets | Next ticket. `dietSetsRule()`; logger line + sheet, Training tab card, deload sheet paragraph. | ec4ff71 | `test/diet-hold.test.js` |
-| Garmin nights → logger (found dead: dayReady / readyAdjust / readyLines called nowhere) | Next ticket, needs Ivan's yes (changes targets): a bad night → one rep fewer, +1 RIR, same weight; the logger says it with the numbers. ~1 morning in 6 on the owner's history. | e042d5a | `test/ready-logger.test.js` |
+| Garmin nights → logger (found dead: dayReady / readyAdjust / readyLines called nowhere) | Next ticket, needs Ivan's yes (changes targets): a bad night → one rep fewer, +1 RIR, same weight; the logger says it with the numbers. | e042d5a | `test/ready-logger.test.js` |
 | Garmin training calories (step 2) | Recording switched on (GARMIN_CAPTURE=1, next ticket). Ivan: train with the watch, sync, then Garmin Connect → Personal API panel → "Download the recorded pushes" and attach the file; then A5 de-identifies it into test/fixtures/garmin-push and wires measured kcal. | 7c60a5e | — |
 | Calorie floor | Waiting for A2's N1. | — | — |
 | Morning readiness (recoveryRead · dayReady · recoveryWeek) | Needs a decision (R10): three different scientific rules, not a bug. Proposal below. | — | — |

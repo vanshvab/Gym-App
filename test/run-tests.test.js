@@ -2,7 +2,7 @@
    passed, and — after another session's push arrives — which tests could see
    a difference and must run again. A wrong "skip" ships an untested tree;
    a wrong "passed" ships a broken one. */
-const {affected,verdict,failReport,FAIL_TAIL,keepTrace}=require('../scripts/run-tests.js');
+const {affected,verdict,failReport,FAIL_TAIL,keepTrace,keepTime}=require('../scripts/run-tests.js');
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
@@ -95,6 +95,56 @@ t('on GitHub the output folds under the FAILED line',()=>{
   const rep=failReport({file:'test/x.test.js',line:'0 passed, 1 failed',out:'FAIL a: b\n0 passed, 1 failed'},true).split('\n');
   is([rep[0],rep[1],rep[rep.length-1]],['FAILED test/x.test.js | 0 passed, 1 failed','::group::output of test/x.test.js','::endgroup::']);
 });
+
+/* PR #701, 28 Dec: a11y-lint had grown from 271 to 470-750 s, its shard only
+   knew the 271, killed it at three times that and ran it again alone, and the
+   job hit its 25 minutes. The real shard script and runner in a repo of their
+   own, with the same story in seconds: committed at 0.1 s, 3 s on main. The
+   floor of 240 s is set to 0.5 s; the load factor is at most 3, so without
+   main's time the limit is 1.5 s at the very most. */
+const fs=require('fs'),os=require('os'),path=require('path'),{spawnSync,execFileSync}=require('child_process');
+const ROOT=path.join(__dirname,'..'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'known-time-'));
+fs.mkdirSync(path.join(dir,'test'));
+fs.cpSync(path.join(ROOT,'scripts','trace'),path.join(dir,'scripts','trace'),{recursive:true});
+for(const f of ['run-tests.js','test-impact.js','ci-run-shard.sh'])fs.copyFileSync(path.join(ROOT,'scripts',f),path.join(dir,'scripts',f));
+execFileSync('git',['init','-q'],{cwd:dir});
+const SLOW='test/slow.test.js',HANG='test/hang.test.js',TIMES=path.join(dir,'.git','test-durations.json');
+fs.writeFileSync(path.join(dir,'scripts','ci-weights.json'),JSON.stringify({[SLOW]:100,[HANG]:100}));
+fs.writeFileSync(path.join(dir,SLOW),"setTimeout(()=>console.log('1 passed, 0 failed'),3000);\n");
+fs.writeFileSync(path.join(dir,HANG),"setInterval(()=>{},1000);\n");
+function shard(file,env){
+  const r=spawnSync('bash',[path.join(dir,'scripts','ci-run-shard.sh'),file],{cwd:dir,encoding:'utf8',timeout:60000,
+    env:Object.assign({},process.env,{JOBS:'1',TEST_TIMEOUT_MS:'500',NODE_OPTIONS:'',KNOWN_TIMES:'',FAILED_OUT:'',SKIP_DEPS_WRITE:''},env)});
+  return{code:r.status,out:(r.stdout||'')+(r.stderr||'')};
+}
+t('a test grown past its committed weight is not killed on GitHub: main\'s measured time sets its limit',()=>{
+  fs.rmSync(TIMES,{force:true});
+  const r=shard(SLOW,{KNOWN_TIMES:JSON.stringify({[SLOW]:3000})});
+  is([r.code,/timed out|re-running/.test(r.out)],[0,false],r.out);
+  is(JSON.parse(fs.readFileSync(TIMES,'utf8'))[HANG],100,'the committed weights stay under it');
+});
+t('with nothing from main the committed weights still set the limit, and a broken value is not trusted',()=>{
+  fs.writeFileSync(path.join(dir,'scripts','ci-weights.json'),JSON.stringify({[SLOW]:3000,[HANG]:100}));
+  for(const v of ['','{oops','null']){
+    fs.rmSync(TIMES,{force:true});
+    const r=shard(SLOW,{KNOWN_TIMES:v});is([r.code,/timed out|re-running/.test(r.out)],[0,false],JSON.stringify(v)+' '+r.out);
+  }
+});
+t('a hanging test is still killed twice and red, and the kill is not remembered as its duration',()=>{
+  fs.rmSync(TIMES,{force:true});
+  /* ci-run-shard.sh runs a red file once more for its log (up to 600 s): stop that at once here */
+  const bin=path.join(dir,'bin');fs.mkdirSync(bin);fs.writeFileSync(path.join(bin,'timeout'),'#!/bin/sh\nexit 124\n',{mode:0o755});
+  const r=shard(HANG,{KNOWN_TIMES:JSON.stringify({[HANG]:300}),PATH:bin+':'+process.env.PATH});
+  is(r.code,1,r.out);is(/re-running alone after a timeout: test\/hang/.test(r.out),true,'run once more alone');
+  is(/FAILED test\/hang\.test\.js/.test(r.out),true,'and red');
+  is(JSON.parse(fs.readFileSync(TIMES,'utf8'))[HANG],300,'a remembered kill would triple the limit on the next run');
+});
+t('only a run that passed in time is remembered',()=>{
+  const k={a:7};
+  keepTime(k,'a',false,false,90);keepTime(k,'a',false,true,240000);keepTime(k,'a',true,true,240000);is(k,{a:7});
+  keepTime(k,'a',true,false,90);is(k,{a:90});
+});
+fs.rmSync(dir,{recursive:true,force:true});
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail?1:0);

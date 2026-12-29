@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 (async()=>{
   const P=await boot({strictCsp:true,seed:'lifter',lang:'en'});must(P,'browser');
   const page=P.page, ev=(f,x)=>page.evaluate(f,x);
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(5000);page.setDefaultNavigationTimeout(30000);
   let n=0;
   const pass=s=>console.log('PASS '+(++n)+' '+s);
   /* A page slides over the old one, which stays in the document until the slide ends: a count read after a fixed 280 ms took

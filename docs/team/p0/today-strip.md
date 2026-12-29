@@ -16,7 +16,7 @@ Commit in main: **2690bcb** (05:20, 🎨B fe8dc807: "Health: the Today strip is 
 ## What Ivan saw (18 s recording, frames checked by the coordinator)
 1. **Jumps back by itself.** He swipes to "Not logged today" / "Check-in", and within ~1 s the strip is back at the first card (Upper Light). Happens repeatedly (frames 4→8, 10→13, 15→17). Same class as the volume-chart bug fixed in f677224 (a background redraw — renderBg / sync / timer — redraws the strip and its scrollLeft returns to 0).
 2. **Lags / stutters** while swiping.
-3. **Not convenient:** cards are cut at both edges ("2,310 kcal" and "Check" half-visible), you see ~1.5 cards; the strip looks like a broken list, not a designed control.
+3. **Not convenient:** cards are cut at both edges (the calorie figure and "Check" half-visible), you see ~1.5 cards; the strip looks like a broken list, not a designed control.
 4. **Where to add weight is not clear:** the weight card says "Not logged today · Log" with a small scale icon — the word "Weight" is nowhere; the button does not say what it logs.
 
 ## Required fix (Definition of Done)

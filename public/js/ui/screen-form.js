@@ -94,13 +94,17 @@ function viewForm(p){
 }
 /* ---------- on a sport's page ---------- */
 /* Two tiles, the way into the screen: Form and Fitness, or with a short history the week's load and the day Fitness comes. */
-function formTiles(sc,soon){
+function formTiles(sc){
   const S=loadState(today(),sc), go="go('form',{sc:'"+sc+"'})", T=today(); if(!S.ready.days||formIdle(sc))return'';
   if(S.ready.days<LOAD.NEED_FIT)return uiTileGrid([{id:'form-week',title:t('form.tileWeek'),value:Math.round(S.load7),sub:t('form.tileWeekSub'),go:go},
-    {id:'form-fit',title:t('form.fitness'),value:null,why:t('form.whyFit',{n:S.ready.days,need:LOAD.NEED_FIT,date:formDay(addDays(T,LOAD.NEED_FIT-S.ready.days))}),go:go}])+(soon?'<div class="fm-after">'+formSoon(S,sc)+'</div>':'');
+    {id:'form-fit',title:t('form.fitness'),value:null,why:t('form.whyFit',{n:S.ready.days,need:LOAD.NEED_FIT,date:formDay(addDays(T,LOAD.NEED_FIT-S.ready.days))}),go:go}]);
   const s=loadSeries(addDays(T,-83),T,sc);
   return uiTileGrid([{id:'form',title:t('form.form'),value:formWord(S.word),sub:t('form.tileForm',{v:uiSigned(S.form,0)||'0'}),viz:{spark:s.slice(-42).map(r=>r.form)},go:go},
     {id:'form-fit',title:t('form.fitness'),value:Math.round(S.fitness),sub:t('form.tileFat',{v:formN(S.fatigue)}),viz:{spark:s.map(r=>r.fitness)},go:go}]);
+}
+/* The same short history on the sport's page: what appears and when, under what is already done. '' once the figures are there. */
+function formSoonCard(sc){
+  const S=loadState(today(),sc); return!S.ready.days||formIdle(sc)||S.ready.days>=LOAD.NEED_FIT?'':'<div class="fm-after">'+formSoon(S,sc)+'</div>';
 }
 /* Done against planned, as two figures. */
 function formTwo(x,f){
@@ -114,7 +118,7 @@ function formToday(sc,own){
   items.filter(i=>i.date===T&&!(own&&i.plan.id===own.id)).forEach(i=>{
     const x=i.plan, go="go('calItem',{id:"+calArg(x.id)+"})";
     out.push('<div class="card cal-head"><div class="cal-t"><span class="fm-day">'+esc(t('cal.today'))+'</span>'+(i.st==='today'?'':calChip(i.st))+'</div><h3 class="endname">'+esc(calName(x))+'</h3>'+(x.src==='stw'?calGraph(x,44):'')+
-      (i.fact?formTwo(x,i.fact):calLine(x)?'<p class="sm muted">'+esc(calLine(x))+'</p>':'')+(i.fact?uiBtn(t('form.open'),calFactOpen(i.fact),''):'<div class="k-stack">'+(typeof sportInCard==='function'&&sportInCard(sc,own)&&sportPlanToday(sc).id===x.id?sportStartBtn(sc,x):'')+uiBtn(t('form.openPlan'),go,'')+'</div>')+'</div>');
+      (i.fact?formTwo(x,i.fact):calLine(x)?'<p class="sm muted">'+esc(calLine(x))+'</p>':'')+(i.fact?'':wxLine(x.sport,x.date,x.id))+(i.fact?uiBtn(t('form.open'),calFactOpen(i.fact),''):'<div class="k-stack">'+(typeof sportInCard==='function'&&sportInCard(sc,own)&&sportPlanToday(sc).id===x.id?sportStartBtn(sc,x):'')+uiBtn(t('form.openPlan'),go,'')+'</div>')+'</div>');
   });
   const now=out.join(''), n=own?null:items.find(i=>i.date>T), next=n?uiList([uiRow({pic:uiPic('calendar'),raw:true,label:esc(t('form.nextUp',{day:calWd(n.date),name:calName(n.plan)})),sub:esc(calLine(n.plan)),chev:true,onclick:"go('calItem',{id:"+calArg(n.plan.id)+"})"})]):'';
   return{now:now,next:next,facts:items.filter(i=>i.date===T&&i.fact).map(i=>i.fact.id)};

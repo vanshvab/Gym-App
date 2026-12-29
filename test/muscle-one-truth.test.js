@@ -42,7 +42,7 @@
    credits the hamstrings, no curl the chest, no lower-body movement targets
    the lats.
 
-   Then Ivan's own export (test/fixtures/real/hevy-ivan-full-anon.csv, 145
+   Then a Hevy export (test/fixtures/made/hevy-full.csv, 202
    workouts): where "Bench Press (Barbell)" and "Back Extension (Weighted
    Hyperextension)" land and what they credit.
 
@@ -496,8 +496,8 @@ t('an imported title the catalogue does not hold trains what its family trains',
   A.ST.customEx=[];
 });
 
-/* ---------- Ivan's real export ---------- */
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+/* ---------- a Hevy export ---------- */
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 /* What a movement's rows count as sets, worked out here apart from the app (S153): each working row 1; an imported
    "dropset" row at the same or a lower weight than the row before is that set's mini-set, half a set, at most one
    more per set (test/hevy-drop-guard.test.js). */
@@ -508,10 +508,10 @@ function rowSets(sets,sess,work){
     lastW=w});
   return n;
 }
-t('Ivan\'s 145 real workouts: every title lands on a catalogue movement and credits only its catalogue muscles',()=>{
+t('202 imported workouts: every title lands on a catalogue movement and credits only its catalogue muscles',()=>{
   const B=boot();
   const res=B.hevyImport(CSV);
-  if(res.added!==145)throw new Error('workouts '+res.added);
+  if(res.added!==202)throw new Error('workouts '+res.added);
   const bad=[];
   B.ST.sessions.forEach(s=>s.entries.forEach(en=>{
     const e=B.exById(en.exId);
@@ -528,26 +528,26 @@ t('Ivan\'s 145 real workouts: every title lands on a catalogue movement and cred
   if(J(sorted(v.ind))!==J(sorted(ind)))bad.push('history helper '+J(sorted(v.ind))+' vs '+J(sorted(ind)));
   noBad(bad,'problems');
 });
-t('Ivan\'s "Bench Press (Barbell)" is the bench press: chest, with triceps and front delts at half — no glutes, no hamstrings',()=>{
+t('an imported "Bench Press (Barbell)" is the bench press: chest, with triceps and front delts at half — no glutes, no hamstrings',()=>{
   const B=boot();B.hevyImport(CSV);
   const ss=B.ST.sessions.filter(s=>s.entries.some(en=>en.exId==='s_bench_press'));
   if(!ss.length)throw new Error('no bench press in the export');
   /* counted straight off the CSV: the rows titled "Bench Press (Barbell)" that are work sets */
   const n=ss.reduce((a,s)=>a+s.entries.filter(en=>en.exId==='s_bench_press').reduce((b,en)=>b+B.workSets(en).length,0),0);
-  if(n!==60)throw new Error('work sets '+n+', want 60');
+  if(n!==68)throw new Error('work sets '+n+', want 68');
   const only=ss.map(s=>({date:s.date,entries:s.entries.filter(en=>en.exId==='s_bench_press')}));
   const v=B.volumeOf(only);
-  if(J(sorted(v.dir))!==J({chest:60}))throw new Error('direct '+J(v.dir));
-  if(J(sorted(v.ind))!==J({fdelt:30,triceps:30}))throw new Error('helper '+J(v.ind));
+  if(J(sorted(v.dir))!==J({chest:68}))throw new Error('direct '+J(v.dir));
+  if(J(sorted(v.ind))!==J({fdelt:34,triceps:34}))throw new Error('helper '+J(v.ind));
 });
-t('Ivan\'s "Back Extension (Weighted Hyperextension)" is the lower back, with glutes and hamstrings at half',()=>{
+t('an imported "Back Extension (Weighted Hyperextension)" is the lower back, with glutes and hamstrings at half',()=>{
   const B=boot();B.hevyImport(CSV);
   const only=B.ST.sessions.map(s=>({date:s.date,entries:s.entries.filter(en=>en.exId==='s_weighted_back_extension')})).filter(s=>s.entries.length);
   const n=only.reduce((a,s)=>a+s.entries.reduce((b,en)=>b+B.workSets(en).length,0),0);
-  if(n!==41)throw new Error('work sets '+n+', want 41');
+  if(n!==70)throw new Error('work sets '+n+', want 70');
   const v=B.volumeOf(only);
-  if(J(sorted(v.dir))!==J({erectors:41}))throw new Error('direct '+J(v.dir));
-  if(J(sorted(v.ind))!==J({glutes:20.5,hams:20.5}))throw new Error('helper '+J(v.ind));
+  if(J(sorted(v.dir))!==J({erectors:70}))throw new Error('direct '+J(v.dir));
+  if(J(sorted(v.ind))!==J({glutes:35,hams:35}))throw new Error('helper '+J(v.ind));
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');

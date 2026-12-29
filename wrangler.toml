@@ -50,7 +50,9 @@ MAIL_FROM = "OVERHUMAN <no-reply@overhuman.app>"
 # ---- the AI layer ----------------------------------------------------------
 # AI requests go only to Anthropic (Ivan, 20 Dec). Without its key the layer
 # is off and every feature shows its rule-made answer, which is how the whole
-# layer stays optional.
+# layer stays optional. One exception, by Ivan's word of 28 Dec: speech is turned
+# into words by Whisper on Cloudflare itself (VOICE_*, worker/voice.js). Speech
+# only: no text, picture or question goes to a model anywhere but Anthropic.
 AI_PROVIDERS   = "claude"
 # The model lives here rather than only in the dashboard: `wrangler deploy`
 # replaces the Worker's variables with this file's, so a model set only in the
@@ -93,6 +95,14 @@ AI_DAY_USD_MAX = "25"
 AI_NEW_DAYS    = "7"
 AI_NEW_DAY_USD = "5"
 AI_NEW_IMPORT_DAY_USD = "15"
+# Speech into words (worker/voice.js). VOICE_ON is the switch of the feature: "0",
+# only the owner can use it (Admin, Voice check); "1", everybody who said yes to its
+# question. VOICE_DAY: recordings one account may send in a UTC day.
+# VOICE_NEURONS_DAY: what all of them together may use of Workers AI in a UTC day
+# (10 000 are free, 46.63 a minute of speech); at it, people type until midnight UTC.
+VOICE_ON       = "0"
+VOICE_DAY      = "20"
+VOICE_NEURONS_DAY = "8000"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
@@ -128,6 +138,8 @@ GARMIN_TRAINING_ON = "0"
 # The two secrets are never vars, in both accounts (add --env legacy):
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+# PRO_WAIT_KEY, a SECRET of 32 characters or more: the owner can leave a plan for an address that has no account yet
+# (worker/give.js). Not set: that is off. It waits for its sentence in privacy.html.
 PRO_LAUNCH = "2026-12-25"
 # PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
 # shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
@@ -150,11 +162,9 @@ SELLER_ADDRESS = ""
 #   npx wrangler secret put AI_IMPORT_KEY
 
 
-# Workers AI. A binding, not a key: nothing to put in `wrangler secret`, and
-# it is what lets a screenshot be read by a vision model when the OCR on the
-# phone comes back thin. The app works without it — the binding simply is not
-# there and the import falls back to the on-device reader (SECURITY.md: the
-# app works without the AI layer).
+# Workers AI. A binding, not a key: nothing to put in `wrangler secret`. Used by
+# worker/voice.js alone, to turn a short recording into words; without it the
+# microphone is off and people type (test/ai-hosts.test.js holds "alone").
 [ai]
 binding = "AI"
 
@@ -169,10 +179,11 @@ class_name = "RestTimer"
 tag = "v1-rest-timer"
 new_sqlite_classes = ["RestTimer"]
 
-# Every 15 minutes: supplement times and measurement reminders (worker/push.js runReminders). The worker
+# Every 5 minutes: the supplement times, and only those (worker/push.js runSupps). Every 15: everything else, the
+# measurement reminders among it (runReminders). The worker
 # decides per person, in their own time zone, whether this hour is the one.
 [triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 * * * *", "*/5 * * * *"]
 
 # ---------------------------------------------------------------------------
 # Transitional: the old account (the one with ukks-telegram-bot) still holds
@@ -230,6 +241,9 @@ AI_DAY_USD_MAX = "25"
 AI_NEW_DAYS    = "7"
 AI_NEW_DAY_USD = "5"
 AI_NEW_IMPORT_DAY_USD = "15"
+VOICE_ON       = "0"
+VOICE_DAY      = "20"
+VOICE_NEURONS_DAY = "8000"
 AI_MAX_TOKENS  = "600"
 AI_IN_CHARS    = "8000"
 AI_IMG_CACHE_D = "30"
@@ -265,6 +279,8 @@ GARMIN_TRAINING_ON = "0"
 # The two secrets are never vars, in both accounts (add --env legacy):
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+# PRO_WAIT_KEY, a SECRET of 32 characters or more: the owner can leave a plan for an address that has no account yet
+# (worker/give.js). Not set: that is off. It waits for its sentence in privacy.html.
 PRO_LAUNCH = "2026-12-25"
 # PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
 # shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
@@ -293,4 +309,4 @@ name = "REST"
 class_name = "RestTimer"
 
 [env.legacy.triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 * * * *", "*/5 * * * *"]

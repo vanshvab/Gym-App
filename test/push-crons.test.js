@@ -23,5 +23,10 @@ let pass=0,fail=0;const ok=(c,m)=>{c?pass++:(fail++,console.log('FAIL',m))};
   if(hr>=8&&hr<22)ok(writes.some(w=>/UPDATE reminders SET sends/.test(w)),'a due measurement reminder is counted as sent');
   ok(writes.some(w=>/UPDATE supp_plans SET sent/.test(w)),'a due supplement is marked sent');
   ok(writes.some(w=>/UPDATE plans SET sent/.test(w)),'a due water slot is marked sent');
+  /* the supplement times have a cron of their own: both start at :00, and a dose must not be sent by both */
+  const toml=require('fs').readFileSync(require('path').join(__dirname,'..','wrangler.toml'),'utf8'), lists=[...toml.matchAll(/^crons = (\[.*\])$/gm)].map(m=>JSON.parse(m[1]));
+  const W=(await import('../worker/index.js')).default, src=W.scheduled.toString();
+  ok(lists.length===2&&lists.every(l=>l.join()==='*/15 * * * *,*/5 * * * *'),'both crons are asked for, on both accounts');
+  ok((src.match(/runSupps\(/g)||[]).length===1&&/SUPP_CRON[^\n]*runSupps\([^\n]*return/.test(src),'the 5-minute one sends supplements and nothing else, the other never does');
   console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

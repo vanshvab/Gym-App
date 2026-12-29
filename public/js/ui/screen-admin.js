@@ -192,17 +192,22 @@ function viewAdmin(){
     ],t('admin.overview'));
     const sec=uiList([
       uiRow({label:t('admin.people'),sub:t('admin.peopleSub'),pic:uiPic('crew'),value:fmtNum(o.accounts),chev:1,onclick:"go('adminPeople')"}),
+      uiRow({label:t('give.title'),sub:t('give.sub'),pic:uiPic('key'),chev:1,onclick:"go('adminGive')"}),
       uiRow({label:t('admin.where'),sub:t('admin.whereSub'),pic:uiPic('globe'),chev:1,onclick:"go('adminSec',{s:'locations'})"}),
       uiRow({label:t('admin.sync'),sub:t('admin.syncSub'),pic:uiPic('repeat'),value:o.sync.stuck?fmtNum(o.sync.stuck):'',chev:1,onclick:"go('adminSec',{s:'sync'})"}),
       uiRow({label:t('admin.ai'),sub:t('admin.aiSub'),pic:uiPic('flash'),value:admUsd(o.ai.week.usd),chev:1,onclick:"go('adminSec',{s:'ai'})"}),
       uiRow({label:t('admin.pro'),sub:t('admin.proSub'),pic:uiPic('star'),chev:1,onclick:"go('adminPro')"}),
+      uiRow({label:t('admin.vt'),sub:t('admin.vtSub'),pic:uiPic('mic'),chev:1,onclick:"go('adminVoice')"}),
       uiRow({label:ADM_GARMIN,sub:t('admin.garminSub'),pic:uiPic('clock'),value:fmtNum(o.garmin.active)+' / '+fmtNum(o.garmin.cap),chev:1,onclick:"go('adminSec',{s:'garmin'})"}),
       uiRow({label:t('admin.push'),sub:t('admin.pushSub'),pic:uiPic('bell'),value:fmtNum(o.push.accounts),chev:1,onclick:"go('adminSec',{s:'push'})"}),
       uiRow({label:t('admin.reports'),pic:uiPic('warn'),value:fmtNum(o.reports.open),chev:1,onclick:'safReports()'}),
       uiRow({label:t('admin.log'),sub:t('admin.logSub'),pic:uiPic('lock'),chev:1,onclick:"go('adminLog')"})
     ],t('admin.sections'));
+    /* 18 and over (worker/age.js ageCounts): two bare numbers, once the server sends them. */
+    const ages=g&&g.ages?uiList([uiRow({label:t('admin.under18'),sub:t('admin.under18Sub'),value:fmtNum(g.ages.under18)}),
+      uiRow({label:t('admin.noDate'),sub:t('admin.noDateSub'),value:fmtNum(g.ages.nodate)})],t('admin.ages')):'';
     const left=admLeft();
-    body=uiStack(tiles,sec,'<p class="muted sm">'+esc(left>=0?t('admin.foot',{h:left}):t('admin.footOld'))+'</p>');
+    body=uiStack(tiles,sec,ages,'<p class="muted sm">'+esc(left>=0?t('admin.foot',{h:left}):t('admin.footOld'))+'</p>');
   }
   return uiScreen({title:t('admin.title'),body:body});
 }
@@ -239,8 +244,8 @@ searchDef('admin',{
     if(q.length<2){show('',true);return}
     api('admin/people?q='+encodeURIComponent(q)).then(function(d){
       const rows=(d&&d.people)||[];
-      show(rows.length?uiList(rows.map(admPersonRow)):'<p class="sm muted">'+esc(t('admin.nobody'))+'</p>',true);
-    }).catch(function(){show('<p class="sm muted">'+esc(t('admin.failed'))+'</p>',true)});
+      show(rows.length?uiList(rows.map(admPersonRow)):'<p class="sm muted">'+esc(t('admin.nobody'))+'</p>');
+    }).catch(function(){show('<p class="sm muted">'+esc(t('admin.failed'))+'</p>')});
   }
 });
 
@@ -264,6 +269,7 @@ function viewAdminPerson(p){
     uiRow({label:t('admin.age'),value:c.under18?t('admin.under18'):t('admin.adult')}),
     uiRow({label:t('admin.city'),value:c.city_id?admCity(c.city_id):t('admin.cityNone')})
   ],t('admin.account'));
+  const plan=c.plan?uiList([uiRow({label:t(c.plan.gift?'give.change':'give.title'),rawSub:1,sub:giveNow(c.plan),pic:uiPic('key'),chev:1,onclick:"giveOpen('"+id+"')"})],t('give.plan')):'';
   const feat=uiList([
     consRow('sync',t('admin.cSync')),
     consRow('ai',t('admin.cAi')),
@@ -277,7 +283,7 @@ function viewAdminPerson(p){
     uiRow({label:t('admin.exportRow'),sub:t('admin.exportSub'),pic:uiPic('download'),chev:1,onclick:go('adminWhy',",m:'export'")}),
     uiRow({label:t('admin.whoOpened'),pic:uiPic('clock'),chev:1,onclick:"go('adminLog',{target:'"+id+"'})"})
   ],t('admin.support'));
-  return uiScreen({title:c.name||c.handle,body:uiStack('<p class="muted sm">'+esc(t('admin.cardNote',{h:c.handle}))+'</p>',tiles,acc,feat,sup)});
+  return uiScreen({title:c.name||c.handle,body:uiStack('<p class="muted sm">'+esc(t('admin.cardNote',{h:c.handle}))+'</p>',tiles,plan,acc,feat,sup)});
 }
 
 /* ---------- 4 · the reason, before health data or an export ---------- */
@@ -348,11 +354,11 @@ function viewAdminData(p){
 /* ---------- 5 · the access log ---------- */
 function admLogRow(r){
   const sc=String(r.scope||''), what=sc==='aggregate'?t('admin.sAggregate'):sc==='account'?t('admin.sAccount'):sc==='health'?t('admin.sHealth'):sc==='export'?t('admin.sExport'):/^health:session:/.test(sc)?t('admin.sSession'):sc;
-  const route=String(r.route||''), sec={overview:'admin.overview',growth:'admin.overview',people:'admin.people',locations:'admin.where',sync:'admin.sync',ai:'admin.ai',garmin:'',push:'admin.push',access:'admin.log','pro/items':'admin.pro'}[route];
+  const route=String(r.route||''), sec={overview:'admin.overview',growth:'admin.overview',people:'admin.people',locations:'admin.where',sync:'admin.sync',ai:'admin.ai',garmin:'',push:'admin.push',access:'admin.log','pro/items':'admin.pro','pro/given':'give.title','pro/grant':'give.logGave','pro/revoke':'give.logBack'}[route];
   const who=r.handle?' · @'+r.handle:'';
-  const label=route==='garmin'?ADM_GARMIN:sec?t(sec):sc==='account'?t('admin.card')+who:sc==='export'?t('admin.lExport')+who:t('admin.lHealth')+who;
+  const label=route==='garmin'?ADM_GARMIN:sec?t(sec)+who:sc==='account'?t('admin.card')+who:sc==='export'?t('admin.lExport')+who:t('admin.lHealth')+who;
   const why=r.reason==='request'?t('admin.rReq'):r.reason==='legal'?t('admin.rLaw'):'';
-  return uiRow({label:label,rawSub:1,sub:[admTime(r.at),what,why,r.note||''].filter(Boolean).join(' · '),value:r.n>1?'×'+r.n:''});
+  return uiRow({label:label,rawSub:1,sub:[admTime(r.at),what,why,route==='pro/grant'?giveLogSay(r.note):r.note||''].filter(Boolean).join(' · '),value:r.n>1?'×'+r.n:''});
 }
 function viewAdminLog(p){
   const target=String((p&&p.target)||'').replace(/[^\w-]/g,''), route='access'+(target?'?target='+target:'');
@@ -371,9 +377,9 @@ function viewAdminLog(p){
    the server's list (worker/billing.js PRO_ITEMS) and nothing else, so an item is never written down twice; here are
    only its words. On: only with Pro. Off: free for everybody, from the next request. */
 const ADM_PRO={explain:()=>t('admin.itExplain'),weekly:()=>t('admin.itWeekly'),swap:()=>t('admin.itSwap'),draft:()=>t('admin.itDraft'),label:()=>t('admin.itLabel'),
-  supp:()=>t('admin.itSupp'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),year:()=>t('admin.itYear'),strength:()=>t('admin.itStr'),start:()=>t('admin.itStart'),api:()=>t('admin.itApi'),integrations:()=>t('admin.itConn')};
+  meal:()=>t('admin.itMeal'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),year:()=>t('admin.itYear'),strength:()=>t('admin.itStr'),start:()=>t('admin.itStart'),startWeeks:()=>t('admin.itStartW'),api:()=>t('admin.itApi'),integrations:()=>t('admin.itConn')};
 const ADM_PRO_UPTO=n=>t('admin.itProgN',{n:n});
-const ADM_PRO_N={mesocycles:n=>t('admin.itMesoN',{n:n}),workouts:ADM_PRO_UPTO,exercises:ADM_PRO_UPTO,gyms:ADM_PRO_UPTO,recipes:ADM_PRO_UPTO,programmes:n=>t('admin.itProgN',{n:n}),statsMonths:n=>t('admin.itStatsN',{n:n}),integrations:n=>t('admin.itConnN',{n:n})};
+const ADM_PRO_N={mesocycles:n=>t('admin.itMesoN',{n:n}),workouts:ADM_PRO_UPTO,exercises:ADM_PRO_UPTO,gyms:ADM_PRO_UPTO,recipes:ADM_PRO_UPTO,programmes:n=>t('admin.itProgN',{n:n}),statsMonths:n=>t('admin.itStatsN',{n:n}),startWeeks:n=>t('admin.itStartWN',{n:n}),integrations:n=>t('admin.itConnN',{n:n})};
 function viewAdminPro(){
   const d=admData('pro/items');
   if(!d)return uiScreen({title:t('admin.pro'),body:admWait('pro/items')});

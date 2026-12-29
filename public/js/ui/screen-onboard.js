@@ -40,8 +40,7 @@ function obImport(){return lkHist()}   // one screen with the files (ui/screen-p
 function obUndoImport(){
   const b=lastImport('workouts'); if(!b)return;
   sheet('<h3>Скасувати імпорт?</h3>'+
-    '<p class="muted sm" style="margin-top:8px">Приберу '+b.sessions.length+' тренувань і '+b.ex.length+
-    ' своїх вправ, які додав саме цей файл. Усе інше лишиться.</p>'+
+    '<p class="muted sm" style="margin-top:8px">'+esc(t('imp.undoWhat',{n:b.sessions.length}))+' '+esc(t('imp.undoEx',{n:b.ex.length}))+'</p>'+
     '<button class="btn block" style="margin-top:14px" onclick="closeSheet()">Залишити</button>'+
     '<button class="btn block ghost sm" style="margin-top:8px" onclick="undoImportAsk(\''+b.id+'\',0,\'closeSheet();render()\')">Скасувати цей імпорт</button>');
 }
@@ -155,7 +154,7 @@ function runDerived(){
 }
 function viewRun(){
   if(!RUN&&mbResume())RUN=MB;
-  if(!RUN)return uiBack()+
+  if(!RUN)return uiBackRow()+
     '<div class="empty"><b>План не обрано</b><p class="sm">Спершу обери програму або склади свій план.</p>'+
     /* The way out is a button, not only a sentence (audit D6). */
     '<div class="k-stack" style="margin-top:12px">'+uiBtn(t('train.pickPlan'),"go('how')",'primary',' id="runpick"')+'</div></div>';
@@ -168,13 +167,12 @@ function runWhat(meso){
   return meso?para('Мезоцикл — не окремий вид плану, а спосіб вести цей: кілька тижнів, де навантаження росте, і тиждень розвантаження в кінці.',0)+
       para('Починаєш із запасом і з малого обʼєму. Щотижня запас до відмови меншає, а сети додаються — поки тіло встигає відновлюватись.')+
       para('Разом із навантаженням росте втома, і з часом саме вона, а не мʼяз, не дає повторити повтори минулого тижня. Тиждень розвантаження — половина сетів і повторів — знімає її, і наступний блок знову починається з малого обʼєму.')+
-      para('<b style="color:var(--fg);font-weight:500">Чому радимо його.</b> Застосунок побудований на цьому методі — Renaissance Periodization Майка Ізраетеля. '+
-        'Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.')
+      para('<b style="color:var(--fg);font-weight:500">'+esc(t('start.whyMesoH'))+'</b> '+esc(t('start.whyMeso')))
     :para('Той самий план і той самий облік, але без блоку навколо: тижні йдуть один за одним, і план не закінчується, доки ти його не змінеш.',0)+
       para('<b style="color:var(--fg);font-weight:500">Що лишається.</b> Після тренування відповідаєш, як відновлюєшся, — і сети на наступний тиждень додаються або ні, окремо для кожної групи мʼязів. Вагу й повтори на наступний раз застосунок підказує так само.')+
       para('<b style="color:var(--fg);font-weight:500">Чого немає.</b> Запас до відмови не меншає з тижня в тиждень: ціль щоразу RIR '+PLAIN_RIR+'. Тижня розвантаження в розкладі немає — коли відпочити, вирішуєш ти.')+
       para('Одна страховка є: якщо група мʼязів двічі поспіль не повторить повтори минулого тижня, наступне її тренування буде легким — половина сетів, повторів і ваги, — і далі вона піде з меншим обʼємом.')+
-      para('Мезоцикл на цьому плані можна почати будь-коли: «План і обʼєм» на вкладці тренувань.');
+      para(esc(t('start.mesoAny')));
 }
 /* The weeks and the two ends of the RIR ramp by hand, with what follows from them. */
 function runTuneHtml(){
@@ -316,7 +314,7 @@ function progVolume(days,focus){
   return'<div class="sectitle">Обʼєм 1-го тижня проти орієнтирів</div><div class="card">'+
     '<p class="tiny muted" style="margin:0 0 4px">'+
     (focus?'Обрана зона стартує між MEV і MAV, решта — на підтримці.':'Старт між MEV і MAV: є куди рости.')+
-    (fc.rows.some(r=>MUS[r.k].prov)?' * Для шиї орієнтирів RP немає — це обережна стеля.':'')+'</p>'+
+    (fc.rows.some(r=>MUS[r.k].prov)?' '+esc(t('train.neckNote')):'')+'</p>'+
     volChart(Object.fromEntries(fc.rows.map(r=>[r.k,r.start])),{},fc.rows.slice().sort((a,b)=>(F.indexOf(b.k)>=0)-(F.indexOf(a.k)>=0)).map(r=>r.k),{all:Object.fromEntries(fc.rows.map(r=>[r.k,r.sets]))})+
     '<p class="tiny muted" style="margin:8px 0 0">Частота: '+fc.rows.map(r=>mn(r.k)+' '+fq[r.k]+'×').join(' · ')+'</p></div>';
 }

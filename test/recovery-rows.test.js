@@ -1,7 +1,7 @@
 /* OVERHUMAN — the list of metrics under the Garmin slider, variant B (Ivan, 14 Dec 15:09: the old rows — a grey
    band and pills — were the one thing he disliked on Health; he picked «B · list + mini line» of three).
 
-   On Ivan's real Garmin export (test/fixtures/real/garmin-ivan-anon.json, moved forward so it ends yesterday, as
+   On a Garmin export (test/fixtures/made/garmin.json, moved forward so it ends yesterday, as
    on the phone), Month, iPhone SE / 13 / Pro Max, English (the main language) and Ukrainian, light and dark:
      1. six rows in order — sleep, HRV, resting heart rate, Body Battery, stress, steps — each with its average,
         «was <previous>», and the change; every figure worked out HERE from the export's raw days (the field each
@@ -23,7 +23,7 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 
-const G0=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const G0=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 const DAY=864e5, now=new Date(), T0=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
 const SH=Math.round((T0-DAY-Date.parse(G0.to+'T00:00:00Z'))/DAY)*DAY;
 const iso=ms=>new Date(ms).toISOString().slice(0,10);

@@ -173,8 +173,8 @@ function obnFrame(o){
 /* ---------- the screens ---------- */
 function viewObNew(){
   const at=obnAt();
-  if(at==='auth')return'<div class="obn">'+uiBack('obnBack()')+obAuth()+'</div>';
-  if(at==='import')return'<div class="obn">'+uiBack('obnBack()')+obImport()+'</div>';
+  if(at==='auth')return'<div class="obn">'+uiBackRow('obnBack()')+obAuth()+'</div>';
+  if(at==='import')return'<div class="obn">'+uiBackRow('obnBack()')+obImport()+'</div>';
   const V={welcome:obnWelcome,sports:obnSports,goal:obnGoal,level:obnLevel,event:obnEvent,place:obnPlace,week:obnWeek,body:obnBody,plan:obnPlan};
   return(V[at]||obnWelcome)();
 }
@@ -306,7 +306,7 @@ function obnWeek(){
 /* ---------- the body: three typed fields, one form draft ---------- */
 function obnSex(v){ST.profile.sex=v==='f'||v==='m'?v:'';onboard().sexAns=true;save();render()}
 function obnBday(v){if(!v)return;
-  /* A date under 16 closes the app, so it is read back first (ui/screen-age.js). */
+  /* A date under 18 closes an account, so it is read back first (ui/screen-age.js). */
   const keep=d=>{ST.profile.born=+d.slice(0,4);ST.profile.bday=d;phaseAgeCheck();save();if(typeof ageSync==='function')ageSync();render()};
   if(typeof ageBdayCheck==='function')ageBdayCheck(v,keep);else keep(v)}
 function obnBodyDraft(){if(obnAt()==='body'&&document.getElementById('obn_h'))uiFormDraft('onboard:body','.obn')}

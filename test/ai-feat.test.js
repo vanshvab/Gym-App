@@ -6,12 +6,12 @@
    якісно розбито»; «Вона все має вибирати самостійно.»
 
    Expected (worked out from the agreed behaviour, not read off the code):
-     - never answered, a feature is on, as before: the lookup reaches the Worker;
-     - turned off on this phone, the supplement lookup sends nothing — not one
+     - never answered, a feature is on, as before: the swap reaches the Worker;
+     - turned off on this phone, the swap sends nothing — not one
        request — and answers {off, reason:'consent'}, the Worker's own shape;
        another feature (the label) is not touched;
      - the answer is a value {on:false, at}, kept through a real reload;
-     - the account holds the mirror (consents ai.supp granted 0), so the server
+     - the account holds the mirror (consents ai.swap granted 0), so the server
        refuses it too;
      - the later answer wins between two devices, off included, on every path
        (merge and a stale state arriving);
@@ -27,8 +27,8 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-/* The provider's reply as test/worker-consent.test.js records it for a supplement lookup. */
-const SUPP='{"status":"supplement","evidence":"strong","what":"An amino acid derivative stored in muscle.","side":[]}';
+/* The provider's reply as test/worker-consent.test.js records it for a swap. */
+const SWAP='{"pick":[{"id":"incline_db","why":"the same movement with another tool"},{"id":"dips","why":"works the same muscles"},{"id":"pushup","why":"a similar movement without the bench"}]}';
 async function wire(page,W,calls){
   await page.route('**/api/**',async function(route){
     const q=route.request(), u=new URL(q.url());
@@ -41,51 +41,51 @@ async function wire(page,W,calls){
   });
 }
 const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
-const LOOK=n=>`api('ai/supp-lookup',{method:'POST',body:{name:${JSON.stringify(n)},lang:'en'}})`;
+const LOOK=from=>`api('ai/swap',{method:'POST',body:{from:${JSON.stringify(from)},lang:'en',cands:[{id:'incline_db',why:['same','eq']},{id:'dips',why:['part']},{id:'pushup',why:['family']}]}})`;
 
 async function run(){
   const net={out:0};
   const W=await H.boot({net:async(url)=>{net.out++;
-    if(/anthropic/.test(String(url)))return new Response(JSON.stringify({content:[{type:'text',text:SUPP}],usage:{input_tokens:10,output_tokens:10}}),{status:200,headers:{'content-type':'application/json'}});
+    if(/anthropic/.test(String(url)))return new Response(JSON.stringify({content:[{type:'text',text:SWAP}],usage:{input_tokens:10,output_tokens:10}}),{status:200,headers:{'content-type':'application/json'}});
     throw new Error('network unavailable in tests')},env:{AI_IMPORT_KEY:'sk-test',AI_IMPORT_MODEL:'claude-haiku-5-5',AI_PROVIDERS:'claude'}});
   const a=W.user('anna','Anna');
   const calls=[];
   const p=await boot({wire:pg=>wire(pg,W,calls),lang:'en',seed:'lifter',state:SIGNIN(a)});
   if(!p)return null;
   const o={};
-  const lookups=()=>calls.filter(c=>c==='POST /api/ai/supp-lookup').length;
+  const swaps=()=>calls.filter(c=>c==='POST /api/ai/swap').length;
   const ev=s=>p.page.evaluate(s);
   const mirror=k=>W.DB.db.prepare("SELECT granted FROM consents WHERE user_id=? AND kind=?").get(a.id,'ai.'+k)||null;
 
-  o.default=await p.value("aiFeatOn('supp')");
-  o.first=await ev(LOOK('Kreatin monohydrat')+".then(r=>!!(r&&r.info))");
-  o.firstSent=lookups(); o.firstOut=net.out;
+  o.default=await p.value("aiFeatOn('swap')");
+  o.first=await ev(LOOK('bench')+".then(r=>!!(r&&r.pick))");
+  o.firstSent=swaps(); o.firstOut=net.out;
 
-  await ev("aiFeatSet('supp',false)");
-  o.rec=await p.value("ST.settings.aiFeat.supp");
-  o.mirror=mirror('supp');
-  o.off=await ev(LOOK('Beta-alanin'));
-  o.offSent=lookups()-o.firstSent; o.offOut=net.out-o.firstOut;
+  await ev("aiFeatSet('swap',false)");
+  o.rec=await p.value("ST.settings.aiFeat.swap");
+  o.mirror=mirror('swap');
+  o.off=await ev(LOOK('s_leg_press'));
+  o.offSent=swaps()-o.firstSent; o.offOut=net.out-o.firstOut;
   o.labelGate=await p.value("aiFeatGate('food/label')");
-  o.server=(await W.call('POST','ai/supp-lookup',{name:'Beta-alanin'},a)).data;
+  o.server=(await W.call('POST','ai/swap',{from:'s_leg_press',lang:'en',cands:[{id:'incline_db',why:['same','eq']},{id:'dips',why:['part']},{id:'pushup',why:['family']}]},a)).data;
   o.serverOut=net.out-o.firstOut;
 
   await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(400);
-  o.afterReload=await p.value("({on:aiFeatOn('supp'),rec:ST.settings.aiFeat&&ST.settings.aiFeat.supp})");
+  o.afterReload=await p.value("({on:aiFeatOn('swap'),rec:ST.settings.aiFeat&&ST.settings.aiFeat.swap})");
 
   /* two devices: the later answer wins, off included, on every path */
   o.merge=await p.value(`(function(){
-    const on={settings:{aiFeat:{supp:{on:true,at:1000}}}}, off={settings:{aiFeat:{supp:{on:false,at:2000}}}};
-    const offOld={settings:{aiFeat:{supp:{on:false,at:1000}}}}, onLater={settings:{aiFeat:{supp:{on:true,at:2000}}}};
-    return{a:syncMerge(on,off).settings.aiFeat.supp.on,b:syncMerge(off,on).settings.aiFeat.supp.on,
-      c:syncMerge(offOld,onLater).settings.aiFeat.supp.on,d:syncMerge(onLater,offOld).settings.aiFeat.supp.on};})()`);
+    const on={settings:{aiFeat:{swap:{on:true,at:1000}}}}, off={settings:{aiFeat:{swap:{on:false,at:2000}}}};
+    const offOld={settings:{aiFeat:{swap:{on:false,at:1000}}}}, onLater={settings:{aiFeat:{swap:{on:true,at:2000}}}};
+    return{a:syncMerge(on,off).settings.aiFeat.swap.on,b:syncMerge(off,on).settings.aiFeat.swap.on,
+      c:syncMerge(offOld,onLater).settings.aiFeat.swap.on,d:syncMerge(onLater,offOld).settings.aiFeat.swap.on};})()`);
   o.keep=await p.value(`(function(){
     CL().rev=CL().rev||1;   // a device that has synced: one that never has keeps nothing (syncKeepDecisions)
-    const mine=ST.settings.aiFeat.supp;
-    const stale={settings:{aiFeat:{supp:{on:true,at:mine.at-60000}}}};
-    const newer={settings:{aiFeat:{supp:{on:true,at:mine.at+60000}}}};
-    return{kept:syncKeepDecisions(stale,{settings:{aiFeat:{supp:mine}}}).settings.aiFeat.supp.on,
-      took:syncKeepDecisions(newer,{settings:{aiFeat:{supp:mine}}}).settings.aiFeat.supp.on};})()`);
+    const mine=ST.settings.aiFeat.swap;
+    const stale={settings:{aiFeat:{swap:{on:true,at:mine.at-60000}}}};
+    const newer={settings:{aiFeat:{swap:{on:true,at:mine.at+60000}}}};
+    return{kept:syncKeepDecisions(stale,{settings:{aiFeat:{swap:mine}}}).settings.aiFeat.swap.on,
+      took:syncKeepDecisions(newer,{settings:{aiFeat:{swap:mine}}}).settings.aiFeat.swap.on};})()`);
 
   /* the account decided later (another phone with no copy): this phone takes it at start */
   await W.call('POST','consents',{kind:'ai.label',granted:false,v:'1'},a);
@@ -95,12 +95,12 @@ async function run(){
   await ev("ST.settings.aiFeat.draft={on:false,at:Date.now()};save()");
   await ev("aiFeatSync()");
   o.sentDraft=mirror('draft');
-  /* turned on again: the lookup goes again */
-  const before=lookups();
-  await ev("aiFeatSet('supp',true)");
-  await ev(LOOK('Beta-alanin'));
-  o.againSent=lookups()-before;
-  o.mirrorOn=mirror('supp');
+  /* turned on again: the swap goes again */
+  const before=swaps();
+  await ev("aiFeatSet('swap',true)");
+  await ev(LOOK('s_leg_press'));
+  o.againSent=swaps()-before;
+  o.mirrorOn=mirror('swap');
 
   /* the shared patterns (the request to the pool is not under test: it fails here, offline) */
   await p.page.route('**/research**',r=>r.fulfill({status:200,contentType:'application/json',body:'{}'}));
@@ -120,7 +120,7 @@ async function run(){
 (async function(){
   const o=await run();
   if(!o){console.log('SKIP: playwright is not installed here');process.exit(0)}
-  t('never answered, the supplement lookup is on and reaches the Worker',function(){
+  t('never answered, the swap is on and reaches the Worker',function(){
     is(o.default,true);is(o.first,true);is(o.firstSent,1);ok(o.firstOut>0,'the Worker asked no provider');
   });
   t('turned off on this phone it sends nothing and answers off, the Worker\'s shape',function(){
@@ -140,7 +140,7 @@ async function run(){
   t('the account\'s later answer is taken at start; a phone answer the account lacks is sent',function(){
     is(o.tookLabel,false);is(o.sentDraft,{granted:0});
   });
-  t('turned on again, the lookup goes again and the mirror says so',function(){is(o.againSent,1);is(o.mirrorOn,{granted:1})});
+  t('turned on again, the swap goes again and the mirror says so',function(){is(o.againSent,1);is(o.mirrorOn,{granted:1})});
   t('shared patterns: the old bare true still reads as yes',function(){is(o.legacy,true)});
   t('shared patterns: yes and no are stamped values, and no reads as off',function(){
     is(o.yes.v,'yes');ok(o.yes.at>0,'no time on yes');

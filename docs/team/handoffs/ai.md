@@ -34,6 +34,16 @@ Ivan: «зручнішою, стильовішою і професійнішою
 - Pictures are drawn on sparse data (weeks with nothing, four strength workouts on a side): the rich seed hid the flaws.
 - Open: dragging rows was not tried on a real iPhone.
 
+## Comparing two periods: which period is which (29 Dec 2026)
+
+Ivan: «там і там обрав весну», and the second said winter; «я вже не знаю, який тиждень… на першому, на другому».
+
+- `ppB` (`ui/screen-periods.js`): a first period chosen off the calendar stands beside the same one a year earlier, whatever
+  it holds; an empty one is named (`periods.blank`). The silent fall to the period before is now only the row
+  "Automatically" (`periods.b` = 'auto') and the screen nobody has touched. `duoAuto` itself is as it was.
+- The three buttons say which period each would take; a week is said by its days with the year under them, a half year by its
+  months; a season over the new year shows both years; the other period's week stays in the list, named.
+
 ## The account's month (24 Dec 2026)
 
 Ivan: «якщо 2 моделі, це $2, це максимум, тотал по моделях».
@@ -138,7 +148,7 @@ Ivan: «Всі неточності чи помилки теж виправит�
 - T16: no session of the 28 days in a block → "Reserve on target: RIR 2" and no-plan texts; counts say "sets with RIR".
 - U4 rest: `bulkunder` / `cutunder` notes for a slow gain / slow loss (keyed explain templates).
 
-Open: U20 (two labels for one zero state) is radar.js/dist strings (design); "target 2154 kcal" is nutrition.js
+Open: U20 (two labels for one zero state) is radar.js/dist strings (design); the target line is nutrition.js
 nutritionCoach (nutrition); the failtoomuch/rirlow "Why" templates in explain.js still mention the plan with no
 program; the slow-growth note colour waits for Ivan.
 

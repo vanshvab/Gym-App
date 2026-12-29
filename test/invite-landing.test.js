@@ -81,10 +81,12 @@ const land=P=>P.value(`({land:!!document.querySelector('.cl-land'),tabs:getCompu
     await A.page.reload({waitUntil:'load'});await A.page.waitForTimeout(700);
     const mid=await land(A), code2=!!(await A.page.$('.signin #au_code'));
     t(lang+': a reload in the middle of signing in keeps the invite and the "yes", and the code is still asked for',()=>{ok(!mid.land);is(mid.inv.go,true);ok(code2,'no code field')});
-    await A.page.click('.signin .k-back');await A.page.waitForSelector('.cl-land .k-btn.primary');
+    await A.page.click('#pinhost>.k-back');await A.page.waitForSelector('.cl-land .k-btn.primary');
     await A.page.click('.cl-land .k-btn.primary');await A.page.waitForSelector('#au_mail');      // Back is the invitation again; yes, and it starts from the email
     await A.page.fill('#au_mail',email);await A.page.click('#au_go');await A.page.waitForSelector('#au_code',{timeout:8000});
     await A.page.fill('#au_code',lastCode());
+    /* a new account is asked for the date of birth first (ui/screen-age.js) */
+    await A.page.waitForSelector('#age_bd',{state:'attached',timeout:10000});await A.page.evaluate(()=>{document.querySelector('#age_bd').value='1990-05-01'});await A.page.click('#age_next');await A.page.click('#age_ok');
     await A.page.waitForFunction(()=>signedIn()&&!ST.invite,null,{timeout:10000});
     await A.page.waitForTimeout(400);
     const me=W.DB.db.prepare('SELECT id FROM users WHERE email=?').get(email);

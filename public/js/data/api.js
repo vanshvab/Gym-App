@@ -73,7 +73,10 @@ async function api(path,opts){
     /* Words the server refused (worker/moderation.js): one kind sentence, wherever they were typed. */
     const words={'text.sexual':'body.mod.text','text.abuse':'body.mod.abuse'}[e.code];
     if(words&&typeof t==='function')e.message=t(words);
-    e.data=data;throw e;
+    e.data=data;
+    /* Not known to be 18 (worker/age.js ageGate): the app asks the date, or stops (data/age.js). */
+    if(/^age\.(ask|under18)$/.test(e.code)){e.message=apiSay('age.ask.leadIn');if(sentAs&&CL().token===sentAs&&typeof ageSaid==='function')ageSaid(e.code)}
+    throw e;
   }
   return data;
 }
@@ -140,6 +143,7 @@ function authForget(keepData){
   ST.settings.avaSent='';
   CL().token=null;CL().user=null;CL().synced={};CL().rev=0;CL().hash=null;CL().owner='';CL().ownerName='';CL().inv=null;save();
   if(was&&typeof photoGive==='function')photoGive(was);
+  if(was&&typeof trackErase==='function')trackErase(was).catch(()=>{});      // where they went goes with the account (data/map-store.js)
 }
 /* What a nickname may be, in one place, so the screen and the check cannot
    drift apart. The server enforces the same rule; this is here so that the

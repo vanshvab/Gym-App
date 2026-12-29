@@ -225,6 +225,7 @@ function clFriends(d){
   blocks.push('<div class="k-group">'+uiList([
     uiRow({label:esc(t('crewlook.yourHandle')),raw:true,end:'<span class="cl-mine">@'+usr(me)+'</span>'}),
     uiRow({label:esc(t('profvis.title')),raw:true,pic:uiPic('eye'),onclick:"go('profVis')",chev:true,attr:'id="cl_profvis"'}),
+    typeof famFriendsRow==='function'?famFriendsRow():'',   // the family page (ui/screen-family.js; Ivan, 28 Dec)
     uiRow({label:esc(t('crewlook.add')),raw:true,pic:uiPic('plus'),onclick:'clAddOpen()',chev:true}),
     uiRow({label:esc(t('crewlook.share')),raw:true,pic:uiPic('share'),onclick:'shareInvite()',chev:true})])+
     '<p class="cl-note">'+esc(t('crewlook.shareWhy'))+'</p></div>');
@@ -321,7 +322,7 @@ function clTime(ts){return new Date(ts).toLocaleTimeString(LOC(),{hour:'2-digit'
 function clChat(){
   const d=CHAT.data;
   let h='<div class="chatv cl-chat cl-clean '+chatBgClass(chatBg())+'" style="'+chatBgStyle(chatBg())+'" id="chatv"><div class="chathead cl-head">'+
-    '<button class="iconbtn plain chatback" aria-label="'+esc(t('crewlook.back'))+'" onclick="back()">'+icon('back',22)+'</button>';
+    '<button class="chatback k-glass" aria-label="'+esc(t('crewlook.back'))+'" onclick="back()">'+icon('back',22)+'</button>';
   if(d===undefined)return h+'</div>'+uiWait(t('crewlook.loading'))+'</div>';
   if(d===null)return h+'</div><p class="muted sm center cl-off">'+esc(t('crew.offline'))+'</p></div>';
   const w=d.with;

@@ -21,10 +21,10 @@ t('the website knows nothing of the apps: no file of public/ but the one that as
   is(bad, []);
 });
 t('the app carries every file of the website but the website-only ones, each the same byte for byte', () => {
-  const want = files(PUB).filter(f => !skipped(f)), got = files(WWW).filter(f => f !== 'phone.js');
+  const want = files(PUB).filter(f => !skipped(f)), got = files(WWW).filter(f => f !== 'phone.js' && f !== 'phone-ble.js');
   is(got, want);
   const diff = want.filter(f => !fs.readFileSync(path.join(PUB, f)).equals(fs.readFileSync(path.join(WWW, f))));
-  is(diff, ['index.html', 'js/ui/crew-look.js', 'js/ui/program-send.js', 'js/ui/screen-crew.js'], 'files that differ');
+  is(diff, ['index.html', 'js/ui/crew-look.js', 'js/ui/program-send.js', 'js/ui/screen-crew.js', 'js/ui/screen-family.js'], 'files that differ');
 });
 t('no page of the app builds a shared link from the phone\'s own address', () => {
   const bad = files(WWW).filter(f => f.startsWith('js/') && f.endsWith('.js') && !f.includes('vendor')).filter(f => /location\.origin/.test(fs.readFileSync(path.join(WWW, f), 'utf8')));
@@ -41,7 +41,7 @@ t('the same id in the config, in both projects and in Android\'s package; portra
 });
 t('every permission the app\'s pages can ask for has its reason on iPhone, in both languages (without one iOS stops the app)', () => {
   const plist = fs.readFileSync(path.join(ROOT, 'native/ios/App/App/Info.plist'), 'utf8'), cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'native/ios/App/App/InfoPlist.xcstrings'), 'utf8')).strings;
-  for (const k of ['NSCameraUsageDescription', 'NSLocationWhenInUseUsageDescription', 'NSPhotoLibraryAddUsageDescription']) {
+  for (const k of ['NSBluetoothAlwaysUsageDescription', 'NSCameraUsageDescription', 'NSLocationWhenInUseUsageDescription', 'NSPhotoLibraryAddUsageDescription']) {
     const en = cat[k].localizations.en.stringUnit.value;
     ok(plist.includes('<key>' + k + '</key>') && plist.includes('<string>' + en + '</string>'), k);
     ok(/[а-яіїє]/i.test(cat[k].localizations.uk.stringUnit.value), k + ' uk');

@@ -8,7 +8,20 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - `quiet(page, most)`: animations, frame callbacks and requests are waited for in their own time; a timer due within `most` is run at once, earliest first, with what it sets in turn; a timer due later is left alone; a page that never rests gets the whole `most`. `hurry(page, 10)` plays the page's animations ten times as fast (the browser's own speed control) — only where a test judges where a screen ends up: the sheet sweep. The guard cases (they tap during a pull) and the screens sweep (theme and language changed 250 ms apart, on purpose over each other) are not hurried and keep those waits. `test/quiet.test.js` (11, real page; 6 defects put back, 6 red).
 - Measured here, 4 at once: scrim-sweep-sheets ×3 581/592/581 s → 153 s each; scrim-sweep-screens 782 → 295; scrim-guard ×3 145/99/99 → 82/54/54. 48 machine-minutes → 16 (about 8 % of a full run).
 - As strict: four defects put into `sheetState` on every third close, old sweep against new: a veil 600 ms after closing and a blur 300 ms after closing — the same 68 cases red in both; a veil 950 ms after closing — new 68 red, old none (the old sweep never saw it); a veil from the guard's own 900 ms timer — neither sees it (the timer is set when the pulled sheet lands, after the look).
-- Next, same tool, not done: nav-back (878 s), a11y-lint (516), typing-survives ×4, layout-lint ×6. NOT the screen-stability and layout-stability families: they measure frames. 1,613 `waitForTimeout` in test/ in all.
+- nav-back, the heaviest file (same day, next PR): its `settle` is `quiet(page, 450)`, not hurried; a step in the browser's history counts as in the air until its popstate. Alone on this machine 901 s → 290 s, 12 of 12. Three defects in `ui/nav.js`, old against new: Back no longer reopens the sheet, and reopens it 600 ms late — the same one case red in both; a sheet's scroll not put back — neither sees it (a gap of the test, not of the wait).
+- Looked at, nothing to take: a11y-lint, typing-survives ×4 and layout-lint ×6 have one short fixed wait each; their time is the work itself. NOT the screen-stability and layout-stability families: they measure frames. 1,613 `waitForTimeout` in test/ in all.
+- a11y-lint is `@serial` since 28 Dec: beside three other browsers it never ended inside its limit on CI (killed after ~14 min, then 470 s alone, on main's full runs too; two shards met the 25-minute job limit, PRs 692 and 696). Its limit is seeded from `scripts/ci-weights.json`, still 271 s from 24 Dec; refreshing that file is test machinery (every open PR runs the whole suite until main's next full run), so do it in a quiet hour. Splitting it by screens would let it share a machine again, but its baseline check ("fixed but still listed") needs all four passes of a screen in one part.
+
+## 28 Dec — the copy's question names its whole list (Ivan said yes to it and its privacy text, 28 Dec)
+- `domain/copy-list.js` says which field of the snapshot is in which group of the question; `test/copy-names-all.test.js` fails on a field in none.
+  A new field: put it in a group, and if its words do not cover it, change them and the privacy page and raise `CONSENT_V.sync`
+  (`data/consent.js`), which asks everyone again.
+- The number in `worker/admin.js` `syncConsentV` is not the next version of this question: it belongs to a wording that says the owner can open the
+  copy on request, and is set together with it (`test/worker-admin-gate.test.js`).
+- Merge with `pr/store-consent-1224`: both change `CONSENT_V`, `consentRead` and the consent tests.
+- The safety screen before the first workout (Ivan said yes, 28 Dec): `ui/safety.js` `safetyFirst(run)` stands at the head of every
+  function that begins a workout; `test/safety-first.test.js` finds a new one without it, and a new writer of a draft or a running clock.
+  Other words in substance: raise `SAFETY_V`, and everyone is asked again at their next workout.
 
 ## 28 Dec — ci: a pull request runs the tests of its own change, on as many machines as they need (Ivan: «Щось надто довго ці перевірки тривають … Покращ, оптимізуй. Зроби професійним», «під кожну фічу різні перевірки»)
 - Measured first (242 runs, 25–27 Dec): 155 of 158 pull-request runs were the whole suite (834 files, ~164 machine-minutes, ten shards); the account runs 20 jobs at once (GitHub Free), so two pull requests filled it and the rest queued: median 30 min from push to verdict, 60–90 on the night of 27 Dec, the one-line job `ci` itself waited up to 24 min for a machine. 50 cancelled runs had burned 18 % of the machine time.
@@ -245,3 +258,19 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - `worker/own-data.js` is the one reader of a snapshot for the Claude connector and the key. The connector gave body measurements
   with no place and no number (it expected `{k, v}`, the app stores a field per place); fixed there.
 - Before publishing: the sentence about the key goes into the privacy page in all three languages.
+
+## 28 Dec — one mark on the body, one decision (`public/js/data/sync.js`, SYNC_MARKS)
+- What hurts, a limb out of action and the changes in life are merged mark by mark: `profile.marks[key] = {at, v}`, `v: []`
+  is a mark taken off. `save()` writes it, the three lists are drawn from it where a state arrives. A mark with no entry
+  (made before this, or by an older version) still goes with its whole list. Tests: `test/sync-marks.test.js`.
+- Two phones that both say ill hold one illness, from the earlier day.
+- Known limits with an older version still open on another phone: a mark it took off the same day it was made comes back
+  once (it leaves no `injBack`), and so does an illness deleted there ("I'm better" is heard); a new mark made there can still be lost to a
+  later list, as before.
+
+## 28 Dec — a first sign-in keeps the account's answers (`syncFillIn`, `syncApply`)
+- The phone remembered its own decisions from before the sign-in (`CL().dec`) and the next push put them over the account's:
+  every row of SYNC_DECISIONS, not the phase alone. A phone joining an account now forgets them as the account's copy lands.
+- A decision the account keeps without a time is taken whole; a time (`stamps`) comes from the phone only with an answer the
+  phone gave; a phone with nothing but a setting or a tick on it is merged, not overwritten.
+- `test/sync-first.test.js` walks the three tables themselves. The phones it and `sync-marks` use: `test/sync-phones.js`.

@@ -12,8 +12,8 @@
      block"; a block started from the run screen — the library, the builder,
      the draft, "start again" — all go through startPlan and kept the old start.
 
-   Data: no real history holds an RP block (the owner's Hevy export has none —
-   test/fixtures/real/README.md), so the block is the real library week
+   Data: no real history holds an RP block (a Hevy export has none —
+   test/fixtures/made/README.md), so the block is the real library week
    (programs.js, ul4) on the real catalogue, two weeks logged with RP's soreness
    answer. Expected values by hand from learn.js's rule: a break at the start
    proposes the start minus at most two sets (LRN.startStep), never under the

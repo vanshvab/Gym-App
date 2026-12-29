@@ -24,12 +24,13 @@ const require_acts=require('./sweep.js').SCREENS.find(x=>x[0]==='activities: swi
 let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+String(e&&e.message||e).split('\n')[0])}};
 const ok=(c,m)=>{if(!c)throw new Error(m||'not ok')};
+/* Back stands in the fixed layer beside the page (#pinhost, ui/kit.js): whose it is, is the column it stands over. */
 const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.contains('dkld'),
   list:!!document.querySelector('#view>.dkld-l'),own:!!document.querySelector('#view>.dkld-l.own'),
   pick:!!document.querySelector('#view>.dkld-d .dkld-pick'),
   lit:[...document.querySelectorAll('#view>.dkld-l .dkld-on')].map(e=>e.id).join(','),
-  listBack:[...document.querySelectorAll('#view>.dkld-l .k-back')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').length,
-  detBack:[...document.querySelectorAll('#view>.dkld-d .k-back')].filter(b=>b.getClientRects().length&&getComputedStyle(b).visibility!=='hidden').length,
+  listBack:[...document.querySelectorAll('#view>.dkld-l .k-back,#pinhost .k-back')].filter(b=>{const r=b.getClientRects()[0],c=document.querySelector('#view>.dkld-l');if(!r||!c||getComputedStyle(b).visibility==='hidden')return false;const q=c.getBoundingClientRect();return r.left>=q.left-1&&r.right<=q.right+1}).length,
+  detBack:[...document.querySelectorAll('#view>.dkld-d .k-back,#pinhost .k-back')].filter(b=>{const r=b.getClientRects()[0],c=document.querySelector('#view>.dkld-d');if(!r||!c||getComputedStyle(b).visibility==='hidden')return false;const q=c.getBoundingClientRect();return r.left>=q.left-1&&r.right<=q.right+1}).length,
   title:(document.querySelector('#view>.dkld-d .k-title')||{}).textContent||''});
 
 (async()=>{
@@ -51,11 +52,11 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
     await t(at+' 3: another row opens in the same place, one level',async()=>{const s=await S();
       ok(s.nav==='settings>setFood'&&s.lit==='p_food',JSON.stringify(s))});
     await t(at+' 3: nothing slides: the list stands still and only the page changes',async()=>ok(!swapSlid,'the page slid in'));
-    await p.click('#view>.dkld-l .k-back');
+    await p.click('#view>.dkld-l .k-back,#pinhost .k-back');
     const leaveSlid=await slid();await p.waitForTimeout(500);await p.emulateMedia({reducedMotion:'reduce'});
     await t(at+' 3: leaving the place still slides, as on the phone (the check can see a slide)',async()=>ok(leaveSlid,'no slide seen'));
     await p.evaluate(()=>go('settings'));await p.waitForTimeout(300);await p.click('#p_train');await p.waitForTimeout(300);await p.click('#view>.dkld-l #p_food');await p.waitForTimeout(400);
-    await p.click('#view>.dkld-l .k-back');await p.waitForTimeout(400);
+    await p.click('#view>.dkld-l .k-back,#pinhost .k-back');await p.waitForTimeout(400);
     await t(at+' 3: the one Back leaves Settings, as on the phone',async()=>{const s=await S();ok(s.nav===''&&!s.ld,JSON.stringify(s))});
     await p.evaluate(()=>go('settings'));await p.waitForTimeout(300);
     await p.click('#p_train');await p.waitForTimeout(300);await p.click('#view>.dkld-l #p_food');await p.waitForTimeout(300);
@@ -112,7 +113,7 @@ const STATE=()=>({nav:NAV.map(x=>x.screen).join('>'),ld:document.body.classList.
       return{n:f.length,x:r?Math.round(r.left):-1,y:r?Math.round(r.top):-1,ll:Math.round(L.left),dl:Math.round(D.left),dr:Math.round(D.right),back,bar}});
     const g0=await geo();
     await t(at+' bar: one fold button in the list\'s corner, no Back on the page beside the list, no buttons on the bar',async()=>ok(g0.n===1&&g0.back===0&&g0.bar===0&&g0.x-g0.ll<=48,JSON.stringify(g0)));
-    await p.click('#view>.dkld-l .hide-l');await p.waitForTimeout(300);
+    await p.click('#view>.dkld-l .hide-l,#pinhost .hide-l');await p.waitForTimeout(300);
     const g1=await geo();
     await t(at+' bar: folded, nothing jumps: the rail keeps the list\'s left edge, the fold button its place, the page grows to the left',async()=>
       ok(g1.n===1&&Math.abs(g1.ll-g0.ll)<=1&&Math.abs(g1.x-g0.x)<=8&&Math.abs(g1.y-g0.y)<=8&&g1.dl<g0.dl-100&&g1.dr>=g0.dr-1,JSON.stringify([g0,g1])));

@@ -7,8 +7,8 @@
    - steady, written through the app's own writer: 5 Jan, 2 Feb, 2 Mar,
      31 Mar, 27 Apr, 25 May 2026 (gaps 28 28 29 27 28). Next first day
      25 May + 28 = 22 Jun, range 20–24 Jun (±2).
-   - the real de-identified Period Calendar backup through the real reader
-     (test/fixtures/real/period-calendar-deidentified.pc).
+   - the made-up Period Calendar backup through the real reader
+     (test/fixtures/made/period-calendar.pc).
 
      node test/cycle-log.test.js                                             */
 const fs=require('fs'),path=require('path');
@@ -23,7 +23,7 @@ function hasnt(s,re,m){if(re.test(s))throw new Error((m||'')+' — '+re+' found 
 const STEADY=['2026-01-05','2026-02-02','2026-03-02','2026-03-31','2026-04-27','2026-05-25'];
 const seed=(extra,th)=>`ST.profile.sex='f';ST.settings.newDesign=true;ST.settings.theme='${th||'light'}';save();applyTheme();setCycle(true);`+
   `${JSON.stringify(STEADY)}.forEach(function(d){addPeriod(d)});`+(extra||'')+`psave();`;
-const FIX=fs.readFileSync(path.join(__dirname,'fixtures','real','period-calendar-deidentified.pc'));
+const FIX=fs.readFileSync(path.join(__dirname,'fixtures','made','period-calendar.pc'));
 /* Round shapes: a filled or outlined box whose corner radius is half its short side, or an SVG circle. */
 const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySelectorAll(root+' *').forEach(e=>{const r=e.getBoundingClientRect();if(r.width<2||r.height<2)return;
   const c=getComputedStyle(e);const rad=parseFloat(c.borderTopLeftRadius)||0;const vis=c.backgroundColor!=='rgba(0, 0, 0, 0)'||parseFloat(c.borderTopWidth)>0||c.boxShadow!=='none';
@@ -143,40 +143,40 @@ const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySele
     await pr.close();
   }
 
-  /* The real file (C5, C9, C17, C21). */
-  pr=await boot({lang:'en',seed:'lifter',clock:'2016-04-01T09:00:00',
+  /* The backup file (C5, C9, C17, C21). */
+  pr=await boot({lang:'en',seed:'lifter',clock:'2019-09-01T09:00:00',
     state:`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(true);psave();`});
-  await test('importing the Period Calendar backup on the phone: 58 periods found, nothing written before Import (C9)',async()=>{
+  await test('importing the Period Calendar backup on the phone: 57 periods found, nothing written before Import (C9)',async()=>{
     await pr.screen("NAV=[{screen:'cycle'}]",'.k-screen');
     ok(await pr.page.$('[data-cycle="import"]'),'no import row on the Cycle screen');
     await pr.page.evaluate(async b64=>{const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));await cycleImportRead(new File([b],'backup.pc'))},FIX.toString('base64'));
     await pr.page.waitForSelector('#scrim [data-cycle="import-go"]',{timeout:20000});
     const s=(await pr.textOf('#scrim')).replace(/ /g,' ');
-    has(s,/58 periods from 19 Dec 2015 to 25 Apr 2026/);
-    has(s,/58 new first days/);
+    has(s,/57 periods from 10 May to 21 Apr 2026/);   // the clock is in 2019: this year's date is written without its year
+    has(s,/57 new first days/);
     is(await pr.value('PRIV.periods.length'),0,'written before Import');
     await pr.page.click('#scrim [data-cycle="import-go"]');await pr.page.waitForTimeout(300);
-    is(await pr.value('[PRIV.periods.length,PRIV.periods[0],PRIV.periods[57],Object.keys(PRIV.ends).length]'),[58,'2015-12-19','2026-04-25',18]);
+    is(await pr.value('[PRIV.periods.length,PRIV.periods[0],PRIV.periods[56],Object.keys(PRIV.ends).length]'),[57,'2019-05-10','2026-04-21',17]);
     /* the same file again adds nothing */
     await pr.page.evaluate(async b64=>{const b=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));await cycleImportRead(new File([b],'backup.pc'))},FIX.toString('base64'));
     await pr.page.waitForTimeout(500);
     has(await pr.textOf('#scrim'),/Nothing new in this file/);
     await pr.page.evaluate(()=>closeSheet());
   });
-  await test('17 Feb 2016 not logged: a 61-day cycle shows as "possibly a missed first day", and she can say it was one cycle (C5)',async()=>{
-    await pr.page.evaluate(()=>{PRIV.periods=PRIV.periods.filter(function(d){return d<='2016-03-22'&&d!=='2016-02-17'});PRIV.ends={};psave()});
+  await test('21 Jul 2019 not logged: a 67-day cycle shows as "possibly a missed first day", and she can say it was one cycle (C5)',async()=>{
+    await pr.page.evaluate(()=>{PRIV.periods=PRIV.periods.filter(function(d){return d<='2019-08-22'&&d!=='2019-07-21'});PRIV.ends={};psave()});
     await pr.screen("NAV=[{screen:'cycle'}]",'.cyhero');
-    has(await pr.textOf('.cyhero'),/expected 16\s?–\s?29 Apr/,'her one cycle of 33 days and the usual 29: 31 days from 22 Mar, 6 early to 7 late (test/cycle.test.js)');
+    has(await pr.textOf('.cyhero'),/expected 18 Sept?\s?–\s?1 Oct/,'her one cycle of 37 days and the usual 29: 33 days from 22 Aug, 6 early to 7 late (test/cycle.test.js)');
     const row=await pr.textOf('[data-cycle="missed"]');
-    has(row,/61-day cycle from 21 Jan/);has(row,/Possibly a missed first day/);
+    has(row,/67-day cycle from 16 Jun/);has(row,/Possibly a missed first day/);
     await pr.page.click('[data-cycle="missed"]');await pr.page.waitForTimeout(250);
-    has(await pr.textOf('#scrim'),/From 21 Jan to 22 Mar: 61 days/);
-    await pr.page.evaluate(()=>cyMissedSet('2016-01-21',true));
-    is(await pr.value('cycleNow().m.used'),[33,61]);
-    /* 33 and 61: 44 days, 26 early to 62 late (test/cycle.test.js), held to days 15–90 from 22 Mar: 9 Apr … 20 Jun — never before the last period */
-    is(await pr.value('[cycleNow().p.next.lo,cycleNow().p.next.hi]'),['2016-04-09','2016-06-20']);
+    has(await pr.textOf('#scrim'),/From 16 Jun to 22 Aug: 67 days/);
+    await pr.page.evaluate(()=>cyMissedSet('2019-06-16',true));
+    is(await pr.value('cycleNow().m.used'),[37,67]);
+    /* 37 and 67: 48 days, 28 early to 66 late (test/cycle.test.js), held to days 15–90 from 22 Aug: 11 Sep … 20 Nov — never before the last period */
+    is(await pr.value('[cycleNow().p.next.lo,cycleNow().p.next.hi]'),['2019-09-11','2019-11-20']);
     await pr.page.reload();await pr.page.waitForTimeout(800);
-    is(await pr.value("PRIV.real['2016-01-21']"),true,'after a reload');
+    is(await pr.value("PRIV.real['2019-06-16']"),true,'after a reload');
   });
   await test('a tile range across two months read "23–26 / Mar – Apr": each number keeps its month (C17)',async()=>{
     is(await pr.value("cyTileRange('2019-03-23','2019-04-26')"),['23 Mar','– 26 Apr']);
@@ -188,7 +188,7 @@ const circles=(pr,root)=>pr.page.evaluate(root=>{const out=[];document.querySele
     is(bare,0);
   });
   await test('the first day on the weight chart was drawn in the colour that means "bad": it is the cycle\'s own (C19)',async()=>{
-    const m=JSON.parse(await pr.value("JSON.stringify(cycleMarks([{date:'2016-03-22'},{date:'2016-03-23'}]))"));
+    const m=JSON.parse(await pr.value("JSON.stringify(cycleMarks([{date:'2019-08-22'},{date:'2019-08-23'}]))"));
     ok(m.length&&m[0].c&&!/--bad/.test(m[0].c),JSON.stringify(m));
   });
   await pr.close();

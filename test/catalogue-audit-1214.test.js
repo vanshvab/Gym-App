@@ -13,7 +13,7 @@
        широчайші) and the wrong case («з виса»);
      - a weighted back extension at 0 kg counted no load, and 10 -> 20 kg as doubled;
      - the gym list named a machine the catalogue does not hold (s_machine_row);
-     - renamed movements keep their ids, and every Hevy title of the owner's real export
+     - renamed movements keep their ids, and every Hevy title of a full export
        still lands on the same movement as before the renames.
    Booted through the real files in index.html order, with the real strings.
 
@@ -172,14 +172,14 @@ t('duplicates are folded: each old id and old name reaches the movement it was t
   is(A.ST.sessions[0].entries.map(e=>[e.exId,e.sets[0].w,e.sets[0].reps]),[['s_high_cable_curl',10,12]]);
 });
 
-/* Hevy titles of the owner's real export and the id each landed on BEFORE the renames
+/* Hevy titles of a full export and the id each landed on BEFORE the renames
    (origin/main c61aeeb7; «Triceps Dip (Weighted)» lands on s_dip since the volume review
    folded s_triceps_dip into it, PR #80): ids are what history is stored under, so a rename may change
    none of them. No title moves on purpose in this change. */
 const BEFORE=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','hevy-title-ids-1213.json'),'utf8'));
 const MOVED={};
-t('every Hevy title in the real export still maps, and history ids are unchanged after the renames',()=>{
-  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+t('every Hevy title in the export still maps, and history ids are unchanged after the renames',()=>{
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
   /* a plain RFC 4180 reader: quoted fields, "" inside them, commas and newlines in a description */
   const rows=[];let row=[],f='',q=false;
   for(let i=0;i<csv.length;i++){const c=csv[i];

@@ -40,7 +40,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     for(const [k,js] of Object.entries({library:"startProgram('fb3')",'library, edited':"editProgram('fb3')",'from nothing':"mbQuick()",copy:"planDo('dup',ST.mesos[1].id)",'by hand, from the import':"piByHand()",'a drafted block':"ST.draftIn=Object.assign(draftInputs(),{res:{days:[freeWorkoutDay(ST.sessions[ST.sessions.length-1],'A')]},at:1});draftOpen()"})){
       await as(A.free);await own(5);await ev(js=>{(0,eval)(js)},js);
       eq(await at(),{scr:'pro',why:'programs',n:5},k);ok(await ev(()=>/5/.test(document.querySelector('#pro_why').innerText)),k+': does not say why');
-      await pg.click('#view .k-back');eq((await at()).scr,null,k+': Back')}});
+      await pg.click(':is(#view,#pinhost) .k-back');eq((await at()).scr,null,k+': Back')}});
   await t('the same ways at 4 begin the program as always',async()=>{
     await as(A.free);await own(4);await ev(()=>startProgram('fb3'));eq((await at()).scr,'run');
     await as(A.free);await ev(()=>planDo('dup',ST.mesos[1].id));eq(await at().then(x=>[x.scr,x.n]),[null,5],'the copy was not made')});
@@ -73,7 +73,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.free);await ev(()=>{ST.settings.stats=null;go('stats')});
     eq(await ev(()=>document.querySelectorAll('.pro-mark').length),1);
     await ev(()=>statsPer('m3'));eq(await ev(()=>[statsPref().per,NAV[NAV.length-1].screen]),['m3','stats']);
-    await ev(()=>statsPer('y1'));eq(await at().then(x=>[x.scr,x.why]),['pro','stats']);await pg.click('#view .k-back');eq((await at()).scr,'stats');
+    await ev(()=>statsPer('y1'));eq(await at().then(x=>[x.scr,x.why]),['pro','stats']);await pg.click(':is(#view,#pinhost) .k-back');eq((await at()).scr,'stats');
     await as(A.paid);await ev(()=>{go('stats');statsPer('y1')});eq(await ev(()=>[statsPref().per,document.querySelectorAll('.pro-mark').length]),['y1',0])});
   await t('a year chosen with Pro: three months are drawn when Pro ends, another choice does not lose it, and it is back with Pro',async()=>{
     await as(A.free);await ev(()=>{go('stats')});eq(await ev(()=>statsPref().per),'m3');
@@ -101,7 +101,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.free);
     eq(await conn([]),'opened');eq(await conn(['one app']),'opened');eq(await conn(['claude','one app']),'opened','Claude again');
     eq(await conn(['one app','two app']),'pro:integrations');const s=await ev(()=>document.querySelector('#pro_why').innerText);ok(/^2 of 2/.test(s)&&/Garmin is always free/.test(s),s);
-    await pg.click('#view .k-back');eq(await ev(()=>NAV[NAV.length-1].screen),'claude');
+    await pg.click(':is(#view,#pinhost) .k-back');eq(await ev(()=>NAV[NAV.length-1].screen),'claude');
     await as(A.paid);eq(await conn(['a','b','c']),'opened');await as(A.off);eq(await conn(['a','b','c']),'opened','before the launch')});
   await t('Polar and Hammerhead count too: the third service leads to the Pro screen, one that dropped us connects again; Wahoo never counts',async()=>{
     let asked=[],LINKS=[];
@@ -114,7 +114,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     eq(await tap(['claude']),'asked:link');eq(await tap(['claude','polar']),'not asked:pro');ok(/^2 of 2/.test(await ev(()=>document.querySelector('#pro_why').innerText)));
     eq(await tap(['claude','polar'],true),'asked:link','dropped before');eq(await tap(['claude','polar'],false,'wahoo'),'asked:link','Wahoo with a full plan');await pg.unroute('**/api/links/**')});
   await t('three connected when Pro ends: all three stay on the list, each with Disconnect, and Garmin opens as ever',async()=>{
-    await as(A.free);eq(await conn(['a','b','c']),'pro:integrations');await pg.click('#view .k-back');
+    await as(A.free);eq(await conn(['a','b','c']),'pro:integrations');await pg.click(':is(#view,#pinhost) .k-back');
     eq(await ev(()=>document.querySelectorAll('#c_list button[onclick*="claudeRevokeAsk"]').length),3);
     await ev(()=>{NAV=[];connectOpen()});await ev(()=>garminOpen());eq((await at()).scr,'garmin')});
 
@@ -135,7 +135,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
       for(const [n,js] of Object.entries(o.more)){
         await as(A.free);eq(await fill(o.free),o.free);await ev(js=>{(0,eval)(js)},js);
         eq(await at().then(x=>[x.scr,x.why]),['pro',k],n);ok((await why()).startsWith(o.free+' of '+o.free),n+': '+await why());
-        await pg.click('#view .k-back');eq((await at()).scr,null,n+': Back');
+        await pg.click(':is(#view,#pinhost) .k-back');eq((await at()).scr,null,n+': Back');
         await as(A.free);await fill(o.free-1);await ev(js=>{(0,eval)(js)},js);eq((await at()).scr,o.opens,n+': one below');
         for(const m of ['paid','trial','early','off']){await as(A[m]);await fill(o.free+3);await ev(js=>{(0,eval)(js)},js);eq((await at()).scr,o.opens,n+': '+m)}}});
     await t(k+': nothing is asked while a workout is on',async()=>{
@@ -147,7 +147,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.free);await ev(()=>{ST.customEx=ST.customEx.slice(0,4);newExSheet()});await pg.fill('#nx_name','Sixth one');
     await ev(()=>{NX.pri=['chest'];NX.eq='other';NX.t='isolation';NX.track='wr';nxRedraw();addCustomEx({name:'Meanwhile',pri:['chest'],eq:'other',t:'isolation',track:'wr'});saveNewEx()});
     eq(await at().then(x=>[x.scr,x.why]),['pro','exercises']);eq(await ev(()=>ST.customEx.length),5);
-    await pg.click('#view .k-back');eq(await ev(()=>[NAV[NAV.length-1].screen,document.querySelector('#nx_name').value,NX.pri]),['newEx','Sixth one',['chest']],'the typing was lost');
+    await pg.click(':is(#view,#pinhost) .k-back');eq(await ev(()=>[NAV[NAV.length-1].screen,document.querySelector('#nx_name').value,NX.pri]),['newEx','Sixth one',['chest']],'the typing was lost');
     await as(A.paid);await ev(()=>{NX=null})});
   await t('exercises: an import adds as many as its file has, and they take no place',async()=>{
     await as(A.free);eq(await ev(()=>{ST.customEx=[];for(let i=0;i<20;i++)ST.customEx.push({id:'h'+i,name:'From Hevy '+i,pri:['chest'],sec:[],eq:'other',t:'isolation',custom:true,imported:true,track:'wr'});return[ownHeld('exercises'),ownRoom('exercises')]}),[0,true])});
@@ -158,7 +158,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.free);eq(await ev(()=>{const d=dishList()[6];openRecipe(d);RC.name='Changed';RC.dirty=true;document.querySelector('#rc_n').value='Changed';rcSave();return[dishList().length,dishById(d.id).name,NAV[NAV.length-1].screen]}),[7,'Changed','portion']);
     await as(A.free);const id=await ev(()=>{const r=RECIPES[0].id;rcpMake(r);const x=RC.items[0];x.g=x.g*2;rcpOwnKeep();render();return r});
     eq(await ev(()=>document.querySelectorAll('#view .k-bar button').length),2,'no way to eat it without keeping it');
-    await ev(()=>rcpOwnSave());eq(await at().then(x=>[x.scr,x.why]),['pro','recipes'],id);await pg.click('#view .k-back');eq((await at()).scr,'recipe');
+    await ev(()=>rcpOwnSave());eq(await at().then(x=>[x.scr,x.why]),['pro','recipes'],id);await pg.click(':is(#view,#pinhost) .k-back');eq((await at()).scr,'recipe');
     await ev(()=>rcpOwnAdd());eq([(await at()).scr,await ev(()=>dishList().length)],['portion',7])});
   await t('two periods: closed by the plan the row says Pro and leads there, a screen opened again shows no figures; open, it opens; nothing is asked before the plan is known',async()=>{
     const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=progStrip('all');const b=d.querySelector('[data-pg=duo]');return[!!b,!!b&&!!b.querySelector('.k-pro')]});
@@ -172,15 +172,20 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.free);eq(await row(),[true,true]);await ev(()=>strengthOpen());eq(await at().then(x=>[x.scr,x.why]),['pro','strength']);
     await ev(()=>{NAV=[];go('strength')});eq([await figs(),await ev(()=>!!document.querySelector('.pro-mark'))],[0,true]);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','strength']);
     await as(A.paid);eq(await row(),[true,false]);await ev(()=>{NAV=[];strengthOpen()});eq((await at()).scr,'strength');ok(await figs()>1,'no figure with Pro')});
-  await t('a plan to a start: closed by the plan the row says Pro and leads there, no question of a new one is asked; one already made stays open and can be changed, a new one is Pro',async()=>{
+  /* Ivan, 28 Dec: Pro is the gym and food, Max adds the other sports; below Max they stay usable with a limit: one plan at
+     a time, of at most 4 weeks (worker/billing.js startWeeks). A half marathon 16 weeks away is longer than that. */
+  await t('a plan to a start below Max: the row is open, a 16-week half marathon leads to Max and is not made, with a ride plan on the run row says Pro; one already made opens and can be changed; Max makes it',async()=>{
     const S=require('./start-plan-seed.js'), run=js=>ev(js=>{(0,eval)(js)},js), row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=splanRow('run');return[!!d.querySelector('[onclick]'),!!d.querySelector('.k-pro')]});
-    await as(A.free);await run(S.FILL+';'+S.ZERO);eq(await row(),[true,true]);await ev(()=>splanOpen('run'));eq(await at().then(x=>[x.scr,x.why]),['pro','start']);
-    for(const s of ['splan','splanSet','splanDays','splanWeeks']){eq(await ev(s=>{NAV=[];go(s,{sc:'run',step:'dist'});return[document.querySelectorAll('.spl-hero,.spl-set,#splform,.k-bar .k-btn').length,!!document.querySelector('.pro-mark')]},s),[0,true],s);await pg.click('.pro-mark');eq(await at().then(x=>[x.scr,x.why]),['pro','start'],s)}
-    eq(await ev(()=>{splMake('run','easy');return prepList().length}),0,'a plan made round the lock');
-    await run(S.RUN);eq(await row(),[true,false],'a plan already made is closed');await ev(()=>{NAV=[];splanOpen('run')});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.spl-wk').length)],['splan',1]);
-    eq(await ev(()=>{go('splanDays',{sc:'run'});return document.querySelectorAll('#splform').length}),1);
-    await ev(()=>{NAV=[];splNew('run')});eq(await at().then(x=>[x.scr,x.why]),['pro','start'],'a new one without Pro');
-    await as(A.paid);await run(S.ZERO);eq(await row(),[true,false]);await ev(()=>{NAV=[];splanOpen('run');splNew('run')});eq((await at()).scr,'splanSet');await run(S.SPS_UNDO)});
+    const half="formDraftPut('splan:run',"+JSON.stringify(S.HALF).replace(/"2027-03-28"/g,'addDays(weekStart(today()),111)')+');';
+    for(const k of ['free','pro']){
+      await as(A[k]);await run(S.FILL+';'+S.ZERO);eq(await row(),[true,false],k+': the row is locked');await ev(()=>{NAV=[];splanOpen('run')});eq((await at()).scr,'splan',k);
+      await ev(()=>{NAV=[];splNew('run')});eq((await at()).scr,'splanSet',k+': a new plan is refused');
+      await run(half);eq(await ev(()=>{NAV=[];splMake('run','easy');return prepList().length}),0,k+': a 16-week plan was made below Max');eq(await at().then(x=>[x.scr,x.why]),['pro','start'],k);
+      await run(S.ZERO+S.BIKE);eq(await row(),[true,true],k+': a second sport at once');await ev(()=>{NAV=[];splanOpen('run')});eq(await at().then(x=>[x.scr,x.why]),['pro','start'],k);
+      await run(S.ZERO+S.RUN);eq(await row(),[true,false],k+': a plan already made is closed');await ev(()=>{NAV=[];splanOpen('run')});eq([(await at()).scr,await ev(()=>document.querySelectorAll('.spl-wk').length)],['splan',1],k);
+      eq(await ev(()=>{go('splanDays',{sc:'run'});return document.querySelectorAll('#splform').length}),1,k)}
+    await as(A.paid);await run(S.ZERO+half);eq(await ev(()=>{NAV=[];splMake('run','easy');return prepList().length}),1,'Max makes the half marathon');
+    await run(S.BIKE);eq(await row(),[true,false]);await ev(()=>{NAV=[];splanOpen('run');splNew('run')});eq((await at()).scr,'splanSet');await run(S.SPS_UNDO)});
   await t('the year plan: closed by the plan the row says Pro and leads there, a screen opened again shows no plan; one already made stays open and can be changed',async()=>{
     const Y=require('./year-plan-seed.js'), run=js=>ev(js=>{(0,eval)(js)},js);
     const row=()=>ev(()=>{const d=document.createElement('div');d.innerHTML=yearRow();return[!!d.querySelector('button'),!!d.querySelector('.k-pro')]});
@@ -192,14 +197,16 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
     await as(A.paid);await run('yearDrop()');eq(await row(),[true,false]);await ev(()=>{NAV=[];yearPlanOpen()});eq((await at()).scr,'yearplan');await run(Y.UNDO)});
   await t('interval workouts: with 5 kept a new one still goes to the calendar and is not kept; the box to keep it leads to Pro and the work is there on Back; one from a file takes no place',async()=>{
     const fill=n=>ev(n=>{ST.stw=[];for(let i=0;i<n;i++)stwSave(Object.assign(stwFromTpl(calTplKeys('bike')[0],'bike'),{id:'w'+i,sport:'bike',tpl:'',name:'W'+i}));return stwList().length},n);
-    const build=()=>ev(()=>{NAV=[{screen:'sport',params:{}}];go('calEdit',{sport:'bike'});return NAV.length});
+    const build=()=>ev(()=>{NAV=[{screen:'sport',params:{}}];go('calEdit',{sport:'bike',date:today()});return NAV.length});
     await as(A.free);eq(await fill(5),5);await build();const c=await ev(()=>calList().length);
-    await ev(()=>sbSave());eq([await ev(()=>calList().length),await ev(()=>stwList().length)],[c+1,5],'the calendar refused it, or it was kept');
+    /* a new workout with no day chosen asks for its day first (the player's builder, 28 Dec): today */
+    const saveNew=()=>ev(()=>{sbSave();if(document.querySelector('#sb_today')){closeSheet();sbSaveOn(today())}});
+    await saveNew();eq([await ev(()=>calList().length),await ev(()=>stwList().length)],[c+1,5],'the calendar refused it, or it was kept');
     await as(A.free);await build();await ev(()=>sbMore());eq(await ev(()=>document.querySelector('.sheet [role=checkbox]').getAttribute('aria-checked')),'false');
     await ev(()=>{const e=document.querySelector('#sb_n');e.value='Long one';sbName(e);sbMore()});await pg.click('.sheet [role=checkbox]');eq(await at().then(x=>[x.scr,x.why]),['pro','workouts']);
-    await pg.click('#view .k-back');eq(await ev(()=>[NAV[NAV.length-1].screen,document.querySelector('#sb_n').value]),['calEdit','Long one'],'the work was lost');
+    await pg.click(':is(#view,#pinhost) .k-back');eq(await ev(()=>[NAV[NAV.length-1].screen,document.querySelector('#sb_n').value]),['calEdit','Long one'],'the work was lost');
     await as(A.free);await ev(()=>{go('calEdit',{id:'w0'});document.querySelector('#sb_n').value='Renamed';sbSave()});eq(await ev(()=>[stwList().length,stwList().find(w=>w.id==='w0').name]),[5,'Renamed']);
-    await as(A.free);await fill(4);await build();await ev(()=>sbSave());eq(await ev(()=>stwList().length),5,'the 5th was not kept');
+    await as(A.free);await fill(4);await build();await saveNew();eq(await ev(()=>stwList().length),5,'the 5th was not kept');
     eq(await ev(()=>{stwList().forEach(w=>{w.imp='b1'});return ownRoom('workouts')}),true);
     await as(A.free);await ev(()=>{go('calEdit',{id:stwList()[0].id});sbSave()});eq(await ev(()=>stwList().filter(w=>!w.imp).length),0,'edited, one from a file became one by hand')});
   /* the program that is on, in the second week of eight, and another one beside it */
@@ -209,7 +216,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
   await t('a mesocycle: while one runs, beginning another leads to the Pro screen that names the one running; without a mesocycle it begins, and Back is at the choice',async()=>{
     await as(A.free);const [a,b,kind]=await two();eq(kind,'stop');const name=await ev(a=>ST.mesos.find(m=>m.id===a).name,a);
     await ev(b=>{runFromPlan(b);runPick('meso');runStart()},b);eq(await at().then(x=>[x.scr,x.why,x.n]),['pro','meso',2]);ok((await why()).includes(name),await why());
-    await pg.click('#view .k-back');eq((await at()).scr,'run');await ev(()=>{runPick('plain');runStart()});eq((await at()).scr,'run');ok(await ev(()=>!!SHEET),'the usual question about leaving a block');
+    await pg.click(':is(#view,#pinhost) .k-back');eq((await at()).scr,'run');await ev(()=>{runPick('plain');runStart()});eq((await at()).scr,'run');ok(await ev(()=>!!SHEET),'the usual question about leaving a block');
     await as(A.free);await ev(b=>planDo('resume',b),b);eq((await at()).why,'meso','one never begun, from the list');
     for(const k of ['paid','trial','off']){await as(A[k]);await ev(b=>{runFromPlan(b);runPick('meso');runStart()},b);eq((await at()).scr,'run',k)}});
   await t('a mesocycle that runs is trained to its end; the same program again, the next one after the end, one stopped before and one saved for later are never asked about',async()=>{

@@ -1,4 +1,4 @@
-/* OVERHUMAN — the activity cards on Ivan's own history (audit of 15 Dec 2026)
+/* OVERHUMAN — the activity cards on a watch history (audit of 15 Dec 2026)
 
    Ivan, 15 Dec: «Чи вся статистика правильна і зрозуміла», «Всі неточності чи помилки
    теж виправити по всіх аналізах». The audit found (health/findings.md, clarity):
@@ -11,7 +11,7 @@
 
      node test/activity-cards-real.test.js                                          */
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real');
+const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), MADE=path.join(__dirname,'fixtures','made');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
 /* every core, domain and data file in the page's order, then the two screens under test */
@@ -42,69 +42,65 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m+': ':'')+'got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-/* ---------- the dates put back ---------- */
-const SHIFT=210, MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* ---------- the two files ---------- */
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const shiftCsv=s=>s.replace(/"(\d{1,2}) (\w{3}) (\d{4}), (\d\d:\d\d)"/g,(m,d,mo,y,hm)=>{
-  const dt=new Date(Date.UTC(+y,MON.indexOf(mo),+d));dt.setUTCDate(dt.getUTCDate()+SHIFT);
-  return'"'+dt.getUTCDate()+' '+MON[dt.getUTCMonth()]+' '+dt.getUTCFullYear()+', '+hm+'"'});
-const RAW=fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8'), CSV=shiftCsv(RAW);
-const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:addD(a.date,SHIFT)}));
-const DAYS={}; Object.keys(G.days).forEach(d=>DAYS[addD(d,SHIFT)]=JSON.parse(JSON.stringify(G.days[d])));
+const CSV=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:a.date}));
+const DAYS={}; Object.keys(G.days).forEach(d=>DAYS[d]=JSON.parse(JSON.stringify(G.days[d])));
 const until=(A,day)=>{A.ST.daily={};Object.keys(DAYS).filter(d=>d<=day).forEach(d=>A.ST.daily[d]=JSON.parse(JSON.stringify(DAYS[d])))};
 
 /* ---------- the cards ---------- */
 const CYR=/[Ѐ-ӿ]/;
-t('Triathlon · 90 days on 11 Dec 2025 was Ukrainian in English and said "3 разів": now English, 3 times, swim in metres',()=>{
-  /* by hand (Python on the fixture, dates + 210): 12 Sep – 11 Dec 2025 — swim 3 × 1.66 km = 1 660 m,
-     bike 85, run 6 (27.13 km) */
-  const A=boot(2025,12,11); A.ST.activities=ACTS.slice();
+t('Triathlon · 90 days on 20 Jan 2025 was Ukrainian in English and said "3 разів": now English, 3 times, swim in metres',()=>{
+  /* by hand (Python on the fixture): 22 Oct 2024 – 20 Jan 2025 — swim 1.2 + 0.59 + 1 = 2.79 km = 2 790 m,
+     bike 44, run 7 (10.6 km) */
+  const A=boot(2025,1,20); A.ST.activities=ACTS.slice();
   const h=A.triCard().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
   ok(!CYR.test(h),'no Ukrainian in the English card: '+h);
   ok(/Triathlon · 90 days/.test(h),h);
-  ok(/1,660 m 3 times/.test(h),'swim in metres, counted: '+h);
-  ok(/27\.1 km 6 times/.test(h),'run: '+h);
-  ok(/85 times/.test(h),'bike: '+h);
+  ok(/2,790 m 3 times/.test(h),'swim in metres, counted: '+h);
+  ok(/10\.6 km 7 times/.test(h),'run: '+h);
+  ok(/44 times/.test(h),'bike: '+h);
   ok(/All three disciplines covered in 90 days\./.test(h),h);
-  const U=boot(2025,12,11,'uk-UA'); U.ST.activities=ACTS.slice();
+  const U=boot(2025,1,20,'uk-UA'); U.ST.activities=ACTS.slice();
   const u=U.triCard().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
-  ok(/3 рази/.test(u)&&/6 разів/.test(u)&&/85 разів/.test(u),'Ukrainian plural (3 рази, 6 разів, 85 разів): '+u);
+  ok(/3 рази/.test(u)&&/7 разів/.test(u)&&/44 рази/.test(u),'Ukrainian plural (3 рази, 7 разів, 44 рази): '+u);
   ok(!/3 разів/.test(u),u);
 });
 t('Steps a day under "This week" were the last 7 days with today\'s unfinished count: now the 7 finished days, and it says so',()=>{
-  /* by hand: 26 Nov – 2 Dec 2026 steps 5673 7660 5844 1056 1657 8359 6999 → 5321.1 (with 3 Dec instead: 5290) */
-  const A=boot(2026,12,3); until(A,'2026-12-03'); A.ST.activities=ACTS.filter(a=>a.date<='2026-12-03');
+  /* by hand: 23–29 Apr 2026 steps 9102 6116 5628 3891 11272 6291 12749 → 7864.1 (with 30 Apr in it: 7173.0) */
+  const A=boot(2026,4,30); until(A,'2026-04-30'); A.ST.activities=ACTS.filter(a=>a.date<='2026-04-30');
   const h=A.actWeekCard();
   const txt=h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
-  ok(/Steps a day, last 7 days 5,321/.test(txt),txt);
+  ok(/Steps a day, last 7 days 7,864/.test(txt),txt);
 });
 t('a week with nothing in it was "Strength 0 · Cardio 0 · Cardio time 0h": now one line',()=>{
-  /* Monday 30 Nov 2026: no session and no activity yet (fixture: nothing on 30 Nov) */
-  const A=boot(2026,11,30); until(A,'2026-11-30'); A.ST.activities=ACTS.filter(a=>a.date<='2026-11-30'); A.ST.sessions=[];
+  /* Monday 20 Apr 2026: no session and no activity yet (fixture: nothing on 20 Apr) */
+  const A=boot(2026,4,20); until(A,'2026-04-20'); A.ST.activities=ACTS.filter(a=>a.date<='2026-04-20'); A.ST.sessions=[];
   const txt=A.actWeekCard().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
   ok(/Nothing yet this week/.test(txt),txt);
   ok(!/\b0\b/.test(txt.replace(/Steps a day, last 7 days [\d,]+/,'')),'no zeros: '+txt);
 });
-t('the activity sheet said "Pace 10.5 km/h" for a ride and gave a snowboard day a speed with the lifts in it',()=>{
+t('the activity sheet said "Pace 10.4 km/h" for a ride and gave a snowboard day a speed with the lifts in it',()=>{
   const A=boot(2026,12,3);
-  /* real rows: a ride of 4.8 km in 27.3 min → 10.549 km/h; a run of 2.67 km in 27.3 min → 613.5 s/km = 10:13;
-     a snowboard day of 42.52 km in 166.9 min (lifts included) → no speed at all */
-  const bike=ACTS.find(a=>a.type==='bike'&&a.dist===4.8&&a.dur===27.3), run=ACTS.find(a=>a.type==='run'&&a.dist===2.67&&a.dur===27.3),
-        sb=ACTS.find(a=>a.type==='snowboard'&&a.dist===42.52);
-  ok(bike&&run&&sb,'the three real rows are in the fixture');
-  is([A.paceKind(bike),A.paceOf(bike)],['speed','10.5 km/h']);
-  is([A.paceKind(run),A.paceOf(run)],['pace','10:13 /km']);
+  /* rows of the file: a ride of 6.18 km in 16.9 min → 21.94 km/h; a run of 4.95 km in 28.2 min → 341.8 s/km = 5:42;
+     a snowboard day of 47.99 km in 208.2 min (lifts included) → no speed at all */
+  const bike=ACTS.find(a=>a.type==='bike'&&a.dist===6.18&&a.dur===16.9), run=ACTS.find(a=>a.type==='run'&&a.dist===4.95&&a.dur===28.2),
+        sb=ACTS.find(a=>a.type==='snowboard'&&a.dist===47.99);
+  ok(bike&&run&&sb,'the three rows are in the fixture');
+  is([A.paceKind(bike),A.paceOf(bike)],['speed','21.9 km/h']);
+  is([A.paceKind(run),A.paceOf(run)],['pace','5:42 /km']);
   is([A.paceKind(sb),A.paceOf(sb)],['','']);
 });
-t('a duration beside a date read as a clock time ("10 May · 27:18"): now with its units',()=>{
+t('a duration beside a date read as a clock time ("10 May · 26:24"): now with its units',()=>{
   const A=boot(2026,12,3);
-  /* 27.3 min = 27 min 18 s; 64 min = 1 h 04 min; 196.5 min = 3 h 16.5 → 3 h 17 min; 59.9 min = 59 min 54 s → 1 h 00;
-     in the sheet a snowboard day of 166.9 min = 2 h 46 min 54 s → 2 h 47 min (seconds only under an hour) */
-  is([A.actTime(27.3),A.actTime(27.3,1),A.actTime(64),A.actTime(196.5),A.actTime(59.9),A.actTime(166.9,1)],
-     ['27 min','27 min 18 s','1 h 04 min','3 h 17 min','1 h 00 min','2 h 47 min']);
+  /* 26.4 min = 26 min 24 s; 64 min = 1 h 04 min; 191.5 min = 3 h 11.5 → 3 h 12 min; 59.9 min = 59 min 54 s → 1 h 00;
+     in the sheet a snowboard day of 158.8 min = 2 h 38 min 48 s → 2 h 39 min (seconds only under an hour) */
+  is([A.actTime(26.4),A.actTime(26.4,1),A.actTime(64),A.actTime(191.5),A.actTime(59.9),A.actTime(158.8,1)],
+     ['26 min','26 min 24 s','1 h 04 min','3 h 12 min','1 h 00 min','2 h 39 min']);
   const U=boot(2026,12,3,'uk-UA');
-  is([U.actTime(27.3),U.actTime(64)],['27 хв','1 год 04 хв']);
+  is([U.actTime(26.4),U.actTime(64)],['26 хв','1 год 04 хв']);
 });
 t('"Recent" took the first five of the stored list: after a merge the newest come first anyway',()=>{
   const A=boot(2026,12,3); A.ST.activities=ACTS.slice().reverse();      // oldest first, as a merge can leave it

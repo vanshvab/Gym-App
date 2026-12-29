@@ -7,7 +7,7 @@
    with the "Fatigue high for long" warning, which the deload signal uses as
    its recovery evidence when there is no watch), "building" until day 101.
    Closed form at a constant load: Form % = 1 − (1 − e^(−n/7)) / (1 − e^(−n/42)).
-   On the owner's real history (garmin-ivan-anon.json, which starts mid-season
+   On a whole history (garmin.json, which starts mid-season
    — the watch was new, the training was not) days 42–120 read "tired" on 36
    mornings and warned on 30.
 
@@ -25,7 +25,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js',
   'domain/activities.js','domain/endur-stats.js','domain/thresholds.js','domain/train-load.js'];
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,navigator:{languages:['en-US']},
@@ -73,7 +73,7 @@ t('a real step up still reads as work: 42 days at 50, then 8 at 150 → "tired" 
   const d=A.addDays(D0,49), s=A.loadState(d), want=walk(Array.from({length:50},(_,i)=>i<42?50:150))[49];
   near(s.formPct,want.pct); ok(s.word==='tired'||s.word==='building','got '+s.word);
 });
-t('the owner\'s real history: every morning\'s Fitness, Fatigue and Form % match the corrected walk',()=>{
+t('a whole history: every morning\'s Fitness, Fatigue and Form % match the corrected walk',()=>{
   fresh();
   A.ST.activities=JSON.parse(JSON.stringify(FIX.acts)).map((a,i)=>Object.assign({id:'r'+i},a));
   A.ST.daily=JSON.parse(JSON.stringify(FIX.days));

@@ -1,5 +1,21 @@
 # Sport screens — handoff
 
+## State (28 Dec): the volume card over any period, without the Columns tab
+
+- Branch `pr/volume-periods-1228`. His words: «треба більш детальніших налаштувань, кастомізації, як мінімум
+  по виборці за тиждень, місяць, рік там і так далі».
+- One period for zones and radar: week, month, 3 months, year, all, own dates, block. ‹ › step by it. Numbers:
+  `domain/vol-period.js` (a long period is its average week; empty whole weeks count as zero and are said; the days a
+  period has not had yet, and those before the first workout, are left out). Screen: `ui/volchart.js`.
+- Kept with `viewOf`: `vol.per`, `vol.own`, `vol.vs`, `vol.met`, `vol.assist`, `vol.gym`, `vol.prog`. How far ‹ › went is not.
+- The settings sheet: compare with, what to count, assisting muscles, gym, program. The last four are the radar's alone:
+  the range of a muscle (MEV to MRV) is set in direct sets, so the zones never count anything else.
+- The weekly report is not touched: its own week and its own Week / Block / Year.
+- Columns are gone from Analytics: Ivan, 28 Dec, «Окей. Згоден.» to «Прибираємо вкладку «Стовпці»?». What only they had
+  stands under the zone bars (`musRest`, `ui/charts.js`). A stored 'cols' opens the zones and is not written over.
+
+Open: the weekly report keeps its own Columns tab: he was not shown that screen.
+
 ## State (22 Dec): every sport has its colour and its mannequin
 
 - Colours (PR #360): `--mode-*` tokens, read only through `ui/sport-hue.js` (`sportFamily`, `sportAttr`, `sportIn`,
@@ -149,3 +165,20 @@ Slopes (project files sports-real-apps-2026-12-28/). Ivan: «додай все, 
 - On a ready workout's card, Today / Tomorrow that it already stands on read "✓ In the calendar" and open that workout.
 - Not built: a ski / snowboard day summary. Our imports keep no runs, descent or top speed yet (import zone first).
 Tests: test/sport-library-sheet.test.js (42), cardio-start (one-tap start), desk-sport.
+
+## 28 Dec: Form and Fitness right under Start
+
+Ivan, of the form and fatigue chart: «Воно має бути». The tiles (`formTiles`) stood under the last workouts, 1254–2694 px down.
+- `viewEndur`: they stand under Start and logging; with a plan's day card (`sportDay`) under that card, before the days ahead. One place
+  on Bike, Run and Swim; the pair is as tall with a short history as with a full one, so nothing moves when the figures come.
+- The card "What appears, and when" of a short history stayed under the last workouts (`formSoonCard`), in one block with them: on a
+  computer that block is put away, as before (`dksEndPlaces`).
+- Test: `test/form-up.test.js`.
+
+## 28 Dec, PR #723: Analytics stands still when it is redrawn
+
+- `dzTrack` (ui/charts.js) has no ids of its own: the hatch is one shared `#dzhatch` outside the screens. Numbered ids made every row
+  new on a background redraw, changed the reading order's names on a computer and lost the hatch as the page slid away.
+- The bars' entrance (`dz-anim`) is put on after the drawing (`dzGrow`), never in the markup.
+- `progAhead` (ui/screen-progress.js) reads the body's picture 4 s after the start, so the body is there on the first opening.
+- Tests: `test/volchart-steady.test.js` part 4, background-steady, desktop, nav-motion, tabs-registry.

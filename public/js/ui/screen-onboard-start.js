@@ -52,7 +52,7 @@ function viewStart(){
   let at=obnAt();
   /* signed in from here, or an account that arrived: back to the first screen, not to the form */
   if(at==='auth'&&signedIn())at='welcome';
-  if(at==='auth')return fsWrap(uiBack("obnGo('welcome',-1)")+obAuth(true));
+  if(at==='auth')return fsWrap(uiBackRow("obnGo('welcome',-1)")+obAuth(true));
   if(at==='import')return lkHist();
   if(at==='tune')return fsTune();
   if(at==='exact')return lkExact();
@@ -149,7 +149,7 @@ const fsAfterTune=()=>obnGo(fsPath()[fsPath().indexOf('tune')+1]);
 function fsStart(){onboard().ask='';obnGo('tune')}
 function fsBar(at){
   const P=fsPath(), on=P.indexOf(at)+1, of=P.length, back=P[on-2]?"obnGo('"+P[on-2]+"',-1)":at==='goal'?'fsPlanBack()':"obnGo('welcome',-1)";
-  return'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button>'+
+  return uiBackPin('<button type="button" class="fs-back k-glass" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button>')+'<div class="fs-qh">'+uiBackRoom()+
     '<span class="fs-prog" role="img" aria-label="'+esc(t('start.stepOf',{n:on,m:of}))+'">'+Array.from({length:of},(_,k)=>'<i'+(k<on?' class="on"':'')+'></i>').join('')+'</span></div>';
 }
 /* the goal asked from "All programs" goes back to it, at the place it was left */
@@ -258,13 +258,14 @@ function fsEnd(){const o=onboard();o.auth=true;o.you=true;o.imp=true;o.done=true
    account that arrives with a history ends it too. */
 const fsFirst=n=>onboard().first===true&&ST.sessions.filter(s=>!s.imp&&!s.hevy).length===(n||0);
 function fsBegin(){
+  if(safetyFirst(fsBegin))return;                          // before the programme is made: Not now leaves this step as it is
   const P=fsRun(fsCur());
   dayEdit().train.days=obRunWeek(P.per,fsNow()).slice().sort((a,b)=>a-b);
   const r=startPlan({name:programName(P.id,null),days:obRunDays(P,fsMyo()),run:fsMeso()?'meso':'plain',weeks:P.weeks,startRIR:3,endRIR:0,kind:'library',tpl:P.id});
   fsEnd();save();
   beginDay(r.meso,0,1);
 }
-function fsEmpty(){fsEnd();save();beginEmpty()}
+function fsEmpty(){if(safetyFirst(fsEmpty))return;fsEnd();save();beginEmpty()}
 
 /* ---------- an empty workout before its first exercise, for a person with nothing logged yet ---------- */
 const FS_COMMON={gym:['s_bench_press','s_back_squat','s_lat_pulldown','s_leg_press'],home:['s_push_up','s_goblet_squat','s_dumbbell_curl','s_dumbbell_romanian_deadlift'],
@@ -300,4 +301,4 @@ function viewFsDone(id){
     '<div class="fs-foot fs-acts">'+(signedIn()?'':'<button type="button" class="k-btn fs-go" id="fskeep" onclick="go(\'fsauth\',{id:\''+s.id+'\'})">'+esc(t('start.keepGo'))+'</button>')+out+'</div></div>';
 }
 /* the sign-in form reached from there; once signed in it is that screen again, with nothing left to ask */
-const viewFsAuth=id=>signedIn()?viewFsDone(id):'<div class="obn fs fs-in">'+uiBack('navBack()')+obAuth(true)+'</div>';
+const viewFsAuth=id=>signedIn()?viewFsDone(id):'<div class="obn fs fs-in">'+uiBackRow('navBack()')+obAuth(true)+'</div>';

@@ -45,7 +45,7 @@ function viewBring(){
     !tok?uiWait(t('crewlook.loading')):qr||'<p class="cl-link">'+esc(url)+'</p>';
   const pic=brPoster(), head='bring.h.'+pic[0];
   const say=INVITE_REWARD?['bring.reward','bring.rewardSub']:['bring.scan','bring.scanSub'];
-  return'<div class="cl-root">'+uiScreen({title:t('bring.title'),body:uiStack(
+  return'<div class="cl-root br-root">'+uiScreen({title:t('bring.title'),body:uiStack(
     '<div class="br-card"><h3 class="br-head">'+esc(t(head))+'</h3><img class="br-pic" src="img/bring/'+pic[0]+'.webp" width="'+pic[1]+'" height="'+pic[2]+'" alt="" onerror="this.style.visibility=\'hidden\'"><div class="br-qrbox">'+box+'</div>'+
       '<div class="br-say"><b>'+esc(t(say[0]))+'</b><span>'+esc(t(say[1]))+'</span></div></div>',
     tok?'<div class="br-acts">'+uiBtn(t('crewlook.shareBtn'),'clInviteShare()','primary')+

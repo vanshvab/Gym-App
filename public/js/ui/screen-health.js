@@ -16,7 +16,7 @@ function viewHealth(){
   /* the optional blocks go through cardBlock (ui/card-edit.js): hidden ones are not drawn, and «Edit screen» at the
      page's end puts the screen in edit mode (Ivan chose the page's end on 21 Dec; see ui/card-edit.js) */
   const cb=(k,html,o)=>cardBlock(k,html,Object.assign({tab:'health'},o));
-  return uiTitle(esc(t('nd.tabHealth')))+uiBlocks([healthToday(),bs(cb('ms',bodyDue(),{dep:1}),'hdue'),
+  return uiTitle(esc(t('nd.tabHealth')),{right:guideHelpBtn()})+uiBlocks([guideStartCard(),healthToday(),bs(cb('ms',bodyDue(),{dep:1}),'hdue'),
     cb('rec',recoverySection()),cb('rec',healthFolds(),{dep:1}),
     bs(bodyWeight(),'hweight'),bs(cb('ms',bodyTape(),{set:'cedMsSet()'}),'htape'),bs(cb('fat',bodyFat()),'hfat'),bs(cb('fat',bodyRecomp(),{dep:1})),bs(cb('bp',bodyPhotos()),'hphotos'),bs(cb('ms',bodyRemind(),{dep:1}),'hremind'),cedFoot('health')])+cedBar('health');
 }
@@ -133,16 +133,17 @@ function htDrop(ids){
 
 /* Hold and drag, sideways. A finger resting on a tile for HT_HOLD lifts it (a heavy haptic); a
    move before that is the strip's own scroll. Lifted, the tile follows the finger and the others
-   make room; near either edge the strip scrolls on by itself. With reduce-motion nothing slides:
+   make room; near either edge the strip scrolls on by itself; let go, it glides into its place (the rules of every drag
+   and the shared pieces: ui/drag-sort.js). With reduce-motion nothing slides:
    the lifted tile only fades, and the others take their new places at once. */
-const HT_HOLD=450, HT_SLOP=10, HT_EDGE=44, HT_STEP=8;
+const HT_HOLD=450, HT_SLOP=10, HT_EDGE=44;
 let HT=null;
-const htCalm=()=>!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* Another strip takes the same hold and drag: data-hthold on it, data-htile on what moves, data-htdrop the function
    that is given the new order (the basic foods' groups, ui/basic-foods.js). */
 const HT_TILE='.ht-tile,[data-htile]';
 function htTiles(st){return Array.prototype.slice.call(st.querySelectorAll(HT_TILE))}
 function htDown(e){
+  dragLanded();
   if(HT||(e.button!=null&&e.button>0))return;
   const tile=e.target&&e.target.closest&&e.target.closest(HT_TILE), st=tile&&tile.parentNode;
   if(!st||!st.hasAttribute('data-hthold'))return;
@@ -152,50 +153,59 @@ function htDown(e){
 }
 function htLift(){
   const d=HT, tiles=htTiles(d.st); if(tiles.length<2||!d.tile.isConnected){HT=null;return}
-  d.live=true; d.calm=htCalm(); d.ids=tiles.map(x=>x.dataset.k); d.from=d.to=tiles.indexOf(d.tile);
-  d.tiles=tiles; d.lefts=tiles.map(x=>x.offsetLeft); d.w=d.lefts.length>1?d.lefts[1]-d.lefts[0]:d.tile.offsetWidth;
-  d.sx=d.st.scrollLeft; d.fx=d.x;
+  d.live=true; d.calm=dragCalm(); d.ids=tiles.map(x=>x.dataset.k); d.from=d.to=tiles.indexOf(d.tile);
+  const r=d.st.getBoundingClientRect(), b=tiles.map(x=>x.getBoundingClientRect());
+  d.tiles=tiles; d.lefts=b.map(x=>x.left); d.w=b.map(x=>x.width);
+  d.sx=d.st.scrollLeft; d.max=d.st.scrollWidth-d.st.clientWidth; d.lo=r.left; d.hi=r.right; d.fx=d.x;
+  /* Room for the shadow above and below, and the same taken off the margins: nothing round the strip moves. */
+  const c=getComputedStyle(d.st), px=k=>parseFloat(c[k])||0, box={paddingTop:px('paddingTop')+18,marginTop:px('marginTop')-18,paddingBottom:px('paddingBottom')+18,marginBottom:px('marginBottom')-18};
+  Object.keys(box).forEach(k=>{d.st.style[k]=box[k]+'px'}); d.box=Object.keys(box);
   d.st.classList.add('ht-drag'); d.tile.classList.add('ht-lift'); if(d.calm)d.tile.classList.add('calm');
   haptic('heavy');
-  htTick();
+  dragLoop(d,htDraw);
 }
-/* The slot the lifted tile is over: its own left edge in the strip's content plus the finger's travel. */
-function htPlace(){
-  const d=HT, dx=d.fx-d.x+(d.st.scrollLeft-d.sx), at=d.lefts[d.from]+dx;
-  const to=Math.max(0,Math.min(d.tiles.length-1,Math.round((at-d.lefts[0])/d.w)));
-  if(!d.calm)d.tile.style.transform='translateX('+dx+'px) scale(1.04)';
+/* One frame: the strip scrolls on while the finger stays near its edge; the tile goes with the finger, never past the
+   strip's ends or the page's margin; the others make room. */
+function htDraw(ms){
+  const d=HT; if(!d||!d.live)return;
+  if(!d.tile.isConnected){htEnd(false);return}
+  const f=d.from, n=d.tiles.length-1, at=d.st.scrollLeft, v=d.fx<d.lo+HT_EDGE?-1:d.fx>d.hi-HT_EDGE?1:0;
+  let x1=at;
+  if(dragPulls(d,d.fx,v)&&v){d.rest=(d.rest||0)+v*DRAG_SPEED*.6*ms;const st=Math.trunc(d.rest);d.rest-=st;x1=dragClamp(at+st,0,d.max);if(x1!==at)d.st.scrollLeft=x1}else d.rest=0;
+  const off=x1-d.sx, first=d.lefts[0], last=d.lefts[n]+d.w[n]-d.w[f];
+  const want=d.lefts[f]+d.fx-d.x+off;            // the finger says the place; the tile itself stops at the page's margin
+  const side=dragClamp(first+d.sx-d.lo,0,DRAG_SIDE);   // the strip's own margin
+  let x=dragClamp(want,Math.max(first,Math.min(d.lo+side+off,last)),Math.min(last,Math.max(d.hi-side-d.w[f]+off,first)));
+  if(d.ex==null)d.ex=d.lefts[f]-x; x+=d.ex*dragEase(d,ms);
+  if(!d.calm&&x!==d.px){d.px=x;d.tile.style.transform='translateX('+(x-d.lefts[f])+'px)'}
+  const to=dragTo(d.lefts,d.w,f,want);
   if(to===d.to)return;
   d.to=to; haptic('tap');
-  d.tiles.forEach(function(x,i){if(x===d.tile)return;
-    const s=(d.from<to&&i>d.from&&i<=to)?-d.w:(d.from>to&&i<d.from&&i>=to)?d.w:0;
-    x.style.transform=s?'translateX('+s+'px)':''});
-  if(d.calm)d.tile.style.transform=to!==d.from?'translateX('+(d.lefts[to]-d.lefts[d.from])+'px)':'';
-}
-/* Near an edge of the strip the strip scrolls on by itself, a step a frame, while the finger stays. */
-function htTick(){
-  const d=HT; if(!d||!d.live)return;
-  const r=d.st.getBoundingClientRect(), max=d.st.scrollWidth-d.st.clientWidth;
-  const v=d.fx<r.left+HT_EDGE?-HT_STEP:d.fx>r.right-HT_EDGE?HT_STEP:0;
-  if(v&&(v<0?d.st.scrollLeft>0:d.st.scrollLeft<max)){d.st.scrollLeft=Math.max(0,Math.min(max,d.st.scrollLeft+v));htPlace()}
-  d.raf=requestAnimationFrame(htTick);
+  const o=dragSlots(d.lefts,d.w,f,to);
+  d.tiles.forEach(function(e,i){if(i!==f||d.calm)e.style.transform=o[i]?'translateX('+o[i]+'px)':''});
 }
 function htMove(e){
   const d=HT; if(!d||e.pointerId!==d.id)return;
   if(!d.live){if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>HT_SLOP)htEnd(false);return}
   if(e.cancelable)e.preventDefault();
-  d.fx=e.clientX; htPlace();
+  d.fx=e.clientX;
 }
 function htEnd(commit){
-  const d=HT; if(!d)return; HT=null; clearTimeout(d.timer);
-  if(!d.live)return;
+  const d=HT; if(!d)return; clearTimeout(d.timer);
+  if(!d.live){HT=null;return}
   cancelAnimationFrame(d.raf);
-  d.tiles.forEach(x=>{x.style.transform=''});
-  d.st.classList.remove('ht-drag'); d.tile.classList.remove('ht-lift','calm');
-  /* The click that ends a hold is not a tap on the tile. */
-  const eat=e=>{e.stopPropagation();e.preventDefault()};
-  document.addEventListener('click',eat,true); setTimeout(()=>document.removeEventListener('click',eat,true),400);
-  if(commit&&d.to!==d.from){const ids=d.ids.slice(), k=ids.splice(d.from,1)[0]; ids.splice(d.to,0,k);
-    const fn=window[d.st.getAttribute('data-htdrop')]; (typeof fn==='function'?fn:htDrop)(ids)}
+  if(commit&&d.tile.isConnected)htDraw(0);   // the last place of the finger, when no frame came after it
+  HT=null; dragEat();
+  const to=commit?d.to:d.from, o=dragSlots(d.lefts,d.w,d.from,to);
+  d.tile.classList.add('land'); if(!d.calm)d.tile.style.transition='transform '+DRAG_MS+'ms '+DRAG_EASE+',box-shadow .18s,filter .18s,background-color .18s';
+  d.tiles.forEach((x,i)=>{x.style.transform='translateX('+o[i]+'px)'});
+  dragLand(function(){
+    d.tiles.forEach(x=>{x.style.transition='none';x.style.transform=''});
+    d.box.forEach(k=>{d.st.style[k]=''}); d.st.classList.remove('ht-drag'); d.tile.classList.remove('ht-lift','calm','land');
+    if(to!==d.from&&d.st.isConnected){const ids=d.ids.slice(), k=ids.splice(d.from,1)[0]; ids.splice(to,0,k);
+      const fn=window[d.st.getAttribute('data-htdrop')]; dragRedraw(function(){(typeof fn==='function'?fn:htDrop)(ids)})}
+    requestAnimationFrame(()=>d.tiles.forEach(x=>{x.style.transition=''}));
+  });
 }
 if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('pointerdown',htDown,{passive:true});

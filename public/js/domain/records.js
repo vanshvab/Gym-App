@@ -212,7 +212,7 @@ function trdRecords(since){
    (less help), and an unassisted set on it, 0 kg of help, counts too.
    `draft` — the workout in progress: its other done sets of the movement are
    «before» this one, so a record is announced once (audit TRK-1: 92.5 × 10
-   three times gave three toasts; on Ivan's export 19 sets were toasted though
+   three times gave three toasts; sets were toasted though
    an equal or heavier set had been done earlier in the same workout). */
 function isPR(exId,set,beforeId,date,draft){
   if(!set)return false;

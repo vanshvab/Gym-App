@@ -3,7 +3,7 @@
 
    What gates is the ABSENCE of a session (signedIn(), data/api.js), read off the phone: a signed-in person with no
    connection, or whose server does not answer, gets in as always. Two screens come before it, because neither is the
-   app: an invitation not answered yet (ui/crew-look.js) and the screen for under 16 (ui/screen-age.js). The first run
+   app: an invitation not answered yet (ui/crew-look.js) and the screen for under 18 (ui/screen-age.js). The first run
    comes after it.
 
    The place the person was at (TAB, NAV) and everything they logged stay as they are under it, so a session that ended
@@ -66,6 +66,7 @@ let SIGN_WAITS=false;
 const signinWaits=()=>SIGN_WAITS&&!syncOwner()?ST.sessions.length:0;
 
 function viewSignin(){
+  if(!SIGN_LAND&&!SIGN_LEAVE&&freshNow()&&freshNow().step==='age')return viewAgeAsk();      // a new account: the date of birth (ui/screen-age.js)
   const p=signRow(SIGN_PIC), away=SIGN_LAND||!!SIGN_LEAVE, f=away?null:freshNow(), ask=!!f&&f.step==='ask', have=!!f&&!ask;
   const code=!away&&!ask&&signinStep()==='code', way=f?WAY_NAME[f.via]:'';
   const own=!syncEmpty(syncSnapshot()), who=syncOwner()?CL().ownerName:'';
@@ -88,7 +89,7 @@ function viewSignin(){
       (have?uiBtn(t('signin.haveBack'),"freshStep('ask')"):'')+
       (n?'<button type="button" class="k-btn" id="au_save" onclick="exportData()">'+icon('download',18)+esc(t('signin.waitsSave'))+'</button>':''));
   return'<div class="signin'+(code?' code':'')+'">'+
-    (invShown()?uiBack('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
+    (invShown()?uiBackRow('signinInvite()'):langWeb()?'<div class="signin-top"><b class="fs-mark">OVERHUMAN</b><a href="'+langSite()+'">'+esc(t('signin.about'))+'</a></div>':'')+
     '<div class="signin-pic'+(p.wide?' wide':'')+'"><img src="img/signin/'+p.id+'.webp" alt="" draggable="false" decoding="async"></div>'+
     '<h1>'+esc(code?t('signin.codeT'):ask?t('signin.haveT'):have?t('signin.haveInT'):n?t('signin.waits',{n}):p.say())+'</h1>'+
     (away?uiWait(SIGN_LAND?t('signin.wait'):SIGN_LEAVE==='apple'?t('signin.toApple'):t('signin.toGoogle')):

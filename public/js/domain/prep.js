@@ -11,6 +11,7 @@
      made        when the plan was first made; it never changes
      rev         grows with every rebuild, stop and levelling
      v           the time of the last making, rebuild or stop; levelling (prepLevel) leaves it
+     since       0, or `v` of the decision about the weeks before one day of them was moved (domain/start-adapt.js)
      by          what the targets of a sport are aimed by: 'watt' | 'pace' | 'pulse' | 'min' (no targets)
 
    An entry of a plan stands in ST.cal under `p:<plan>:<week>:<slot>` with prep:{id, w, s, rev, v}, the same to the letter
@@ -42,15 +43,15 @@ function prepSteps(list,m,id){
 }
 /* One slot as an entry of the calendar. No field may depend on the phone or the moment: two phones write the same text. */
 function prepEntry(p,w,s){
-  const id='p:'+p.id+':'+w.w+':'+s.s, aim=PREP_AIM[(p.by||{})[s.sp]]||null;
+  const id='p:'+p.id+':'+w.w+':'+s.s, by=(p.by||{})[s.sp], aim=by==='pace'&&s.sp==='swim'?'css':PREP_AIM[by]||null;
   return{id:id,at:p.made+p.rev,off:false,date:addDays(w.from,s.d),t:null,sport:s.sp,sub:'',src:s.st?'stw':'free',kind:s.k,
     dur:s.min||null,dist:s.km||null,zone:s.zone||null,name:'',stw:'',steps:s.st?prepSteps(s.st,aim,id):null,meso:null,
     note:'',ser:'',skip:false,fact:null,by:null,prep:Object.assign({id:p.id,w:w.w,s:s.s,rev:p.rev,v:p.v},s.f?{f:s.f}:{})};      // f: which kind of fast work, for its name
 }
-/* What the plan wants from today on, by id. Nothing when it is stopped, finished or switched off. */
-function prepWant(p){
+/* What the plan wants from today on, by id. Nothing when it is stopped, finished or switched off. all: the days behind too. */
+function prepWant(p,all){
   const out={}, t=today();
-  if(prepLive(p))(p.weeks||[]).forEach(w=>(w.slots||[]).forEach(function(s){const e=prepEntry(p,w,s);if(e.date>=t)out[e.id]=e}));
+  if(prepLive(p))(p.weeks||[]).forEach(w=>(w.slots||[]).forEach(function(s){const e=prepEntry(p,w,s);if(all||e.date>=t)out[e.id]=e}));
   return out;
 }
 const prepEdge=()=>addDays(weekStart(today()),7*(PREP.AHEAD+1)-1);
@@ -64,9 +65,10 @@ function prepFill(want){
    the plan's own rev and v, or it would look like another plan's for ever. */
 function prepLay(p){
   if(!ST.cal||typeof ST.cal!=='object'||Array.isArray(ST.cal))ST.cal={};
-  const want=prepWant(p);
-  prepEntries(p).filter(x=>prepFree(x,p)).forEach(function(x){
-    ST.cal[x.id]=want[x.id]||Object.assign({},x,{at:p.made+p.rev,off:true,prep:Object.assign({},x.prep,{rev:p.rev,v:p.v})});
+  const want=prepWant(p), all=prepWant(p,true);
+  /* a missed one the plan now has on a day ahead goes there; one brought back to a day behind stands there again */
+  prepEntries(p).filter(x=>prepFree(x,p)||want[x.id]&&!prepByHand(x,p)&&!calLink(x.date).by[x.id]).forEach(function(x){
+    ST.cal[x.id]=all[x.id]||Object.assign({},x,{at:p.made+p.rev,off:true,prep:Object.assign({},x.prep,{rev:p.rev,v:p.v})});
   });
   prepFill(want);
 }
@@ -89,12 +91,29 @@ function prepMake(o){
 function prepDecide(id,patch){
   const p=prepGet(id); if(!p)return null;
   const at=Math.max(stampAt(),p.at+1);
-  prepPut(Object.assign({},p,JSON.parse(JSON.stringify(patch)),{id:p.id,made:p.made,at:at,v:at,rev:prepTopRev(p)+1}));
+  prepPut(Object.assign({},p,{since:0},JSON.parse(JSON.stringify(patch)),{id:p.id,made:p.made,at:at,v:at,rev:prepTopRev(p)+1}));
   save();
   return prepGet(id);
 }
 const prepRebuild=(id,o)=>prepDecide(id,Object.assign({},o,{st:'on',off:false}));
-const prepStop=id=>prepDecide(id,{st:'stopped'});
+/* Stopping takes every coming workout of the plan off the calendar, the ones the person moved by hand too, as the
+   question says («Its coming workouts leave the calendar»); what was done and the start stay. Returns the plan with
+   `hand`: the ids prepBack puts back. */
+function prepStop(id){
+  const p=prepGet(id); if(!p)return null;
+  if(!(typeof WKO_ON==='object'&&WKO_ON.stop))return prepDecide(id,{st:'stopped'});
+  const T=today(), hand=prepEntries(p).filter(x=>!x.off&&!x.skip&&x.date>=T&&x.kind!=='race'&&prepByHand(x,p)&&!calLink(x.date).by[x.id]).map(x=>x.id);
+  const q=prepDecide(id,{st:'stopped'}), at=stampAt();
+  hand.forEach(function(i){ST.cal[i]=Object.assign({},ST.cal[i],{off:true,at:at})});
+  if(hand.length)save();
+  return Object.assign({},q,{hand:hand});
+}
+/* Undo of a stop: the plan in force again, with the workouts moved by hand on their days. */
+function prepBack(id,hand){
+  const at=stampAt();
+  (hand||[]).forEach(function(i){if(ST.cal&&ST.cal[i])ST.cal[i]=Object.assign({},ST.cal[i],{off:false,at:at})});
+  return prepRebuild(id,{});
+}
 const prepOff=id=>prepDecide(id,{off:true});
 
 /* ---------- where the state arrives ---------- */

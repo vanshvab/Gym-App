@@ -42,7 +42,7 @@ const splProg=(sc,km)=>stMemo('splProg:'+sc+km,[today()],function(){
   return null;
 });
 function splProgs(sc,D){
-  const l=stpGoals(sc).map(r=>({km:r[0],g:stpGoal(sc,r[0]),r:splProg(sc,r[0])})), best=l.filter(x=>x.r&&x.r.l&&x.km>=10).pop()||l.find(x=>x.r&&x.r.l), go=km=>"splDist('"+sc+"',"+km+')';
+  const l=stpGoals(sc).map(r=>({km:r[0],g:stpGoal(sc,r[0]),r:splProg(sc,r[0])})), best=l.filter(x=>x.r&&x.r.l&&x.km>=(sc==='swim'?1.5:10)).pop()||l.find(x=>x.r&&x.r.l), go=km=>"splDist('"+sc+"',"+km+')';
   const lead=!best?'':'<button type="button" class="card spw-top" onclick="'+uiAttr(go(best.km))+'"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async"><span class="spw-tag">'+esc(t('spown.fits'))+'</span><h3>'+esc(splWhat(best.km))+'</h3><p>'+esc(t('spown.weeksN',{n:best.r.n})+', '+t('spown.daysWk',{n:best.r.days}))+'<br>'+esc(t('spown.fromTo',{a:splN(best.r.from),b:splN(best.r.top)}))+'</p>'+splRoute(best.r.l,{w:200,h:54,id:'top'})+'</button>';
   const tile=x=>{const r=x.r, no=r&&r.need;
     return'<button type="button" class="spw-p" onclick="'+uiAttr(go(x.km))+'"><b>'+esc(splWhat(x.km))+'</b><small>'+esc(t('splan.needOk',{w:splN(x.g.week)}))+'</small>'+
@@ -126,16 +126,16 @@ function viewSplanTune(q){
     splRtCard(T,'<div class="spw-hd"><b>'+esc(t('spown.plan'))+'</b><span class="'+v[1]+'">'+esc(v[0])+'</span></div>',
       '<div class="spw-ax"><span>'+esc(t('spown.wk',{n:1}))+'</span>'+(N.moved&&T.a?'<span>'+esc(t('spown.dashed'))+'</span>':'')+'<span>'+esc(t('spown.wk',{n:T.weeks[T.weeks.length-1].w}))+'</span></div><div class="spw-f">'+fig(splN(Math.max(...l)),'spown.peakKm')+fig(splN(stpFarOf(T.weeks)),'spown.farKm')+fig(splHM(time),'spown.topTime')+'</div>')+
     (N.moved&&!T.a?'<p class="spl-p">'+esc(t('splan.againNone'))+'</p>':T.a&&!T.a.b.ok?'<p class="spl-p">'+esc(t('splan.againNo',{date:splDay(T.a.patch.to)}))+'</p>':'')+
-    splGroup(t(b?'spown.howMuchB':'spown.howMuch'),uiSeg({id:'splsize',label:t('spown.howMuch'),cur:c.size,fit:true,act:"splSizePut('"+sc+"',{v})",items:[['easy',t('spown.less')],['mid',t('spown.middle')],['hard',t('spown.moreV')]]}))+
+    splGroup(t(splS(sc,'spown.howMuch','spown.howMuchB','spown.howMuchS')),uiSeg({id:'splsize',label:t('spown.howMuch'),cur:c.size,fit:true,act:"splSizePut('"+sc+"',{v})",items:[['easy',t('spown.less')],['mid',t('spown.middle')],['hard',t('spown.moreV')]]}))+
     splGroup(t('spown.howHard'),uiSeg({id:'spldiff',label:t('spown.howHard'),cur:own.diff||c.size,fit:true,act:"splDiffPut('"+sc+"',{v})",items:[['easy',t('spown.soft')],['mid',t('spown.even')],['hard',t('spown.dare')]]}))+
-    splGroup(t('spown.yourWeek'),uiList([row('calendar',t(b?'spown.ridesN':'spown.runsN',{n:c.days.length}),t('spown.weekSub',{days:splDaysTx(c.days),day:splWdN(ld)}),"go('splanWeek',{sc:'"+sc+"'})"),
+    splGroup(t('spown.yourWeek'),uiList([row('calendar',t(splS(sc,'spown.runsN','spown.ridesN','spown.swimsN'),{n:c.days.length}),t('spown.weekSub',{days:splDaysTx(c.days),day:splWdN(ld)}),"go('splanWeek',{sc:'"+sc+"'})"),
       row(sc,t('splan.fastT'),fast?t('splan.fastN',{n:fast})+'. '+kinds:t('splan.fast0'),"splProGo('"+sc+"','fast')"),
       row('target',t('spown.leadT'),splAimNow(p,own)==='pace'&&spdPlace()==='treadmill'?t('spown.paceOnTr'):t(SPL_AIMN[splAimNow(p,own)]),"splProGo('"+sc+"','fast')"),
-      b?'':row('pin',t('splan.whereT'),t(spdPlace()==='treadmill'?'spd.tread':'spd.out'),'spdPlaceSheet()'),
+      sc!=='run'?'':row('pin',t('splan.whereT'),t(spdPlace()==='treadmill'?'spd.tread':'spd.out'),'spdPlaceSheet()'),
       row('sliders',t('spown.pro'),t('spown.proSub'),"splProGo('"+sc+"','len')")].filter(Boolean)))+
     splGroup(t('splan.race'),uiList([uiRow({raw:true,cls:'wk-wrap',label:esc(t('splan.distT')),sub:esc(t('splan.distSub')),end:'<span class="k-value">'+esc(splPlanName(p))+'</span>',chev:true,onclick:"splNew('"+sc+"')"}),
       x?field('splan.date','<input type="date" id="st_date" oninput="uiDirty(this)" onchange="uiDirty(this)" min="'+addDays(today(),1)+'" max="'+stpLast()+'" value="'+esc(W.st_date)+'">'):'',
-      b?'':field('splan.wish','<input type="text" id="st_goal" oninput="uiDirty(this)" inputmode="none" data-pad="clock" maxlength="7" autocomplete="off" placeholder="1:55" value="'+esc(W.st_goal)+'">')].filter(Boolean)))+
+      sc!=='run'?'':field('splan.wish','<input type="text" id="st_goal" oninput="uiDirty(this)" inputmode="none" data-pad="clock" maxlength="7" autocomplete="off" placeholder="1:55" value="'+esc(W.st_goal)+'">')].filter(Boolean)))+
     '<p class="spl-p">'+esc(t('splan.tuneP'))+'</p></div>',
     bar:uiBtn(t('splan.save'),"splTuneSave('"+sc+"')",'primary grow k-idle',' data-save id="st_go"')});
 }
@@ -218,12 +218,12 @@ function viewSplanWeek(q){
   const rows=[0,1,2,3,4,5,6].map(d=>{
     const s=(w.slots||[]).find(y=>y.d===d), k=kinds[d], o=other[d]||[]; n+=(k?1:0)+o.length;
     const more=l=>l.length?t('spown.andAlso',{what:l.map(y=>y.name.toLowerCase()).join(', ')}):'', tap='onclick="splWeekTap(\''+sc+"',"+d+')"';
-    const box=k?'<button type="button" class="spw-b" '+tap+'><span class="ic">'+icon(sc,22)+'</span><span><b>'+esc(s?splSlotName(s,sc):splName(k,sc))+'</b><small>'+esc([s?splKm(s.km):'',more(o)].filter(Boolean).join(', '))+'</small></span>'+(s?'<em>'+esc(splMinTx(s.min))+'</em>':'')+icon('drag',18)+'</button>':
-      o.length?'<button type="button" class="spw-b"'+sportAttr(o[0].sport)+' '+tap+'><span class="ic">'+icon(o[0].ic,22)+'</span><span><b>'+esc(o[0].name)+'</b><small>'+esc([o[0].sub,more(o.slice(1))].filter(Boolean).join(', '))+'</small></span>'+(o[0].min>0?'<em>'+esc(splMinTx(Math.round(o[0].min)))+'</em>':'')+'</button>':
-      '<button type="button" class="spw-b no" '+tap+'><span>'+esc(t('spown.rest'))+'</span>'+icon('plus',18)+'</button>';
+    const box=k?'<button type="button" class="spw-b" data-sortbox '+tap+'><span class="ic">'+icon(sc,22)+'</span><span><b>'+esc(s?splSlotName(s,sc):splName(k,sc))+'</b><small>'+esc([s?splKm(s.km):'',more(o)].filter(Boolean).join(', '))+'</small></span>'+(s?'<em>'+esc(splMinTx(s.min))+'</em>':'')+icon('drag',18)+'</button>':
+      o.length?'<button type="button" class="spw-b" data-sortbox'+sportAttr(o[0].sport)+' '+tap+'><span class="ic">'+icon(o[0].ic,22)+'</span><span><b>'+esc(o[0].name)+'</b><small>'+esc([o[0].sub,more(o.slice(1))].filter(Boolean).join(', '))+'</small></span>'+(o[0].min>0?'<em>'+esc(splMinTx(Math.round(o[0].min)))+'</em>':'')+'</button>':
+      '<button type="button" class="spw-b no" data-sortbox '+tap+'><span>'+esc(t('spown.rest'))+'</span>'+icon('plus',18)+'</button>';
     return'<div data-sortrow'+(k?'':' data-fixed')+'><span class="d">'+esc(splWdN(d))+'</span>'+box+'</div>'}).join('');
   const K=STP_SCALE.WK, E=STP_SCALE.WE, slide=(id,h,S,v,fmt,key)=>splSlider({id,label:t(h),lo:S[0],hi:S[1],step:S[2],v:v||S[1],fmt,sub:t(v?'spown.timeSub':'spown.timeOff'),put:"splTimePut('"+sc+"','"+key+"',+this.value)"});
-  return splWrap(sc,{title:t('spown.yourWeek'),body:'<div class="spw"><div class="k-group"><div class="spw-l"><span>'+esc(t('spown.drag'))+'</span><span>'+esc(t('spown.wktN',{n}))+'</span></div><div class="spw-w" data-sort="splWeekDrop" data-sortarg="'+sc+'">'+rows+'</div></div>'+
+  return splWrap(sc,{title:t('spown.yourWeek'),body:'<div class="spw"><div class="k-group"><div class="spw-l"><span>'+esc(t('spown.drag'))+'</span><span>'+esc(t('spown.wktN',{n}))+'</span></div><div class="spw-w" data-sort="splWeekDrop" data-sortswap data-sortarg="'+sc+'">'+rows+'</div></div>'+
     slide('spw_wk','spown.timeWk',K,own.tWk,'splMinWk','tWk')+slide('spw_we','spown.timeWe',E,own.tWe,'splMinWe','tWe')+((own.tWk||own.tWe)&&T.a&&!T.a.b.ok?'<p class="spl-p">'+esc(t('spown.timeShort'))+'</p>':'')+'</div>',
     bar:uiBtn(t('spown.ready2'),'navBack()','primary grow')});
 }
@@ -242,9 +242,9 @@ function splWeekDrop(sc,a,b){
 }
 function splWeekTap(sc,d){
   const G=splWeekGet(sc); if(!G)return; const k=G.k[d], b=sc==='bike', row=(ic,h,go)=>uiRow({raw:true,pic:uiPic(ic),label:esc(h),onclick:go}), all=[0,1,2,3,4,5,6];
-  if(!k){sheet('<h3>'+esc(splWdLong(d))+'</h3>'+uiList([row('plus',t(b?'spown.addHere_bike':'spown.addHere_run'),"splWeekSet('"+sc+"',"+d+",'easy')")]));return}
+  if(!k){sheet('<h3>'+esc(splWdLong(d))+'</h3>'+uiList([row('plus',t(splS(sc,'spown.addHere_run','spown.addHere_bike','spown.addHere_swim')),"splWeekSet('"+sc+"',"+d+",'easy')")]));return}
   sheet('<h3>'+esc(splWdLong(d)+', '+splName(k,sc).toLowerCase())+'</h3><p class="muted sm">'+esc(t('spown.moveTo'))+'</p><div class="spl-days">'+all.map(x=>'<button type="button" aria-label="'+esc(splWdLong(x))+'"'+(x===d?' aria-pressed="true" disabled':'')+' onclick="closeSheet();splWeekDrop(\''+sc+"',"+d+','+x+')">'+esc(splWdN(x))+'</button>').join('')+'</div>'+
-    uiList([k==='long'?(G.c.longOn==null?'':row('repeat',t('spown.longAuto'),"closeSheet();splTunePut('"+sc+"',{st_long:'auto'})")):row('target',t('spown.makeLong'),"splWeekSet('"+sc+"',"+d+",'long')"),k==='tempo'||k==='int'||k==='long'?'':row(sc,t('spown.makeFast'),"splWeekSet('"+sc+"',"+d+",'tempo')"),G.c.days.length>2?row('minus',t(b?'spown.takeOffB':'spown.takeOff'),"splWeekSet('"+sc+"',"+d+",'')"):''].filter(Boolean)));
+    uiList([k==='long'?(G.c.longOn==null?'':row('repeat',t('spown.longAuto'),"closeSheet();splTunePut('"+sc+"',{st_long:'auto'})")):row('target',t('spown.makeLong'),"splWeekSet('"+sc+"',"+d+",'long')"),k==='tempo'||k==='int'||k==='long'?'':row(sc,t('spown.makeFast'),"splWeekSet('"+sc+"',"+d+",'tempo')"),G.c.days.length>2?row('minus',t(splS(sc,'spown.takeOff','spown.takeOffB','spown.takeOffS')),"splWeekSet('"+sc+"',"+d+",'')"):''].filter(Boolean)));
 }
 /* One day given a kind, or taken out: the long and the fast one leave the day they stood on. */
 function splWeekSet(sc,d,v){
@@ -279,7 +279,7 @@ function splProLen(sc,p,T){
   const own=T.c.own, R=stpSpan(p,Object.assign({},T.c,{date:splTuneDate(p,T.N)})), b=sc==='bike';
   const one=(id,h,r,key)=>r.hi-r.lo<R.step?'':splSlider({id,label:t(h),unit:t('spown.km'),lo:r.lo,hi:r.hi,step:R.step,v:clamp(r.v,r.lo,r.hi),tick:r.adv,sub:own[key]?t('spown.advises',{v:splKm(r.adv)}):t('spown.asPlan'),put:"splOwnPut('"+sc+"',{"+key+':+this.value==='+r.adv+'?null:+this.value})'});
   const lt=(v,k)=>splTile({radio:1,on:(own.light||4)===v,b:t(v===3?'spown.each3':'spown.each4'),s:t(v===3?'spown.each3S':'spown.each4S'),pic:splDraw(k.map(h=>[1,h])),go:"splOwnPut('"+sc+"',{light:"+(v===3?3:null)+'})'});
-  return one('spw_long',b?'spown.far_bike':'spown.far_run',R.long,'longMax')+one('spw_easy',b?'spown.ord_bike':'spown.ord_run',R.easy,'easyMax')+
+  return one('spw_long',splS(sc,'spown.far_run','spown.far_bike','spown.far_swim'),R.long,'longMax')+one('spw_easy',splS(sc,'spown.ord_run','spown.ord_bike','spown.ord_swim'),R.easy,'easyMax')+
     splGroup(t('spown.lightT'),splTiles3(t('spown.lightT'),[lt(4,[.6,.75,.92,.5,.8,.95,1,.6]),lt(3,[.65,.85,.5,.75,.95,.55,.85,1])],2));
 }
 function splProFast(sc,p,T){
@@ -288,11 +288,11 @@ function splProFast(sc,p,T){
     return splTile({on:on.indexOf(k)>=0&&!shut,shut,b:t(SPL_KIND[k][0]),s:t(SPL_KIND[k][1]),pic:SPL_DRAW[k](),go:shut?splSay('spown.paceNo'):"splKindTap('"+sc+"','"+k+"')"})});
   const firm=stpFirmOk({own:{longKind:'finish'},base:{level:p.level},pain:p.pain}), lk=firm?own.longKind:null;
   const lt=(v,b,s,pic)=>splTile({radio:1,on:lk===v,shut:!!v&&!firm,b:t(b),s:t(s),pic,go:v&&!firm?splSay('spown.firmNo'):"splOwnPut('"+sc+"',{longKind:"+(v?"'"+v+"'":'null')+'})'});
-  const first=sc==='run'?'pace':'watt', has={pace:thrAt('pace','run',today())>0,watt:thrAt('power','bike',today())>0,pulse:thrAt('hr',sc,today())>0,min:true};
+  const first=sc==='bike'?'watt':'pace', has={pace:stpThr(sc==='swim'?'swim':'run')>0,watt:thrAt('power','bike',today())>0,pulse:thrAt('hr',sc,today())>0,min:true};
   const aim=(k)=>splTile({radio:1,on:by===k,shut:!has[k],b:t(SPL_AIMN[k]),s:k==='min'?t('spown.aFeelS'):has[k]?splAim(k,STP_AIM[k].tempo,sc,today()):t('spown.aNoS'),go:has[k]?"splOwnPut('"+sc+"',{aim:"+(k===first?'null':"'"+k+"'")+'})':splSay('spown.aNo')});
   return splGroup(t('splan.fastSub'),uiSeg({id:'splfast',label:t('splan.fastT'),cur,fit:true,act:"splFastPut('"+sc+"',{v})",items:[['auto',t('spown.aAuto')],['0','0'],['1','1'],['2','2']]}))+
     splGroup(t('spown.turns'),splTiles3('',kinds)+'<p class="spl-note">'+esc(t('spown.turnsSub'))+'</p>',on.length?t('spown.chosenN',{n:on.length}):t('spown.planTurns'))+
-    splGroup(t(sc==='bike'?'spown.farT_bike':'spown.farT_run'),splTiles3(t('spown.farT_run'),[lt(null,'spown.fEven','spown.fEvenS',splDraw([[10,.4]])),lt('finish','spown.fFin','spown.fFinS',splDrawP('M0 36V24C40 24 60 23 72 18S92 5 100 4V36Z')),lt('tempo','spown.fTempo','spown.fTempoS',splDraw([[3,.35],[1.6,.7],[1,.35],[1.6,.7],[1,.35],[1.6,.7],[1.6,.35]]))]))+
+    splGroup(t(splS(sc,'spown.farT_run','spown.farT_bike','spown.farT_swim')),splTiles3(t('spown.farT_run'),[lt(null,'spown.fEven','spown.fEvenS',splDraw([[10,.4]])),lt('finish','spown.fFin','spown.fFinS',splDrawP('M0 36V24C40 24 60 23 72 18S92 5 100 4V36Z')),lt('tempo','spown.fTempo','spown.fTempoS',splDraw([[3,.35],[1.6,.7],[1,.35],[1.6,.7],[1,.35],[1.6,.7],[1.6,.35]]))]))+
     splGroup(t('spown.leadT'),splTiles3(t('spown.leadT'),[aim(first),aim('pulse'),aim('min')]));
 }
 function splFastPut(sc,v){
@@ -377,7 +377,7 @@ function viewSplanFeel(q){
   return splWrap(sc,{title:t('spown.feelT'),body:'<div class="spw"><div><h2 class="spl-qh">'+esc(t('spown.feelQ'))+'</h2><p class="spl-p">'+esc(o.km>0?t('spd.nextLine',{name:o.name,km:splKm(o.km)}):o.name)+'</p></div>'+
     '<div class="spw-fl" role="radiogroup" aria-label="'+esc(t('spown.feelQ'))+'">'+STP_FEELS.map(k=>'<button type="button" role="radio" aria-checked="'+(x.feel===k)+'" onclick="splFeel('+calArg(x.id).replace(/"/g,'&quot;')+",'"+k+'\')">'+icon(pic[k],20)+'<span>'+esc(t(SPL_FEEL[k]))+'</span></button>').join('')+'</div>'+
     (r?'<div class="card spl-ask"><h3>'+esc(t('spown.softT'))+'</h3><p>'+esc(t('spown.softP',{date:splDay(r.date)}))+'</p><div class="spw-2"><div><small>'+esc(t('spown.was'))+'</small><b>'+esc(splFastPart(r.was))+'</b></div><div><small>'+esc(t('spown.willBe'))+'</small><b>'+esc(splFastPart(r.now))+'</b></div></div></div>':'')+
-    splGroup(t('spown.readyT'),'<div class="card">'+bar(t(sc==='bike'?'spown.rLong_bike':'spown.rLong_run'),R.long[0],R.long[1],of(R.long))+bar(t('spown.rWeek'),R.week[0],R.week[1],of(R.week))+(R.plan==null?'':bar(t('spown.rPlan'),R.plan,100,t('spown.ofPc',{a:R.plan})))+'</div>')+'</div>',
+    splGroup(t('spown.readyT'),'<div class="card">'+bar(t(splS(sc,'spown.rLong_run','spown.rLong_bike','spown.rLong_swim')),R.long[0],R.long[1],of(R.long))+bar(t('spown.rWeek'),R.week[0],R.week[1],of(R.week))+(R.plan==null?'':bar(t('spown.rPlan'),R.plan,100,t('spown.ofPc',{a:R.plan})))+'</div>')+'</div>',
     bar:r?uiBtn(t('spown.keep'),'navBack()','grow')+uiBtn(t('spown.makeSoft'),"splSoft('"+sc+"')",'primary grow'):''});
 }
 function splFeel(id,v){const x=calGet(id);if(!x)return;stpFeelSet(id,x.feel===v?'':v);haptic('tap');render()}

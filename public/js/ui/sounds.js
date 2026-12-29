@@ -35,10 +35,16 @@ function sndChoice(ev){
    with whatever is playing and is silent with the ring/silent switch on. 'playback' is for a sound the person chose
    to listen to, the breathing (ui/breath.js): heard with the switch on silent too, and other audio pauses for it.
    Whoever asks for 'playback' gives it back: sndType('ambient'). */
-let SNDTYPE='ambient';
+let SNDTYPE='ambient', SNDMIC=false;
 function sndType(type){
-  SNDTYPE=type;
+  SNDTYPE=type; if(SNDMIC)return;
   try{const s=navigator.audioSession; if(s&&s.type!==type)s.type=type}catch(e){}
+}
+/* The microphone (ui/voice-mic.js): Safari refuses it, and ends it, while the page is 'ambient' or 'playback'. So while it
+   is on the page is 'play-and-record' whatever sounds meanwhile; off, it goes back to what was asked for last. */
+function sndMic(on){
+  if(on===SNDMIC)return;
+  SNDMIC=false; const was=SNDTYPE; sndType(on?'play-and-record':was); SNDTYPE=was; SNDMIC=on;
 }
 /* The one audio context, made and resumed inside a tap. iOS leaves it 'suspended' until a tap and 'interrupted'
    after a call, Siri or a while in the background: both are woken the same way. */
@@ -102,6 +108,14 @@ async function sndPlay(ev,kind){
     return true;
   }catch(e){try{SND_SYNTH.beep(a,a.currentTime)}catch(x){}return false}
 }
+/* A planned workout (ui/step-play.js): a short beep in each of the last seconds of a step, and the sound of the rest's end when
+   the next one begins; whoever silenced the rest hears neither. Played now or not at all: one kept for the next tap would come
+   in the middle of another step. */
+function sndStep(begins){
+  if(sndChoice('rest')==='none')return;
+  const a=sndCtx(); if(!a||a.state!=='running')return;
+  if(begins)sndPlay('rest');else sndTone(a,660,0.12,a.currentTime,null,0.18);
+}
 if(typeof document!=='undefined'&&document.addEventListener)
   document.addEventListener('pointerdown',function(){if(SNDWAIT){const w=SNDWAIT;SNDWAIT=null;sndCtx();setTimeout(function(){sndPlay(w.ev,w.kind)},30)}},true);
 
@@ -144,6 +158,12 @@ let SNDOWN=null, SNDPICK=null;
 function sndFile(){
   const i=document.createElement('input');i.type='file';i.accept='audio/*,.mp3,.m4a,.wav';
   i.onchange=function(){sndTake(i.files&&i.files[0])};i.click();
+}
+/* "Erase data" (data/wipe.js): the person's own sound file leaves the phone. */
+async function sndWipe(){
+  SNDOWN=null; if(!await sndGet(SNDKEY))return;
+  const db=await sndDb();
+  await new Promise(function(ok,no){const tx=db.transaction('s','readwrite');tx.objectStore('s').clear();tx.oncomplete=ok;tx.onerror=function(){no(tx.error)}});
 }
 async function sndOwnLoad(){const r=await sndGet(SNDKEY);SNDOWN=r?{name:r.name,sec:r.sec}:null;return SNDOWN}
 

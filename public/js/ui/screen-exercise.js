@@ -241,7 +241,7 @@ function exHistSum(en){
   return t('exp.histRow',{n:work.length,set});
 }
 function exHistHTML(id){
-  const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id)).slice(0,12);
+  const hist=ST.sessions.filter(s=>s.entries.some(e=>e.exId===id));   /* every one: the heading counts what opens under it */
   let h='<div class="sectitle">Історія</div>';
   if(!hist.length)return h+'<p class="muted sm">'+esc(t('exp.empty'))+'</p>';
   const open=exView('hist','0')==='1', one=exView('histOne','');

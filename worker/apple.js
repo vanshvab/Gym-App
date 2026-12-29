@@ -40,7 +40,7 @@ import { randomHex, sha256Hex, sameHex, uid, jwtParts, jwtSigned, jwtSignEs256, 
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { str } from './input.js';
-import { oauthTables, oauthUser, issueExchange, newCookie, OA_NEW_TTL } from './oauth.js';
+import { oauthTables, oauthUser, issueExchange, newDrop, newCookie, OA_NEW_TTL } from './oauth.js';
 import { sexualText } from './moderation.js';
 
 const APPLE = 'https://appleid.apple.com';
@@ -169,8 +169,10 @@ async function signIn(env, way, body, deps) {
   /* Apple gives the name to the phone alone, once. It fills an empty one, and friends will read it. */
   const name = str([body.given, body.family].map(x => str(x, 40).trim()).filter(Boolean).join(' '), 40);
   const user = await oauthUser(env, 'apple', { sub: String(who.sub), email: verified && who.email ? String(who.email).trim().toLowerCase() : null,
-    name: name && !sexualText(name) ? name : null }, deps, flow && flow.ask);
+    name: name && !sexualText(name) ? name : null }, deps);
   if (!user) return no('apple.mail', 409);
+  /* An app from before the date of birth was asked: it is told to open again (worker/index.js ageNo), and nothing waits. */
+  if (way === 'app' && user.fresh && !(flow && flow.ask)) { await newDrop(env, '', user.fresh); return no('age.ask', 403); }
   /* Until the person answers, the access is nobody's and is taken back at Apple when the time is up (appleSweep). */
   const gone = user.fresh ? now() + OA_NEW_TTL : null;
   await env.DB.batch([

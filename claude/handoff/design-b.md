@@ -14,7 +14,7 @@ Ivan: keep the design ("I like it"), improve a little, check every one of the 6 
 2. Units of change: one stated rule per metric — % for HRV and steps, absolute for scores/bpm/minutes (recDelta already does hrv/steps %, sleep h:m, others absolute) — show it plainly with the previous value: "down 8 from 40 (previous 30 days)"; colour from `m.good` per metric (lower stress good, lower HRV bad, lower RHR good, check bb, steps up good, sleep longer good) — verify each direction in domain/recovery.js.
 3. Partial today: leave today out of average/best/worst until complete (or say "so far"), hollow dot on the chart; same for steps, Body Battery, stress today vs full-day averages.
 4. Chart: nice y ticks (not the axis midpoint next to the dashed average), label the dashed line "avg 32"; title aligned to the "Garmin" label's left edge with a token gap before (i); Garmin band for stress (0–25 rest, 26–50 low, 51–75 medium, 76–100 high) shown as "32 · low", sourced in the info sheet.
-5. Verify numbers against the real Garmin fixture for all 6 metrics, en/uk, dark/light, rule 16 shots; before/after to the coordinator. Ivan's own numbers already checked by the coordinator: HRV 46 vs 43 = +7 %, steps 6,176 vs 7,339 = −16 %, stress best 14 (Thu 10 Dec), worst 48 (Thu 3 Dec), 30/30 days.
+5. Verify numbers against the real Garmin fixture for all 6 metrics, en/uk, dark/light, rule 16 shots; before/after to the coordinator. The change against the days before, the best and the worst day were already checked by the coordinator.
 
 ## Open / for the Director
 - layout-lint does not sweep the Friends screen (hand-built `div.seg.crewseg`); B2 is covered by test/friends-long-names.test.js.

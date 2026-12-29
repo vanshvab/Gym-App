@@ -35,11 +35,23 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 /* Order matters in one place only: what the profile says feeds the targets,
    so it is answered before the targets are read. Everything else is
    independent. */
-/* Ivan's real snow days (the de-identified Garmin export the domain tests read): two seasons, so the
+/* The snow days of the watch fixture the domain tests read: two seasons, so the
    season switch on Ski & snowboard has somewhere to go. */
-const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'))
+const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
+  {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
+   do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",
+   read:"(GPS_OPEN=true,{l:plfLayout('ride').ids,own:plfLayout('ride').own,scr:plfScreen('ride'),gps:gpsWanted(),auto:pltAutoOn('ride'),km:pltLapKm('ride')})",
+   also:x=>{is([x.l[0],x.own,x.scr,x.gps,x.auto,x.km],['hr',true,'dim',false,false,5])}},
+  /* the length of the pool (ui/swim-play.js), tapped before a swim */
+  {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
+  /* a trainer and the sensors (ui/trainer.js): three devices known, the choices tapped on their own screen */
+  {name:'the sensors: watts taken from the trainer, a 32 mm tyre, the trainer not led by the workout',
+   do:"viewSet('trn.web','1');TRNWEB={pick:true,state:async()=>'on',watch(){},scan:async()=>{},stop:async()=>{},connect:async()=>[],close:async()=>{},write:async()=>{},settings(){}};trnKnownSet([{id:'a',name:'T',kinds:['ftms']},{id:'b',name:'P',kinds:['power']}]);TRNM.dev={};TRNM.bt='on';TRNM.wheel=true;NAV=[{screen:'trn'}];render();const tap=s=>document.querySelector('#view '+s).click();tap('.k-chip[onclick*=\"_w(\\'ftms\"]');tap('.k-chip[onclick*=\"trnTyre(\\'32\"]');tap('[role=switch]');viewSet('trn.web','');TRNWEB=null;trnKnownSet([]);TRNM.dev={};TRNM.wheel=false;TRNM.bt='';NAV=[]",
+   read:"({w:trnPick().w,first:trnOrder('w',trnPick())[0],tyre:TRN_WHEEL[viewOf('trn.tyre',28)],erg:viewOf('trn.erg','1')})",
+   also:x=>is(x,{w:'ftms',first:'ftms',tyre:2.155,erg:'0'})},
   /* the year plan (ui/screen-year.js): a period of 6 weeks added to the suggestion, then the plan made */
   {name:'the year plan, a period of 6 weeks added and the plan made',
    do:"TAB='food';NAV=[{screen:'strategy',params:{}}];render();yearPlanOpen();yearPer('');const w=document.querySelector('#yp_weeks');w.value='6';w.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('.yp .k-bar .k-btn').click();document.querySelector('.yp .k-bar .k-btn').click()",
@@ -51,6 +63,11 @@ const CONTROLS=[
    also:x=>is(x.r,'pro','the getter did not read the stored mode')},
   /* Settings as iPhone sections (Ivan, 21 Dec: «Тема варіант 2… от це подобається», «Да, підходить тоді.»): each
      answer ticked or stepped on its own screen, the way the person reaches it. */
+  /* a program's page (ui/plan-view.js): an exercise opened to show its sets stays open */
+  {name:'an exercise opened on its program page',
+   do:"TAB='train';const m=ST.mesos.find(x=>x.active)||ST.mesos[0];planViewOpen(m.id);document.querySelector('.plxe[data-slot=\"0.0\"] .plx-hb').click()",
+   read:"(function(){const m=ST.mesos.find(x=>x.active)||ST.mesos[0];return{o:plvOpenSet(m.id)}})()",
+   also:x=>is(x.o,['0.0'],'the getter did not read the opened exercise back')},
   {name:'the effort scale, RPE ticked on Settings › Training › Effort',
    do:"setSheet();go('setTrain');document.querySelector('#p_eff').click();document.querySelector('#view .st-ck[onclick*=\"rpe\"]').click()",
    read:"({e:ST.settings.effort,s:effortScale()})",
@@ -95,6 +112,14 @@ const CONTROLS=[
       "NAV=[];setTab('food');render();addFoodSheet();document.querySelector('.dishx .dfxhead').click();NAV=[];render()",
    read:"dishOpened()",
    also:x=>is(x,true,'the getter did not read the stored choice')},
+  {name:'the language spoken to the food diary',
+   do:"NAV=[{screen:'say',params:{}}];render();sayLangSheet();document.querySelectorAll('#scrim .k-row')[2].click();NAV=[];render()",
+   read:"sayLang()",
+   also:x=>is(x,'no','the getter did not read the stored language')},
+  {name:'how many sentences have been said, and where the examples go on from',
+   do:"viewSet('say.used',2);NAV=[{screen:'say',params:{}}];render();SAY.v=true;sayText('100 g rice');sayAdd();SAYTIP={i:2,last:0,timer:0};sayTipStop();NAV=[];render()",
+   read:"[viewOf('say.used',0),viewOf('say.tip',0),sayTipsOn()]",
+   also:x=>is(x,[3,3,false],'the getters did not read the stored count')},
   {name:'the run of drinks chosen on Add food (Ivan, 22 Dec: «напої треба якось його згрупувати»)',
    do:"viewSet('food.basics','drinks');NAV=[];setTab('food');render();addFoodSheet();document.querySelector('#bzr [data-r=\"tea\"]').click();NAV=[];render()",
    read:"basicRun()",
@@ -178,7 +203,7 @@ const CONTROLS=[
    read:"ST.food.modelIntro"},
 
   {name:'what the profile was told',
-   do:"ST.profile.name='Ivan';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
+   do:"ST.profile.name='Kim';ST.profile.height=181;ST.profile.born=2001;ST.profile.sex='m';save()",
    read:"({n:ST.profile.name,h:ST.profile.height,b:ST.profile.born,s:ST.profile.sex})"},
 
   {name:'My day, set the way its screen sets it',
@@ -194,7 +219,7 @@ const CONTROLS=[
    also:x=>{is(x.g,false,'the guide switched off must be stored as false');is(x.c,30,'the slider did not keep its place')}},
 
   {name:'the AI import: consent, and a page of workouts being checked',
-   /* The consent sheet's own Yes, then a real workout from Ivan's Hevy export
+   /* The consent sheet's own Yes, then a real workout from a Hevy export
       (D1, 29 Mar 2026: bench 20×12 and 60×12 warm-ups, 80×6) read into the
       check screen, and one workout ticked off the way its row does it. */
    do:"piConsentYes();"+
@@ -262,10 +287,23 @@ const CONTROLS=[
    read:"({v:viewOf('dist.period',''),g:dzPer()})",
    also:x=>{is(x.v,'year','the stored period');is(x.g,'year','the card came back on another period')}},
 
+  {name:'the volume card: compared with the year before, kilograms, the assisting muscles added, each tapped on the sheet',
+   do:"NAV=[];TAB='prog';viewSet('mus.look','radar');viewSet('vol.per','m');render();volSetSheet();document.querySelector('#seg-volvs [data-v=year]').click();document.querySelector('#seg-volmet [data-v=kg]').click();document.querySelector('#scrim .swrow[onclick^=volAssistSet]').click();closeSheet()",
+   read:"({vs:volVs('m'),met:volMet(),as:volAssist(),st:[viewOf('vol.vs',''),viewOf('vol.met',''),viewOf('vol.assist',0)]})",
+   also:x=>is(x,{vs:'year',met:'kg',as:true,st:['year','kg',1]},'a setting of the picture came back changed')},
+  {name:'the volume card: one gym and one programme picked for the radar',
+   do:"const m=ST.mesos.find(x=>x.active);ST.sessions.slice(0,2).forEach(s=>{s.gym='g2'});volSet('gym','g2');volSet('prog',m.id);closeSheet()",
+   read:"({g:volGym(),p:volProg(),m:ST.mesos.find(x=>x.active).id})",
+   also:x=>is([x.g,x.p],['g2',x.m],'the gym or the programme was forgotten')},
+  {name:'the volume card: the person\'s own dates, set on their sheet',
+   do:"NAV=[];TAB='prog';render();document.querySelector('#seg-volper [data-v=d]').click();VOLD={a:'2026-10-05',b:'2026-10-25',on:true};volDatesDraw();document.querySelector('#scrim [data-save]').click()",
+   read:"({p:volPer(),d:volOwnDates(),f:volNow().from})",
+   also:x=>is(x,{p:'d',d:'2026-10-05:2026-10-25',f:'2026-10-05'},'the dates were not kept')},
+
   {name:'the muscle volume look: columns, zones or radar, one choice for every place',
    /* The switch over the card on the weekly report, tapped the way its button
       does it; read back through both places' own getter — the pick is one
-      choice, so Analytics (which opens on Columns until a pick) follows it. */
+      choice, so Analytics (which opens on Zones until a pick) follows it. */
    do:"NAV=[{screen:'weekly'}];render();musLookSet('radar','weekly')",
    read:"({v:viewOf('mus.look',''),w:musLook('weekly'),p:musLook('prog')})",
    also:x=>{is(x.v,'radar','the stored look');is(x.w,'radar','the weekly report came back on another look');
@@ -379,6 +417,10 @@ const CONTROLS=[
    do:"setTheme('light')",
    read:"ST.settings.theme"},
 
+  {name:'the size of the text (Ivan, 28 Dec)',
+   do:"setTextSize('xl')",
+   read:"[ST.settings.textSize,document.documentElement.dataset.text||'']"},
+
   {name:'a supplement ticked taken on its segmented pair, and another skipped (Ivan, 20 Dec, variant B)',
    /* The card's own halves, tapped: Taken on creatine, Skipped on ZMA. */
    do:"['creatine','zma'].forEach(function(i){if(!suppHas(i))suppAdd(i)});save();TAB='food';NAV=[];FDAY=null;render();"+
@@ -431,10 +473,19 @@ const CONTROLS=[
    do:"(function(){const x=programMeso('fb3',null,3),y=programMeso('ul4',null,4);x.active=false;y.active=false;ST.mesos.push(x,y);save();planArchive(x,true);planOrderMove(null,0,0)})()",
    read:"ST.mesos.filter(m=>m.name!=='Block length probe').map(m=>[m.archived||false,typeof m.ord])"},
 
+  {name:'a supplement of the ready list as the person takes it, from its screen: 2½ tablespoons, a second hour with its own amount, two weekdays, with food, a name, a note',
+   do:"if(!suppHas('zma'))suppAdd('zma');NAV=[];suppItemOpen('zma');soSync();soMoreTime();(function(){const v={so_amt:'2,5',so_unit:'tbsp',so_t0:'08:30',so_t1:'21:45',so_amt_1:'1/2',so_unit_1:'tsp',so_food:'with',so_nm:'My brand',so_note:'after breakfast'};Object.keys(v).forEach(function(k){document.getElementById(k).value=v[k]});['so_days_wd','so_wd_1','so_wd_5'].forEach(function(i){document.getElementById(i).checked=true})})();soSync();suppItemSave()",
+   read:"(function(){const x=suppEntryOf('zma');return[suppName('zma'),x.amount,x.unit,x.times,x.amts,x.days,x.wd,x.food,x.note]})()",
+   also:x=>is(x,['My brand',2.5,'tbsp',['08:30','21:45'],[null,{amount:0.5,unit:'tsp',uo:''}],'wd',[1,5],'with','after breakfast'],'the entry came back different')},
   {name:'the names of supplements on the lock screen, off until asked for',
    do:"window.__was=suppNamesOn();if(!suppMine().length)suppAdd('creatine');suppState().remind=true;NAV=[];suppPick();[...document.querySelectorAll('.sheet .swrow')].find(b=>/suppNamesS/.test(b.getAttribute('onclick'))).click();closeSheet()",
    read:"suppNamesOn()",
    also:x=>is(x,true,'the switch did not stick')},
+  /* after the common switch, which answers for every entry again */
+  {name:'one supplement\'s own reminder, from its screen: twice more every 30 minutes, its own words on the lock screen, quiet until 5 January',
+   do:"if(!suppHas('zma'))suppAdd('zma');NAV=[];suppRemOpen('zma');['so_rep_30','so_repn_2',suppNamesOn()?'so_show_none':'so_show_name'].forEach(function(i){document.getElementById(i).checked=true});document.querySelector('#so_until').value='2027-01-05';soSync();suppRemSave()",
+   read:"suppRem('zma')",
+   also:x=>is(Object.assign({},x,{show:!!x.show}),{on:true,show:true,rep:30,repN:2,until:'2027-01-05'},'the reminder came back different')},
 
   {name:'soreness today, from its own popup',
    do:"soreSheet(1);soreAll();[['chest',2],['back',1]].forEach(([k,i])=>uiStepPick(document.querySelector('#sorelist [data-m='+k+'] [role=slider]'),i));soreDone()",
@@ -460,6 +511,22 @@ const CONTROLS=[
    read:"(function(){const p=statsPref();return{per:p.per,step:p.step,mus:p.mus}})()",
    also:x=>{is(x.per,'y1');is(x.step,'m');ok(x.mus.indexOf('calves')>=0&&x.mus.indexOf('biceps')>=0,'the muscles did not stick')}},
 
+  {name:'Routes: the sport, the length and the climb looked for, and the tab of my routes',
+   do:"rtKindSet('bike');rtFilt('km.bike','20-50');rtFilt('up.bike','100-500');closeSheet();go('trailsMine');document.querySelectorAll('#seg-routes-mine [role=tab],[id^=seg-routes][id$=mine] [role=tab]')[1].click();NAV=[]",
+   read:"({k:rtKind(),f:rtFilter(),m:viewOf('routes.mine','')})",
+   also:x=>is(x,{k:'bike',f:{kind:'bike',km:[20,50],up:[100,500]},m:'done'},'the choices were not kept')},
+  {name:'Routes: the safety text agreed to, with its version and the moment',
+   do:"NAV=[{screen:'trail',params:{id:'osm:1'}},{screen:'trailSafe',params:{id:'osm:1'}}];rtSafeYes('osm:1','');NAV=[];render()",
+   read:"({s:ST.settings.trailSafe,ok:rtSafeOk()})",
+   also:x=>ok(x.ok&&x.s.v===1&&x.s.at>0,'not kept: '+JSON.stringify(x))},
+  {name:'My map: the place and the sport chosen',
+   do:"exPlace('jotunheimen');exSportSet('hike');exSwitch('1');NAV=[]",
+   read:"({p:viewOf('explored.place',''),s:exSport(),on:exploring()})",
+   also:x=>is(x,{p:'jotunheimen',s:'hike',on:true},'the choices were not kept')},
+  {name:'Routes: a heart, and a route marked as done',
+   do:"RT_CUR={id:'osm:1417687',row:{n:'Gjendesheim-Besseggen-Memurubu',k:'hike',km:14.12,up:1041,c:'8_122'}};rtFav();rtDone();RT_CUR=null",
+   read:"({t:trailOf('osm:1417687'),f:trailList('fav').map(r=>[r.id,r.n,r.km,r.c]),day:today()})",
+   also:x=>{is(x.t,{fav:true,done:x.day,own:false});is(x.f,[['osm:1417687','Gjendesheim-Besseggen-Memurubu',14.12,'8_122']])}},
   {name:'the place in the monthly recap, the card put away, and what goes on its picture',
    /* The story's own step, the card's cross, a switch of the picture. A session last month makes a finished month to tell. */
    do:"if(!recapMonths().length)ST.sessions.push(Object.assign(JSON.parse(JSON.stringify(ST.sessions[0])),{id:'rcpst',date:ymPrev(ymOf(today()))+'-10',started:0}));const ym=recapMonths()[0];recapOpen(ym);recapStep(1);recapKeep();window.__rcs=RECAP_NOW.R.screens;recapClose(ym);NAV=[{screen:'recapShare',params:{ym:ym}}];recapTogSleep('1');recapLookSet('muscle');recapOpen(ym);recapWkSet('recap.wkm','sleep');recapWkSet('recap.wk','2026-11-09');viewSet('recap.at',ym+':end')",
@@ -485,6 +552,12 @@ const CONTROLS=[
    do:"const tok=CL().token,usr=CL().user;CL().token='t';CL().user={handle:'a'};"+require('./pro-seed.js').proSet(require('./pro-seed.js').proAnswers(Date.now()).free)+"const b=ST.profile.born;ST.profile.born=1995;TAB='me';NAV=[{screen:'proorder',params:{}}];render();document.querySelector('.pro-price[data-plan=year]').click();ST.profile.born=b;CL().token=tok;CL().user=usr;NAV=[];render()",
    read:"proPlan()",
    also:x=>is(x,'year','the screen offers the month again')},
+
+  {name:'Max and the family picked on the Pro screen, not Pro for one person',
+   /* The screen's own switch and tile (Ivan, 28 Dec: «Для себе · Сім'я», Pro or Max); the account is put back. */
+   do:"const tok=CL().token,usr=CL().user;CL().token='t';CL().user={handle:'a'};"+require('./pro-seed.js').proSet(require('./pro-seed.js').proAnswers(Date.now()).free)+"const b=ST.profile.born;ST.profile.born=1995;TAB='me';NAV=[{screen:'proorder',params:{}}];render();document.querySelector('.pro-tier[data-tier=max]').click();document.querySelector('#seg-pro-who [data-v=fam]').click();ST.profile.born=b;CL().token=tok;CL().user=usr;NAV=[];render()",
+   read:"[proTierPick(),proWho()]",
+   also:x=>{is(x[0],'max','the screen offers Pro again');is(x[1],'fam','the screen offers one person again')}},
 
   {name:'the photos of the year: chosen by a tap, and the month last looked at',
    /* A day of the last year with two photos; the days and the place in the story are put back, the choice stays. */
@@ -642,6 +715,15 @@ const CONTROLS=[
    do:"NAV=[];TAB='train';render();spdPlaceSheet('bike');document.querySelector('#scrim [role=radio][aria-checked=false]').click()",
    read:"({v:viewOf('bike.place',''),g:spdPlace('bike')})",
    also:x=>is([x.v,x.g],['trainer','trainer'],'the ride did not keep its place')},
+  {name:'Swimming in open water, tapped on its sheet (28 Dec, swim-2026-12-28)',
+   do:"NAV=[];TAB='train';render();spdPlaceSheet('swim');document.querySelector('#scrim [role=radio][aria-checked=false]').click()",
+   read:"({v:viewOf('swim.place',''),g:spdPlace('swim')})",
+   also:x=>is([x.v,x.g],['open','open'],'the swim did not keep its place')},
+  /* the weather keeps its answer on the phone, outside the state (core/weather-place.js) */
+  {name:'The weather outside, switched off on its screen (28 Dec)',
+   do:"NAV=[];TAB='train';wxSetPlace(59.9,10.8,'');go('weather',{sport:'run'});[...document.querySelectorAll('#view .swrow')].pop().click();NAV=[];render()",
+   read:"[wxOff(),wxOn()]",
+   also:x=>is(x,[true,false],'the switch was lost')},
   /* gear is behind GEAR_OPEN until its consent text is agreed: the switch is tapped on the bike's own screen drawn by hand */
   {name:'A bike\'s default for rides, switched on on its screen',
    do:"GEAR_OPEN=true;NAV=[];TAB='train';const id=gearAdd({kind:'bike',name:'Gravel'});go('gearItem',{id});document.querySelector('#view .swrow').click();NAV=[];render()",
@@ -659,6 +741,13 @@ const CONTROLS=[
    do:"NAV=[];TAB='prog';strengthOpen('s_lat_pulldown');document.querySelector('.sf-o[data-id=s_back_squat]').click();NAV=[];render()",
    read:"({v:viewOf('sfc.lift',''),g:(sfcPick(sfLifts())||{}).id})",
    also:x=>is(x.g,'s_back_squat','the screen did not read the stored lift')},
+  {name:'The strength chart for the body weight, tapped on its switch',
+   /* its own history, put back after: the rows above move the lifter's, and with fewer than two sessions near a weigh-in
+      there is rightly no switch */
+   do:"const was=JSON.stringify([ST.sessions,ST.draft,ST.profile]);"+require('./sweep.js').SFC_REL(13)+"NAV=[];TAB='prog';strengthOpen('s_back_squat');document.querySelector('#seg-sfcy button[data-v=x]').click();"+
+      "[ST.sessions,ST.draft,ST.profile]=JSON.parse(was);viewSet('sfc.lift','s_back_squat');save();NAV=[];render()",
+   read:"({v:viewOf('sfc.y',''),g:viewOf('sfc.y','kg')})",
+   also:x=>is(x.g,'x','the chart did not read the stored reading')},
   {name:'The power curve over a year, tapped on its switch',
    do:"ST.activities.push({id:'cvp',type:'bike',date:today(),dur:60,dist:30,source:'garmin',best:{5:800,1200:260}});NAV=[];TAB='train';go('curve');[].find.call(document.querySelectorAll('.k-seg [role=tab]'),b=>b.dataset.v==='y').click();ST.activities=ST.activities.filter(a=>a.id!=='cvp');save();NAV=[];render()",
    read:"({v:viewOf('curve.per',''),g:curvePer()})",
@@ -691,6 +780,11 @@ const CONTROLS=[
   {name:'how a run of the plan felt, and the other list of programs',
    do:"const e=prepEntries(stpOn('run'))[0];TAB='train';NAV=[{screen:'splanFeel',params:{id:e.id}}];render();document.querySelector('#view [onclick*=\"splFeel\"][onclick*=\"hard\"]').click();go('splanSet',{sc:'run',step:'dist'});document.querySelector('#seg-splprog [data-v=\"free\"]').click()",
    read:"[prepEntries(stpOn('run')).map(x=>x.feel).filter(Boolean).join(),splProgTab()]",also:x=>is(x,['hard','free'],'the answer was lost')},   // the tab with no start (28 Dec)
+  {name:'every new workout to the watch by itself, and one of them not',
+   do:"ST.cal=Object.assign({},ST.cal,{wtp:{id:'wtp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wtEvery('wtp','apple',true);wtPut('wtp','apple',false)",
+   read:"({all:wtwAuto('apple'),one:wtwGoes(calGet('wtp'),'apple')})",
+   also:x=>is([x.all,x.one],[true,false],'the choice was not kept')},
+  {name:'the pool a swim is sent for',do:"wsPoolSet('50')",read:"({v:viewOf('send.pool',''),g:wsPool()})",also:x=>is(x.g,50,'the pool was not kept')},
   {name:'where a workout file went last',
    do:"ST.cal=Object.assign({},ST.cal,{wsp:{id:'wsp',at:1,off:false,date:today(),t:null,sport:'bike',src:'stw',kind:'',stw:'tpl:vo2',steps:stwFromTpl('vo2','bike').steps,ser:'',skip:false,fact:null,name:''}});wsGo('wsp','karoo')",
    read:"({v:viewOf('send.to','')})",
@@ -720,6 +814,10 @@ const CONTROLS=[
    do:"NAV=[];TAB='food';rcpOpen('chicken-rice-broccoli');document.getElementById('rcp_cook').click();document.querySelectorAll('.rcp-ck')[0].click();document.querySelectorAll('.rcp-stb')[1].click()",
    read:"({on:rcpCooking('chicken-rice-broccoli'),ing:[0,1].map(i=>rcpCkHas('rcp.cki',i)),step:[0,1].map(i=>rcpCkHas('rcp.cks',i))})",
    also:x=>is(x,{on:true,ing:[true,false],step:[false,true]},'the screen did not read the ticks back')},
+  {name:'A recipe on the shopping list in two portions, one thing ticked in the list',
+   do:"NAV=[];TAB='food';rcpOpen('chicken-rice-broccoli');document.querySelector('[data-k=rcp1]').click();document.getElementById('rcp_shop').click();rcpShopOpen();document.querySelector('#view .rcp-tick[onclick^=\"rcpShopGot(0,\"]').click();viewSet('food.scope','recipes')",   // Food's mode is read as Recipes by the row above
+   read:"({n:recipeShopN('chicken-rice-broccoli'),got:recipeGot(recipeShopItems()[0].key)})",
+   also:x=>is(x,{n:2,got:true},'the list did not read what was chosen')},
   {name:'Analytics on Run, tapped on its switch',
    do:"NAV=[];TAB='prog';render();document.querySelectorAll('.k-seg [role=tab]')[3].click()",
    read:"({v:viewOf('stats.scope',''),g:scopeOf('stats.scope',STATS_SCOPES,'gym')})",
@@ -891,8 +989,8 @@ const CONTROLS=[
    also:x=>{is([x.k,x.f,x.p],['fact','square','off'],'the stored choices');
      is(x.g,[x.g[3]?'fact':'photo','square',false,x.g[3]],'the sheet\'s getter did not read the stored choices')}},
   {name:'the period of «Body composition» on Body, 12 weeks picked from its chip (Ivan, 21 Dec: version 3)',
-   /* the owner's two real tape check-ins (tape-ivan.json) so the card is drawn */
-   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:41,abdomen:86,waist:84},{date:addDays(today(),-50),neck:42,abdomen:87,waist:84}]);save();"+
+   /* two made-up tape check-ins (tape.json) so the card is drawn */
+   do:"ST.profile.sex='m';ST.profile.height=181;ST.profile.ms=(ST.profile.ms||[]).concat([{date:addDays(today(),-14),neck:37.5,abdomen:81,waist:79},{date:addDays(today(),-49),neck:38.5,abdomen:82,waist:79}]);save();"+
       "NAV=[];go('body');render();document.querySelector('#rccard .rcper').click();[...document.querySelectorAll('#scrim .rcopt')][3].click()",
    read:"({v:ST.settings.view['recomp.per'],r:rcPer()})",
    also:x=>is(x,{v:12,r:12},'the getter did not read the stored period')},
@@ -902,6 +1000,11 @@ const CONTROLS=[
       "document.querySelector('#smo_season .smo-snav').click();viewSet('sport.scope',was);NAV=[];TAB='train';render()",
    read:"({v:viewOf('sport.season',''),g:smoSeasonCur(smoActs('snow')),n:smoSeasonsOf(smoActs('snow')).map(s=>s.id)})",
    also:x=>{is(x.g,x.n[1],'the screen shows the season before the newest');is(x.v,x.g,'the getter did not read the stored season')}},
+  {name:'«Say each run aloud», switched on during a day on snow (ui/snow.js)',
+   do:"const was=ST.settings.sportRun||'',n=Date.now(),g=viewOf('ride.gps','1'),open=GPS_OPEN;viewSet('ride.gps','1');GPS_OPEN=true;GPSM.st='on';ST.settings.sportRun='snow@'+(n-60000)+'@0@c:snowboard:out:'+(n-60000)+':::@'+n;NAV=[{screen:'srun'}];render();"+
+      "[...document.querySelectorAll('#view .swrow')].find(e=>e.textContent.includes(t('ptile.snSay'))).click();GPS_OPEN=open;GPSM.st='';viewSet('ride.gps',g);ST.settings.sportRun=was;save();NAV=[];TAB='train';render()",
+   read:"({v:viewOf('snow.say','0'),g:snowSays()})",
+   also:x=>is([x.v,x.g],['1',true],'the switch was not stored')},
   {name:'Sport modes: Swim hidden with its eye and moved to the top, Meditation added from the picker — all inside «Редагувати екран» (Ivan, 21 Dec)',
    do:"const was=viewOf('sport.scope',''),ed=viewOf('cards.edit','');NAV=[];TAB='train';viewSet('sport.scope','gym');viewSet('cards.edit','');render();document.querySelector('.ced-foot button').click();"+
       "document.querySelector('#smo_list [data-k=swim] .ced-b').click();"+
@@ -915,6 +1018,21 @@ const CONTROLS=[
    do:"NAV=[];if(SHEET)closeSheet();if(!ST.draft){const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))}"+
       "NAV=[{screen:'finish',params:{}}];render();document.querySelectorAll('#view .scale')[1].children[1].click()",
    read:"(privDay(today())||{}).energy", also:x=>is(x,1,'the second answer to Energy')},
+  /* a family's invitation (ui/screen-family.js famCard): «add my items» switched off on the card, then the page reloaded */
+  {name:'«Add my items to it» switched off on a family invitation',
+   do:"localStorage.setItem(FAMKEEP_KEY,JSON.stringify({[CL().user.id]:{me:CL().user.handle,max:5,fam:null,incoming:[{id:'i9',n:2,from:{handle:'olia',name:'Olia',ava:null}}]}}));const was=viewOf('food.scope','log');FAMSEEN=Date.now();ST.food.rshopx={'egg-raw':{at:2,on:1,b:'egg-raw',f:null,t:'',g:0,n:10}};save();viewSet('fam.mine',1);NAV=[];TAB='food';viewSet('food.scope','shop');render();document.getElementById('fam_mine').click();viewSet('food.scope',was);NAV=[];render()",
+   read:"viewOf('fam.mine',1)",
+   also:x=>is(x,0,'the switch did not store off')},
+  /* learning the app (ui/guide.js): a tip closed with its ×, then Settings › Learn the app › Tips on screens off.
+     The tip is the card a screen draws (guideTip), drawn here because this lifter has long passed Analytics' empty start. */
+  {name:'a first-time tip closed with its ×',
+   do:"document.body.insertAdjacentHTML('beforeend','<div id=\"gdtip\">'+guideTip('prog','T','S',true)+'</div>');document.querySelector('#gdtip .gd-x').click();const e=document.querySelector('#gdtip');if(e)e.remove()",
+   read:"({v:guideState().t_prog,drawn:guideTip('prog','T','S',true)!==''})",
+   also:x=>is(x,{v:true,drawn:false},'the closed tip came back after a reload')},
+  {name:'Tips on screens switched off in Settings › Learn the app',
+   do:"setSheet();go('guide');document.querySelector('#gd_tips').click()",
+   read:"(()=>{NAV=[{screen:'guide',params:{}}];render();const sw=document.querySelector('#gd_tips');return {v:guideState().tips,on:guideTipsOn(),sw:sw&&sw.getAttribute('aria-checked')}})()",
+   also:x=>is(x,{v:false,on:false,sw:'false'},'tips came back on after a reload')},
   /* Last, because it switches the questions off: "Stop asking", confirmed in its question, stays off. */
   {name:'"Stop asking" how the day was, confirmed in the Strategy sheet',
    do:"NAV=[];feelSheet();document.querySelector('#scrim .wellstop').click();document.querySelector('#scrim .wellq .k-btn.danger').click()",

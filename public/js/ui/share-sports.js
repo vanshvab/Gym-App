@@ -165,8 +165,12 @@ function shspFarLen(f){
 /* The drawn animals in motion take the sport's own picture where they fit it (Ivan, 28 Dec: the giraffe on a bike «для швидкості»):
    a run as long as a race is the elephant breaking the tape with its 42, any ride the giraffe on its bike; else the place. */
 const FAR_MOVE={bike:'giraffebike'}, FAR_RACE_ART='elephantrun';
-function shspFarArt(f,kind){return kind==='run'&&f.g==='race'?FAR_RACE_ART:FAR_MOVE[kind]||FAR_ART[f.id]}
-function shspFarSrc(f,kind){const a=shspFarArt(f,kind);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
+function shspFarArt(f,kind,was){
+  const a=kind==='run'&&f.g==='race'?FAR_RACE_ART:FAR_MOVE[kind]||FAR_ART[f.id];
+  /* The period before showed this same picture: the place's own one instead, where it has one. */
+  return was&&FAR_ART[f.id]&&shspFarArt(was,kind)===a?FAR_ART[f.id]:a;
+}
+function shspFarSrc(f,kind,was){const a=shspFarArt(f,kind,was);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
 function shspFarSpec(X){
   const F=X.far;
   return{kind:'sportsfar',fmt:shspFmt(),title:'my-distance',head:X.title,km:fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)),

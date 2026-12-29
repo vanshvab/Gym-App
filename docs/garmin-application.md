@@ -76,6 +76,9 @@ here is answered from the texts in section 2.
 > on the watch: each exercise with its sets, target reps, suggested weight and rest. Exercises carry the FIT
 > exercise category and name. A workout is sent only when the person chooses it and has allowed the transfer, with a
 > link to Garmin's privacy policy. Changed plans replace what was sent, and deleted ones are removed.
+>
+> The same holds for planned rides, runs and pool swims from the person's own calendar: steps by time or distance, repeats,
+> and targets for power, heart rate, pace and cadence, each on its date.
 
 ### 2.3 Business model
 
@@ -225,11 +228,34 @@ domain move must not lose the connections. The vars (`GARMIN_STARTER_MAX_ACTIVE_
 **D2. Workouts to the watch (Training API)**
 1. In the portal, enable the **Training API** for the app; the consent page then also asks for workout import
    (permission `WORKOUT_IMPORT`).
-2. Download the Training API specification from the portal and give it to the Garmin chat. The request body is
+2. Download the Training API specification from the portal and give it to the Garmin chat. Its one place in the code is
+   `GW_API` in `worker/garmin-plan.js` (`put`, `del`, `find`); the queue around it is built and tested. The request body is
    written and tested against it, and only then is `GARMIN_TRAINING_ON = "1"` set (both environments). Until then the
    "Send to Garmin watch" row says honestly that it is not available yet.
 3. **30 days' notice (§6.6):** before switching it on, write to Garmin (the contact from the approval mail) that the app
    adds a new way of showing and sending Garmin data: workouts to the watch, completed strength sets back in the log.
+   Send it **the day the approval mail arrives**, not after the code is done: the 30 days are the longest step, and the
+   code (step 2) fits inside them. Ivan sends it, or says yes to it being sent; the text, ready to paste:
+
+   > Subject: OVERHUMAN — notice of new use of the Training API (Developer Program Agreement §6.6)
+   >
+   > Hello, our app OVERHUMAN (Starter access granted on *date*) will start using the Training API no earlier than
+   > 30 days from today. A person who has connected Garmin and allowed workout import can send planned workouts from
+   > our calendar to Garmin Connect: runs, rides and swims with their steps and pace, power or heart-rate targets, and
+   > strength days with exercises, sets, reps, weight and rest. Each workout goes only after the person chooses it and
+   > agrees to the transfer, with a link to Garmin's privacy policy; a changed plan replaces what was sent and a deleted
+   > one is removed. Completed activities come back through the Activity API we already use, shown with "Garmin
+   > [device model]". Nothing else changes in how Garmin data is shown. Please tell us if you need anything more.
+   > *Name*, OVERHUMAN, *ENK number*
+
+**D3. The day it is switched on (30 days after the notice, step 2 done)**
+- `GARMIN_TRAINING_ON = "1"` in `wrangler.toml`, both environments; nothing in the app changes by hand. The planned
+  workout's "Send to watch" sheet then shows Garmin's two switches ("This workout", "Send every new one automatically")
+  first, and the file by cable stays as one row under them (`ui/watch-send.js` `wtBody`): wireless is the way, the
+  cable is the spare.
+- Check on Ivan's Fenix 8: send tomorrow's run, sync Garmin Connect, the watch shows it in its training calendar with
+  its steps; run it; the activity comes back by itself and the calendar day turns done.
+- Planned, not built: comparing each finished lap with its planned step (target against done).
 
 **E. While it is "unverified"**
 Developers report that Starter apps show as "unverified" on Garmin's consent page until Garmin reviews them, and

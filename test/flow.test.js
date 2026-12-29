@@ -47,7 +47,8 @@ function app(mem){
   vm.createContext(ctx);
   SCRIPTS.forEach(f=>vm.runInContext(fs.readFileSync(path.join(PUB,f),'utf8'),ctx,{filename:f}));
   const js=code=>vm.runInContext(code,ctx);
-  js(SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
+  /* the safety screen before the first workout is answered: safety-first.test.js holds it */
+  js(SIGNBACK+'ST.settings.safety={v:SAFETY_V,at:1};save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   const text=h=>h.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
   const screen=()=>els.view.innerHTML+(els.scrim?els.scrim.innerHTML:'');
   const buttons=()=>[...screen().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=>({
@@ -168,7 +169,7 @@ t('first run, ready program, mesocycle: the advice is chosen already and explain
   /* the default, and why */
   is(a.ways(),['meso'],'the mesocycle is chosen when the screen opens');
   const why=a.js("runWhat(true)");
-  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Renaissance Periodization')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
+  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Навантаження не може рости без кінця')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
   ok(a.view.indexOf('Звичайне тренування')>=0,'the other choice is in plain sight');
   ok(a.has('Роздивитись застосунок'),'and so is the way past');
   const weeks=a.js('rampForecast(RUN.days).weeks');
@@ -258,7 +259,7 @@ t('the first run can be left at every step, and going back never strands anyone'
   is([a.st.onboard.done,a.st.mesos.length,a.tabs,a.top,a.st.planDraft],[true,0,true,null,null]);
 
   /* back, all the way down and up again */
-  a=atLib();a.card('Штовхай / тягни / ноги').tap('Обрати цю програму');
+  a=atLib();a.card('Жими / тяги / ноги').tap('Обрати цю програму');
   a.act('runBack()');is(a.top,'prog');is(a.js('RUN'),null);is(a.st.planDraft,null,'looking is not building: no draft');
   a.act('libBack()');is(a.top,'lib');
   a.act('navBack()');is([a.top,at(a)],[null,'welcome']);
@@ -294,7 +295,7 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   a.js('back()');is(a.top,'how');
   ownPlan(a);a.js("mbAdd(0,'s_barbell_curl')");a.type('mb_name','Руки вдома');
   a.act('mbLater()');is(a.top,'how');
-  a.tap('Готова програма').card('Спліт по групах').tap('Обрати цю програму');
+  a.tap('Готова програма').card('Одна група на день').tap('Обрати цю програму');
   is(a.st.planDraft.mb.name,'Руки вдома','the draft is untouched by a program that was only picked');
   a.act("lkFlip('reg')").act('runStart()');
   let m=usable(a,'tab/library/plain');
@@ -309,15 +310,18 @@ t('from the training tab, with the app set up: both ways again, and a new start 
   /* the plan already there, started again — and run the other way */
   a.tap('Інша програма').tap('Мої програми');
   /* The plan that is on first and marked, then the rest newest first; a tap
-     opens the plan's actions (ui/plan-sheet.js) and Start over is one of them.
+     opens the plan's own page (ui/plan-view.js, Vanshvab 28 Dec), whose ⋯ holds
+     the plan's actions (ui/plan-sheet.js), and Start over is one of them.
      How each was run stands in that sheet since the rows became a name, its
      label and its gym (Ivan's design of 24 Dec): a block is a "мезоцикл". */
-  const rows=a.buttons().filter(b=>b.on.indexOf('planSheet(')===0);
+  const rows=a.buttons().filter(b=>b.on.indexOf('planViewOpen(')===0);
   is(rows.map(b=>{const m=a.st.mesos.find(x=>b.on.indexOf(x.id)>0);return m.plain?'без блоку':'мезоцикл'}),['мезоцикл','без блоку','мезоцикл'],'the plan on first, the rest newest first');
-  is(rows.map(b=>/· мезоцикл/i.test(a.js("(function(){const o=sheet;let h='';sheet=x=>{h=x};"+b.on+";sheet=o;return h})()"))?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'and the sheet of each says how it was run');
+  is(rows.map(b=>/· мезоцикл/i.test(a.js("(function(){const o=sheet;let h='';sheet=x=>{h=x};"+b.on.replace('planViewOpen(','planSheet(')+";sheet=o;return h})()"))?'мезоцикл':'без блоку'),['мезоцикл','без блоку','мезоцикл'],'and the sheet of each says how it was run');
   ok(/Активна/.test(rows[0].label)&&!rows.slice(1).some(r=>/Активна/.test(r.label)),'and only the first is marked as on');
   ok(/class="plnowl"><span>Тиждень \d+ з \d+/.test(a.html),'and its card says which week it is in');
-  a.tap('Спліт по групах').tap('Почати заново');
+  a.tap('Спліт по групах');
+  is(a.top,'planView','a tap on a plan opens its own page first');
+  a.js("planSheet(NAV[NAV.length-1].params.id)");a.tap('Почати заново');
   is(a.top,'run');is(a.ways(),['meso'],'the advice is the same whatever it was run as');
   ok(a.js('RUN.name')==='Спліт по групах · 2','a new start is numbered');
   a.act('runStart()');

@@ -8,7 +8,6 @@
  "log|tap|section.exblock>div.exchips>button.chipbtn",
  "log|tap|section.exblock>div.exhead>button.iconbtn.plain",
  "log|tap|section.exblock>div.row>button.btn.sm",
- "mesoEdit|old-back|button.backlink",
  "mesoEdit|tap|button.pehead",
  "mesoEdit|tap|div#peday0>button.btn.sm",
  "mesoEdit|tap|div#peday0>div.pedayhead>button.iconbtn.plain",
@@ -28,10 +27,6 @@
  "tab-food|seg|div.seg.fdview",
  "tab-food|tap|div.grow>div.row>button.btn.sm",
  "tab-prog|tap|div#vcdetail>div.vcfoot>button.iconbtn.plain",
- "tab-prog|tap|div.vchart>div.vcweek>button.iconbtn.sm",
- "tab-prog|tap|div.vcticks>span.r.tr>button.abbr",
- "tab-prog|tap|div.vcticks>span.tl>button.abbr",
- "tab-prog|tap|div.vcticks>span>button.abbr",
  "nd-sport-gym|tap|div.sechead>button.seclink",
  "tab-train|tap|div.sechead>button.seclink"
 ]

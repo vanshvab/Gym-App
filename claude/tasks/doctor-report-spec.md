@@ -25,4 +25,4 @@ Owner: PDF chat (dc3e80b3) builds the generator; 🌸 Cycle (c22ae0e4) defines t
 - Generated on the device, never sent to the server or AI; the file is saved/shared by her (share sheet). No copy kept unless she saves it.
 - Charts readable in black-and-white print, A4 + Letter, page numbers, tables not split mid-row.
 - Every number traceable to the screen that shows it (same functions, no second calculation).
-- Tests: real de-identified .pc fixture + real Garmin/weigh-in records → expected summary values computed independently; empty sections omitted with "no data for this period"; en/uk; very long history (10 years) stays fast and small.
+- Tests: the .pc fixture + real Garmin/weigh-in records → expected summary values computed independently; empty sections omitted with "no data for this period"; en/uk; very long history (10 years) stays fast and small.

@@ -66,7 +66,7 @@ function ok(c,m){if(!c)throw new Error(m)}
 
     await t(lang+': the barcode stands in the field\'s slot until there is text, and the field keeps its width',async()=>{
       const st=()=>ev(()=>{const v=e=>e&&getComputedStyle(e).visibility==='visible';
-        return{tool:v(document.querySelector('.srchtool')),clr:v(document.querySelector('.srchclr')),
+        return{tool:v(document.querySelector('.srchtool[onclick*=barcode]')),clr:v(document.querySelector('.srchclr')),
           w:Math.round(document.querySelector('.srch .searchbox').getBoundingClientRect().width*10)/10}});
       const a=await st();
       eq([a.tool,a.clr],[true,false],'empty: barcode shown, ✕ hidden');
@@ -79,7 +79,7 @@ function ok(c,m){if(!c)throw new Error(m)}
 
     await t(lang+': the barcode is right beside the label, whole, and opens the same scanner as the one in the field',async()=>{
       const m=await ev(()=>{const b=[...document.querySelectorAll('.fways button')], r=x=>x.getBoundingClientRect();
-        return{go:b.map(x=>x.getAttribute('onclick')),name:b[0].textContent.trim(),field:document.querySelector('.srchtool').getAttribute('onclick'),
+        return{go:b.map(x=>x.getAttribute('onclick')),name:b[0].textContent.trim(),field:document.querySelector('.srchtool[onclick*=barcode]').getAttribute('onclick'),
           row:Math.round(r(b[0]).top)===Math.round(r(b[1]).top)&&r(b[0]).right<=r(b[1]).left,
           cut:b.filter(x=>x.scrollWidth>x.clientWidth||r(x).left<0||r(x).right>innerWidth).map(x=>x.textContent.trim())}});
       eq(m.go.slice(0,2),["scanSheet('barcode')","scanSheet('label')"],'the first two ways in');
@@ -87,7 +87,7 @@ function ok(c,m){if(!c)throw new Error(m)}
       ok(m.row,'the barcode and the label are not side by side');eq(m.cut,[],'names cut off or past the edge');
       const open=async sel=>{await P.tap(sel);const x=await ev(()=>{const s=document.getElementById('scrim'),on=s&&s.querySelector('[aria-selected="true"],[aria-pressed="true"]');
         return{sheet:!!SHEET,on:on&&on.textContent.trim()}});await ev(()=>closeSheet());await P.settled();return x};
-      const beside=await open('.fways button:first-child'), field=await open('.srchtool');
+      const beside=await open('.fways button:first-child'), field=await open('.srchtool[onclick*=barcode]');
       ok(beside.sheet,'no scanner opened');eq(beside,field,'the scanner opened from beside the label and from the field');
     });
 

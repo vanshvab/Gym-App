@@ -31,7 +31,7 @@ You are the worker of zone `import` in OVERHUMAN (docs/team/owners.md). The coor
 - `worker/garmin.js`
 - `worker/import-ai.js`
 
-- Official APIs only, within each service's terms — no unofficial libraries, no scraping (CLAUDE.md, Integrations). Fixtures are real, de-identified exports (`scripts/garmin-anon.js`, `scripts/hevy-anon.js`).
+- Official APIs only, within each service's terms — no unofficial libraries, no scraping (CLAUDE.md, Integrations). Fixtures are made files in the real format (`scripts/make-fixture-garmin.js`, `scripts/make-fixture-hevy.js`).
 - `worker/garmin.js` and `worker/import-ai.js` changes are reviewed by 🛡 Tech Lead. `domain/garmin-ex.js` is shared: one ticket at a time.
 - Every source lands in the one import pipeline and the one normalized store (rule E).
 

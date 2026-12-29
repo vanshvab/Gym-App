@@ -17,14 +17,16 @@ const ROOTY={};                                 // how far down each tab's own p
 let APPVER='';                                    // the worker's version, on More (updates, below)
 let SWREG=null, SWRELOADED=false;                // the worker's registration; a reload already asked for
 const gated=()=>typeof gateOn==='function'&&gateOn();       // ui/screen-signin.js
+const ageStands=()=>typeof ageBlocked==='function'&&(ageBlocked()||ageDue());      // ui/screen-age.js has the whole screen
 function viewFor(cur,ob){
   /* An invite opened on this phone comes first, before the first run and any
      screen put back (Ivan, 14 Dec): who invited you, and an account to answer
      it with. ui/crew-look.js. */
   if(typeof invShown==='function'&&invShown()&&!gated())return viewInvite();
-  /* Under 16 the app is this one screen (domain/age-policy.js, ui/screen-age.js). */
+  /* Under 18 the app is this one screen (domain/age-policy.js, ui/screen-age.js). */
   /* …except deleting the account, which that screen offers: its pages must open (ui/screen-erase.js). */
   if(typeof ageBlocked==='function'&&ageBlocked()&&!(cur&&(cur.screen==='eraseStart'||cur.screen==='erase')))return viewAgeUnder();
+  if(typeof ageDue==='function'&&ageDue())return viewAgeAsk();   // an account with no date of birth: that first
   /* No session on this phone: the sign-in screen, before the first run and every other screen (Ivan, 22 Dec). */
   if(gated())return typeof langAsk==='function'&&langAsk()?viewLang():introDue()?viewIntro():viewSignin();   // the language comes before it (ui/screen-lang.js), then the introduction while it is switched on (ui/screen-intro.js)
   if(cur){
@@ -34,10 +36,17 @@ function viewFor(cur,ob){
     if(cur.screen==='newEx')return viewNewEx();
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
+    if(cur.screen==='say')return viewSay();   // food said in one sentence (ui/screen-say.js)
     if(cur.screen==='portion')return viewPortion();
+    if(cur.screen==='plate')return viewPlate();   // the plate collected in Add food (ui/basic-foods.js)
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
     if(cur.screen==='recipe')return viewRecipe();
     if(cur.screen==='rcp')return viewRcp(cur.params);   // a recipe of the catalogue (ui/screen-recipes.js)
+    if(cur.screen==='shopitem')return viewShopItem();   // one line of the shopping list (ui/screen-recipes.js)
+    if(cur.screen==='family')return viewFamily();       // a family and its one shopping list (ui/screen-family.js)
+    if(cur.screen==='faminvite')return viewFamInvite();
+    if(cur.screen==='famlog')return viewFamLog();
+    if(cur.screen==='famitem')return viewFamItem();
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
     if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)
@@ -65,6 +74,10 @@ function viewFor(cur,ob){
     if(cur.screen==='recipes')return viewFoodTab('recipes');
     if(cur.screen==='foodAn')return viewFoodAn(cur.params);   // a tile of Food › Analytics opened (ui/screen-food-an.js)
     if(cur.screen==='suppOwn')return viewSuppOwn(cur.params);
+    if(cur.screen==='suppNotice')return viewSuppNotice();       // what ends for medicines, and when (ui/screen-supps.js)
+    if(cur.screen==='suppItem')return viewSuppItem(cur.params);
+    if(cur.screen==='suppRem')return viewSuppRem(cur.params);
+    if(cur.screen==='suppRecords')return viewSuppRecords();
     if(cur.screen==='progImport')return viewProgImport();
     if(cur.screen==='history')return viewHistory();
     if(cur.screen==='sessEdit')return viewSessEdit(cur.params);   // edit a finished workout (ui/screen-profile.js)
@@ -105,12 +118,14 @@ function viewFor(cur,ob){
     if(cur.screen==='link')return viewLink(cur.params);
     if(cur.screen==='claude')return viewClaude(cur.params);
     if(cur.screen==='proorder')return viewProOrder();
+    if(cur.screen==='gift')return viewGift(cur.params);           // giving Pro, and opening a gift (ui/screen-gift.js)
     if(cur.screen==='pro')return viewPro();                    // OVERHUMAN Pro and the person's plan (ui/screen-pro.js)
     if(cur.screen==='day')return viewDay();
     if(cur.screen==='mealTimes')return viewMealTimes();     // When to eat (ui/screen-meals.js)
     if(cur.screen==='planDays')return viewPlanDays();       // the plan on another number of days (ui/plan-days.js)
     if(cur.screen==='dayDays')return viewDayDays();         // My day › Days (ui/screen-day.js)
     if(cur.screen==='loc')return viewLoc(cur.params);
+    if(cur.screen==='weather')return viewWeather(cur.params);   // the weather for a workout outside (ui/weather.js)
     if(cur.screen==='bpCmp')return viewBpCmp();
     if(cur.screen==='bpCam')return viewBpCam(cur.params);
     if(cur.screen==='bpSort')return viewBpSort();
@@ -124,7 +139,10 @@ function viewFor(cur,ob){
     if(cur.screen==='adminWhy')return viewAdminWhy(cur.params);
     if(cur.screen==='adminData')return viewAdminData(cur.params);
     if(cur.screen==='adminLog')return viewAdminLog(cur.params);
+    if(cur.screen==='adminGive')return viewAdminGive();     // a plan given by the owner (ui/screen-give.js)
+    if(cur.screen==='adminGiveTo')return viewAdminGiveTo(cur.params);
     if(cur.screen==='adminPro')return viewAdminPro();
+    if(cur.screen==='adminVoice')return viewAdminVoice();   // the owner's check of the speech recogniser (ui/screen-voice.js)
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();
@@ -134,7 +152,7 @@ function viewFor(cur,ob){
     if(cur.screen==='profVis')return viewProfVis();
     if(cur.screen==='profAbout')return viewProfAbout();
     if(cur.screen==='crew'){if(CHAT){CHAT=null;if(crewTab()==='chats')crewQuiet('chats')}}
-    if(cur.screen==='crew')return uiBack()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
+    if(cur.screen==='crew')return uiBackRow()+'<div class="crewhd">'+uiTitle(esc(tr('Друзі')),{right:typeof crewHeadRight==='function'?crewHeadRight():''})+'</div>'+viewCrew();
     if(cur.screen==='athletes')return viewAthletes();
     if(cur.screen==='bring')return viewBring();                // Bring a friend: the link and its QR code (ui/screen-bring.js)
     /* For trainers and partners, the application by letter (ui/screen-forwork.js) */
@@ -153,6 +171,8 @@ function viewFor(cur,ob){
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
     if(cur.screen==='prog')return viewProgram(cur.params);
+    if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
+    if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)
     if(cur.screen==='mesoNew')return viewMesoNew();
     if(cur.screen==='mesoEdit')return viewMesoEdit(cur.params);
     /* peak for a record (ui/plan-peak-screen.js) */
@@ -196,6 +216,10 @@ function viewFor(cur,ob){
     if(cur.screen==='srun')return viewSrun();
     if(cur.screen==='cstart')return viewCardioStart(cur.params);
     if(cur.screen==='cready')return viewCardioReady(cur.params);
+    if(cur.screen==='trn')return viewTrn();
+    if(cur.screen==='ptiles')return viewPtiles();
+    if(cur.screen==='pset')return viewPset();
+    if(cur.screen==='swsets')return viewSwsets();
     if(cur.screen==='breath')return viewBreath();
     if(cur.screen==='slog')return viewSlog(cur.params);
     if(cur.screen==='smhist')return viewSmHist(cur.params);
@@ -221,6 +245,7 @@ function viewFor(cur,ob){
     if(cur.screen==='setQuiet')return viewSetQuiet();
     if(cur.screen==='connect')return viewConnect();
     if(cur.screen==='dataio')return viewDataIo();
+    if(cur.screen==='wipe')return viewWipe();                    // Erase data (ui/screen-wipe.js)
     if(cur.screen==='ownapi')return viewOwnApi();                // the person's own keys (ui/screen-own-api.js)
     if(cur.screen==='ownapiNew')return viewOwnApiNew();
     if(cur.screen==='ownapiKey')return viewOwnApiKey();
@@ -228,7 +253,18 @@ function viewFor(cur,ob){
     if(cur.screen==='bodyAreas')return viewBodyAreas();
     if(cur.screen==='bodyPlace')return viewBodyPlace(cur.params);
     if(cur.screen==='bodyRoutine')return viewBodyRoutine();
+    if(cur.screen==='doctor')return viewDoctor();              // when to see a doctor (ui/screen-doctor.js)
     /* my gyms (ui/screen-gyms.js) */
+    /* real routes on a real map (ui/screen-routes.js, ui/map-view.js) */
+    if(cur.screen==='routes')return viewRoutes();
+    if(cur.screen==='trail')return viewTrail(cur.params);
+    if(cur.screen==='trailsMine')return viewTrailsMine();
+    if(cur.screen==='trailGo')return viewTrailGo(cur.params);
+    if(cur.screen==='trailSafe')return viewTrailSafe(cur.params);
+    if(cur.screen==='explored')return viewExplored();
+    if(cur.screen==='exploredMap')return viewExploredMap();
+    if(cur.screen==='exploredAll')return viewExploredAll();
+    if(cur.screen==='mapBy')return viewMapBy();
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
     if(cur.screen==='gymName')return viewGymName(cur.params);
@@ -236,6 +272,8 @@ function viewFor(cur,ob){
     if(cur.screen==='gymPic')return viewGymPic(cur.params);
     if(cur.screen==='gymMiss')return viewGymMiss(cur.params);
     if(cur.screen==='gymCat')return viewGymCat(cur.params);
+    if(cur.screen==='guide')return viewGuide();                // Settings → Learn the app (ui/guide.js)
+    if(cur.screen==='guideStart')return viewGuideStart();
     if(cur.screen==='tabsc')return viewTabsc();                // Settings → Tab shortcuts (ui/tabs.js)
     /* A screen name nothing answers to. It used to return an empty string,
        which drew a blank page: no title, no message, no back — only the tab
@@ -296,8 +334,8 @@ function render(){
      search's lock, which gives the page a screen's height and so a scroll of
      0: read after it, "Add exercise" brought the logger back at its top
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
-  /* Leaving the recipe that is cooking lets the screen sleep again (ui/screen-recipes.js). */
-  if(was==='rcp'&&now!=='rcp'&&typeof rcpWake==='function')rcpWake(false);
+  if(typeof rcpWakeSync==='function')setTimeout(rcpWakeSync,0);   // the screen kept on only while a cooking recipe or the shop list asks for it (ui/screen-recipes.js)
+  if(was==='say'&&now!=='say')sayHush();if(was==='adminVoice'&&now!==was)vtHush();   // the microphone never outlives its screen
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);
@@ -319,7 +357,7 @@ function render(){
      Every other screen names itself in its first line, and a second, global
      title above it cost ~120px of a phone screen to repeat the block name.
      The first run has none: the wordmark and the steps are on its pages. */
-  const showBar=!gate&&!inv&&!(typeof ageBlocked==='function'&&ageBlocked())&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
+  const showBar=!gate&&!inv&&!ageStands()&&!ob&&((!cur&&TAB==='train')||(cur&&(cur.screen==='log'||cur.screen==='finish')));
   const bar=$('.appbar'), bt=$('#barTitle');
   if(bar&&bar.classList)bar.classList.toggle('hide',!showBar);
   /* The logger's totals ride in the app bar as its second row (logBarHtml). */
@@ -360,8 +398,13 @@ function render(){
   /* The new page goes in where the old one stood (ui/transition.js). */
   try{ntRelease()}catch(e){}
   viewPut(V(),tr(html),(BGNOW||TAPKEEP)&&now===was&&TAB===SCREENTAB);
+  /* A story holds the page still while it is open. Set here, by name, on every draw, not read off html:has(#view>.rcs):
+     on the iPhone that rule was seen to outlive the story, and the list under it would not scroll until something else
+     redrew the page (Ivan, 28 Dec: «не можу свайпнути і побачити нижні місяці. Меню перекриває», then «вже працює»). */
+  document.documentElement.classList.toggle('rc-on',!!V().querySelector(':scope>.rcs'));
   try{segDock()}catch(e){}           // a tab's pinned switch becomes the app bar's own row (ui/kit.js)
   try{deskCols()}catch(e){}          // a wide screen lays the page out (ui/desktop.js), before any scroll is put back
+  try{backDock()}catch(e){}          // Back stands in the fixed layer beside the page (ui/kit.js)
   /* A screen pushed on top opens at its own top. It used to keep the page
      offset of the one under it (clamped to its own height), so a food's page
      opened from a scrolled diary started part-way down and then jumped as
@@ -371,7 +414,7 @@ function render(){
   NAVDEPTH=NAV.length;
   /* The first run is one question at a time: no tabs to wander off into. Before kitFit, which gives the page its height
      down to the tab bar: asked after it, the first run's button stood a tab bar's height too high until the next redraw. */
-  $('#tabbar').style.display=gate||ob||inv||(typeof ageBlocked==='function'&&ageBlocked())?'none':'';
+  $('#tabbar').style.display=gate||ob||inv||ageStands()?'none':'';
   /* Only when the redraw actually moved the page: scrolling to where the page
      already is stops a flick dead on an iPhone (a sync redraw mid-scroll). */
   /* The screen's height first: a page drawn anew has lost the min-height
@@ -388,6 +431,7 @@ function render(){
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
+  try{pltFit()}catch(e){}            // a figure never leaves its tile (ui/play-tiles.js)
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
@@ -408,6 +452,7 @@ function render(){
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
   try{deskLogDraw()}catch(e){}       // the workout's side column on a computer (ui/desk-log.js)
   try{hydrateAvas()}catch(e){}
+  try{routesAfterRender(now)}catch(e){}        // the one map goes into its place; the position is asked only while a route is followed
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
   else if(popped&&now!=null&&now!==was&&UIYS[NAV.length]!=null){RESUME_Y=UIYS[NAV.length];resumeScroll()}
@@ -518,7 +563,8 @@ function renderBg(){
      the background redraw (every few seconds while signed in) would replace
      the player with its placeholder mid-clip. The redraw stays owed; the next
      tap (Back, another screen) draws everything fresh. ui/exercise-video.js */
-  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())){BGOWED=true;return false}
+  /* And so is what is held and dragged (ui/drag-sort.js): it runs once that has landed. */
+  if(renderBgTyping()||(typeof exVideoHolds==='function'&&exVideoHolds())||(typeof dragHolds==='function'&&dragHolds())){BGOWED=true;return false}
   /* Typed and not saved: differs from what the screen drew (the Save test, uiDirty). */
   const kept=[];
   document.querySelectorAll('#view input[id],#view textarea[id]').forEach(function(e){
@@ -540,6 +586,7 @@ if(typeof document!=='undefined'&&document.addEventListener)document.addEventLis
 let THEMENOW=null;
 const THEME_BAR={dark:'#090909',light:'#F2F2F4'};
 function applyTheme(){
+  applyTextSize();             // the letters likewise (ui/text-size.js)
   const t=ST.settings.theme||'', h=document.documentElement;
   if(t===THEMENOW)return;      // every redraw asks (render): only a change is written
   THEMENOW=t;
@@ -601,7 +648,7 @@ try{refreshEstimate()}catch(e){}
 try{
   const broken=ST.sessions.filter(x=>(x.entries||[]).some(e=>!e.exId)).length;
   if(broken&&!ST.settings.brokenImportTold){ST.settings.brokenImportTold=1;save();
-    setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:tr('Скасуй той імпорт в «Імпорт і дані» й імпортуй файл ще раз'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];render();dataSheet()}}})},1500)}
+    setTimeout(function(){toast(tr('Тренувань з імпорту без назв вправ')+': '+broken,{kind:'warn',sub:t('nd.ioBroken'),action:{label:tr('Відкрити'),fn:function(){TAB='me';NAV=[];go('dataio')}}})},1500)}
 }catch(e){}
 if(CL().token)cloudPush();
 navWrapSheets();   // the sheets that can be drawn again (ui/nav.js)

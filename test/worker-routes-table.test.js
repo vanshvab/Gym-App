@@ -34,9 +34,10 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
     return {
       log,
       currentUser: async () => { log.push('session'); return o.me === undefined ? { id: 'u1' } : o.me; },
+      ageGate: async () => { log.push('age'); return o.age || ''; },
       rateAllowed: async (env, req, b) => { log.push('rate:' + b); return o.rate !== false; },
       readBody: async () => { log.push('body'); return o.body === undefined ? {} : o.body; },
-      refuse: (kind, x) => { log.push('refuse:' + kind); return new Response(JSON.stringify(x || {}), { status: { not_found: 404, method: 405, auth: 401, rate: 429, large: 413 }[kind] }); },
+      refuse: (kind, x) => { log.push('refuse:' + kind); return new Response(JSON.stringify(x || {}), { status: { not_found: 404, method: 405, auth: 401, age: 403, rate: 429, large: 413 }[kind] }); },
     };
   }
   const req = (method, p) => [new Request('https://x/api/' + p, { method, body: method === 'GET' ? undefined : '{}' }), {}, new URL('https://x/api/' + p), null];
@@ -58,8 +59,16 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
     const T = [{ method: 'POST', path: 'x', auth: 'user', rate: 'hevy', handler: async c => { H.log.push('handler'); got = c; return new Response('ok'); } }];
     const res = await R.dispatch(T, ...req('POST', 'x'), H);
     is(res.status, 200, 'answered');
-    is(H.log, ['session', 'rate:hevy', 'body', 'handler'], 'steps');
+    is(H.log, ['session', 'age', 'rate:hevy', 'body', 'handler'], 'steps');
     is(got.me, { id: 'u1' }, 'the handler gets the person');
+  });
+
+  await t('under 18, or with no date of birth: a user route stops there unless it says it is open, for that method', async () => {
+    for (const [ageOpen, method, want] of [[undefined, 'GET', 403], [true, 'GET', 200], [['DELETE'], 'DELETE', 200], [['DELETE'], 'POST', 403]]) {
+      const H = hooks({ age: 'age.under18' }), T = [{ method: ['GET', 'POST', 'DELETE'], path: 'x', auth: 'user', ageOpen, handler: async () => { H.log.push('handler'); return new Response('ok'); } }];
+      is((await R.dispatch(T, ...req(method, 'x'), H)).status, want, method + ' ' + ageOpen);
+      is(H.log.includes('handler'), want === 200); is(H.log.includes('body'), want === 200 && method !== 'GET', 'nothing is read for a refused one');
+    }
   });
 
   await t('no session on a user route stops before the rate limit and the body', async () => {
@@ -120,6 +129,18 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
   /* ---- the Worker's own table ---- */
   const TABLE = routeTable();
 
+  await t('18 and over: what an account under 18, or with no date of birth, may still use is exactly this', () => {
+    /* Every other route with a session is closed to it by itself (worker/age.js ageGate). These read or take away the
+       person's own data, end a connection or a payment, answer the date itself, or protect someone. */
+    is(TABLE.filter(r => r.ageOpen).map(r => (Array.isArray(r.ageOpen) ? r.ageOpen : r.methods) + ' ' + r.path).sort(), [
+      'GET,POST age', 'GET,POST consents', 'GET state', 'GET me', 'GET me/admin-access', 'POST /^account\\/erase(?:\\/request)?$/', 'POST auth/logout', 'POST auth/link',
+      'POST integrations/garmin/disconnect', 'DELETE integrations/garmin/personal/key', 'POST /^links\\/(wahoo|polar|hammerhead)\\/disconnect$/',
+      'GET claude/grants', 'POST claude/revoke', 'POST own-api/drop', 'DELETE push/sub', 'DELETE push/rest',
+      'GET billing/me', 'POST billing/portal', 'POST billing/cancel', 'POST billing/withdraw',
+      'GET,POST,DELETE blocks', 'GET,POST reports', 'GET,POST mod/notice',
+    ].sort());
+  });
+
   await t('the public routes are exactly these', () => {
     /* Sign-in has to work without a session; reading a Hevy key or a public
        link, the generic food search and the anonymous research counts carry
@@ -138,6 +159,9 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
          the name and nickname behind a live 128-bit token the inviter chose
          to send, rate-limited per network (worker/invite.js inviteWho). */
       'GET invite/who',
+      /* The map's files: open data, the same bytes for everyone, nothing about
+         the caller read or kept (worker/map.js, test/map-file.test.js). */
+      'GET /^map\\/((?:[a-z0-9][a-z0-9_-]{0,40}\\/){0,2}-?[a-z0-9][a-z0-9_-]{0,60}\\.(pmtiles|json))$/i',
       /* Stripe has no session; its body is signed, checked over the raw bytes in
          constant time (worker/billing.js stripeSigned). */
       'POST billing/webhook/stripe',

@@ -145,6 +145,14 @@ function ntGhost(v,keepHead){
     c.style.top=r.top+'px';c.style.left=(r.left-vr.left)+'px';
     c.style.width=r.width+'px';c.style.bottom='auto';c.style.right='auto';
   });
+  /* Its Back stands beside the page (#pinhost, ui/kit.js) and leaves with it, from the very place it stood. */
+  const ph=document.getElementById('pinhost'), pb=ph&&ph.firstElementChild;
+  if(pb){
+    const at0=ph.getBoundingClientRect(), y=pb.getBoundingClientRect().top, l=ph.cloneNode(false);
+    l.removeAttribute('id');
+    l.style.cssText='position:absolute;z-index:21;left:'+(at0.left-vr.left)+'px;width:'+at0.width+'px;--pintop:'+y+'px';
+    l.appendChild(pb);v.appendChild(l);
+  }
   if(hr&&hr.height>0&&hr.bottom>0){
     const c=head.cloneNode(true);
     c.style.cssText='position:absolute;margin:0;top:'+hr.top+'px;left:'+(hr.left-vr.left)+'px;width:'+hr.width+'px;transform:none;filter:none';
@@ -187,9 +195,10 @@ function ntQuiet(g){
 }
 /* The layer that moves for the new page: the page itself, unless it is a
    full-screen layer of its own (the search, a chat) — a transform on the page
-   would pin those to the page's top instead of the screen's. */
+   would pin those to the page's top instead of the screen's. A map open on the whole screen (.rt-go, My map and
+   a route being followed, also inside a sport's frame) is one too: its panel stands on the screen's bottom. */
 function ntTarget(v){
-  return v.querySelector(':scope > .srch, :scope > .chatv, :scope > .rcs')||v;
+  return v.querySelector(':scope > .srch, :scope > .chatv, :scope > .rcs, :scope > .rt-go, :scope > .sportin > .rt-go')||v;
 }
 /* After render() has drawn the new page and put its scroll back. */
 function ntPlay(p){
@@ -199,8 +208,11 @@ function ntPlay(p){
   /* The live header moves with the page it heads (when it is shown). */
   const head=document.querySelector('header.appbar');
   const withHead=!p.scope&&head&&t===v&&!head.classList.contains('hide')&&head.getBoundingClientRect().height>0;
+  const ph=document.getElementById('pinhost'), back=t===v&&ph&&ph.firstElementChild?ph:null;
   const run=function(el,kf,opt){
     const a=el.animate(kf,Object.assign({},o,opt||{}));NTRUN.push(a);
+    /* its Back too, by its place alone: with opacity the glass would have nothing of the page to blur */
+    if(el===t&&back&&kf[0].transform)NTRUN.push(back.animate(kf.map(function(f){return{transform:f.transform}}),Object.assign({},o,opt||{})));
     if(el===t&&withHead)NTRUN.push(head.animate(kf,Object.assign({},o,opt||{})));
     return a};
   if(p.kind==='fade'||(!g&&p.d===0)){

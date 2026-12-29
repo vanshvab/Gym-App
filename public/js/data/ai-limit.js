@@ -6,7 +6,7 @@
    aiRoom / aiGuardRoom; 'share' is in answers a phone kept from before
    24 Dec). left: the percent of the month's AI still unspent. The time is said the way a person would: in N minutes within the
    hour, at 14:30 later today, tomorrow at 09:10, on 1 January after that. */
-const AI_LIMIT_KEY={burst:'ailimit.burst',share:'ailimit.share',strong:'ailimit.strong',breaker:'ailimit.breaker',month:'ailimit.month'};
+const AI_LIMIT_KEY={burst:'ailimit.burst',share:'ailimit.share',strong:'ailimit.strong',breaker:'ailimit.breaker',month:'ailimit.month',voice:'ailimit.voice',voiceall:'ailimit.voiceall'};
 function aiLimitWhen(ms,now){
   now=now||Date.now();
   const at=new Date(now+Math.max(60000,+ms||0));

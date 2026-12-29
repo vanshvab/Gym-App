@@ -9,7 +9,7 @@
      seenWipe()      forget all of it: sign-out, another account, "Clear everything"
 
    k: 'owner' (whether the Admin row is drawn, never a right: worker/admin.js checks every request), 'friends',
-   'feed', 'pulse'. Not in ST: these are the server's facts, not the person's decisions, so they are not synced and not in
+   'feed', 'pulse', 'voice' (whether the server has speech on), 'voiceten' (the owner's marks, ui/screen-voice.js). Not in ST: these are the server's facts, not the person's decisions, so they are not synced and not in
    the backup file. That is why this file writes storage itself, past save(), like core/gym-place.js. One account at a
    time, under its id; the session token is never written here. */
 const SEEN_KEY='overhuman.seen.v1';

@@ -9,7 +9,7 @@
 process.env.TZ='Europe/Kyiv';
 const fs=require('fs'),path=require('path'),vm=require('vm'),zlib=require('zlib');
 const JS=path.join(__dirname,'..','public','js'), FX=path.join(__dirname,'fixtures','rides');
-const FILES=['core/dates.js','domain/activities.js','domain/act-merge.js','domain/sport-map.js','domain/ble-session.js','domain/fit.js','domain/garmin.js','domain/imports.js','domain/import-tracks.js','domain/ride-trace.js','domain/import-rides.js'];
+const FILES=['core/dates.js','domain/activities.js','domain/act-merge.js','domain/sport-map.js','domain/ble-session.js','domain/fit.js','domain/garmin.js','domain/imports.js','domain/import-tracks.js','domain/ride-trace.js','domain/snow-runs.js','domain/import-rides.js'];
 const ctx={console,Math,Date,JSON,Object,Array,String,Number,DataView,Uint8Array,Int16Array,Uint16Array,Uint32Array,Float64Array,RegExp,isFinite,parseFloat,parseInt,Set,Map};
 vm.createContext(ctx);
 vm.runInContext(FILES.map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n')+

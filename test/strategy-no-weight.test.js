@@ -1,6 +1,6 @@
 /* OVERHUMAN — Strategy's goal card when there is no recent weigh-in.
 
-   What Ivan's real data showed (7 Dec, audit of the nutrition zone): with no
+   What a whole data showed (7 Dec, audit of the nutrition zone): with no
    weigh-in in the last 30 days the card read "— кг зараз" next to
    "±0 кг на тиждень", while the rate beside it said "+0,18% ваги на тиждень".
    ±0 was a number nobody measured: the share is known, its kilograms are not.
@@ -22,7 +22,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const num=s=>+String(s).replace(/\s/g,'').replace('−','-').replace(',','.').replace('%','');
 
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8'));
 const WEIGHS="ST.profile.bw=[];"+JSON.stringify(FIX.weighins)+".forEach(function(w){addBW(w.kg,addDays(today(),-w.daysAgo))});";
 
 async function card(lang,state){

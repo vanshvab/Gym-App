@@ -3,8 +3,9 @@
    against the real Worker (test/worker-harness.js); only the native shell's answer is stood in, worded as Apple's
    documentation words lowerBound and upperBound (AgeRangeService.AgeRange, read 24 Dec 2026).
 
-   Expected, from the rule that the younger answer wins: the store can close, never open; it answers our question only
-   when it is sure of 16; said nothing, the app asks as before; the server decides, and keeps a class and no range.
+   Expected, from the rule that the younger answer wins and the app is for 18 and over (Ivan, 28 Dec): the store can stop
+   the app, never open it; whatever it says, an account with no date of birth is asked for it; the server decides, and
+   keeps a class and no range.
 
      node test/age-store.test.js                                                                            */
 const { boot } = require('./probe.js');
@@ -27,7 +28,7 @@ async function open(W, u, o) {
   if (!P) { console.log('SKIP: playwright is not installed here'); process.exit(1); }
   await P.page.reload({ waitUntil: 'load' });
   await P.page.waitForFunction(() => CL().age !== undefined && !SYNCING, null, { timeout: 8000 }); await P.page.waitForTimeout(500);
-  P.see = () => P.page.evaluate(() => ({ under: !!document.querySelector('[data-age="under"]'), asks: !!document.querySelector('[data-consent="age"]'), cls: ageClassNow() }));
+  P.see = () => P.page.evaluate(() => ({ under: !!document.querySelector('[data-age="under"]'), asks: !!document.querySelector('[data-age="ask"]'), cls: ageClassNow() }));
   return Object.assign(P, { asked });
 }
 const row = (W, u) => W.DB.db.prepare('SELECT decl, born, store FROM account_age WHERE user_id = ?').get(u.id);
@@ -35,27 +36,26 @@ const row = (W, u) => W.DB.db.prepare('SELECT decl, born, store FROM account_age
 (async () => {
   const W = await H.boot(), fresh = h => W.user(h, h, { consent: false, age: false });
 
-  await t('a phone that says 16 or 17: not asked again, and closed until 18 on the phone and the server', async () => {
-    const u = fresh('a'), P = await open(W, u, { said: { lower: 16, upper: 18 } });
-    is(await P.see(), { under: false, asks: false, cls: 'minor' }); is(await P.page.evaluate(() => window.__gates), [[16, 18]]);
-    is(row(W, u), { decl: 1, born: null, store: 'minor' }); is(await P.page.evaluate(() => [ageAllowsNow('deficit'), phaseKindFor('cut')]), [false, 'maintain']); is(P.errors, []); await P.close(); });
+  await t('a phone that says 16 or 17, over 18 by the profile: the app is stopped, on the phone and the server', async () => {
+    const u = fresh('a'), P = await open(W, u, { said: { lower: 16, upper: 18 }, born: 1990 });
+    is(await P.see(), { under: true, asks: false, cls: 'minor' }); is((await W.call('GET', 'feed', undefined, u)).data.error.code, 'age.under18'); is(await P.page.evaluate(() => window.__gates), [[16, 18]]);
+    is(row(W, u), { decl: 1, born: 1990, store: 'minor' }); is(await P.page.evaluate(() => [ageAllowsNow('deficit'), phaseKindFor('cut')]), [false, 'maintain']); is(P.errors, []); await P.close(); });
 
   await t('under 16 by the phone, over by the profile: the younger wins, and the screen says where to put it right', async () => {
     const u = W.user('b', 'b', { age: false }), P = await open(W, u, { said: { lower: null, upper: 16 }, born: 1990 });
     is(await P.see(), { under: true, asks: false, cls: 'under' }); ok(await P.page.$('[data-age="store"]')); is(row(W, u).store, 'under');
-    const r = await W.call('POST', 'state', { rev: 0, data: '{}' }, u); is([r.status, r.data.error], [403, 'age.under16'], 'the server keeps a copy'); await P.close(); });
+    const r = await W.call('POST', 'state', { rev: 0, data: '{}' }, u); is([r.status, r.data.error.code], [403, 'age.under18'], 'the server keeps a copy'); await P.close(); });
 
-  await t('an adult by the phone, sixteen by the profile: still sixteen; with no date it opens nothing for adults', async () => {
+  await t('an adult by the phone, sixteen by the profile: still sixteen; with no date the app asks for it', async () => {
     const u = fresh('c'), P = await open(W, u, { said: { lower: 18, upper: null }, born: Y - 17 }); is((await P.see()).cls, 'minor'); await P.close();
-    const v = fresh('d'), Q = await open(W, v, { said: { lower: 18, upper: null } }); is(await Q.see(), { under: false, asks: false, cls: 'unknown' }); is(await Q.page.evaluate(() => ageAllowsNow('deficit')), false); await Q.close(); });
+    const v = fresh('d'), Q = await open(W, v, { said: { lower: 18, upper: null } }); is(await Q.see(), { under: false, asks: true, cls: 'unknown' }); is(await Q.page.evaluate(() => ageAllowsNow('deficit')), false); await Q.close(); });
 
   for (const [n, said, shell] of [['declined', { declined: true }], ['not available', 'no'], ['nothing said', { lower: null, upper: null }], ['a shell without it', undefined], ['a browser', { lower: 16, upper: 18 }, false]])
-    await t('the app asks "Are you 16 or over?" itself: ' + n, async () => { const u = fresh('q' + n.length), P = await open(W, u, { said, shell }); is(await P.see(), { under: false, asks: true, cls: 'unknown' }); is(row(W, u), undefined); is(P.asked, []); await P.close(); });
+    await t('the app asks for the date of birth itself: ' + n, async () => { const u = fresh('q' + n.length), P = await open(W, u, { said, shell }); is(await P.see(), { under: false, asks: true, cls: 'unknown' }); is(row(W, u), undefined); is(P.asked, []); await P.close(); });
 
-  await t('a range over both sides of 16: the app asks, and the answer goes with what the phone said', async () => {
-    const u = fresh('e'), P = await open(W, u, { said: { lower: 13, upper: 18 }, lang: 'uk' }); is(await P.see(), { under: false, asks: true, cls: 'unknown' });
-    await P.page.click('[data-consent="age"] [data-yes]'); await P.page.waitForFunction(() => CL().age); is(row(W, u), { decl: 1, born: null, store: 'minor' }); is((await P.see()).cls, 'minor');
-    await P.page.reload({ waitUntil: 'load' }); await P.page.waitForTimeout(900); is(await P.page.evaluate(() => [window.__gates.length, ageClassNow()]), [0, 'minor'], 'asked the phone again the same month'); await P.close(); });
+  await t('a range over both sides of 18 says nothing: the app asks, and the date decides', async () => {
+    const u = fresh('e'), P = await open(W, u, { said: { lower: 16, upper: 21 }, lang: 'uk' }); is(await P.see(), { under: false, asks: true, cls: 'unknown' });
+    await P.birthday('1990-05-01'); await P.page.waitForFunction(() => CL().age && BDAY()); is(row(W, u), { decl: 1, born: 1990, store: null }); is(await P.see(), { under: false, asks: false, cls: 'adult' }); await P.close(); });
 
   /* ---------- the server alone ---------- */
   const say = (u, b) => W.call('POST', 'age', b, u);

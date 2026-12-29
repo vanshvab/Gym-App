@@ -1,6 +1,6 @@
 /* OVERHUMAN — the plan screens in the first run's look.
    Import, history, all programs, a program and the plan editor, in the family of ui/screen-onboard-start.js. */
-const lkHead=(back,right)=>'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button><span class="lk-r">'+(right||'')+'</span></div>';
+const lkHead=(back,right)=>uiBackPin('<button type="button" class="fs-back k-glass" aria-label="'+esc(t('crew.back'))+'" onclick="'+back+'">'+icon('back',22)+'</button>')+'<div class="fs-qh">'+uiBackRoom()+'<span class="lk-r">'+(right||'')+'</span></div>';
 const lkRow=(ic,label,sub,js)=>'<button type="button" class="fs-row lk-row" onclick="'+js+'"><span class="fs-wic'+({gym:' ic-gym',food:' ic-food'}[ic]||'')+'">'+(ic==='body'?bplPart('all'):icon(ic,20))+'</span><span class="fs-wt"><b>'+esc(label)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'+icon('fwd',18)+'</button>';
 /* in the first run the page is the whole screen; elsewhere the app's own bars stand around it */
 const lkPage=(cls,h)=>'<div class="'+(onboardStep()?'obn ':'')+'fs lk '+cls+'">'+h+'</div>';
@@ -84,12 +84,21 @@ const lkDays=(cur,fn,any)=>'<div class="lk-days" role="group" aria-label="'+esc(
   [2,3,4,5,6].map(n=>'<button type="button" aria-pressed="'+(cur===n)+'" onclick="'+fn+'('+n+')">'+n+'</button>').join('')+'</div>';
 const lkFreq=r=>{const f=['chest','back','quads','hams','sdelt','biceps','triceps','calves'].map(k=>r.freq[k]&&r.freq[k][1]).filter(Boolean),lo=Math.min(...f),hi=Math.max(...f);
   return t(r.dropped&&r.dropped.length?'look.fqRest':'look.fqAll',{n:lo===hi?lo:lo+'–'+hi})};
+const lkFreqS=r=>{const f=['chest','back','quads','hams','sdelt','biceps','triceps','calves'].map(k=>r.freq[k]&&r.freq[k][1]).filter(Boolean),lo=Math.min(...f),hi=Math.max(...f);
+  return t(r.dropped&&r.dropped.length?'look.fqRestS':'look.fqAllS',{n:lo===hi?lo:lo+'–'+hi})};
 /* a focus, in the first run's own name for a program where it has one */
 const lkName=id=>FS_DYN.indexOf('start.n_'+id)>=0?obnT('start.n_'+id):programName(id,null);
 const lkI=(label,js)=>uiInfo({label,onclick:js});
+/* A program is a row of the app's own list (Ivan, 28 Dec: the big cards with big violet squares stood out of the app and
+   their names said nothing). The name, one plain line of what the days hold, the days, minutes and how often each muscle
+   comes, and the week as a small strip: violet marks the training days, nothing else is coloured. */
+/* A program card, on the app's own sizes (Ivan, 28 Dec: the cards stood out, big titles and big squares, not like the
+   rest): the name at list size, a plain line of what the days hold, the days, minutes and how often each muscle comes,
+   and the week. */
+const LK_IN={fb3:'look.in_fb3',ul4:'look.in_ul4',ppl6:'look.in_ppl6',bro5:'look.in_bro5',yard3:'look.in_yard3',yard4:'look.in_yard4',db4:'look.in_db4',bw3:'look.in_bw3'};
 function lkCard(p){
   const r=programPlan(p.id,null,progPer(p));
-  return'<button type="button" class="lk-prog" onclick="libPick(\''+p.id+'\')"><span class="fs-wt"><b class="fs-t">'+esc(lkName(p.id))+'</b><small>'+esc(lkFreq(r)+' · '+t('time.min',{n:timeRange(r.days)}))+'</small></span>'+fsWeek({per:r.n})+'</button>';
+  return'<button type="button" class="lk-prog" onclick="libPick(\''+p.id+'\')"><span class="fs-wt"><b class="fs-t">'+esc(lkName(p.id))+'</b><small class="lk-what">'+esc(LK_IN[p.id]?t(LK_IN[p.id]):'')+'</small><small>'+esc(t('start.nd',{n:r.n})+' · '+t('time.min',{n:timeRange(r.days)})+' · '+lkFreqS(r))+'</small></span>'+fsWeek({per:r.n})+'</button>';
 }
 /* The focus programs, one tile a zone, in a strip near the top: a filter to swipe (Ivan's list of zones). */
 const lkFocus=(tile)=>'<div class="lk-foc" id="libfocus" role="group" aria-label="'+esc(t('look.liFoc'))+'">'+Object.keys(FOCUS).map(tile).join('')+'</div>';
@@ -98,10 +107,10 @@ function lkLib(){
   return lkPage('',lkHead('navBack()')+'<h1 class="fs-h1">'+esc(t('look.liT'))+'</h1>'+
     '<button type="button" class="fs-row adv lk-row" id="libplan" onclick="lkPlan()"><span class="fs-wic">'+icon('clipboardPlus',22)+'</span><span class="fs-wt"><b>'+esc(t('look.meT'))+'</b><small>'+esc(t('look.meS'))+'</small></span>'+icon('fwd',18)+'</button>'+
     '<div class="lk-dayl"><span>'+esc(t('look.liDays'))+'</span>'+lkDays(n,'libDays',true)+'</div>'+
-    '<h2 class="fs-h2">'+esc(t('look.liFoc'))+'</h2>'+lkFocus(k=>{const f=focusFreq(k,programPlan(S.id,k,fper).days);
+    '<div class="k-sec">'+esc(t('look.liFoc'))+'</div>'+lkFocus(k=>{const f=focusFreq(k,programPlan(S.id,k,fper).days);
       return'<button type="button" onclick="libPick(\''+S.id+'\',\''+k+'\')">'+lkMusFig(FOCUS[k].mus)+'<span class="fs-wt"><b>'+esc(tr(FOCUS[k].n))+'</b><small>'+esc(t('look.foc',{n:f.lo}))+'</small></span></button>'})+
-    '<h2 class="fs-h2">'+esc(t('look.liGym'))+'</h2><div class="lk-progs">'+L(false).map(lkCard).join('')+'</div>'+
-    '<h2 class="fs-h2">'+esc(t('look.liHome'))+'</h2><div class="lk-progs">'+L(true).map(lkCard).join('')+'</div>'+
+    '<div class="k-sec">'+esc(t('look.liGym'))+'</div><div class="lk-progs">'+L(false).map(lkCard).join('')+'</div>'+
+    '<div class="k-sec">'+esc(t('look.liHome'))+'</div><div class="lk-progs">'+L(true).map(lkCard).join('')+'</div>'+
     /* in the first run a plan from nothing stands on the import screen, once */
     (first?'':'<div class="fs-list">'+lkRow('edit',t('look.scr'),t('look.scrS'),'mbQuick()')+'</div>'));
 }
@@ -199,7 +208,7 @@ function lkSeed(){
   lkPlanSet('days',(a.n&&a.n.strength)||fsAdv());
   if(!ST.draftIn||!ST.draftIn.at)lkPlanSet('min',fsMin());
 }
-const lkBar=(on,of)=>'<div class="fs-qh"><button type="button" class="fs-back" aria-label="'+esc(t('crew.back'))+'" onclick="navBack()">'+icon('back',22)+'</button><span class="fs-prog" role="img" aria-label="'+esc(t('start.stepOf',{n:on,m:of}))+'">'+Array.from({length:of},(_,k)=>'<i'+(k<on?' class="on"':'')+'></i>').join('')+'</span></div>';
+const lkBar=(on,of)=>uiBackPin('<button type="button" class="fs-back k-glass" aria-label="'+esc(t('crew.back'))+'" onclick="navBack()">'+icon('back',22)+'</button>')+'<div class="fs-qh">'+uiBackRoom()+'<span class="fs-prog" role="img" aria-label="'+esc(t('start.stepOf',{n:on,m:of}))+'">'+Array.from({length:of},(_,k)=>'<i'+(k<on?' class="on"':'')+'></i>').join('')+'</span></div>';
 function viewPlanAsk(p){
   const s=draftState(), goal=p.at!=='days';
   const cur={bulk:'muscle',cut:'lose',maintain:'recomp'}[s.goal];

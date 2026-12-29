@@ -3,7 +3,7 @@
 Created 10 Dec 2026 by Ivan's decision, after he found 7 errors in the redesign concept that nobody had caught.
 
 ## State on 12 Dec 02:45 (stopped at 98% weekly usage, coordinator's order)
-- Last patrol: main 8b359e4 (Measurements card, design A). Checked on Ivan's real tape (test/fixtures/real/tape-ivan.json), SE/13/Pro Max × dark/light × uk/en.
+- Last patrol: main 8b359e4 (Measurements card, design A). Checked on the tape fixture (test/fixtures/made/tape.json), SE/13/Pro Max × dark/light × uk/en.
 - Living report: claude/qa/report-2026-12-11-beta.md. Verdict «ОК із зауваженнями». Open small items: 3a, 3b, 7, 8, 12, 13, 15–21, and the history card gap.
 - The hourly patrol scheduled task is cancelled. None is running now.
 - **Exact next step after the reset (Sun 16:00, in Claude Code):**
@@ -17,7 +17,7 @@ Created 10 Dec 2026 by Ivan's decision, after he found 7 errors in the redesign 
   - qa-gap.js: heading→card gap < 6 px, a hyphen used as minus, macro colours, over SCREENS + ND_SCREENS (SHEETSONLY=1 runs SHEETS).
   - qa-cyr.js: visible Cyrillic in English over all screens and sheets.
   - qa-ob.js: the new first run (obNew) steps.
-  - extra.json: Garmin/crew/auth screens. extra-tape.json: body tape screens built from the real tape fixture.
+  - extra.json: Garmin/crew/auth screens. extra-tape.json: body tape screens built from the tape fixture.
   - Probes:
     - p11: tab restore after reload.
     - p16: cold start after 30 min.

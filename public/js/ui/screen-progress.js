@@ -6,26 +6,27 @@
 /* ============================================================
    SCREEN: progress
    ============================================================ */
-/* The week drawn on the body, with the muscle open under the chart outlined.
+/* The body here is drawn whole the first time the tab opens: its picture is read a few seconds after the app has opened,
+   when something is logged to show on it. Without it an outline stood there first and the body took its place half a
+   second later (Ivan: nothing may jump). Not on a slow line or for a phone that asks to save data, as in bplKeep. */
+function progAhead(){
+  const net=navigator.connection||{};
+  if(!ST.sessions.length||net.saveData||/2g|3g/.test(net.effectiveType||'')||(typeof onboardStep==='function'&&onboardStep()))return;
+  bplReady('map');
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('load',function(){setTimeout(progAhead,4000)});
+/* The period drawn on the body (a long one by its average week), with the muscle open under the chart outlined.
    Its own function so picking a column can redraw it in place. */
 function progBody(){
-  const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
-  return bodyMap(bodyForWeek(v,vi),{sex:SEX(),sel:VUSER?VSEL:null,pick:'vcPick',place:'week'})+
+  const R=volRead(volNow(),{});
+  return bodyMap(bodyForWeek(R.dir,R.ind),{sex:SEX(),sel:VUSER?VSEL:null,pick:'vcPick',place:'week'})+
     '<div class="bmlg"><span><i class="p"></i>'+esc(tr('Свої сети'))+'</span><span><i class="s"></i>'+esc(tr('Лише як допоміжний'))+'</span>'+
     (VUSER&&VSEL?'<span><i class="o"></i>'+esc(tr(mn(VSEL)))+'</span>':'')+'</div>';
 }
-/* The week's volume card: chart, body and its own ‹ › — redrawn in place. */
+/* The volume card: the chart in the look picked, over the period picked (ui/volchart.js), with its own ‹ › — redrawn in place. */
 function progVolHTML(){
-  const wk=addDays(weekStart(today()),-7*VWK),v=weeklyVol(wk),vi=weeklyInd(wk);
-  const ks=Object.keys(MUS).filter(k=>v[k]||vi[k]||!MUS[k].opt);
-  /* The same numbers as the bars under it, as a picture: what this week has
-     actually been spent on, readable without going down the list. */
-  const wl=VWK?fmtD(wk)+' – '+fmtD(addDays(wk,6)):tr('Цей тиждень');
-  const head='<div class="vcweek"><button class="iconbtn sm" aria-label="Попередній тиждень" data-k="vc-prev" onclick="vcWeek(1,this)">'+icon('back',16)+'</button>'+
-    '<b>'+esc(wl)+'</b><button class="iconbtn sm" aria-label="Наступний тиждень" data-k="vc-next" onclick="vcWeek(-1,this)" '+(VWK?'':'disabled')+'>'+icon('fwd',16)+'</button></div>';
-  /* the zone bars or the radar, when the person picked one of them (ui/charts.js musVolProg; Ivan, 14 Dec) */
-  const look=musLook('prog'); if(look!=='cols')return musVolProg(look,wk,v,vi,head);
-  return volChart(v,vi,ks,{head,all:volumeOf(weekSessions(wk),true).dir,hip:hipDriveIn(weekSessions(wk)),m:ST.mesos.find(function(o){return o.active})})+'<div class="vcbody">'+progBody()+'</div>';
+  const look=musLook('prog'), P=volNow(), R=volRead(P,volHow(look)), head=volHead(P,R);
+  return musVolProg(look,P,R,head);
 }
 /* ---------- Trend (Analytics › Gym; Ivan, 14 Dec: option A) ----------
    «Тренди, треба професійніше, детальніше, з кращим дизайном і слайдером» — and, on the period control, «не кругами».
@@ -367,7 +368,7 @@ function trdDown(ev){
 }
 /* Volume this week (body map, radar, sets against MEV / MRV and the block's week):
    one function, drawn by Progress and, in the new design, on top of Analytics · Overall. */
-function progVolBlock(){return'<div class="sectitle">'+t('dist.weekVol')+'</div><div class="ml-box">'+musLookSeg('prog')+'<div class="'+(musLook('prog')==='cols'?'card':'ml-box')+'" id="progvol">'+progVolHTML()+'</div></div>'}
+function progVolBlock(){return'<div class="sectitle vol-t" id="voltitle">'+volTitle()+'</div><div class="ml-box">'+musLookSeg('prog')+'<div class="vol-per" id="volper">'+volPerSeg()+'</div><div class="ml-box" id="progvol">'+progVolHTML()+'</div></div>'}
 function viewProg(){
   let h=uiTitle(esc(tr('Прогрес')));
 
@@ -392,7 +393,7 @@ function viewProg(){
     '<div class="spread"><div class="readout"><b class="num">'+Math.round(fa.pf)+'%</b><span>до відмови</span></div>'+
     '<div class="readout"><b class="num">'+fa.fail+'</b><span>з '+fa.tot+' сетів</span></div></div>'+
     '<p class="tiny muted" style="margin:10px 0 0">Нижче цільового RIR'+abbrInfo('RIR')+': '+Math.round(fa.po)+'% сетів.'+
-    (fa.unrated?' Без RIR: '+fa.unrated+' сетів — вони не оцінюються.':'')+'</p></div>';
+    (fa.unrated?' '+esc(t('prog.noRirSets',{n:fa.unrated})):'')+'</p></div>';
   return h;
 }
 

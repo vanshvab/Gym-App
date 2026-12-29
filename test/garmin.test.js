@@ -24,7 +24,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
- 'domain/activities.js','domain/fit.js','domain/act-merge.js','domain/garmin.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
+ 'domain/activities.js','domain/fit.js','domain/sport-map.js','domain/snow-runs.js','domain/act-merge.js','domain/garmin.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/zip.js','data/import.js','data/import-ai.js','data/hevy.js','data/garmin.js'];
 
 function boot(){
@@ -384,6 +384,16 @@ t('Garmin effort: an RPE 10 stored by the old reader is set aside, and importing
   is(A.ST.activities.filter(a=>/^garmin:[789]$/.test(a.ext||'')).length,3,'no duplicate: ');
   is(A.normalizeGarminRpe(),0,'a real RPE 10 with its raw number is left alone: ');
   is(A.importPlan([A.garminImportFile('again.zip',p)],{}).files[0].n.fixed,0,'nothing left to repair: ');
+});
+
+/* The day is constructed (test/snow-day.js): a watch that counted two runs itself, 255 and 257 m. */
+t('a day on snow already here, without runs, gets them from the archive\'s own file; the climb and the load it had stay',async()=>{
+  const D=require('./snow-day.js'), S0=1767517200, day={activityId:77,activityType:'resort_snowboarding',name:'Voss',startTimeLocal:(S0+3600)*1000,beginTimestamp:S0*1000,duration:2280000,elevationGain:56500,avgHr:131};
+  const A=boot(); let p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport([day])]))); A.importCommit([A.garminImportFile('old.zip',p)],{});
+  const was=A.ST.activities[0]; is([was.type,was.elev,'runs' in was],['snowboard',565,false]);
+  const file=D.dayFit({start:S0+20,down:512,vmax:16.4,splits:[{type:29,s:290,at:725,down:255,v:16.4},{type:29,s:541,at:1675,down:257,v:12.1}]});
+  p=await A.garminReadZip(await A.zipOpen(new Blob([makeExport([day],file)]))); A.importCommit([A.garminImportFile('new.zip',p)],{});
+  const a=A.ST.activities[0]; is([A.ST.activities.length,a.runs&&a.runs.map(r=>r.down),a.down,a.elev,'_start' in a],[1,[255,257],512,565,false]);
 });
 
 Promise.all(LATER).then(()=>{

@@ -328,7 +328,7 @@ function trainBento(m,w){
     h+=illNow()?illCard(m,w,nextIdx):gymDayCard(m,w,nextIdx)+illRow();
   }else{
     h+='<div class="hero">'+
-      '<h3 style="margin:0;font-size:22px">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
+      '<h3 style="margin:0;font-size:calc(22px + 17px*(var(--ts,1) - 1))">'+(fin?'Блок завершено':'Тиждень закрито')+'</h3>'+
       '<div class="tiny muted" style="margin-top:5px">'+(fin?'Час зібрати наступний.':'Усі '+planned+' '+exWord(planned)+' цього тижня зроблено.')+'</div>'+
       (fin?'<button class="btn block primary" style="margin-top:14px" onclick="go(\'how\')">Наступний блок</button>':'')+
       '</div>';
@@ -373,6 +373,11 @@ function startDay(mesoId,dayIdx,week){
   if(planBackAsk(mesoId,dayIdx,week))return;
   /* Legs still recovering from cardio: a short choice first (🧠 ui/ready-hint.js). */
   if(typeof legsAsk==='function'&&legsAsk(mesoId,dayIdx,week))return;
+  /* Before the first workout: the safety screen (ui/safety.js), then the same start with all that follows it. */
+  const go=()=>startDayGo(mesoId,dayIdx,week);
+  if(!safetyFirst(go))go();
+}
+function startDayGo(mesoId,dayIdx,week){
   /* The start's sound (ui/sounds.js; none unless chosen), from this tap. */
   sndPlay('start');
   const m=ST.mesos.find(x=>x.id===mesoId);
@@ -405,6 +410,7 @@ function newSetFor(tk,w){
    feeds no plan's progression; it is history, and the week's volume counts
    it like any other session. `m` may be a plan that was never stored. */
 function beginDay(m,dayIdx,week,off){
+  if(safetyFirst(()=>beginDay(m,dayIdx,week,off)))return;
   const day=m.days[dayIdx], dl=isDeload(m,week), st=m.mus||{}, groups=slotGroups(day.slots);
   /* A peak for a record is on (domain/plan-peak.js): the chosen lifts take their
      week of the peak, every other slot half its sets. Never on a workout off plan. */
@@ -430,6 +436,8 @@ function beginDay(m,dayIdx,week,off){
     const sets=[];
     for(let i=0;i<n;i++)sets.push(newSetFor(tk,sg?sg.w:''));
     const mk=slotFinisher(m,week,sl,rec||!!easy);
+    /* A set the plan marks to failure (sl.tech fail, domain/plan-edit.js) — never in a deload or a lighter day. */
+    if(sl.tech&&sl.tech.kind==='fail'&&!rec&&!dl&&!easy&&!timed)(sl.tech.scope==='all'?sets:sets.slice(-1)).forEach(x=>{x.fail=true;x.rir=0});
     return{exId:sl.exId,src:si,sets,...exNoteStart(sl.exId,sl.note),rest:sl.rest>0?sl.rest:null,hint:sg?sg.why:null,ss:groups[si],rec,...(mk?{mini:mk}:{}),
       tgt:{w:sg?sg.w:null,reps:sg?sg.reps:null,rir,lo:timed?null:(sl.repLow||null),hi:timed?null:(sl.repHigh||null),sec:timed?(sl.sec||ts.sec):null}};
   });
@@ -447,10 +455,15 @@ function beginDay(m,dayIdx,week,off){
   /* Two or three ramping sets before the first heavy lift of each muscle,
      marked warm-up so they count towards nothing (domain/warmup.js). Added
      before the plan snapshot, which reads working sets only. */
-  if(autoWarmOn())warmupTargets(entries).forEach(i=>{
-    const en=entries[i], W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
-    const ramp=warmupRamp(W,exById(en.exId)).map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w,as:{w:true,reps:true}}));
-    en.sets=ramp.concat(en.sets);
+  /* A number of warm-up sets the plan sets for a movement (sl.wu, domain/plan-edit.js) wins over the rule, 0 included. */
+  const autoW=autoWarmOn()?warmupTargets(entries):[];
+  entries.forEach((en,i)=>{
+    const sl=en.src!=null?day.slots[en.src]:null, own=!!sl&&typeof sl.wu==='number';
+    if(!(own?sl.wu>0:autoW.includes(i)))return;
+    const W=+(en.tgt.w||(en.sets[0]&&en.sets[0].w)||0);
+    let ramp=warmupRamp(W,exById(en.exId));
+    if(own)ramp=warmRepsFor(sl.wu,ramp.length?ramp:warmRepsFor(sl.wu,WARM_STEPS_LIGHT.map(x=>x[1])).map(r=>({w:'',reps:r})));
+    en.sets=ramp.map(r=>Object.assign(newSetFor('wr',r.w),{reps:r.reps,warm:true,gw:r.w,as:{w:true,reps:true}})).concat(en.sets);
   });
   /* `plan` is the plan's side of this day as it stood at the start; the finish
      compares the session with it (domain/session.js). */
@@ -490,6 +503,7 @@ function peakEntry(pd,si,groups){
    afresh from title.empty. */
 function beginEmpty(){
   if(ST.draft){openLog();return}
+  if(safetyFirst(beginEmpty))return;
   sndPlay('start');
   const date=today();
   ST.draft={id:uid(),date:date,started:Date.now(),mesoId:null,week:0,dayIdx:0,fb:{},
@@ -1962,7 +1976,7 @@ function jpSheet(update){
         uiSeg({items:L,cur:jp[id]==null?null:String(jp[id]),act:"jpSet('"+esc(id)+"',{v})",id:'jp-'+id,label:exTitle(id)})+
         /* "It hurt": which joint, one tap, right under it */
         (jp[id]===2?'<div class="jp-where"><span class="tiny dim">'+esc(t('fbk.jWhere'))+'</span>'+
-          uiChips(JP_JOINTS.map(a=>[a,t(JP_JOINT_KEY[a])]),(d.jpj&&d.jpj[id])||'','jpJoint')+'</div>':'')+'</div>').join('')+'</div>').join('')+'</div>'+
+          uiChips(JP_JOINTS.map(a=>[a,t(JP_JOINT_KEY[a])]),(d.jpj&&d.jpj[id])||'','jpJoint')+docRow(true)+'</div>':'')+'</div>').join('')+'</div>').join('')+'</div>'+
     '<div class="jp-bar">'+uiBtn(t('fbk.jSkip'),'jpDone(false)','',' id="jp_skip"')+uiBtn(t('fbk.jDone'),'jpDone(true)','primary',' id="jp_done"')+'</div>');
 }
 function jpSet(id,v){
@@ -2049,7 +2063,7 @@ function fbkResSheet(){
       '<div class="fbk-to">'+exPic(to,40,{place:'feedback'})+'<span class="fbk-rl"><b>'+esc(exShown(to))+'</b><small>'+esc(swapWhyKeys(o.why).map(k=>t(k)).join(' · '))+'</small></span></div>'+
       uiSeg({items:[['keep',t('fbk.keep')],['swap',t('fbk.swap')]],cur:o.pick,act:'fbkOffer('+i+',{v})',id:'fbko-'+i,label:t('fbk.choose',{ex:exTitle(o.exId)})})+
       (o.pick?'<p class="tiny dim">'+esc(o.pick==='swap'?t('fbk.swapped',{ex:exShown(to)}):t('fbk.kept'))+'</p>':'')+
-      '<p class="tiny muted">'+esc(t('fbk.doctor'))+'</p></div>';
+      '<p class="tiny muted">'+esc(t('fbk.doctor'))+'</p>'+(o.lvl>=2?docRow(true):'')+'</div>';
   });
   if(m&&mesoSignals(m).endNow)h+='<p class="sm">'+esc(t('fbk.endNow'))+'</p>'+
     '<button class="btn block primary" onclick="deloadSheet(\''+m.id+'\')">'+esc(t('deload.see'))+'</button>';

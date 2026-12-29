@@ -8,7 +8,7 @@
    comes in through the one pipeline like a CSV file; a document with none is offered to the
    AI read, with consent asked in place; anything else is refused with a reason. Never nothing.
 
-   The files are built by test/fixtures/any-file/make.js from the de-identified real Hevy
+   The files are built by test/fixtures/any-file/make.js from a Hevy
    export and the real program of test/import-fixtures.js. Each goes through the real file
    control of the running app (test/probe.js), in English and in Ukrainian.
      node test/import-any-file.test.js                                                  */
@@ -127,7 +127,7 @@ const mine=(files,n)=>files.filter(f=>f.name===n||f.name.indexOf(n+' › ')===0)
       await pg.waitForFunction(()=>typeof ST!=='undefined'&&!!document.querySelector('#tabbar'));
       const s=await pg.evaluate(()=>(ST.sessions||[]).map(x=>({date:x.date,src:x.src||null,imp:!!x.imp})));
       eq(s.length-before,1,'one workout: ');
-      eq([s[s.length-1].date,s[s.length-1].src,s[s.length-1].imp],['2026-03-29','Hevy',true],'the workout, its source (the app, as What came from where names it), its import batch: ');
+      eq([s[s.length-1].date,s[s.length-1].src,s[s.length-1].imp],['2026-04-28','Hevy',true],'the workout, its source (the app, as What came from where names it), its import batch: ');
     });
     await P.close();
   }

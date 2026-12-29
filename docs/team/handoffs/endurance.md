@@ -1,8 +1,83 @@
+My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off until the map storage exists: `EXPLORED_ON`, `ROUTES_ON`.
+Ivan, 23 Dec: clouds with a lantern; tracks on the phone only; off until the person switches it on. Open for Ivan: which places come next, whether a trail may count past the park's border.
+With tracks on, `account.askBody` and `account.done` ("Data on this phone stays") have to say that the tracks go. `explore/*.json` has to go to the bucket.
+
+# Endurance — handoff (22 Dec 2026, the real map of Routes)
+
+Plan and state: `docs/team/specs/run-hike-routes.md`, sections 10 and 12. Built behind `ROUTES_ON=false`
+(`ui/screen-routes.js`): map and list by sport, near me, filters, search, a route's page, own GPX, photos of one's own,
+offline, following. Tests: `trails`, `map-file`, `trails-ui`.
+
+Decisions waiting for Ivan: the pictures; the bucket (section 10); the privacy text; whether hearts and done marks travel
+with the account; the hike's orange `--route-line`, used on route screens only (the sport's own hue elsewhere is unchanged).
+Next: the whole of Norway as map tiles (the scripts take any bbox), weather, then section 11.
+Unconfirmed: Kartverket's importance codes; walking a route with a real phone.
+
+---
+
+# Endurance — handoff (22 Dec 2026, run, hikes and routes)
+
+Plan: `docs/team/specs/run-hike-routes.md`. In code, on no screen: `domain/summits.js` (mountains from a track),
+`domain/routes.js` (one route record, GPX), `ui/route-map.js` (drawn map and height profile), `data/summits-no.json`
+(GeoNames, CC BY 4.0, rebuilt by `docs/redesign/summits-data.py`). Tests: `summits.test.js`, `routes.test.js`.
+
+Next, in order: Ivan's answer on the four pictures; privacy text and consent; `lat`/`lon` in the readers of PR 415;
+then "My peaks" with storage (record kinds in the spec, section 4). Before a source is used, open its licence page:
+Kartverket, OSM and Garmin pages were closed to the machine this was written on.
+Not done: a GPX file opened on a real watch; hills and cliffs in the mountain list.
+
+---
+
 # Endurance — handoff (15 Dec 2026, wave 2 / health)
 
 Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 Dec: «Перевір всі правила
 кілька разів. Чи всі данні рахуються вірно. Чи вся статистика правильна і зрозуміла», «Всі неточності чи
 помилки теж виправити по всіх аналізах», «Виправлення їжі в гармін теж виправляй».
+
+## 28 Dec: the plan day by day (branch `pr/plan-adapts-1228`; Ivan's yes to the picture `adapt-3.jpg`, 28 Dec: a hard one may share a day with upper-body strength only when no freer day is left, never a leg day)
+- Ivan: «Це окей, це треба зробити.» `domain/start-adapt.js`: a missed workout (`staMissed`), a tired day (`staTired`), more than planned (`staMore`), asked through
+  `stpAsk` in this order: body, tired, missed, over, less, more; drawn by `splDayAsk` (`ui/screen-start.js`). No new number: every limit is an existing one.
+- An answer changes the plan itself (`prepRebuild`), so calendar, plan and watch are one; a slot keeps its number `s` and changes its day `d`; `mv` marks the one move
+  a week may have. An entry changed by hand is changed in the calendar only. `prep.since` keeps the date of the last real decision, or "last week was lighter" would go quiet.
+- A day with strength is not a free day (`staGym`, `staAt`: done, on the calendar or forecast, by exact date): a day without any first, then one with strength and the card says so,
+  then the day after legs; a hard or long one never on a leg day. The card draws the week (`staStrip` → `splMoveWeek`) in place of "It was / Will be".
+- `stpLed(p)` is the one place for "a coach leads this sport" (coach-accounts 2.6): it reads `p.lead.k==='coach'`, which nothing sets yet.
+- `prepLay` now takes a missed entry to a day ahead when the plan has it there; a recount no longer gives a coming workout the number of a done one.
+- Swims are included: metres and the swim's own names (`spdKmOf`, `splName`), the easy one at the critical swim speed, sore back and shoulders instead of legs as the sign (`CARDIO_REST.UPPER`),
+  and ten metres of rounding instead of fifty (`staSlack`). Making a fast swim softer no longer counts the 20 s at the wall as metres at the running pace (`stpSofterSlot`).
+- Open: from nothing to 5 km, or to 1 km in the water, is not included (it has "Do the week again"); a workout that comes from the watch after it was moved is not taken off its new day.
+## 28 Dec: the step player, tiles, GPS, laps, swimming (branch `pr/play-tiles-1228`, local, the coordinator ships)
+- A planned workout runs step by step on every machine: `domain/step-play.js` (the step is worked out from the clock and the kept taps, S488), `ui/step-play.js`, strings `play`.
+  `test/kind-walk.test.js` goes from the plan's card to the saved result for all eight kinds; `test/step-play-walk.test.js` walks every template.
+- Tiles: `domain/play-fields.js` (S491: the list, the values, the pages, `plfScreen`) and `ui/play-tiles.js` (pages, edit `ptiles`, all figures, settings `pset`, lock, dark cover).
+  Look: play-3a to play-5, passed on by the coordinator as Ivan's yes, 28 Dec. Kept in `settings.tiles`, one value per sport and page, synced.
+- GPS has one switch, `GPS_OPEN` in `data/gps.js`, on since `pr/all-approved-1228` together with its sentence on the privacy page (`test/play-tiles.test.js` holds the two together).
+- GPS, laps, pause at a stop: `domain/gps-live.js` (S492). No position is stored or sent; after a reload the recorder of `domain/trainer.js` carries the metres on.
+- Swimming (play-6): `domain/swim-play.js` (S540) and `ui/swim-play.js`, strings `swplay`. A planned swim keeps its taps in `r.c.laps` as `[ms, step it led to]`, so a tap is undone by
+  dropping the last one. The big button is muted in the rest and for the first `PLR.BACK` seconds of a repeat. Metres, time and pool (25 or 50 m) are corrected at the end.
+- The place for one more page, outdoor rides only, off until switched on: set `PLT_EXTRA = {name(), sub?(), html(r,o,s), draw?(r,o,s), can?()}` (`ui/play-tiles.js`). The switch
+  is in `pset`, the choice is `viewOf('ride.extra')`. Meant for the map.
+- Sensors, their states and the recorder are the trainer zone's. One place joins GPS in: `trnNowLive()` and `trnBeat`.
+- OPEN, zone `import`: a session timed with no sensor (`source:'manual'`, `mach`) is doubled when Garmin sends the same ride afterwards. `garminApply` and `garminPlan` compare with
+  `source:'file'` only. Whose record stays is a decision. With sensors it is one ride (`test/ride-ecosystem.test.js`).
+- Not tried on a real phone: sound, vibration, the screen kept on, GPS, wet touch. Strokes and drills are not in a plan's data, so a swim shows effort in words.
+
+## 28 Dec: a smart trainer and the sensors (Ivan: «ми коли вийдемо на застосунок, щоб все було вже готово»; the look is play-5)
+- Merged into `pr/play-tiles-1228`; not shipped by itself. `domain/trainer.js` decides (watts, limits, seconds), `data/trainer.js` holds the devices,
+  `ui/trainer.js` draws, `native/phone-ble.js` speaks to the phone. The website shows nothing of it, except after `/?trainer` in a browser with Web Bluetooth.
+- One list for every screen: `trnStatus()`, for one figure `trnStatusOf('hr')`. Green ("on") is a reading younger than 3 s, never a link alone.
+- The person's choice of a source: `viewOf('trn.src.w')` and so on. Known devices are kept on the phone only (`overhuman.sensors`).
+- The seconds: `TRNREC.s = [[sec, w, rpm, hr, kmh, step, m, alt, up]]`, −1 or null for no reading, never a position. They are saved as a file's ride is, `ext: 'file:<start>'`.
+- Tests: `trainer.test.js` (arithmetic), `trainer-walk.test.js` and `trainer-rides.test.js` (through the app, with `test/fake-trainer.js` under the real `phone-ble.js`).
+- Open: a real trainer (checklist in `docs/native.md`), the Bluetooth SIG's answer, a GPS source for the seconds, a gym set keeps no watts, treadmills only read.
+
+## 28 Dec: swimming in the plan (Ivan's yes, 05:13 UTC, to the picture swim-2026-12-28: «Все виглядає топ, публікуй»)
+- `STP_SPORTS` holds `'swim'`. Goals are `STP_SWIM` in km (750 m, 1.5, 1.9, 3.8; S473). A plan led by pace aims at the critical swim speed: `stpThr(sp)` gives the run's
+  threshold pace or the swim's CSS, `stpAims(sp, by)` gives `STP_AIM.css`, and `prepEntry` writes the target as `css`. Fast work is `stpSwimSlot`, which makes 4–10 pieces of 100 m with 20 s rest (S474).
+- From zero to 1 km: `free:'c25k'` with `sports:['swim']`, the ten weeks of `STF_SWIM0` (S475), and slots `{f:'learn', km, top}`. `viewStfC25k` hands it to `viewStfSwim0`.
+- The Today card (`SPD_PL`): Pool 25 m (the default) or Open water, which start the cardio kinds `pool` and `openwater`. The swim's own words are in `SPD_W.swim`.
+  Its distances are in metres (`spdKmOf`), and `splKm` gives metres under 1 km.
+- Tests: `test/start-swim.test.js` (domain) and the swim part of `test/start-free-screen.test.js`. The seed is `SWIMF`/`SWIM`/`SWIMDAY` in `test/start-plan-seed.js`.
 
 ## 28 Dec: the bike's programs and Today card (Ivan's yes, 05:13 UTC, to the picture bike-2026-12-28)
 - `SPD_ON` holds `'bike'`, and its place is Outside or Indoor trainer (`bike.place`, separate from `run.place`). Programs are tiles with the To a race / No start / Mine tabs.

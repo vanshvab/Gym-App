@@ -41,7 +41,7 @@ let DESKLAID=null, DESKBACK=null, DESKVIEW=null, DESKFOCUS=null, DESKBUSY=false,
 function deskOn(q){return typeof window!=='undefined'&&window.matchMedia&&window.matchMedia(q||DESK_WIDE).matches}
 
 /* ---- dialogs ---- */
-const DESK_INERT=['#view','#dkside','.appbar','#tabbar','#wbar'];
+const DESK_INERT=['#pinhost','#view','#dkside','.appbar','#tabbar','#wbar'];
 function deskInert(on){
   DESKINERT=!!on;
   DESK_INERT.forEach(function(s){const e=document.querySelector(s);if(e)e.inert=!!on});
@@ -202,7 +202,7 @@ function deskCols(){
 const DESK_LD_W='(min-width:1024px)';
 const DESK_LD={settings:{root:'settings',list:function(){return viewSettings()},
   of:function(){return typeof SET_SCREENS!=='undefined'?SET_SCREENS:[]},
-  lit:function(e){const r={setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai'}[e.screen];return r?'#'+r:''},
+  lit:function(e){const r={setTrain:'p_train',setFood:'p_food',setHealth:'p_health',setApp:'p_look',setNotif:'p_notif',setId:'p_me',access:'p_access',accAi:'p_ai',guide:'p_guide'}[e.screen];return r?'#'+r:''},
   rail:{row:'.k-row[id^="p_"]',pic:'.k-pic',nm:'.k-label'},
   pick:function(){return t('set.pick')}},
   /* Activities (Analytics › Overall › All activities): the log on the left, one activity's own page on the right.
@@ -288,7 +288,16 @@ function deskLd(v){
        button, one place, as the Claude app's side bar. */
     const kb=l.querySelector('.k-back');
     if(kb){kb.removeAttribute('onclick');kb.addEventListener('click',function(e){e.stopPropagation();NAV.splice(at.i+1);navBack()})}
-    if(at.P.rail){const fb=deskLdFold(false);if(kb&&kb.parentNode!==l)kb.parentNode.insertBefore(fb,kb);else if(kb){const f=document.createElement('div');f.className='dkld-fold-row';l.insertBefore(f,kb);f.appendChild(fb);f.appendChild(kb)}else{const f=document.createElement('div');f.className='dkld-fold-row';f.appendChild(fb);l.insertBefore(f,l.firstChild)}}
+    /* A Back pinned (uiBackPin, ui/kit.js) stands in a strip of no height that takes no tap, and only the screen's
+       one goes up to the fixed layer (backDock skips this list): here it comes back into the list's own head, in the
+       room its title row keeps for it (.k-backsp), or in the strip's place. */
+    const pin=kb&&kb.parentNode&&kb.parentNode.classList.contains('k-pin')?kb.parentNode:null;
+    if(at.P.rail){const fb=deskLdFold(false);
+      if(pin){const f=document.createElement('div');f.className='dkld-fold-row';fb.classList.add('k-glass');f.appendChild(fb);f.appendChild(kb);pin.appendChild(f);
+        /* pinned while the page scrolls, as every Back (backDock, ui/kit.js), the fold button with it */
+        pin.classList.add('dkld-pin');const sp=l.querySelector('.k-head>.k-backsp');if(sp)sp.classList.add('dkld-pinsp')}
+      else if(kb&&kb.parentNode!==l)kb.parentNode.insertBefore(fb,kb);else if(kb){const f=document.createElement('div');f.className='dkld-fold-row';l.insertBefore(f,kb);f.appendChild(fb);f.appendChild(kb)}else{const f=document.createElement('div');f.className='dkld-fold-row';f.appendChild(fb);l.insertBefore(f,l.firstChild)}}
+    else if(pin){const sp=l.querySelector('.k-head>.k-backsp');if(sp){sp.replaceWith(kb);pin.remove()}else{pin.classList.remove('k-pin');pin.classList.add('dkld-fold-row')}}
     const q=at.P.lit(at.sec), r=q&&l.querySelector(q);
     if(r){r.classList.add('dkld-on');r.setAttribute('aria-current','true')}
     /* Swap, not stack: a row opens its section where the open one stands. */
@@ -301,7 +310,8 @@ function deskLd(v){
     /* The page's own Back is put away at its first level while the list stands beside it: a row opens another
        section. Deeper (a section of a section) it stays: it goes up one; and where the list has no Back of its own
        (Recipes, a tab) the page keeps its. Room kept, the title stays where it was. */
-    if(NAV.length===at.i+2&&l.querySelector('.k-back'))d.querySelectorAll('.k-back,.chatback').forEach(function(b){b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true')});
+    /* A pinned one goes with its strip, so nothing goes up to the fixed layer; its title keeps the room (.k-backsp). */
+    if(NAV.length===at.i+2&&l.querySelector('.k-back'))d.querySelectorAll('.k-back,.chatback').forEach(function(b){const p=b.parentNode;if(p&&p.classList.contains('k-pin')&&p.closest('.dkld-d')){p.remove();return}b.style.visibility='hidden';b.tabIndex=-1;b.setAttribute('aria-hidden','true')});
     if(deskLdShown(at)==='det'&&at.P.rail)l.appendChild(deskLdRail(at.P.rail,l));
   }else{
     kids.forEach(function(n){l.appendChild(n)});

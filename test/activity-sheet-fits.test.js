@@ -1,14 +1,14 @@
 /* OVERHUMAN — one activity's figures are never cut
 
-   Seen on an iPhone SE, 22 Dec: the Time of a run read "27 min 1…" in the activity's sheet. On the real history it was
+   Seen on an iPhone SE, 22 Dec: the Time of a run read "27 min 1…" in the activity's sheet. On the history it was
    far more than that: the time and the pace on an iPhone 13 too, and in Ukrainian "1 год 21 …", "10,5 км/г…".
-   Every activity of the real Garmin history is opened, in both languages, on the three iPhones: no figure is cut, and
+   Every activity of the Garmin history is opened, in both languages, on the three iPhones: no figure is cut, and
    the row is no wider than its sheet.
 
      node test/activity-sheet-fits.test.js                                      */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
-const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts.map((a,i)=>Object.assign({id:'f'+i},a));
+const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8')).acts.map((a,i)=>Object.assign({id:'f'+i},a));
 let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+' — '+(e&&e.message||e))}};
 const ok=(c,m)=>{if(!c)throw new Error(m)};
@@ -21,8 +21,10 @@ const ok=(c,m)=>{if(!c)throw new Error(m)};
       await P.page.setViewportSize({width:w,height:h});
       await t(lang+' · '+dev+': "27 min 18 s" is read whole, and so is every other figure of every activity',async()=>{
         const r=await P.page.evaluate(()=>{const o={n:0,figures:0,sec:0,cut:[],wide:[]};
-          for(const a of acts()){NAV=[];actDetail(safeId(a.id));const g=document.querySelector('#view .actgrid');o.n++;
-            if(g.scrollWidth>g.clientWidth)o.wide.push(g.textContent);
+          for(const a of acts()){NAV=[];if(SHEET)closeSheet();actDetail(safeId(a.id));if(a.type!=='strength')render();
+            /* a strength workout opens as a sheet, any other as a screen; a day on snow has tiles of its own (ui/snow.js) */
+            const g=a.type==='strength'?document.querySelector('#scrim .actgrid'):document.querySelector(snowIs(a)?'#sn_tiles':'#view .actgrid');o.n++;
+            const right=g.getBoundingClientRect().right+.5;if([...g.querySelectorAll('*')].some(e=>e.getBoundingClientRect().right>right))o.wide.push(g.textContent);
             g.querySelectorAll('b').forEach(b=>{o.figures++;if(/\d+ (min|хв) \d+ (s|с)$/.test(b.textContent))o.sec++;
               if(b.scrollWidth>b.clientWidth)o.cut.push(b.textContent)})}
           NAV=[];render();return o});

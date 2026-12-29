@@ -80,7 +80,7 @@ const W={uk:{
 
     await p.screen("ST.profile.born=null;NAV=[{screen:'body'},{screen:'bfAi'}]",'.k-screen');
     const noBorn=await txt();
-    await p.screen("ST.profile.born=2026-16;NAV=[{screen:'body'},{screen:'bfAi'}]",'.k-screen');
+    await p.screen("window.ageBlocked=()=>false;/* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */ST.profile.born=2026-16;NAV=[{screen:'body'},{screen:'bfAi'}]",'.k-screen');
     const kid=await txt(), kidBtn=await p.value("!!document.querySelector('.k-bar')");
     t(lang+': without a year of birth, or under 18, there is nothing to turn on',function(){
       ok(noBorn.indexOf(L.born)>=0,noBorn); ok(kid.indexOf(L.minor)>=0,kid); ok(!kidBtn,'a button under 18');

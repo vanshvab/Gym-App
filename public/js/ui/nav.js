@@ -31,11 +31,13 @@
 /* (Settings and its sections left this list on 20 Dec: they are screens, ui/screen-profile.js) */
 const SHEET_RETURN=['avaTap','dataSheet','gyPickSheet',
   'planSheet','planFolderSheet','planMoveSheet','peSlot','exMenu','mealMenu','msSheet','actDetail','actAllSheet','gxAskSheet',
-  'pfWhenSheet','wsPlace',    // wsPlace: a workout file that needs a threshold; its screen comes back here
+  'pfWhenSheet','wsPlace','wtSheet',    // wsPlace: a workout file that needs a threshold; its screen comes back here
   'gearPartSheet',   // a part on a bike or skis: its care, edit and replacement are screens, whose Back comes back here
+  'suppEntry','suppDetail','suppPick',   // a supplement: its reminder and its form are screens, whose Back comes back here
   'caffeineInfo',    // the caffeine list: a drink's pencil opens its entry as a screen, whose Back comes back here
   'calDaySheet',     // a day with several workouts on Sport's open week: each opens as a screen
   'calTplSheet','calMineSheet',   // a ready or saved workout: Start now and Change a copy are screens, whose Back comes back here
+  'jpSheet','fbkResSheet','painSheet',   // pain: "When to see a doctor" is a screen, whose Back comes back here (ui/screen-doctor.js)
   'yearMore',        // the year plan's menu: a new period and the order are screens
   'histOpen'];      // a finished workout: its Edit is a screen, whose Back comes back here   // the food page's When: its New meal is a screen, whose Back comes back here
 
@@ -149,6 +151,7 @@ function navHistoryNow(){
 function navStepBack(){
   if(SHEET){sheetSoftClose();return true}
   if(typeof plansFolderShut==='function'&&plansFolderShut())return true;   // an open folder over My programs shuts first
+  if(typeof planEditLeave==='function'&&planEditLeave())return true;       // a program edited and not saved asks first (ui/plan-view.js)
   if(NAV.length){navBack();return true}
   return false;
 }

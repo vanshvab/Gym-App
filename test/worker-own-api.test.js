@@ -39,8 +39,8 @@ const ANNA = { v: 2, profile: { name: 'SECRETname', born: 1994, height: 168,
 const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: 'whsec_x', STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
 const LISTS = ['workouts', 'activities', 'weight', 'measurements', 'meals', 'daily'];
 
-async function stand(env) {
-  const W = await boot({ env: env || {} }), rows = (q, ...a) => W.DB.db.prepare(q).all(...a);
+async function stand(env, gate) {
+  const W = await boot({ gate, env: env || {} }), rows = (q, ...a) => W.DB.db.prepare(q).all(...a);
   const anna = W.user('anna'), ben = W.user('ben');
   const save = async (who, st) => is((await W.call('POST', 'state', { base: 0, enc: 'json', data: JSON.stringify(st) }, who)).status, 200, 'state write');
   await save(anna, ANNA);
@@ -164,7 +164,7 @@ async function stand(env) {
   });
 
   await t('no consent to keep a copy, or under 16: the key is refused, and so is a new one', async () => {
-    const W = await stand(), key = (await W.make(W.anna)).data.key;
+    const W = await stand({}, false), key = (await W.make(W.anna)).data.key;
     W.DB.db.prepare("UPDATE consents SET granted = 0 WHERE kind = 'sync'").run();
     is([(await W.get(key, 'weight')).data.error, (await W.make(W.anna)).data.error], ['api.sync', 'api.sync']);
     W.DB.db.prepare("UPDATE consents SET granted = 1 WHERE kind = 'sync'").run();

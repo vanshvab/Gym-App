@@ -4,7 +4,7 @@
    Ivan, 15 Dec: «вони не повинні бути оскаржені… доволі правдивими»;
    «під кожну вагу, чи діапазон ваги, повинна бути своя заготовка».
 
-   Real data: the owner's Hevy export (test/fixtures/real), imported through
+   The data: a Hevy export (test/fixtures/made), imported through
    the real adapter. The expected numbers are worked out here by hand from the
    published masses (docs/science/sources.md S77–S110, S260–S267), never read off the code.
 
@@ -47,8 +47,8 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
 const A=boot();
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the real Hevy adapter refused the real file');
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
+ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the Hevy adapter refused the file');
 const SS=A.ST.sessions.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(String(a.id)<String(b.id)?-1:1));
 ok(SS.length>=20,'the fixture carried only '+SS.length+' sessions');
 /* The list of pictures as it is in the app (data/body-things-art.js). The
@@ -120,7 +120,7 @@ t('the same workout tells the same fact',function(){
   is(A.shareFact(s),A.shareFact(s));
   is(A.shareFact(JSON.parse(JSON.stringify(s))).day,A.shareFact(s).day);
 });
-t('two workouts in a row of the real history never tell the same object when another fits',function(){
+t('two workouts in a row of the history never tell the same object when another fits',function(){
   let pairs=0;
   for(let i=1;i<SS.length;i++){
     const a=A.shareFact(SS[i-1]), b=A.shareFact(SS[i]);
@@ -182,13 +182,13 @@ t('the drawn scenes (22 Dec): a scene is drawn only when its picture is in the a
     ['tortoise','giraffebike','elephantrun','rabbit','pelican'].forEach(x=>ok(all.indexOf(x)<0,x+' is a scene of the lifted weight'));
   }finally{artOnly(ALL)}
 });
-t('with the pictures in the app now, every fact of the real history draws a picture that is there',function(){
+t('with the pictures in the app now, every fact of the history draws a picture that is there',function(){
   artOnly(Object.keys(SHIPPED));
   try{
     const f=SS.map(x=>A.shareFact(x)).filter(Boolean);
     ok(f.length>=30,'only '+f.length+' facts');
     is(f.filter(x=>!SHIPPED[x.day.scene]||(x.year&&!SHIPPED[x.year.scene])).length,0);
-    ok(f.some(x=>x.day.scene!==x.day.id),'no workout of the real history draws a scene');
+    ok(f.some(x=>x.day.scene!==x.day.id),'no workout of the history draws a scene');
   }finally{artOnly(ALL)}
 });
 t('every picture has its true fact in both languages, short enough for two lines on the card (Ivan, 28 Dec: variant C)',function(){
@@ -236,7 +236,7 @@ t('the record card: the heaviest set of the workout against the heaviest before 
   for(let i=SS.length-1;i>=0&&!found;i--){
     const w=A.shareWorkout(SS[i],60); if(w&&w.hero)found={s:SS[i],w:w};
   }
-  ok(found,'no workout of the real history set a new heaviest set');
+  ok(found,'no workout of the history set a new heaviest set');
   const h=found.w.hero, id=h.exId, s=found.s;
   let now=0,was=0,wasDate='';
   (s.entries||[]).forEach(en=>{if(en.exId===id)(en.sets||[]).forEach(x=>{if(x.done!==false&&!x.warm&&!x.odd&&x.reps>0&&x.w>now)now=x.w})});

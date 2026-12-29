@@ -22,6 +22,12 @@ const RUN="stpMake({sport:'run',km:21.1,date:addDays(weekStart(today()),111),day
 const BIKE="[111,139].some(n=>stpMake({sport:'bike',km:100,date:addDays(weekStart(today()),n),days:[2,5,6],size:'easy',name:''}));";
 /* the Sunday of the sixteenth week, 28 March 2027 from the fixture's day */
 /* the plan's first ride put on today */
+/* Twelve weeks of swims, 1.2, 1.5 and 2 km, and a critical swim speed of 1.0 m/s (1:40 per 100 m): for the swim's programs and
+   its day (Ivan, 28 Dec, of the picture swim-2026-12-28). Taken back with the rest by SPS_UNDO. */
+const SWIMF="if(!ST.activities.some(a=>/^sps/.test(a.id))){for(let w=0;w<12;w++)[[1,1.2],[3,1.5],[6,2]].forEach(([d,km],i)=>ST.activities.push({id:'sps'+w+i,type:'swim',date:addDays(weekStart(today()),d-7*(w+1)),t:'07:00',dist:km,dur:km*22,source:'manual'}));"+
+  "ST.activities.sort((a,b)=>a.date<b.date?1:-1)}ST.thr=Object.assign({},ST.thr,{x3:{id:'x3',kind:'css',sport:'swim',v:1,from:addDays(today(),-60),at:1,src:'typed',off:false}});save();";
+const SWIM=SWIMF+"stpMake({sport:'swim',km:1.5,date:addDays(weekStart(today()),76),days:[1,3,6],size:'easy',name:''});";
+const SWIMDAY="{const p=stpOn('swim'),x=p&&calList().filter(x=>x.prep&&x.prep.id===p.id&&x.date>=today()&&x.kind==='tempo').sort((a,b)=>a.date<b.date?-1:1)[0];if(x)calSet(x.id,{date:today()})};";
 const BIKEDAY="{const p=stpOn('bike'),x=calList().find(x=>x.prep&&x.prep.id===p.id&&x.date>=today());if(x)calSet(x.id,{date:today()})};";
 const C25K="stfC25kMake([1,3,5]);", TRAIL="stpMake({sport:'run',km:21,up:800,date:addDays(weekStart(today()),111),days:[1,3,6],size:'easy',name:''});",
   BASE="stfBaseMake({sport:'run',days:[1,3,6],size:'mid',pain:false});";
@@ -40,6 +46,13 @@ const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:3
 const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
 const OWN=FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6;
 const FELT="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today())ST.cal[e.id]=e}));const l=calList().filter(x=>x.prep&&x.date<today()).slice(-2);l.forEach(x=>calSet(x.id,{feel:'hard'}));TAB='train';NAV=[{screen:'splanFeel',params:{id:l[1].id}}]};";
+/* the week the plan is in on the calendar from its Monday, as it is after a week of using the app; done up to today; the fast one put on today
+   after two that felt hard; far more run than the week had (domain/start-adapt.js) */
+const LAID="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today()&&!ST.cal[e.id])ST.cal[e.id]=e}));save()};";
+const KEPT=LAID+"{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())];stpWeek(p,w).forEach(r=>{if(r.date<today()&&r.x)ST.activities.push({id:'sprk'+r.date,type:'run',date:r.date,t:'07:30',dist:r.x.dist,dur:r.slot.min,hr:140,source:'manual'})});save()};";
+const TIRED="{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())],x=calList().find(x=>x.prep&&x.prep.w===w.w&&(x.kind==='tempo'||x.kind==='int'))||calList().find(x=>x.prep&&(x.kind==='tempo'||x.kind==='int'));calSet(x.id,{date:today()})};"+KEPT+
+  "calList().filter(x=>x.prep&&x.date<today()).slice(-2).forEach(x=>calSet(x.id,{feel:'hard'}));";
+const MORE=KEPT+"ST.activities.push({id:'sprmore',type:'run',date:weekStart(today()),t:'18:00',dist:40,dur:240,hr:140,source:'manual'});save();";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -60,6 +73,10 @@ const SCREENS=[
   {id:'splanEvent away',go:OWN+at('splanEvent',{sc:'run',k:'away'})},
   /* two runs done and both felt hard: the next fast one is offered softer */
   {id:'splanFeel',go:OWN+FELT},
+  /* one day of the plan (domain/start-adapt.js): the week's first runs missed; a hard run on the day after two that felt hard; far more than planned */
+  {id:'splan missed',go:OWN+LAID+at('splan',{sc:'run'})},
+  {id:'splan tired',go:OWN+TIRED+at('splan',{sc:'run'})},
+  {id:'splan more',go:OWN+MORE+at('splan',{sc:'run'})},
   {id:'splanTune bike',go:FILL+';'+ZERO+BIKE+at('splanTune',{sc:'bike'})},
   {id:'splanSet dist',go:set('dist')+";viewSet('splan.prog','race')"},
   {id:'splanSet mine',go:set('dist')+";viewSet('splan.prog','mine')"},
@@ -83,5 +100,11 @@ const SCREENS=[
   {id:'splanSet bike free',go:set('dist',{},'bike')+";viewSet('splan.prog','free')"},
   {id:'nd-sport-bike-day',go:FILL+';'+ZERO+BIKE+BIKEDAY+"NAV=[];TAB='train';viewSet('sport.scope','bike');"},
   /* last: it gives back what the others filled in, so no screen after the plans sees their runs */
+  /* the swim's programs, its day on Sport > Swim, its plan and the swim from nothing */
+  {id:'splanSet swim',go:set('dist',{},'swim')+';'+SWIMF+"viewSet('splan.prog','race')"},
+  {id:'splanSet swim free',go:set('dist',{},'swim')+';'+SWIMF+"viewSet('splan.prog','free')"},
+  {id:'nd-sport-swim-day',go:FILL+';'+ZERO+SWIM+SWIMDAY+"NAV=[];TAB='train';viewSet('sport.scope','swim');"},
+  {id:'splan swim',go:FILL+';'+ZERO+SWIM+at('splan',{sc:'swim'})},
+  {id:'splan swim0',go:FILL+';'+ZERO+SWIMF+"stfC25kMake([1,3,5],'swim');"+at('splan',{sc:'swim'})},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

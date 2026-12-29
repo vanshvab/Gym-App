@@ -1,7 +1,7 @@
 /* OVERHUMAN — the catalogue and the stand-ins say what a movement is (audit 2, 15 Dec, X1–X20)
 
    Ivan, 15 Dec: «роби професійно, роби науково, як RP Strength … або Jeff Nippard». Each case is
-   what the audit saw on the real catalogue, the place presets and Ivan's Hevy export; the expected
+   what the audit saw on the real catalogue, the place presets and a Hevy export; the expected
    stand-ins are the movements a coach would pick, by pattern, named here by hand.
 
    X1  garage, 4 days (ul4): every row became Pull Up or Chin Up — no row in the week.
@@ -40,8 +40,8 @@ function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.lo
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)}
 
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
-A.hevyImport(CSV);   /* Ivan's history: what he already knows weighs in the order, as in the app */
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
+A.hevyImport(CSV);   /* the history: what the lifter already knows weighs in the order, as in the app */
 const N=id=>A.exById(id).name;
 const at=place=>{A.ST.profile.gym={eq:{},no:[],asked:false,have:A.STATION_PRESET[place].slice()};A.ST.profile.inj=[];A.ST.profile.limb=[]};
 const home=()=>{A.ST.profile.gym={eq:{},no:[],asked:false,have:A.STATION_ALL.slice()}};
