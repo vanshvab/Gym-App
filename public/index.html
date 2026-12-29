@@ -365,6 +365,8 @@ html{scroll-padding-top:var(--topfree)}
 .appbar.log{flex-wrap:wrap;align-content:flex-start;row-gap:calc(var(--sp-3) + var(--lgair));padding-top:calc(var(--abtop) + var(--lgair));padding-bottom:0;height:calc(var(--abh) + var(--lbar) + 2*var(--lgair))}
 .appbar.log .grow{flex-basis:100%}
 .appbar.log .barrow{display:block;flex-basis:100%;min-width:0}
+/* the logger's title row holds the microphone for a set said aloud (ui/voice-cmd.js), where voice is on */
+.appbar .baract{display:none}.appbar.log.act .grow{flex:1 1 0}.appbar.log.act .baract{display:flex;flex:none;align-items:center;margin-left:auto}
 /* Typing a set: the header keeps only the totals row. The whole bar slides
    up by the title row (a transform — nothing under it reflows) and the title
    (or the rest row) fades, so the status bar shows only the bar's colour.
@@ -5564,6 +5566,12 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .wv path{fill:var(--fg);fill-opacity:.2}.wv div:nth-child(2) path{fill-opacity:.12}.wv div:nth-child(3) path{fill:var(--acc);fill-opacity:.85}
 @keyframes wvgo{to{transform:translateX(-50%)}}
 .syhear.small{padding:0;width:100%}.syhear.small .wv{height:88px;width:100%;margin:0}
+/* ---- commands by voice: a set in the gym, a command while a sport records (ui/voice-cmd.js) ---- */
+.vcs{--acc:var(--acc-train);--k-gap:var(--sp-3)}.vcs h3{margin:0}
+.vcst{min-height:56px;display:flex;align-items:center}
+.vcsay{margin:0;display:flex;flex-direction:column;gap:var(--sp-1)}
+.vcsay b{display:flex;align-items:center;gap:var(--sp-2);font-size:18px;line-height:1.3;font-weight:700}
+.vcok svg{color:var(--ok);flex:none}
 .syunder{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;font-size:17px;color:var(--fg-2)}
 .sywords{margin:0;padding:0 var(--sp-3);text-align:center;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em;text-wrap:balance;animation:syup .42s cubic-bezier(.22,1,.36,1) both}
 .sytip{min-height:112px;width:100%;text-align:center;transition:opacity .3s}
@@ -9588,6 +9596,7 @@ html:has(#view .dct) nav.tabbar{display:none}
     <h1 id="barTitle">OVERHUMAN</h1>
     <div class="sub" id="barSub">—</div>
   </div>
+  <div class="baract" id="barAct"></div>
   <div class="barrow" id="barRow"></div>
   <div class="segslot" id="barSeg"></div>
 </header>
@@ -9728,7 +9737,9 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/trainer.js"></script>
 <script src="js/data/strings/ultra.js"></script>
+<script src="js/data/strings/vcmd.js"></script>
 <script src="js/data/strings/voice.js"></script>
+<script src="js/data/voice-words.js"></script>
 <script src="js/data/strings/water.js"></script>
 <script src="js/data/strings/weather.js"></script>
 <script src="js/data/strings/week-an.js"></script>
@@ -9832,6 +9843,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/snow-runs.js"></script>
 <script src="js/domain/gps-live.js"></script>
 <script src="js/domain/voice-cues.js"></script>
+<script src="js/domain/voice-cmd.js"></script>
 <script src="js/domain/route-link.js"></script>
 <script src="js/domain/swim-play.js"></script>
 <script src="js/domain/swim-drills.js"></script>
@@ -10138,6 +10150,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/progress-strip.js"></script>
 <script src="js/ui/ride-chart.js"></script>
 <script src="js/ui/voice-say.js"></script>
+<script src="js/ui/voice-cmd.js"></script>
 <script src="js/ui/snow.js"></script>
 <script src="js/ui/screen-act.js"></script>
 <script src="js/ui/screen-build.js"></script>
