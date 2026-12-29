@@ -60,6 +60,17 @@ const gps=fix=>{
     const n=await E(()=>__said.length); await run(15*60e3); eq(await E(n=>__said.length-n,n),0,'sentences after the switch');
     await p.reload(); await run(1500); eq(await E(()=>voiceOn()),false);
   });
+  await t('one tap on the row turns the voice coach off mid-walk: silence at once, its settings row gone, still off after a reload',async()=>{
+    await clean(); await E(()=>{viewSet('ride.voice','1')}); await start('walk'); await run(3000);
+    await E(()=>go('pset',{k:'walk'})); await run(400);
+    eq(await E(()=>!!document.querySelector('.vc-more')),true,'the settings row while on');
+    await E(()=>{__said.length=0;voiceSay('Kilometre 9.',{prio:4,kind:'split'})});
+    await p.click('#vc_row [role=switch]'); await run(300);
+    eq(await E(()=>[voiceOn(),!!document.querySelector('.vc-more'),!!VSAYQ.now]),[false,false,false],'off, row gone, nothing speaking');
+    await run(15*60e3); eq(await E(()=>__said.filter(x=>x.text!=='Kilometre 9.').length),0,'nothing said after the tap');
+    await p.reload(); await run(1500); eq(await E(()=>voiceOn()),false,'still off');
+    await E(()=>{viewSet('ride.voice','1')});
+  });
   await t('a ride: every 5 km by default, its speed and power, a choice of 1, 5 and 10 km that is kept',async()=>{
     await clean(); await E(()=>{viewSet('ride.voice','1');voiceSheet('ride')}); await run(300);
     eq(await E(()=>[...document.querySelectorAll('#seg-vc_every [role=tab], #seg-vc_every button')].map(b=>b.textContent.trim())),LANG==='en'?['1 km','5 km','10 km']:['1 км','5 км','10 км']);

@@ -1,6 +1,6 @@
 /* OVERHUMAN — the voice coach on a run or a ride (docs/team/specs/voice-coach.md; Ivan, 29 Dec 2026: «Ой, давай зробимо»).
 
-     voiceRow(k)     the row «Voice coach · Every 1 km» for the screen before the start and the ride's menu; '' where it has no use
+     voiceRow(k)     the switch «Voice coach» and, while on, the row «What it says · Every 1 km», before the start and mid-ride; '' where it has no use
      voiceSheet(k)   its sheet: the voice on or off, how often, what it says, the workout's steps and alerts, an example to hear
      voiceBeat(now)  once a second while a run or a ride records: what domain/voice-cues.js finds due is said by ui/voice-say.js
 
@@ -16,10 +16,15 @@ const vcSays=w=>viewOf('voice.'+w,'1')!=='0';
 function vcEvery(k){const md=vcMode(k)||'run',v=+viewOf('voice.every.'+plfKey(k),VC_DEF[md]);return VC_EVERY[md].indexOf(v)>=0?v:VC_DEF[md]}
 const vcKm=m=>t('voice.km',{n:m/1000});
 
+/* One tap turns it off, before the start or mid-ride (Ivan, 29 Dec: «натиснути кнопочку, і він зник»): the switch stops
+   what is being said, and its settings row goes with it until the switch is on again. */
 function voiceRow(k){
   if(!vcMode(k))return'';
-  return uiRow({label:t('voice.title'),value:voiceOn()?t('voice.everyKm',{n:vcEvery(k)/1000}):t('voice.off'),onclick:"voiceSheet('"+uiAttr(k)+"')",chev:true,cls:'vc-row'});
+  const on=voiceOn();
+  return'<div class="vc-row" id="vc_row">'+switchRow(t('voice.title'),on,'vcRowSet',{sub:on?t('voice.onSub'):t('voice.off')})+'</div>'+
+    (on?uiRow({label:t('voice.says'),value:t('voice.everyKm',{n:vcEvery(k)/1000}),onclick:"voiceSheet('"+uiAttr(k)+"')",chev:true,cls:'vc-more'}):'');
 }
+function vcRowSet(v){viewSet('ride.voice',v);if(v==='0')voiceHush();haptic('tap');render()}
 
 let VCK='run';
 function voiceSheet(k){
