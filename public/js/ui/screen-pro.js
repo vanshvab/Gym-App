@@ -407,7 +407,7 @@ function proOrder(v,m){
   const law=(ic,k,more)=>{const x=t(k,PRO_SELLER), i=x.indexOf('\n');return[ic,x.slice(0,i),x.slice(i+1)+(more?' '+more:'')]};
   const sec=(k,x)=>'<section class="pro-sec"><h3 class="pro-h">'+esc(t(k))+'</h3>'+x+'</section>';
   return'<div class="pro-hero" data-pic="order" aria-hidden="true">'+proImg('rack')+'</div>'+
-    '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true,max:max})+'</h2>'+seg+tiers+
+    '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true,max:max})+'</h2>'+seg+tiers+(max?proOnePlan():'')+
       (two?'<div class="pro-prices" role="radiogroup" aria-label="'+esc(t('pro.pick'))+'">'+card('month',mon)+card('year',year)+'</div>':'<div class="pro-price pro-one"><span>'+esc(t(fam?'pro.half':'pro.month'))+'</span>'+inside(P.a,mon[0],mon[1])+'</div>')+'</div>'+
     gl+
     (can?sec('pro.when','<figure class="pro-slip pro-when"><dl class="pro-cells">'+cell(t('pro.today'),sum)+cell(proDay(proAfter(plan,Date.now())),sum)+'</dl>'+
@@ -418,6 +418,20 @@ function proOrder(v,m){
       '<p class="pro-law">'+esc([t('pro.seller',PRO_SELLER),t('pro.stripe'),t('pro.over18')].concat(m.pro&&v.until?[t('pro.noNeed',{date:proDay(v.until)})]:[]).join(' '))+'</p>'+
       '<p class="pro-links"><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('pro.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('pro.privacy'))+'</a></p></div>'
     :'<p class="pro-sub" id="pro_later">'+esc(t(fam?'pro.famLater':'pro.maxLater'))+'</p>');
+}
+/* Max's first block (29 Dec): one plan for every sport, shown on a week drawn as an example and three lines, each of them
+   something the app does today (pro.mx1–3 name the files). The carbs follow fuel.js's parts of a day, 3 : 5 : 7 : 9
+   (rest, training, hard, long), as a share of the longest day. Drawn, never computed from the person's data. */
+const PRO_MX_WEEK=[['gym','pro.mxLegs',5],['run','pro.mxEasy',3],['gym','pro.mxUpper',5],['run','pro.mxInt',7],[null,'pro.mxRest',3],['gym','pro.mxUpper',5],['run','pro.mxLong',9]];
+function proOnePlan(){
+  const wd=i=>new Date(2024,0,1+i,12).toLocaleDateString(LOC(),{weekday:'short'});
+  const days=PRO_MX_WEEK.map((x,i)=>'<li'+(x[0]?sportAttr(x[0]):' class="off"')+'><small>'+esc(wd(i))+'</small><i class="d"><b></b></i><span>'+esc(t(x[1]))+'</span>'+
+    '<i class="c"><b style="height:'+Math.round(x[2]/9*100)+'%"></b></i></li>').join('');
+  return'<section class="pro-mx"><h3 class="pro-mxh">'+esc(t('pro.mxT'))+'</h3><p class="pro-mxs">'+esc(t('pro.mxS'))+'</p>'+
+    '<figure class="pro-mxw"><figcaption>'+esc(t('pro.mxEg'))+'</figcaption><ol aria-label="'+esc(t('pro.mxWeek'))+'">'+days+'</ol>'+
+      '<p class="pro-mxl"><span'+sportAttr('gym')+'><i></i>'+esc(t('nd.gym'))+'</span><span'+sportAttr('run')+'><i></i>'+esc(t('nd.run'))+'</span><span class="cb">'+esc(t('pro.mxCarb'))+'</span></p></figure>'+
+    '<ol class="pro-mxp">'+['pro.mx1','pro.mx2','pro.mx3'].map((k,i)=>'<li><b>'+(i+1)+'</b><span>'+esc(t(k))+'</span></li>').join('')+'</ol>'+
+    '<p class="pro-mxs">'+esc(t('pro.mxPro'))+'</p></section>';
 }
 function proOrderBar(m){
   const plan=proPlan(), P=proPr(m), fam=proWho()==='fam', M=n=>proMoney(n,m.prices.currency), price=M(plan==='year'?P.y:P.a);

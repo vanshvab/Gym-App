@@ -7568,6 +7568,41 @@ html:has(:where(#view) .langs),html:has(:where(#view) .langs) body{overflow:hidd
   .fs-home .fs-cards{min-height:330px}.fs-mini{min-height:120px}.fs-sw{--art:36px}.fs-sw>button:first-child{padding:12px 14px}
   .fs-tune{gap:8px}.fs-tune .fs-mini{min-height:138px;padding-bottom:6px}.fs-tune .fs-sw{--art:22px}.fs-tune .fs-sw>button:first-child{gap:4px;padding:10px 14px}.fs-tune .fs-tk{width:24px;height:24px;border-radius:8px}.fs-tune .fs-sw>.k-info{top:calc(var(--art) + 4px)}.fs-tune .fs-st b{font-size:17px}.fs-tune .fs-h1{font-size:20px}
 }
+/* ---------- the first run's sports and "Where are you coming from?" (ui/screen-onboard-sports.js, 29 Dec) ----------
+   One strip of every sport, swiped sideways (HSCROLL in the lint), a card picked by its sport's own hue on the border and
+   the tick. Grid, not absolute: the picture and the tick share the card's first cell. */
+.fsp{gap:var(--sp-3)}
+.fsp-strip{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;margin:0 -18px;padding:2px 18px;scroll-snap-type:x mandatory;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;flex:none}
+.fsp-strip::-webkit-scrollbar{display:none}
+.fsp-card{flex:0 0 min(60vw,236px);height:clamp(236px,calc(var(--fh) - 480px),320px);scroll-snap-align:start;display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:22px;background:var(--tile);border:2px solid transparent;padding:0;text-align:left;color:var(--fg);font:inherit;overflow:hidden}
+.fsp-card[aria-pressed="true"]{border-color:var(--sport)}
+.fsp-card img{grid-area:1/1;width:100%;height:100%;min-height:0;object-fit:contain;padding:12px 12px 0;pointer-events:none}
+.fsp-tk{grid-area:1/1;justify-self:end;align-self:start;margin:12px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--fg) 12%,transparent);color:transparent}
+.fsp-card[aria-pressed="true"] .fsp-tk{background:var(--sport);color:#fff}
+.fsp-nm{grid-area:2/1;display:flex;flex-direction:column;gap:3px;padding:6px 16px 16px;min-width:0}
+.fsp-nm b{font-size:20px;line-height:1.15;font-weight:700}
+.fsp-nm small{font-size:13px;line-height:1.3;color:var(--fg-2)}
+.fsp-foot{display:flex;flex-direction:column;gap:var(--sp-2);min-height:44px}
+.fsp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.fsp-chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 12px;border-radius:10px;background:var(--tile);font-size:14px;font-weight:600}
+.fsp-chip i{width:8px;height:8px;border-radius:2px;background:var(--sport)}
+.fsp-chip.none{color:var(--fg-2);font-weight:500}
+.fsp-max{margin:0;font-size:13px;line-height:1.4;color:var(--fg-2)}
+.fsp #fsp_go{margin-top:auto}
+.fsp #fsp_go[aria-disabled="true"]{background:var(--tile);color:var(--fg-2)}
+.fsp-look{min-height:44px;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--fg-2)}
+.fsp-sum{gap:14px}
+.fsp-bars{display:flex;flex-direction:column;gap:10px}
+.fsp-sum .lk-n{font-size:40px;line-height:1}
+.fsp-bar{display:grid;grid-template-columns:minmax(64px,auto) 1fr 4ch;align-items:center;gap:12px;font-size:15px;font-weight:600}
+.fsp-bar i{display:block;height:8px;border-radius:3px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+.fsp-bar i b{display:block;height:100%;background:var(--sport)}
+.fsp-bar .n{font-variant-numeric:tabular-nums;text-align:right}
+.fsp-from{font-size:13px;color:var(--fg-2)}
+.fsp-same{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35}
+.fsp-from .fs-go.ghost{background:var(--tile);color:var(--fg)}
+.fsp-from .fs-go{margin-top:var(--sp-2)}
+.fsp-help p{margin:0}
 /* ---------- the plan screens in the first run's look: a proposal (ui/screen-plan-look.js) ---------- */
 .lk{--k-gap:14px;--acc:var(--acc-train)}
 .fs-week,.fs-bars,.fs-minis,.fs-dots,.lk-foc,.lk-mus{--h:var(--acc-train);--ink:#0A0A0B}
@@ -8139,6 +8174,30 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-order .k-bar p.pro-barsave{margin-top:-6px;font-size:13px;color:var(--fg-3)}
 .pro-top.one .k-seg{margin-top:0}
 .pro-tiers{padding-top:0}
+/* Max's first block: one plan for every sport (ui/screen-pro.js proOnePlan, 29 Dec). Each sport by its own hue on a small
+   mark and its soft step on the day; the carbs bar is grey: it is food, not a sport. */
+.pro-mx{display:flex;flex-direction:column;gap:var(--sp-2);padding:16px;border-radius:18px;background:var(--tile)}
+.pro-mxh{margin:0;font-size:17px;line-height:1.25;font-weight:700}
+.pro-mxs{margin:0;font-size:13px;line-height:1.35;color:var(--fg-2)}
+.pro-mxw{margin:var(--sp-2) 0 0;display:flex;flex-direction:column;gap:8px}
+.pro-mxw figcaption{font-size:12px;color:var(--fg-2)}
+.pro-mxw ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pro-mxw li{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.pro-mxw li small{font-size:12px;color:var(--fg-2)}
+.pro-mxw li span{font-size:11px;line-height:1.2;color:var(--fg-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pro-mxw .d{display:grid;place-items:center;width:100%;height:28px;border-radius:7px;background:var(--sport-soft)}
+.pro-mxw .d b{width:8px;height:8px;border-radius:2px;background:var(--sport)}
+.pro-mxw li.off .d{background:none;border:1px dashed color-mix(in srgb,var(--fg) 18%,transparent)}
+.pro-mxw li.off .d b{background:none}
+.pro-mxw .c{display:flex;align-items:flex-end;width:12px;height:40px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.pro-mxw .c b{display:block;width:100%;background:var(--fg-3)}
+.pro-mxl{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--fg-2)}
+.pro-mxl span{display:inline-flex;align-items:center;gap:5px}.pro-mxl i{width:8px;height:8px;border-radius:2px;background:var(--sport)}
+.pro-mxl .cb{margin-left:auto}
+.pro-mxp{list-style:none;margin:var(--sp-2) 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pro-mxp li{display:flex;gap:10px;font-size:14px;line-height:1.35}
+.pro-mxp b{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+
 .pro-tier{padding:var(--sp-3) var(--sp-4)}
 .pro-tier span{margin-bottom:6px}
 .pro-tier span .k-pro{font-size:var(--fs-md)}
@@ -9461,6 +9520,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/food-an.js"></script>
 <script src="js/data/strings/form.js"></script>
 <script src="js/data/strings/forwork.js"></script>
+<script src="js/data/strings/fsp.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gift.js"></script>
@@ -9809,6 +9869,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-onboard-new.js"></script>
 <script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/screen-plan-look.js"></script>
+<script src="js/ui/screen-onboard-sports.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/plan-view.js"></script>
 <script src="js/ui/plan-look.js"></script>
