@@ -215,7 +215,15 @@ function calGymForecast(m,to,now){
     const legsShut=typeof WKO_ON==='object'&&WKO_ON.cal&&typeof wkoRaceLegs==='function'&&typeof dayMuscles==='function'?function(d,date){const mus=wkoRaceLegs(date);return mus.length>0&&dayMuscles(m,d).some(k=>mus.indexOf(k)>=0)}:function(){return false};
     let at=t;
     for(let w=w0;w<=end&&at<=to;w++){
-      const open=openDays(m,w), rec=w===w0?weekRecDay(m,w,now).day:-1;
+      /* The day chosen today leads only while it still stands for the date the gym day falls on: legs kept for a long or
+         hard workout of today or tomorrow (weekRecDay's ahead) are no reason once the gym's next day comes after it.
+         Found 29 Dec: a hard ride on Saturday sent Monday's leg day behind in the month's view. */
+      let r0=w===w0?weekRecDay(m,w,now):null;
+      /* asked of wkoAhead itself, not of the choice: kept legs can also undo a move that tiredness asked for, and then
+         the choice names no reason at all */
+      const ah0=r0&&typeof wkoAhead==='function'?wkoAhead():null;
+      if(ah0){let f=at;while(f<=to&&!free(f))f=addDays(f,1);if(f>ah0.date)r0=weekRecDay(m,w,now,{noAhead:true})}
+      const open=openDays(m,w), rec=r0?r0.day:-1;
       const line=open.filter(d=>!pin[w+':'+d]).sort((a,b)=>(b===rec)-(a===rec)||a-b);
       /* a day with legs is not laid on the day of a start or the day before it (domain/one-week.js wkoRaceLegs): a day
          without legs takes that date, or nothing does */

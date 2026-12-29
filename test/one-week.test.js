@@ -558,6 +558,21 @@ function ahead(Y){
   eq(set({date:D(1),sport:'swim',kind:'long',dur:60,name:''}),[0,''],'a long swim tomorrow:');
 }
 t('leg day goes behind when a long run stands tomorrow or a start within two days, and says why; an easy run, a swim or a start in three days change nothing',()=>ahead(X));
+/* The month's view lays the gym's coming days by the day chosen today. By the rule the legs are kept for tomorrow's long
+   run only: a gym day that falls AFTER that run is laid in the program's order again. Monday 14 December, the person
+   trains on Wednesdays and Fridays (not today, not tomorrow), a long run stands on Tuesday: Wednesday is Lower, the
+   program's first day, as with no run at all. With the long run on Wednesday itself... that is the day card's matter. */
+function aheadCal(Y){
+  const lay=put=>{Y.fresh(T);const S=Y.ST;S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:Y.addDays(T,-1),kg:80}];
+    const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});
+    const m=Y.newMeso({name:'LU',weeks:5,start:T,goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});
+    S.mesos=[m];Y.activateMeso(m);S.profile.day={train:{days:[2,4]},at:1};if(put)ok(Y.calPut(put),'ASSUMPTION BROKEN: the entry was not taken');Y.save();
+    return Y.calGymForecast(m,Y.addDays(T,4)).map(o=>Y.wdOf(o.date)+':'+o.d)};
+  eq(lay(null),['2:0','4:1'],'ASSUMPTION BROKEN: with nothing planned Wednesday is not Lower and Friday Upper:');
+  eq(lay({date:Y.addDays(T,1),sport:'run',kind:'long',dur:100,name:''}),['2:0','4:1'],'a long run on Tuesday, the gym on Wednesday:');
+}
+t('in the calendar a gym day that falls after tomorrow\'s long run keeps the program\'s order',()=>aheadCal(X));
+t('…proved: when the calendar takes today\'s choice whatever the date, Wednesday loses its leg day to a run that is behind by then',()=>broken('the calendar ignores when the gym day falls','calendar.js',"if(f>ah0.date)r0=weekRecDay(m,w,now,{noAhead:true})","",aheadCal));
 t('…proved: when the gym does not look ahead, Lower is offered on the eve of the long run',()=>broken('the gym does not look ahead','week-flow.js',"(tired.length+kept(i).filter(k=>!rec[k]).length)/all.length","tired.length/all.length",ahead));
 
 /* The same Lower / Upper program on Thursday 17 Dec, Upper done on Monday: only Lower is open, and by the rhythm of two
