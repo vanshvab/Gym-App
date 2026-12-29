@@ -111,6 +111,8 @@ design      public/js/ui/drag-sort.js
 design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
+sport       public/js/ui/screen-store.js
+sport       public/js/data/strings/store.js
 sport       public/js/ui/screen-cal.js
 sport       public/js/ui/screen-gear.js
 sport       public/js/ui/cal-views.js

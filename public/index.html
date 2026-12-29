@@ -7718,6 +7718,19 @@ html:has(:where(#view) .langs),html:has(:where(#view) .langs) body{overflow:hidd
 .fsp-from .fs-go.ghost{background:var(--tile);color:var(--fg)}
 .fsp-from .fs-go{margin-top:var(--sp-2)}
 .fsp-help p{margin:0}
+/* the programme library (ui/screen-store.js): the cards of All programs, the sport's hue only on its icon and its line */
+.st .st-filt{display:flex;flex-direction:column;gap:var(--sp-2)}
+.st .st-card .fs-t{display:flex;align-items:center;gap:8px}
+.st .st-ic{display:inline-flex;color:var(--sport);flex:none}
+.st .st-card .k-pro{margin-left:auto}
+.st .st-card .spw-rt{display:block;width:100%;height:32px;color:var(--sport)}
+.st .st-tag{align-self:flex-start;margin-top:4px;padding:2px 8px;border-radius:6px;background:var(--tile);color:var(--fg-2);font-size:var(--fs-xs);font-weight:600}
+.st .st-tag.on{margin:0;flex:none;background:var(--fg);color:var(--bg)}
+.st .st-for{display:flex;align-items:center;gap:8px;min-width:0}.st .st-for small{font-size:var(--fs-sm);color:var(--fg-3);min-width:0}
+.st .st-sl{--sport:var(--fg-2);display:flex;flex-direction:column;gap:0;border-radius:var(--r);background:var(--tile);overflow:hidden}.st .st-sl .card.spw-s{margin:0;padding:10px 14px 2px;border-radius:0;background:none;box-shadow:none}.st .st-sl .spw-s+.spw-s{border-top:1px solid var(--line)}.st .st-sl .spw-s label{font-size:var(--fs-md)}.st .st-sl .spw-s output,.st .st-sl .spw-s output b{font-size:var(--fs-md);font-weight:600;letter-spacing:0}.st .st-sl .spw-s small:empty{display:none}
+.st .st-graph{display:block;color:var(--sport)}
+.st .st-h{display:flex;justify-content:space-between;align-items:center}.st .st-h .linkbtn{min-height:var(--tap);min-width:var(--tap);padding:0 4px}
+.st .st-plus{color:var(--ok)}
 /* ---------- the plan screens in the first run's look: a proposal (ui/screen-plan-look.js) ---------- */
 .lk{--k-gap:14px;--acc:var(--acc-train)}
 .fs-week,.fs-bars,.fs-minis,.fs-dots,.lk-foc,.lk-mus{--h:var(--acc-train);--ink:#0A0A0B}
@@ -9706,6 +9719,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/spown.js"></script>
 <script src="js/data/strings/start.js"></script>
 <script src="js/data/strings/stats.js"></script>
+<script src="js/data/strings/store.js"></script>
 <script src="js/data/strings/supp.js"></script>
 <script src="js/data/strings/swdrill.js"></script>
 <script src="js/data/strings/swplay.js"></script>
@@ -10110,6 +10124,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-free.js"></script>
 <script src="js/ui/screen-multi.js"></script>
 <script src="js/ui/screen-race-pace.js"></script>
+<script src="js/ui/screen-store.js"></script>
 <script src="js/ui/weather.js"></script>
 <script src="js/ui/screen-year.js"></script>
 <script src="js/ui/screen-gear.js"></script>

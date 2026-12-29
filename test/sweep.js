@@ -64,6 +64,8 @@ const SCREENS=[
   ['progress',   "TAB='prog';NAV=[]"],
   ['profile',    "TAB='me';NAV=[]"],
   ['library',    "NAV=[{screen:'lib',params:{}}]"],
+  ['program library', "NAV=[{screen:'store',params:{}}]"],
+  ['program library: running', "NAV=[{screen:'store',params:{sc:'run'}}]"],
   ['how',        "NAV=[{screen:'how',params:{}}]"],
   /* My programs: the list with a folder in it, and the folder's name screen. */
   ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans',params:{}}]"],
