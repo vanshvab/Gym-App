@@ -534,6 +534,7 @@ const ND_SCREENS=[
   ['nd-more',          nd("NAV=[];TAB='me'")],
   ['nd-history-bike',  nd("NAV=[{screen:'endurHist',params:{sc:'bike'}}]")],
   ['nd-sportset-bike', nd("NAV=[{screen:'sportSet',params:{sc:'bike'}}]")],
+  ['nd-sportset-swim', nd("NAV=[{screen:'sportSet',params:{sc:'swim'}}]")],
   /* the training calendar (ui/screen-cal.js): all sports, one sport, a workout, a gym day, adding; the last one empties it */
   ['nd-cal',           nd(CAL_SEED+ndMode('cal.scope','all')+"NAV=[{screen:'cal',params:{}}]")],
   ['nd-cal-bike',      nd(CAL_SEED+ndMode('cal.scope','bike')+"NAV=[{screen:'cal',params:{ws:addDays(weekStart(today()),7)}}]")],
@@ -564,6 +565,7 @@ const ND_SCREENS=[
   ['nd-act-swim',      nd("ST.activities=ST.activities.filter(a=>a.id!=='acs').concat({id:'acs',type:'swim',date:addDays(today(),-1),dur:58.1,hr:103,hrMax:133,dist:1.7,kcal:138,swolf:44,pool:25,source:'garmin'});NAV=[{screen:'act',params:{id:'acs'}}]")],
   ['nd-gear',          nd(GEAR_SEED+";NAV=[{screen:'gear',params:{}}]")],
   ['nd-gear-in',       nd(GEAR_SEED+";"+ndMode('sport.scope','bike')+"NAV=[];TAB='train'")],
+  ['nd-sportset-run',  nd(GEAR_SEED+";NAV=[{screen:'sportSet',params:{sc:'run'}}]")],
   ['nd-gear-bike',     grAt('gearItem',"{id:gearThings().find(function(x){return x.base.km>0}).id}")],
   ['nd-gear-shoes',    grAt('gearItem',grId('runshoes'))],
   ['nd-gear-board',    grAt('gearItem',grId('snowboard'))],

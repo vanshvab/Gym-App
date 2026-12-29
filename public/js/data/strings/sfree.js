@@ -1,7 +1,7 @@
 /* OVERHUMAN — running with no start, and a start on a trail (ui/screen-free.js, domain/start-free.js). English first,
    Ukrainian beside it (core/lang.js). */
 strings('sfree',{
-  tab:       ['Get fitter','Для\u00a0форми'],  /* one line in the switch: the kit cuts a name of ten letters in two */
+  tab:       ['Get\u00a0fitter','Для\u00a0форми'],  /* one line in the switch: the kit cuts a name of ten letters in two */
   /* the programs */
   c25k:      ['From zero to 5 km','З нуля до 5 км'],
   c25kTag:   ['For your first run','Для першого бігу'],

@@ -87,7 +87,7 @@ function viewEndur(sc){
   /* The sport's profile and its settings sit behind one row (CLAUDE.md: «Settings and secondary information sit behind a tap»):
      thresholds, gear, weather, Garmin. An offer to update a threshold is a decision, so it stays on the page. */
   if(THR_MAIN[sc]){const offer=thrOfferCard(sc);if(offer)parts.push(offer)}
-  parts.push(sportSetRow(sc));
+  parts.push(sportRaceRow(sc),sportSetRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   /* «Coming soon» left the page (29 Dec): records are being built in their own thread and will stand here with figures; a promise
      with nothing in it was one more card to read. */
@@ -95,6 +95,12 @@ function viewEndur(sc){
 }
 /* The thresholds in figures for the row's line: «220 W · ≈ 164 bpm»; a threshold not known yet is left out. */
 function thrBrief(sc){return[THR_MAIN[sc],'hr'].map(k=>{const n=thrNow(k,sc);return n.v?(n.est?'≈ ':'')+thrSay(k,n.v):''}).filter(Boolean).join(' · ')}
+/* The next race of this sport stays on the page, a row above the settings: it is what the weeks lead to, not a setting. */
+function sportRaceRow(sc){
+  const R=calList().filter(x=>x.kind==='race'&&x.sport===sc&&!x.skip&&x.date>=today())[0]; if(!R)return'';
+  const d=loadDiff(today(),R.date);
+  return uiList([uiRow({pic:uiPic('calendar'),raw:true,label:esc(calName(R)+' · '+calDate(R.date)),sub:esc(d?t('zones.raceIn',{n:d}):t('cal.today')),chev:true,onclick:"go('calItem',{id:"+calArg(R.id)+"})"})]);
+}
 /* The row that opens the sport's profile and settings: what is behind it said in its line, the thresholds' figures first. */
 function sportSetRow(sc){
   const sub=[THR_MAIN[sc]?thrBrief(sc)||t('nd.setThr'):'',GEAR_OPEN?t('nd.setGear'):'',wxRow(sc)?t('nd.setWx'):'',garminOffered()?GARMIN_NAME:''].filter(Boolean).join(' · ');
