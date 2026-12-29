@@ -53,7 +53,10 @@ async function hold(pg,id){
     const x=r.left+Math.min(30,r.width/2), y=r.top+r.height/2, e=document.elementFromPoint(x,y);
     return e&&e.closest&&e.closest('#thread .clb[data-mid="'+id+'"]')?{x,y}:null;
   },id,{timeout:8000})).jsonValue();
-  await pg.mouse.move(pt.x,pt.y);await pg.mouse.down();await pg.waitForTimeout(650);await pg.mouse.up();await settle(pg);
+  /* The finger stays down until the bar is open: the page opens it on its own timer (CL_HOLD), which a loaded machine fires
+     late, and a release by the wall clock came first (CI, 29 Dec: «no row Видалити»). A person keeps holding the same way. */
+  await pg.mouse.move(pt.x,pt.y);await pg.mouse.down();await pg.waitForTimeout(500);
+  await pg.waitForFunction(()=>!!document.getElementById('clrx'),null,{timeout:8000}).catch(()=>{});await pg.mouse.up();await settle(pg);
 }
 /* The layer as drawn: the menu's rows, and whether the bar, the lifted message and the menu are on screen and apart. */
 const layer=pg=>pg.evaluate(()=>{
