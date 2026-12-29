@@ -24,17 +24,21 @@
    STEP      weeks of strength at one jump step before the next one (a step back after pain).
    MAX       movements and sets of one session, minutes of it. */
 const RS={SESSIONS:2,TAPER:1,NONE:5,GAP:2,LIFT_DAYS:84,STEP:4,MAX:{ex:4,sets:12,min:45},
-  RUNS:2,LATE:4};   // RUNS: runs a week that make running the focus; LATE: weeks before the start under which nothing new is offered
+  RUNS:2,LATE:4,BIKE_BUILD:12};   // BIKE_BUILD: weeks of a bike plan at 2 a week before 1 a week holds it (Rønnestad 2010/2011); RUNS: runs a week that make running the focus; LATE: weeks before the start under which nothing new is offered
 
 /* The ladders. A step is taken from the person's background and the weeks done, never from a label alone. */
 const RS_SQUAT={lift:'s_back_squat',new:'s_goblet_squat'};
 const RS_HINGE={lift:'s_romanian_deadlift',new:'s_dumbbell_romanian_deadlift'};
 const RS_JUMP=[null,'s_jump_rope','s_jump_squat','s_box_jump'];     // 0 none, 1 low and quick, 2 a jump, 3 onto a box
+/* The bike: heavy strength, no jumps (Rønnestad & Mujika 2014: in cycling the added benefit is shown for heavy strength
+   training). Rønnestad 2011's four movements: half squat, one-leg leg press, one-leg hip flexion, toe raise; the hinge
+   stays so the hamstrings reach the same MEV as the run plan's. The hip flexion is the hanging knee raise. */
+const RS_BIKE={press:'s_leg_press',single:'s_single_leg_press',hip:'s_hanging_knee_raise'};
 /* Heavy and short of failure: 4-8 reps, 2-3 in reserve; calves to 10 (rule D6). @source S900 */
-const RS_REPS={squat:[4,6],squatNew:[6,8],hinge:[6,8],calf:[8,10],jump:[5,5],rope:[60,60],single:[6,8],plank:[30,30]};
+const RS_REPS={squat:[4,6],squatNew:[6,8],hinge:[6,8],calf:[8,10],jump:[5,5],rope:[60,60],single:[6,8],plank:[30,30],hip:[8,10]};
 /* Rest between sets, seconds: 2-3 min for heavy sets, shorter for jumps, calves and one-leg work; a set's own time about 45 s.
    Minutes of a session = the time model's base and warm-ups (domain/session-time.js) + sets × (rest + 45 s). @source S900 */
-const RS_REST={heavy:150,jump:90,calf:60,single:90,plank:45,set:45};
+const RS_REST={heavy:150,jump:90,calf:60,single:90,plank:45,hip:60,set:45};
 const RS_RIR=2;   // reserve of every working set, inside the 2-3 of rule D6  @source S900
 
 /* ---------- who is offered ---------- */
@@ -47,10 +51,12 @@ function rsGymLegs(){
   rsMus.forEach(k=>{out[k]=Math.max(plan[k]||0,(done[k]||0)/2)});
   return out;
 }
-/* Runs a week in the plan's week of today. */
-const rsRuns=p=>{const w=p.weeks[stpWeekOf(p,today())];return w?(w.slots||[]).filter(s=>s.sp==='run'&&s.k!=='race').length:0};
+/* The sport a plan strength is offered to: run or bike. */
+const rsSport=p=>p&&Array.isArray(p.sports)&&(p.sports[0]==='run'||p.sports[0]==='bike')?p.sports[0]:'';
+/* Runs (or rides) a week in the plan's week of today. */
+const rsRuns=p=>{const w=p.weeks[stpWeekOf(p,today())], sp=rsSport(p);return w?(w.slots||[]).filter(s=>s.sp===sp&&s.k!=='race').length:0};
 function rsNeed(p){
-  if(!p||!prepLive(p)||p.sports[0]!=='run')return null;
+  if(!p||!prepLive(p)||!rsSport(p))return null;
   /* an offer comes at its stage: at the start of a plan, not in its last weeks (rule 0b) */
   if(dayGap(today(),p.to)<7*RS.LATE)return{k:'late',runs:rsRuns(p)};
   const legs=rsGymLegs(), runs=rsRuns(p);
@@ -69,7 +75,7 @@ function rsBack(){
 }
 /* The jump step: after pain none; then from where the background puts the person, one step up every STEP weeks done. */
 function rsJump(o){
-  if(o.pain)return 0;
+  if(o.pain||o.sport==='bike')return 0;
   /* the impact dose follows running, not the engine: a strong lifter or rider new to running starts low (rule 0b) */
   const start=o.level==='new'?1:o.level==='adv'&&o.lift?3:2;
   return Math.min(RS_JUMP.length-1,start+Math.floor((o.weeks||0)/RS.STEP));
@@ -79,9 +85,10 @@ function rsJump(o){
 /* kind: 'heavy' (squat, hinge, calves, a jump), 'light' (one leg at a time, up to the week's MEV with the heavy one),
    'one' (the taper's single session: maintenance, RP's MV). o: {lift, jump, heavy: the week's heavy slots}. */
 function rsSlots(kind,o){
-  const R=RS_REPS, rest=r=>RS_REST[r===R.calf?'calf':r===R.jump||r===R.rope?'jump':r===R.single?'single':r===R.plank?'plank':'heavy'];
+  const R=RS_REPS, rest=r=>RS_REST[r===R.calf?'calf':r===R.jump||r===R.rope?'jump':r===R.single?'single':r===R.plank?'plank':r===R.hip?'hip':'heavy'];
   const sl=(exId,sets,r)=>({exId:exId,sets:sets,repLow:r[0],repHigh:r[1],rest:rest(r)});
   const squat=o.lift?sl(RS_SQUAT.lift,3,RS_REPS.squat):sl(RS_SQUAT.new,3,RS_REPS.squatNew), hinge=sl(o.lift?RS_HINGE.lift:RS_HINGE.new,3,RS_REPS.hinge);
+  if(o.sport==='bike')return rsBike(kind,o,sl,o.lift?squat:sl(RS_BIKE.press,3,RS_REPS.squatNew),hinge);
   /* the taper keeps the weight and drops sets to maintenance, RP's MV: quads 4, hams 3, calves 4 (rules B3, D6) */
   if(kind==='one')return[Object.assign(squat,{sets:2}),sl('s_bulgarian_split_squat',rsMv('quads')-2,RS_REPS.single),Object.assign(hinge,{sets:rsMv('hams')}),sl('s_standing_calf_raise',rsMv('calves'),RS_REPS.calf)];
   if(kind==='heavy'){
@@ -93,6 +100,18 @@ function rsSlots(kind,o){
   const had=rsSets(o.heavy||[]), left=k=>Math.max(0,Math.min(3,rsMev(k)-(had[k]||0)));
   return[sl('s_bulgarian_split_squat',left('quads'),RS_REPS.single),sl('s_single_leg_romanian_deadlift',left('hams'),RS_REPS.single),
     sl('s_single_leg_calf_raise',left('calves'),RS_REPS.calf),sl('s_side_plank',2,RS_REPS.plank)].filter(s=>s.sets>0);
+}
+/* The bike's sessions: the heavy one after the hard ride (squat or leg press, hinge, calves, hip flexion), the other on
+   one leg at a time (one-leg press, one-leg Romanian deadlift, one-leg calf raise, hip flexion), together up to the
+   week's MEV; the single session of the weeks that hold strength (after BIKE_BUILD weeks, and the taper) at MV. */
+function rsBike(kind,o,sl,squat,hinge){
+  const hip=sl(RS_BIKE.hip,2,RS_REPS.hip);
+  if(kind==='one')return[Object.assign(squat,{sets:2}),sl(RS_BIKE.single,rsMv('quads')-2,RS_REPS.single),Object.assign(hinge,{sets:rsMv('hams')}),sl('s_standing_calf_raise',rsMv('calves'),RS_REPS.calf)];
+  const half=k=>Math.ceil(rsMev(k)/2);
+  if(kind==='heavy')return[squat,Object.assign(hinge,{sets:half('hams')}),sl('s_standing_calf_raise',half('calves'),RS_REPS.calf),hip];
+  const had=rsSets(o.heavy||[]), left=k=>Math.max(0,Math.min(3,rsMev(k)-(had[k]||0)));
+  return[sl(RS_BIKE.single,left('quads'),RS_REPS.single),sl('s_single_leg_romanian_deadlift',left('hams'),RS_REPS.single),
+    sl('s_single_leg_calf_raise',left('calves'),RS_REPS.calf),hip].filter(s=>s.sets>0);
 }
 /* Minutes of one session (the same base and warm-ups as every gym day, with this session's own rests). */
 function rsMinutes(slots){
@@ -124,10 +143,12 @@ function rsDays(slots,n,o){
 /* Week i of plan p: the strength days and their movements. o: {lift, weeks: strength weeks done before it, pain, level}. */
 function rsWeek(p,i,o){
   const w=p.weeks[i]; if(!w)return[];
-  const q=Object.assign({lift:false,weeks:0,pain:!!p.pain,level:p.level||(p.base||{}).level||'mid'},o||{});
+  const q=Object.assign({lift:false,weeks:0,pain:!!p.pain,level:p.level||(p.base||{}).level||'mid',sport:rsSport(p)},o||{});
   const race=p.to>=w.from&&p.to<=addDays(w.from,6)?dayGap(w.from,p.to):null, nx=p.weeks[i+1];
   const next=nx?(nx.slots||[]).filter(s=>s.k==='long'||s.k==='tempo'||s.k==='int'||s.k==='race'||s.hard>0).map(s=>s.d):[];
-  const n=w.phase==='taper'?RS.TAPER:RS.SESSIONS, days=rsDays(w.slots||[],n,{race:race,next:next});
+  /* the bike builds strength 2 a week for its first BIKE_BUILD weeks, then holds it with 1 (Rønnestad 2010) */
+  const hold=w.phase==='taper'||q.sport==='bike'&&(i>=RS.BIKE_BUILD||w.phase==='peak');
+  const n=hold?RS.TAPER:RS.SESSIONS, days=rsDays(w.slots||[],n,{race:race,next:next});
   if(!days.length)return[];
   if(days.length===1)return[{d:days[0],kind:'one',slots:rsSlots('one',q)}];
   const heavy=rsSlots('heavy',Object.assign({},q,{jump:rsJump(q)}));

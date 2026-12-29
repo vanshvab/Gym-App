@@ -133,5 +133,7 @@ const SCREENS=[
   {id:'splan strength offer',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+at('splan',{sc:'run'})},
   {id:'splan strength',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"rsSet(prepList()[0].id,true);"+at('splan',{sc:'run'})},
   {id:'rsDay',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"{const p=prepList()[0];rsSet(p.id,true);const q=prepGet(p.id),i=q.weeks.findIndex((w,i)=>rsPlan(q,i).length);NAV=[{screen:'rsDay',params:{p:p.id,w:i,d:rsPlan(q,i)[0].d}}]}"},
+  {id:'splan strength bike offer',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+BIKE+at('splan',{sc:'bike'})},
+  {id:'rsDay bike',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+BIKE+"{const p=stpOn('bike');rsSet(p.id,true);const q=prepGet(p.id),i=q.weeks.findIndex((w,i)=>rsPlan(q,i).length);NAV=[{screen:'rsDay',params:{p:p.id,w:i,d:rsPlan(q,i)[0].d}}]}"},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
 module.exports={ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
