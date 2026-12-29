@@ -59,12 +59,14 @@ function rpEnd(end){
 const rpTurns=r=>r.steps.filter(s=>s.dir!=='arrive'&&s.dir!=='straight').length;
 function rpState(){
   const P=RP;
-  if(P.pick)return'<p class="rp-say" role="status">'+icon('pin',20)+'<span>'+esc(t(P.pick==='a'?'rplan.pickA':'rplan.pickB'))+'</span></p>'+uiBtn(t('rplan.pickStop'),"RP.pick='';render()",'ghost');
+  if(P.pick)return'<p class="rp-say" role="status">'+icon('pin',20)+'<span>'+esc(t(P.pick==='a'?'rplan.pickA':'rplan.pickB'))+'</span></p>'+uiBtn(t('rplan.pickStop'),'rpPickOff()','ghost');
   if(P.busy)return uiWait(t('rplan.laying'));
   if(P.err)return'<p class="muted">'+esc(t({far:'rplan.far',out:'rplan.out',none:'rplan.none',net:'rplan.net'}[P.err]))+'</p>'+(P.err==='net'?uiBtn(t('rplan.again'),'rpLay()',''):'');
   if(!P.r)return P.b&&rpMeA()?'<p class="rp-say">'+icon('locate',20)+'<span>'+esc(t('rplan.atStart'))+'</span></p>':'';
   return'<p class="rp-sum"><b>'+esc(t('trails.km',{n:rtKm(P.r.km)}))+'</b><span>'+esc(t('rplan.turnsN',{n:rpTurns(P.r)}))+'</span></p>';
 }
+/* Choosing a point on the map is called off: the screen as it was. */
+function rpPickOff(){RP.pick='';render()}
 function viewRoutePlan(){
   if(!RP)RP={a:null,b:null,r:null,busy:false,err:'',pick:''};
   const P=RP, k=rpKind(), ends=[P.a,P.b].filter(x=>x&&x.lat!=null);
