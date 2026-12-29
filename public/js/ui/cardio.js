@@ -169,6 +169,12 @@ function cardioKcalWay(){
   const kg=eaWeight(today()); if(!kg)return'cardio.noKcal';
   return EA_HR[SEX()]&&ageNow()>=EA_HR.ADULT?'cardio.byHr':'cardio.byTime';
 }
+/* What you ride or run in, chosen before the start (ui/screen-gear.js; Ivan, 29 Dec, as on Garmin: the bike, the shoes or the board picked
+   before the start). The thing itself and, where the sport has them, the shoes or boots; nothing while gear is closed. */
+function cardioGearRows(d){
+  if(typeof gearStartRow!=='function')return'';
+  const l=[gearStartRow(d.type),gearStartRow(d.type,'foot')].filter(Boolean); return l.length?uiList(l):'';
+}
 function viewCardioReady(p){
   p=p||{}; const x=plrOf(p), mode=x?plrMode(x):p.mode, many=x?!mode||cardioOf(mode).length>1:p.pick&&p.mode&&cardioOf(p.mode).length>1, d=(p.pick&&p.mode?cardioPicked(p.mode):cardioDef(p.k))||CARDIO[0], k=d.k, src=smoSource(), link=cardioLink(Object.assign({},p,{k:k})), way=cardioKcalWay();
   const from=(l,v,sub,name)=>uiRow({raw:true,label:esc(t(l)),sub:sub?esc(sub):'',end:v?'<span class="k-value"'+(name?' translate="no"':'')+'>'+esc(v)+'</span>':''});
@@ -177,6 +183,7 @@ function viewCardioReady(p){
         cardioHead(k,t(link.draft?'cardio.into':CARDIO_WHERE[cardioWhere(k,p.mode)])))+
       (many&&!x?uiList([uiRow({raw:true,pic:uiPic(smoIc(p.mode)),label:esc(t('cardio.kind')),value:cardioName(k),chev:true,attr:'id="cd_kind"',
         onclick:"cardioKindSheet('"+p.mode+"',1)"})]):'')+
+      cardioGearRows(d)+
       (k==='pool'?'<div class="k-group"><div class="k-sec">'+esc(t('swplay.len'))+'</div>'+swimPoolSeg()+'</div>':'')+
       (p.draft?'':plrOffer(p.mode||d.mode,k,x))+
       uiList([src?uiRow({raw:true,pic:uiPic('watch'),label:'<span translate="no">'+esc(src)+'</span>',sub:esc(garminRowSub()),value:t('cardio.afterSync'),onclick:"go('garmin')"}):
