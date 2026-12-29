@@ -69,7 +69,7 @@ function pltTile(x,s,i,pick){
   return pick==null?'<div class="plt'+at+'" id="plt_'+i+'" data-at="'+g.at+'">'+body+'</div>':
     '<button type="button" class="plt'+at+'" id="plt_'+i+'" data-n="'+i+'" aria-pressed="'+(pick===i)+'" onclick="pltPick('+i+')">'+body+'</button>';
 }
-const pltGrid=(l,s,pick,base)=>'<div class="plts'+(l.length>6?' many':'')+'">'+l.map((x,i)=>pltTile(x,s,i+(base||0),pick)).join('')+'</div>';
+const pltGrid=(l,s,pick,base)=>'<div class="plts'+(l.length>6?' many':'')+'" style="--rows:'+Math.max(1,Math.ceil(l.length/2))+'">'+l.map((x,i)=>pltTile(x,s,i+(base||0),pick)).join('')+'</div>';
 /* Which tiles, in words: when it changes the screen is drawn again, while it does not only digits change. */
 const pltKey=l=>l.map(x=>x.id+x.st).join()+(gpsState()==='denied'?'!':'');
 
@@ -125,9 +125,14 @@ function pltBigPage(r,o,s){
 /* GPS refused: what is missing and how to allow it. Allowed on the website: what a locked phone does to the distance. Nothing
    measures the pulse and a watch is linked: when it comes. */
 function pltNotes(r){
+  return pltNoteGps(r)+pltNoteText(r);
+}
+/* GPS refused stays on the ride as a row to tap; the lines on what a locked phone does stand on the ride's settings, so the ride is
+   one screen high (Ivan, 29 Dec: «Це завжди повинна бути одна висота екрану»). */
+const pltNoteGps=r=>gpsState()==='denied'?uiList([uiRow({raw:true,pic:uiPic('locate'),label:esc(t('ptile.gpsNone')),sub:esc(t('ptile.gpsHow')),chev:true,onclick:'gpsHelp()',attr:'id="plt_gps"'})]):'';
+function pltNoteText(r){
   const g=gpsState(), src=smoSource(), p=x=>'<p class="tiny muted">'+esc(x)+'</p>';
-  return(g==='denied'?uiList([uiRow({raw:true,pic:uiPic('locate'),label:esc(t('ptile.gpsNone')),sub:esc(t('ptile.gpsHow')),chev:true,onclick:'gpsHelp()',attr:'id="plt_gps"'})]):'')+
-    (g&&g!=='denied'?storeApp()?'':p(t(snowOn(r)?'ptile.snLocked':'ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
+  return(g&&g!=='denied'?storeApp()?'':p(t(snowOn(r)?'ptile.snLocked':'ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
     (src&&!trnFrom(['hr'])?'<p class="tiny muted">'+smoTxt('ptile.hrLater',{},{src:src})+'</p>':'');
 }
 function gpsHelp(){
@@ -217,7 +222,7 @@ function viewFree(r){
   const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s), snow=snowOn(r);
   const wig=page==='main'&&pltWigOn(r); if(!wig)PLTWIG=false;
   const h=l[0], g=h&&h.st==='on'?pltFig(h.id,s):{n:'',u:'',sub:t('ptile.noSignal'),at:''};
-  const main=h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNotes(r):'';
+  const main=h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNoteGps(r):'';
   return uiScreen({compact:true,title:wig?t('ptile.tiles'):page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:r.tp||wig?'':pltState(r),
     right:wig?'<span'+sportAttr(d.fam)+'><button type="button" class="plt-hb go" id="plt_wdone" onclick="pltWig(false)">'+esc(t('ptile.done'))+'</button></span>':pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
     body:sportIn(d.fam,'<div class="k-stack plr plr-free'+(r.tp?' plr-tp':'')+'" data-key="'+pltKey(l)+'" data-page="'+page+'">'+(wig?'':pltPause(r))+
@@ -455,7 +460,7 @@ function viewPset(){
       '<div class="k-group"><div class="k-sec">'+esc(t('ptile.sets'))+'</div><div class="hstrip plt-sets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltSet(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b><small>'+esc(t('ptile.fields',{n:PLF_SETS[x].length}))+'</small></button>').join('')+pltOwnChip(cur)+'</div>'+
         '<p class="sm muted">'+esc(pltCap(ids.map(said).join(', ')))+'</p></div>'+
       '<div class="k-group"><div class="k-sec">'+esc(t('ptile.screen'))+'</div><div class="plt-card" role="radiogroup" aria-label="'+esc(t('ptile.screen'))+'">'+PLF_SCR.map(x=>row(t(PLT_SCR[x][0]),t(x!=='off'?PLT_SCR[x][1]:gpsCan()?storeApp()?'ptile.scr_offApp':'ptile.scr_offWeb':storeApp()?'ptile.scr_offApp0':'ptile.scr_offWeb0'),x===scr,"pltScr('"+x+"')",'role="radio" aria-checked="'+(x===scr)+'" data-scr="'+x+'"')).join('')+'</div></div>'+
-      uiList([uiRow({raw:true,pic:uiPic('plSteps'),label:esc(t('ptile.open')),chev:true,onclick:"pltEdit('"+k+"')",attr:'id="plt_edit"'}),uiRow({raw:true,pic:uiPic('heart'),label:esc(t('ptile.sensors')),chev:true,onclick:"go('trn')",attr:'id="plt_trn"'})])+'</div>'),
+      uiList([uiRow({raw:true,pic:uiPic('plSteps'),label:esc(t('ptile.open')),chev:true,onclick:"pltEdit('"+k+"')",attr:'id="plt_edit"'}),uiRow({raw:true,pic:uiPic('heart'),label:esc(t('ptile.sensors')),chev:true,onclick:"go('trn')",attr:'id="plt_trn"'})])+(run&&/^(bike|run|swim)$/.test(d.mode)?pltNoteText(run):'')+'</div>'),
     bar:run?pltPauseBar(run):ready?cardioBtn(k,t(bike?'ptile.startRide':'cardio.begin'),'pltStart()','plt_start'):''});
 }
 /* Start from here is Start of the page before: that one is back on top, then its own start runs. */

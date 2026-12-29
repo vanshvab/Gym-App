@@ -3940,6 +3940,39 @@ html:has(#view .plr) nav.tabbar{display:none}
 .plr :is(.trn-s .swl,#trn_say){display:block}.plr .trn-s .swl{line-height:20px}.plr #trn_say{line-height:18px;min-height:36px}
 @media (max-width:350px){.trn-dv{gap:8px;padding:var(--sp-3) var(--sp-1) var(--sp-3) var(--sp-3)}.trn-dv>b{font-size:19px}.trn-dv>b small,.trn-dv .trn-st{font-size:13px}.trn-dv .k-label{font-size:15px}}
 @media (max-height:620px) and (orientation:portrait){.sw-b{height:104px}.sw-b svg{display:none}.sw-1{height:50px;line-height:50px}.sw-2{font-size:26px;line-height:30px}.k-stack.swimp{gap:var(--sp-2)}}
+/* Upright, the ride's first page is exactly one screen high, whatever the number of tiles (Ivan, 29 Dec: «Це завжди повинна бути
+   одна висота екрану … нічого не має свайпатись вниз чи вверх»): the largest figure and the rows of tiles share what is left
+   between the title and the buttons, 1.6 to every row, and each figure takes the size of its own box. */
+@media (orientation:portrait){
+  .k-screen:has(.plr-free[data-page="main"]){height:calc(var(--vvh,100dvh) - 14px);min-height:0}
+  .k-screen:has(.plr-free[data-page="main"])>.k-body{flex:1 1 0;min-height:0}
+  .k-screen:has(.plr-free[data-page="main"]) .sportin{display:contents}
+  .plr-free[data-page="main"]{flex:1 1 0;min-height:0}
+  .plr-free[data-page="main"]>.plt-hero{flex:1.6 1 0;min-height:0;container-type:size;display:flex;flex-direction:column}
+  .plr-free[data-page="main"]>.plt-hero #plt_hv{height:auto;margin:auto 0 auto -2px;font-size:min(150px,38.5vw,max(22px,calc((100cqh - 26px)*1.12)));line-height:.86em}
+  .plr-free[data-page="main"]>.plt-hero #plt_hv.long{font-size:min(120px,30.5vw,max(22px,calc((100cqh - 26px)*1.12)))}
+  .plr-free[data-page="main"]>.plt-hero #plt_hv.xl{font-size:min(84px,21.5vw,max(22px,calc((100cqh - 26px)*1.12)))}
+  .plr-free[data-page="main"]>.plts{flex:var(--rows,1) 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .plr-free[data-page="main"]>.plts>.plt{height:auto;min-height:0;container-type:size}
+  .plr-free[data-page="main"]>.plts .plt-v{height:auto;margin-top:auto;margin-bottom:auto}
+  .plr-free[data-page="main"]>.plts .plt-v b{font-size:min(42px,11vw,max(18px,calc(100cqh - 40px)));line-height:1}
+  .plr-free[data-page="main"]>.plts .plt-v.long b{font-size:min(36px,9.2vw,max(18px,calc(100cqh - 42px)))}
+  .plr-free[data-page="main"]>.plts .plt-v.xl b{font-size:min(24px,max(16px,calc(100cqh - 44px)))}
+  @container (max-height:96px){.plr-free .plt-s{display:none}.plr-free .plt-v small{font-size:15px}}
+  @container (max-height:72px){.plr-free .plt-no{font-size:16px;line-height:20px}.plr-free .plt-l{height:16px;font-size:13px;line-height:16px}.plr-free .plt-l svg{display:none}.plr-free .plt-v{margin-top:1px}}
+  .plr-free[data-page="main"]>.plt-dots{margin-top:0}
+  .plr-free[data-page="main"]>.plts.many{gap:8px}
+  .plr-free[data-page="main"]>.plts>.plt{padding:10px 14px}
+}
+@media (orientation:portrait) and (max-height:740px){
+  .plr-free .plt-pz{min-height:56px;padding:8px 12px}.plr-free .plt-pzi{width:40px;height:40px;border-radius:12px}
+  .plr-free .plt-pzt small{display:none}.plr-free .plt-pzt b{font-size:20px;line-height:24px}.plr-free .plt-pzm{font-size:24px;line-height:28px}
+  .plr-free[data-page="main"]>.plt-hero .plt-top{font-size:14px;line-height:18px}
+}
+@media (orientation:portrait) and (max-height:600px){
+  .plr-free[data-page="main"]>.plts>.plt{padding:4px 12px}
+  @container (max-height:56px){.plr-free .plt-l{height:14px;font-size:12px;line-height:14px}.plr-free .plt-no{font-size:14px;line-height:18px}.plr-free .plt-v small{font-size:13px}}
+}
 /* on its side, on the handlebar (play-4c): the largest four and the buttons beside them */
 @media (orientation:landscape) and (max-height:500px){
   .k-screen:has(.plr[data-page="main"],.plr:not([data-page])){position:fixed;inset:0;z-index:20;padding:14px calc(156px + env(safe-area-inset-right,0px)) calc(12px + var(--safe-b)) max(24px,env(safe-area-inset-left,0px));background:var(--bg);overflow:hidden}

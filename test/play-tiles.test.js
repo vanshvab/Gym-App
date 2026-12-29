@@ -207,6 +207,21 @@ const gps=fix=>{
     eq(await E(()=>[!!document.querySelector('.plt-wsets [aria-pressed="true"]'),/Your own|Свій/.test(document.querySelector('.plt-ownset').textContent)]),[false,true],'moved: your own');
     await E(()=>{pltWig(false)}); await run(300);
   });
+  /* Ivan, 29 Dec: «Це завжди повинна бути одна висота екрану … нічого не має свайпатись вниз чи вверх». The ride's first page, two to
+     ten tiles, riding and paused, on the small, the usual and the large iPhone: nothing to scroll, and every word and figure in its box. */
+  await t('the ride is one screen high with two to ten tiles, riding or paused, and nothing leaves its tile',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await run(20000);
+    for(const [w,h] of [[375,667],[390,844],[430,932]])for(const tp of [0,1])for(const n of [2,4,6,8,10]){
+      await p.setViewportSize({width:w,height:h});
+      await E(([n,tp])=>{const r=smoRun();if(r.tp&&!tp)cardioGo();if(!r.tp&&tp)cardioPause();plfUse('ride','main','full');plfSize('ride','main',n);viewSet('ride.page.ride','main');render()},[n,tp]); await run(700);
+      const bad=await E(n=>{const o=[];document.querySelectorAll('#view .plr :is(.plt,.plt-hero,.plt-pz)').forEach(t=>{const R=t.getBoundingClientRect();
+        t.querySelectorAll('*').forEach(e=>{if(!e.getClientRects().length||e.children.length||!e.textContent.trim())return;const r=e.getBoundingClientRect();
+          if(r.right>R.right+.5||r.bottom>R.bottom+.5||r.top<R.top-.5)o.push(e.textContent.trim())})});
+        const d=document.scrollingElement.scrollHeight-innerHeight;if(d>0)o.push('scrolls '+d+' px');return o},n);
+      eq(bad,[],w+'x'+h+' '+n+' tiles'+(tp?' paused':''));
+    }
+    await p.setViewportSize({width:W,height:H}); await E(()=>{if(smoRun().tp)cardioGo();render()}); await run(300);
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});
