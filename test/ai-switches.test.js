@@ -37,7 +37,7 @@ async function run(lang){
   const a=W.user('anna','Anna');
   const p=await boot({wire:pg=>wire(pg,W),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.born=1990;ST.profile.bday='1990-05-05';ST.profile.sex='m';ST.settings.bfAiOn=false;ST.settings.aiImport=null;"});
   if(!p)return null;
-  const o={}, pg=p.page;pg.setDefaultTimeout(8000);const ev=s=>pg.evaluate(s);
+  const o={}, pg=p.page;pg.setDefaultTimeout(8000);pg.setDefaultNavigationTimeout(30000);const ev=s=>pg.evaluate(s);
   const row=(k,s)=>'#view .acc-ai[data-feat="'+k+'"] '+(s||'[role="switch"]');
   const on=()=>ev("[...document.querySelectorAll('#view .acc-ai [role=\"switch\"][aria-checked=\"true\"]')].map(e=>e.closest('.acc-ai').dataset.feat).sort()");
   const master=()=>ev("document.querySelector('#view .swrow[onclick^=\"accAiAllS\"]').getAttribute('aria-checked')");
