@@ -149,7 +149,14 @@ const PLF_DEF={bike:['w3','hr','rpm','wStep','spd','dist','wAvg','tAll','up','cl
 /* Ready pages to begin from. */
 const PLF_SETS={simple:['spd','dist','tAll'],speed:['spd','spdAvg','spdMax','spdLap','dist','tAll'],hills:['grade','up','alt','hr','w3','upRate'],
   steps:['w3','hr','rpm','wStep','tStep','next'],full:['spd','dist','tAll','hr','w3','rpm','grade','up','spdAvg','clock'],
-  snow:['spd','runDown','spdMax','down','tFull'],snowAll:['spd','runDown','spdMax','down','tFull','runN','runT','hr','alt','clock']};
+  snow:['spd','runDown','spdMax','down','tFull'],snowAll:['spd','runDown','spdMax','down','tFull','runN','runT','hr','alt','clock'],
+  /* each kind's own two or three, the way a Garmin offers its data screens (Ivan, 29 Dec: «2-3 пресета … для Вело … для тренажера … для
+     бігу»): on the road the way and the speed; on a trainer the watts; running the pace */
+  city:['spd','dist','tAll','hr'],train:['spd','hr','w3','rpm','spdAvg','tAll'],
+  trainer:['w3','hr','rpm','tAll'],pulse:['hr','hrZone','w3','tAll'],
+  easy:['pace','dist','tAll','hr'],tempo:['pace','paceLap','hr','dist','paceAvg','tAll'],long:['dist','tAll','paceAvg','hr','up','clock']};
+/* The ones offered first for a layout's own kind; the rest follow. */
+const PLF_OWN={ride:['city','train','hills'],bike:['trainer','steps','pulse'],run:['easy','tempo','long']};
 const PLF_MAX=10;      // @source S491
 const plfSport=k=>{const m=cardioDef(k).mode;return PLF_DEF[m]?m:m==='hike'?'walk':'other'};
 /* On the road the speed and the way lead, whatever sensors there are: a free ride outside has no step to average. */

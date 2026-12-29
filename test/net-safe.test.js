@@ -46,7 +46,9 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
   await t('a barcode lookup answered with HTML says it could not reach the database',async()=>{
     await pg.route(/world\.openfoodfacts\.org\/api\/v2\/product/,r=>r.fulfill({status:200,contentType:'text/html',body:'<html>busy</html>'}));
-    await pg.evaluate(()=>{NAV=[];setTab('food');lookupCode('7027110111870')}); await pg.waitForTimeout(600);
+    await pg.evaluate(()=>{NAV=[];setTab('food');lookupCode('7027110111870')});
+    /* No fixed sleep: under four browsers the lookup outlived 600 ms and the sheet still said «Looking up…» (CI, PR 754). Wait for the wait to end. */
+    await pg.waitForFunction(()=>!!document.querySelector('#scrim h3')&&!document.querySelector('#lookup_wait'),null,{timeout:15000}).catch(()=>{});
     const h=await v("($('#scrim h3')||{}).textContent||''");
     eq(h,await v("t('food.lookupOffline')"),'sheet title');
     await pg.evaluate(()=>closeSheet()); await pg.unroute(/world\.openfoodfacts\.org\/api\/v2\/product/);
