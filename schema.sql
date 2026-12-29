@@ -361,6 +361,28 @@ CREATE TABLE IF NOT EXISTS family_items (family_id TEXT NOT NULL, id TEXT NOT NU
 CREATE TABLE IF NOT EXISTS family_log (family_id TEXT NOT NULL, at INTEGER NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL,
   item_id TEXT, name TEXT, g REAL);
 CREATE INDEX IF NOT EXISTS idx_family_log_f ON family_log(family_id, at);
+-- Where a person is now, for the members of their family they picked, Start to Finish of one recorded workout only
+-- (worker/live.js; off until Ivan's yes). Places deleted at Finish or Stop; with neither, 72 h after the last signal.
+CREATE TABLE IF NOT EXISTS family_live (user_id TEXT PRIMARY KEY, family_id TEXT NOT NULL, to_ids TEXT NOT NULL,
+  sport TEXT NOT NULL, started_at INTEGER NOT NULL, at INTEGER NOT NULL, km REAL NOT NULL DEFAULT 0, s INTEGER NOT NULL DEFAULT 0,
+  pts TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'live', ended_at INTEGER, off INTEGER NOT NULL DEFAULT 0);
+CREATE INDEX IF NOT EXISTS idx_family_live_f ON family_live(family_id);
+-- Relatives without the app (worker/live.js): the addresses a person typed (five at most), the links of the letters (only
+-- their hash, until Finish or 24 h), and who asked for no more letters from whom (only the address's hash).
+CREATE TABLE IF NOT EXISTS live_contacts (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL,
+  created_at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id));
+-- One stable stop key per address and sender, kept past a removal so an old letter still stops; when this sender last asked.
+CREATE TABLE IF NOT EXISTS live_mail (email_hash TEXT NOT NULL, from_id TEXT NOT NULL, out_key TEXT NOT NULL UNIQUE,
+  asked_at INTEGER, yes_hash TEXT, PRIMARY KEY (email_hash, from_id));
+-- Whom a person shows it to (worker/live.js live/picks): family handles and contact ids, so the phone keeps no list.
+CREATE TABLE IF NOT EXISTS live_picks (user_id TEXT PRIMARY KEY, to_h TEXT NOT NULL DEFAULT '[]', mail_ids TEXT NOT NULL DEFAULT '[]', at INTEGER NOT NULL);
+-- Letters to one address today, from all senders together (twelve at most); yesterday's rows are swept.
+CREATE TABLE IF NOT EXISTS live_mail_day (email_hash TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE IF NOT EXISTS live_links (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, contact_id TEXT NOT NULL,
+  email_hash TEXT NOT NULL, started_at INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_live_links_u ON live_links(user_id);
+CREATE TABLE IF NOT EXISTS live_optout (email_hash TEXT NOT NULL, from_id TEXT NOT NULL, at INTEGER NOT NULL,
+  PRIMARY KEY (email_hash, from_id));
 CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 
 -- Pooled, anonymous research (worker/research.js); also created on first use.

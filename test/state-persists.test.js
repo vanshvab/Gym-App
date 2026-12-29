@@ -45,6 +45,10 @@ const CONTROLS=[
    do:"ST.settings.sportRun='';voiceSheet('ride');document.querySelector('#seg-vc_every button:nth-of-type(3)').click();[...document.querySelectorAll('#vc_sheet [role=switch]')].find(b=>/,.hr.\\)/.test(b.getAttribute('onclick'))).click();closeSheet()",
    read:"({e:vcEvery('ride'),hr:vcSays('hr'),on:voiceOn()})",
    also:x=>is(x,{e:10000,hr:false,on:true})},
+  /* showing the people picked where I am (ui/live-share.js): switched on, after the wording's yes */
+  {name:'show where I am, switched on for the next workouts',
+   do:"CL().consent=Object.assign({},CL().consent||{},{live:{granted:true,at:Date.now(),v:'1'}});NAV=[{screen:'liveSet',params:{}}];render();document.querySelector('#view .swrow').click()",
+   read:"viewOf('live.on','0')",also:x=>is(x,'1')},
   /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
   {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
    do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",

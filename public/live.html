@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>OVERHUMAN</title>
+<link rel="icon" href="/icon.png">
+<!-- The page a relative without the app opens from a letter (worker/live.js). It loads nothing from anyone else: no outside
+     script, font or map tile, so no other service learns that this link was opened or where the person is. The key is in the
+     #fragment, which the browser never sends to any server; the page hands it to our API only. Stopping the letters or
+     saying yes is a button that POSTs, never the link alone, because mail filters open every link in a letter. -->
+<style>
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(/fonts/onest-latin-400.woff2) format('woff2')}
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(/fonts/onest-cyrillic-400.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(/fonts/onest-latin-600.woff2) format('woff2')}
+@font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(/fonts/onest-cyrillic-600.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+:root{color-scheme:dark light;--bg:#08080A;--ink:#F5F5F7;--tx:#D0D0D8;--mut:#A3A3AF;--line:rgba(255,255,255,.14);--sf:#141417;--sf2:#1D1D21;--warn:#FFC24B}
+@media (prefers-color-scheme:light){:root{--bg:#F4F4F6;--ink:#0E0E11;--tx:#2E2E36;--mut:#5F5F6B;--line:rgba(0,0,0,.13);--sf:#FFFFFF;--sf2:#F0F0F3;--warn:#8A5A00}}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{margin:0 auto;max-width:520px;padding:max(20px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));font:400 16px/1.45 Onest,system-ui,sans-serif;color:var(--tx);overflow-x:hidden}
+.wm{font:600 13px/1 Onest,system-ui,sans-serif;letter-spacing:.14em;color:var(--mut);margin:4px 0 20px}
+h1{font:600 22px/1.25 Onest,system-ui,sans-serif;color:var(--ink);margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 16px}
+.sub.warn{color:var(--warn)}
+.card{background:var(--sf);border-radius:16px;padding:16px;margin:0 0 12px}
+.way{display:block;width:100%;height:auto;background:var(--sf2);border-radius:12px}
+.figs{display:flex;gap:24px;margin:14px 0 0}
+.figs b{display:block;font:600 22px/1.2 Onest,system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:var(--mut)}
+.at{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0}
+.at code{font:500 15px/1.3 ui-monospace,Menlo,monospace;color:var(--ink);user-select:all}
+button{font:600 16px/1 Onest,system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.quiet{background:var(--sf2);color:var(--ink)}
+button[disabled]{opacity:.5}
+.note{font-size:14px;color:var(--mut);margin:16px 0 0}
+.rows p{margin:0 0 10px}
+.rows b{color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wm" translate="no">OVERHUMAN</div>
+<main id="m" aria-live="polite"></main>
+<script>
+(function(){
+'use strict';
+/* English first, Ukrainian beside it, ti-form and without gender. */
+var W={
+  en:{wait:'Loading…',now:'{n} is out on {s} now',was:'{n} · {s}',quiet:'Last signal at {t}. No Finish yet.',quietSub:'The phone may have lost its signal or its battery. The last place and the way to it stay here for 72 hours after the last signal.',
+    upd:'Updated {t}',km:'km',time:'time',last:'Last place',copy:'Copy',copied:'Copied',done:'{n} finished at {t}.',stopped:'{n} stopped sharing at {t}.',
+    gone:'This link no longer works.',goneSub:'It ends at Finish, when sharing is stopped, or 72 hours after the last signal.',
+    sos:'This is not an emergency service. If you are worried, call; in an emergency call 112.',pass:'Please don’t pass this link on: whoever holds it sees where this person is while it works.',
+    yesH:'Get these letters?',yesP:'Someone added your address so you can see where they are during a run or ride they record: a line of the way and the coordinates of the last place. OVERHUMAN keeps your address and nothing else about you, only for these letters.',
+    yesB:'Yes, send them',yesDone:'Done. You get a letter when a workout starts and when it ends.',
+    outH:'Stop these letters?',outP:'You will get no more letters from this person. They will see that you stopped them.',outB:'Stop the letters',outDone:'Done. No more letters from this person.',
+    bad:'Something went wrong. Try again in a minute.',old:'This link is too old to work. Write to hello@overhuman.app and we will stop the letters.',off:'Last signal at {t} · the phone’s screen is off.',offSub:'In the web version the place is sent only while the screen is on.',
+    sport:{run:'a run',ride:'a ride',walk:'a walk',hike:'a hike',ski:'skis'}},
+  uk:{wait:'Завантаження…',now:'{n} зараз: {s}',was:'{n} · {s}',quiet:'Останній сигнал о {t}. Фінішу не було.',quietSub:'Телефон міг утратити зв\u2019язок або сісти. Останнє місце і шлях до нього лишаються тут 72 години після останнього сигналу.',
+    upd:'Оновлено о {t}',km:'км',time:'час',last:'Останнє місце',copy:'Скопіювати',copied:'Скопійовано',done:'{n}: завершено о {t}.',stopped:'{n}: показ зупинено о {t}.',
+    gone:'Це посилання більше не працює.',goneSub:'Воно закінчується на Фініші, коли показ зупинено, або через 72 години після останнього сигналу.',
+    sos:'Це не рятувальна служба. Якщо хвилюєшся, подзвони; у біді дзвони 112.',pass:'Будь ласка, не пересилай це посилання: кожен, у кого воно є, бачить, де ця людина, доки воно працює.',
+    yesH:'Отримувати ці листи?',yesP:'Хтось додав твою адресу, щоб тобі було видно, де ця людина під час пробіжки чи поїздки, яку вона записує: лінію шляху й координати останнього місця. OVERHUMAN зберігає твою адресу і нічого іншого про тебе, лише для цих листів.',
+    yesB:'Так, надсилайте',yesDone:'Готово. Лист прийде, коли тренування почнеться і коли закінчиться.',
+    outH:'Зупинити ці листи?',outP:'Від цієї людини листів більше не буде. Вона побачить, що листи зупинено.',outB:'Зупинити листи',outDone:'Готово. Від цієї людини листів більше не буде.',
+    bad:'Щось пішло не так. Спробуй ще раз за хвилину.',old:'Це посилання вже застаре. Напиши на hello@overhuman.app, і ми зупинимо листи.',off:'Останній сигнал о {t} · екран телефону вимкнено.',offSub:'У веб-версії місце надсилається, лише поки екран увімкнений.',
+    sport:{run:'пробіжка',ride:'їзда',walk:'прогулянка',hike:'похід',ski:'лижі'}}
+};
+var L=W[/^uk\b/i.test(navigator.language||'')?'uk':'en'];
+document.documentElement.lang=L===W.uk?'uk':'en';
+var m=document.getElementById('m'), h=location.hash.slice(1), q=/^(k|yes|out)=([0-9a-f]{48})$/.exec(h), timer=0;
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function f(s,o){return s.replace(/\{(\w+)\}/g,function(x,k){return esc(o[k])})}
+function hm(ms){var d=new Date(ms);return('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)}
+function dur(s){s=Math.max(0,Math.round(s||0));var hh=Math.floor(s/3600),mm=Math.floor(s%3600/60);return hh?hh+':'+('0'+mm).slice(-2):mm+':'+('0'+s%60).slice(-2)}
+function foot(){return'<p class="note">'+esc(L.sos)+'</p><p class="note">'+esc(L.pass)+'</p>'}
+function show(x){m.innerHTML=x}
+/* The way, drawn here: metres the same both ways, the last place a rounded square. */
+function way(p){
+  if(!p||!p.length)return'';
+  var w=488,H=320,pad=24,s=90,n=-90,l=180,r=-180;
+  p.forEach(function(a){s=Math.min(s,a[0]);n=Math.max(n,a[0]);l=Math.min(l,a[1]);r=Math.max(r,a[1])});
+  var c=Math.max(.01,Math.cos((s+n)/2*Math.PI/180)),dx=(r-l)*c,dy=n-s,k=Math.min(dx>0?(w-2*pad)/dx:1e9,dy>0?(H-2*pad)/dy:1e9);
+  if(!isFinite(k)||k>=1e9)k=1;var x0=(w-dx*k)/2,y0=(H-dy*k)/2;
+  function at(a){return[(x0+(a[1]-l)*c*k).toFixed(1),(y0+(n-a[0])*k).toFixed(1)]}
+  var d=p.map(function(a,i){var q=at(a);return(i?'L':'M')+q[0]+' '+q[1]}).join(''),e=at(p[p.length-1]),b=at(p[0]);
+  return'<svg class="way" viewBox="0 0 '+w+' '+H+'" role="img" aria-label="'+esc(L.last)+'">'+
+    '<path d="'+d+'" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ink)"/>'+
+    '<rect x="'+(b[0]-4)+'" y="'+(b[1]-4)+'" width="8" height="8" rx="2" fill="var(--mut)"/>'+
+    '<rect x="'+(e[0]-8)+'" y="'+(e[1]-8)+'" width="16" height="16" rx="5" fill="var(--ink)" stroke="var(--sf2)" stroke-width="3"/></svg>';
+}
+function open(){
+  fetch('/api/live/open',{cache:'no-store',referrerPolicy:'no-referrer',headers:{'x-live-key':q[2]}}).then(function(r){return r.json()}).then(function(o){
+    var st=o.state, n=o.name||'';
+    if(st==='live'||st==='quiet'){
+      var p=o.pts||[], last=p[p.length-1];
+      show('<h1>'+f(st==='live'?L.now:L.was,{n:n,s:L.sport[o.sport]||''})+'</h1>'+
+        (st==='quiet'?'<p class="sub warn">'+f(o.off?L.off:L.quiet,{t:hm(o.at)})+'</p><p class="sub">'+esc(o.off?L.offSub:L.quietSub)+'</p>':'<p class="sub">'+f(L.upd,{t:hm(o.at)})+'</p>')+
+        '<div class="card">'+way(p)+'<div class="figs"><div><b>'+(+o.km||0).toFixed(1)+'</b><span>'+esc(L.km)+'</span></div><div><b>'+dur(o.s)+'</b><span>'+esc(L.time)+'</span></div></div>'+
+        (last?'<div class="at"><div><span class="sub">'+esc(L.last)+'</span><br><code id="ll">'+last[0].toFixed(5)+', '+last[1].toFixed(5)+'</code></div><button type="button" class="quiet" id="cp">'+esc(L.copy)+'</button></div>':'')+
+        '</div>'+foot());
+      var cp=document.getElementById('cp');
+      if(cp)cp.onclick=function(){var t=document.getElementById('ll').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){cp.textContent=L.copied},function(){})};
+      clearTimeout(timer);timer=setTimeout(open,st==='live'?20000:60000);
+    }else if(st==='done'||st==='stopped'){
+      show('<h1>'+f(st==='done'?L.done:L.stopped,{n:n,t:hm(o.ended)})+'</h1>'+foot());
+    }else show('<h1>'+esc(L.gone)+'</h1><p class="sub">'+esc(L.goneSub)+'</p>');
+  }).catch(function(){show('<h1>'+esc(L.gone)+'</h1><p class="sub">'+esc(L.bad)+'</p>');clearTimeout(timer);timer=setTimeout(open,60000)});
+}
+function ask(kind){
+  var y=kind==='yes';
+  show('<h1>'+esc(y?L.yesH:L.outH)+'</h1><p class="sub">'+esc(y?L.yesP:L.outP)+'</p><button type="button" id="go">'+esc(y?L.yesB:L.outB)+'</button>'+(y?'':'')+'<p class="note">'+esc(L.sos)+'</p>');
+  var b=document.getElementById('go');
+  b.onclick=function(){b.disabled=true;
+    fetch('/api/live/'+kind,{method:'POST',cache:'no-store',referrerPolicy:'no-referrer',headers:{'x-live-key':q[2]}}).then(function(r){if(r.status===404){show('<h1>'+esc(y?L.gone:L.old)+'</h1>');return}if(!r.ok)throw 0;
+      show('<h1>'+esc(y?L.yesDone:L.outDone)+'</h1>')}).catch(function(){b.disabled=false;b.insertAdjacentHTML('afterend','<p class="sub warn">'+esc(L.bad)+'</p>')});
+  };
+}
+if(!q)show('<h1>'+esc(L.gone)+'</h1><p class="sub">'+esc(L.goneSub)+'</p>');
+else if(q[1]==='k'){show('<p class="sub">'+esc(L.wait)+'</p>');open()}
+else ask(q[1]);
+})();
+</script>
+</body>
+</html>
