@@ -80,7 +80,10 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    або Whisper», «підключаю під цей мікрофон Whisper»): a short recording of speech is turned into words by Whisper on Cloudflare, where
    the app already runs. It has its own question, is kept nowhere, and nothing else goes there (`worker/voice.js`).
 5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout. A person's gear
-   and the distances added up for it go neither to an AI nor to a coach (Ivan, 24 Dec).
+   and the distances added up for it go to no coach, and to an AI only as one photo of a part the person asks to recognise,
+   with its own yes, the kind of thing beside it and nothing else: no name, email, distance, workout or anything already on the
+   record (Ivan, 24 Dec; changed by Ivan, 29 Dec, «Воно ж може йти спорядження до ШІ», after the legal check of that day; the
+   Strava API Policy 5.3 and 5.10 forbids its data and anything derived from it in any AI; worker/gear-scan.js).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
 7. One person's AI costs at most $1 a calendar month at each provider and $2 in all, every feature and import together (Ivan,
    24 Dec: «якщо 2 моделі, це $2, це максимум, тотал по моделях»). Past it the app works on its rules: `worker/ai-guard.js`.

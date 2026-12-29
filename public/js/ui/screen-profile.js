@@ -61,6 +61,7 @@ function viewMe(){
   ].filter(Boolean);
   h+='<div class="metiles'+(T.length===3?' three':'')+'">'+T.map(([ic,t,sub,fn,n])=>'<button class="metile" onclick="'+fn+'">'+
     '<span class="metic">'+(ic.charAt(0)==='<'?ic:icon(ic,20))+'</span>'+badge(n||0)+'<b>'+esc(tr(t))+'</b><span>'+esc(tr(sub))+'</span></button>').join('')+'</div>';
+  h+=typeof gearMoreRow==='function'?gearMoreRow():'';   // all the gear in one place, by kind (ui/screen-gear.js; Ivan, 29 Dec); nothing while closed
   h+=proMoreRow();           // Plan: OVERHUMAN Pro (ui/screen-pro.js)
   h+=ndDataGroup();          // Connections + Import and export, one group (ui/screen-connect.js)
   return h;

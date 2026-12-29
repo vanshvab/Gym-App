@@ -202,6 +202,26 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Import: two fields the domain reads and nobody writes yet: `gearN`, the name of the bike or shoes in a file, and `down`, metres
   descended. The climb of a snow day is not shown as its descent.
 - No number is suggested for any reminder: none has a row in `docs/science/sources.md`. The field stays empty.
+- 29 Dec (Ivan: «щоб розуміти, коли його міняти … коли точити … професійно»): `GEAR_USUAL` + `gearUsual(x)` (S741) give the usual
+  range and the check that decides (chain stretch 0.5/0.75 %, pads 0.5 mm, tyre indicators, cleats, shoe cushioning, snow wax
+  every 3–6 days, a tune 1–2 a season, trainer calibration). The screens show it in grey (`.gr-usual`) and the reminder form has
+  «Use {lo}» (`grTake`); the field is still empty until tapped. New kind `trainer` (sports `spin`, counted in hours, care `calib`),
+  care `service` on skis and boards. Due parts stand first. `test/gear-usual.test.js`. GEAR_OPEN still off: the consent and
+  privacy text wait for Ivan's yes.
+- 29 Dec, second pass (Ivan on the call): chains in turn (`gearAddPart(…,{queue:true})` puts a part in the bike's queue for no
+  time; `gearQueue(g)`, `gearRotate(id,next,when)`; each chain keeps its own km; the bike's care `rotate` is done on a turn);
+  groupsets (`set` on a drivetrain part, `GEAR_SET_KINDS`; moving the groupset moves its parts; replacing it re-points them);
+  part `crank`. The chain's grey line follows the part's own rides (`gearCond`, `gearMix`, `gearUsualOn`): a gravel,
+  cyclocross or mountain ride (the watch's gtype) or a wet day (>= 1 mm in the phone's rain log, `wet` in
+  core/weather-place.js, kept from the forecasts already fetched, never sent) wears like mud; indoor is dry; no ride known
+  says both ranges. Ivan replaced the bike's «Дорога / Бруд і дощ» question with this on the call (29 Dec); the person's own
+  reminder number always stays theirs, ours is the faint note with «Use». Ranges moved off
+  the shop 3 000–5 000: dry road with drip lube 3 500–6 000 (Zero Friction Cycling's lab), mud and rain 300–1 000 (BIKE magazin,
+  riders' reports); snowboard boots 50–100 days (Burton). Gear list grouped by kind (`GR_GROUPS`); a row in More
+  (`gearMoreRow`, screen-profile.js); the sport row says how many workouts have no gear and opens the bulk choice.
+  `gearStartRow(type,slot)` is ready for the «before the start» screens (ui/cardio.js, ui/play-tiles.js, the recording
+  thread's files): it sets the kind's default, so the saved workout takes it. Not placed there yet.
+  Garmin's files and API carry no gear name; Strava's activities.csv has «Activity Gear», not parsed (no real fixture).
 - A workout with no time of day counts as the last of its day. One workout has one main thing and, beside it,
   footwear with its own default (Ivan's answer, 24 Dec); for running and hiking the shoes are the main thing, bindings are a part of the board.
 
@@ -333,3 +353,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   Sweeps: four ids in `test/start-plan-seed.js`. Test: `test/race-pace.test.js`, on real tracks of `test/fixtures/summits`.
 - Open: the plan to the watch (Garmin's own course pacing) and to the voice coach; a course from a planned route once those
   are live; wind and heat are not counted (heat is said in "How it is counted").
+- 29 Dec, gear OPENED (GEAR_OPEN=true) on Ivan's yes to opening and to the privacy paragraph (privacy.html en/uk/no: gear in
+  the account, gear photos + rain log on the phone, AI table row). A part from its photo: POST /api/ai/gear
+  (worker/gear-scan.js) takes {image, of} only (legal check of 29 Dec: Strava 5.3/5.10, nothing from a service to an AI), its
+  own consent ai.gear v1 (AI_ASKED), answers {parts:[{kind,brand,model,speeds,size,sure}], need:'label'|''}; several products
+  → the person picks; no model → asks for the label. Tested on a mocked reply only: a live run on the 33 shop photos of
+  29 Dec (project files) is still to do once a key is at hand. Things and parts carry `brand` beside `name`; bike part
+  `derailleur`. ground-rules AI 5 changed the same day.
