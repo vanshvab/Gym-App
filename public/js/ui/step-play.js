@@ -75,9 +75,9 @@ function viewPlay(r,o){
   const load=plrLoads(o.flat), less=step(-1,'minus','play.less',o.load>PLR.LO), more=step(1,'plus','play.more',o.load<PLR.HI), val='<b aria-live="polite"'+e('pl_load')+'</b>';
   /* What is measured is on tiles (ui/play-tiles.js): the target then stands on one line with its load, and how it should feel stays
      in words only while neither power nor pulse says it in figures. */
-  if(T&&T.page!=='main')return uiScreen({compact:true,under:pltState(r),title:cardioName(r.c.k),right:pltLockBtn(r)+pltOpenBtn(r,T.page==='big'?'big':'main'),
-    body:sportIn(d.fam,'<div class="k-stack plr" data-i="'+o.pos.i+'" data-key="'+T.key+'" data-page="'+T.page+'">'+T.html+T.dots+'</div>'),bar:cardioRunBar(r,d,r.tp||end)});
-  return uiScreen({compact:true,under:T?pltState(r):'',title:cardioName(r.c.k),right:T?pltLockBtn(r)+pltOpenBtn(r,'main'):'',body:sportIn(d.fam,'<div class="k-stack plr" data-i="'+o.pos.i+'"'+(T?' data-key="'+T.key+'" data-page="main"':'')+'>'+
+  if(T&&T.page!=='main')return uiScreen({compact:true,under:r.tp?'':pltState(r),title:cardioName(r.c.k),right:pltLockBtn(r)+pltOpenBtn(r,T.page==='big'?'big':'main'),
+    body:sportIn(d.fam,'<div class="k-stack plr'+(r.tp?' plr-tp':'')+'" data-i="'+o.pos.i+'" data-key="'+T.key+'" data-page="'+T.page+'">'+pltPause(r)+T.html+T.dots+'</div>'),bar:cardioRunBar(r,d,r.tp||end)});
+  return uiScreen({compact:true,under:T&&!r.tp?pltState(r):'',title:cardioName(r.c.k),right:T?pltLockBtn(r)+pltOpenBtn(r,'main'):'',body:sportIn(d.fam,'<div class="k-stack plr'+(r.tp?' plr-tp':'')+'" data-i="'+o.pos.i+'"'+(T?' data-key="'+T.key+'" data-page="main"':'')+'>'+pltPause(r)+
       (g?'<div class="plr-g">'+g+'<em id="pl_done" style="width:'+m+'"></em><i id="pl_mark" style="left:'+m+'"></i></div>':'')+
       '<div class="plt-hero"><div class="plr-n"><b role="status"'+e('pl_name')+'</b><span'+e('pl_round')+'</span><button type="button" class="iconbtn" id="pl_prev" aria-label="'+esc(t('play.prev'))+'" onclick="plrStep(-1)">'+icon('stepback',22)+'</button></div>'+
       '<b role="timer" aria-live="off"'+e('pl_big','plr-big'+(w.pl_big.length>5?' long':''))+'</b></div>'+

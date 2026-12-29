@@ -147,6 +147,20 @@ const gps=fix=>{
     eq(await E(()=>plfLayout('ride').ids.slice(0,3).join()),'spd,dist,tAll');
     eq(await E(()=>NAV[NAV.length-1].screen),'srun');
   });
+  /* Ivan, 29 Dec: «та пауза не дуже зрозуміло, що то пауза»; of the yellow block: «Так, тепер зрозуміло що це пауза. Топ». Standing
+     still, the ride says so in one yellow block with the time it has stood, and it buzzes; Pause pressed says «Pause» the same way. */
+  await t('a ride standing still says it is paused: a yellow block with the time, a buzz, and Pause pressed says so too',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await E(()=>{window.__hz=[];const h=haptic;haptic=k=>{__hz.push(k);h(k)}}); await run(20000);
+    eq(await E(()=>!!document.querySelector('#plt_pz')),false,'nothing while it rides');
+    await run(130e3); eq(await E(()=>[!!smoRun().tp,smoRun().c.auto,__hz.includes('heavy')]),[true,1,true],'standing pauses it, felt');
+    const a=await E(()=>{const b=document.querySelector('#view #plt_pz');return b&&[/Auto-pause|Автопауза/.test(b.textContent),getComputedStyle(b).backgroundColor,document.querySelector('#plt_pzm').textContent]});
+    if(!a||!a[0]||!/rgb\(245, 213, 71\)/.test(a[1]))throw new Error('the block '+JSON.stringify(a)); await shot('t11-auto');
+    await run(5000); const b=await text('plt_pzm'); if(b===a[2])throw new Error('the time it stands does not move: '+b);
+    eq(await E(()=>getComputedStyle(document.querySelector('#plt_hv')).color),'rgb(245, 213, 71)','the figures in its yellow');
+    await tap('#cd_pause'); await run(600); eq(await E(()=>[!!smoRun().tp,!!document.querySelector('#plt_pz')]),[false,false],'Resume');
+    await E(()=>{__hz.length=0;__gps.moves=false}); await tap('#cd_pause'); await run(600);
+    eq(await E(()=>[!!smoRun().tp,!smoRun().c.auto,/Paused|Пауза/.test(document.querySelector('#plt_pz').textContent),__hz[0]]),[true,true,true,'heavy'],'Pause pressed');
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});

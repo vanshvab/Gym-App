@@ -132,7 +132,7 @@
     --hi:#1F62D6;
     --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
     --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-    --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --bad-ink:#FFFFFF; --myo:#A32A50; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+    --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --bad-ink:#FFFFFF; --myo:#A32A50; --warn:#7A5A1E; --pause-fg:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
     --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
     --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
     color-scheme:light;
@@ -146,7 +146,7 @@
   --hi:#1F62D6;
   --isl-bg:rgba(255,255,255,.96); --isl-fg:#0B0B0D; --isl-sub:rgba(11,11,13,.6); --isl-well:rgba(11,11,13,.07); --isl-act:#FFFFFF; --isl-edge:rgba(0,0,0,.10); --isl-shadow:.22;
   --ctl:rgba(11,11,13,.06); --ctl-press:rgba(11,11,13,.11); --line-strong:rgba(11,11,13,.16); --seg-on:#FFFFFF;
-  --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --bad-ink:#FFFFFF; --myo:#A32A50; --warn:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
+  --signal:#55555F; --ok:#276B48; --ok-ink:#FFFFFF; --bad-ink:#FFFFFF; --myo:#A32A50; --warn:#7A5A1E; --pause-fg:#7A5A1E; --bad:#8F2F2F; --cool:#4A4A55;
   --heat-1:#9a73ff; --heat-2:#804ee8; --heat-3:#662bc7; --heat-4:#4d00a2;
   --zone-0:rgba(11,11,13,.05); --zone-1:rgba(31,98,214,.16); --zone-2:rgba(31,98,214,.30); --zone-3:rgba(163,58,58,.10);
   color-scheme:light;
@@ -3814,6 +3814,17 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .k-hmid{flex:1 1 auto;min-width:0;display:grid}.k-hmid .k-htitle{line-height:22px}
 .plt-state{display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:17px;font-size:14px;line-height:17px;color:var(--fg-2);white-space:nowrap}
 .plt-state>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* Standing still: one yellow block over the figures, and the figures in its yellow (Ivan, 29 Dec: «Так, тепер зрозуміло що це пауза. Топ»). */
+:root{--pause:#F5D547;--pause-ink:#08080A}
+.plt-pz{display:flex;align-items:center;gap:var(--sp-3);min-height:76px;padding:12px 16px;border-radius:20px;background:var(--pause);color:var(--pause-ink);box-shadow:0 0 0 4px color-mix(in srgb,var(--pause) 22%,transparent)}
+.plt-pzi{flex:none;display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:14px;background:var(--pause-ink);color:var(--pause)}
+.plt-pzt{flex:1;min-width:0;display:flex;flex-direction:column}
+.plt-pzt b{font-size:22px;line-height:26px;font-weight:700}
+.plt-pzt small{font-size:14px;line-height:18px;font-weight:600;opacity:.8}
+.plt-pzm{flex:none;font-size:28px;line-height:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.plr-tp :is([data-st="on"] .plt-v :is(b,small),.plt-hero .plt-huge){color:var(--pause-fg,var(--pause))}
+@media (prefers-reduced-motion:no-preference){.plt-pz{animation:pltpz 2.4s ease-in-out infinite}}
+@keyframes pltpz{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--pause) 10%,transparent)}}
 @keyframes pltin{from{opacity:0}}
 @media (prefers-reduced-motion:no-preference){.plt-state.new{animation:pltin .18s ease-out}}
 .k-screen:has(.plr) .k-headr{gap:0}.k-screen:has(.plr) .k-back{flex:none;min-width:var(--tap)}
