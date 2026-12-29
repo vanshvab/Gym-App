@@ -22,13 +22,13 @@ const wsHow=k=>esc(t(k)).replace(WS_THEIRS,m=>'<span translate="no">'+m+'</span>
 /* Zwift support: "Files larger than 64 KB are only available on the computer used for import." */
 const WS_ZWIFT_KB=64;
 /* Zwift's own steps (Ivan, 29 Dec: «зробити дві кнопки»): a computer, its folder on a Mac and on Windows, then a restart.
-   Sending straight into Zwift waits for its Training API, so that button stands, switched off, and says so. */
+   Sending straight into Zwift waits for its Training API, so that button stands, switched off, and says so (on the web). */
 function wsZwift(){
   const ol=ks=>'<ol class="ws-how">'+ks.map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>';
   return'<p>'+wsHow('wsend.zwift1')+'</p>'+
     '<div class="k-group"><div class="k-sec">'+esc(t('wsend.zMac'))+'</div>'+ol(WS_TO[0].mac)+'</div>'+
     '<div class="k-group"><div class="k-sec">'+esc(t('wsend.zWin'))+'</div>'+ol(WS_TO[0].win)+'</div>'+
-    '<p>'+wsHow('wsend.zwift3')+'</p>';
+    '<p>'+wsHow(storeApp()==='android'?'wsend.zwift3o':'wsend.zwift3')+'</p>';   // the Android app names no Apple device (store review)
 }
 const wsZwiftKb=f=>{const kb=Math.max(1,Math.ceil(new Blob([f.data]).size/1024));return esc(t(kb>WS_ZWIFT_KB?'wsend.zBig':'wsend.zSize',{n:WS_ZWIFT_KB,v:kb}))+' '};
 /* A Garmin that has its place under "Send to watch" (ui/watch-send.js wtCable) is not named here a second time. */
@@ -76,7 +76,8 @@ function wsPlace(id,pid,from){
     if(x.sport==='swim')out.push('<div class="k-group"><div class="k-sec">'+esc(t('wsend.pool'))+'</div>'+uiChips(WOF_POOLS.map(v=>[v,t('wsend.poolM',{v:v})]),wsPool(),'wsPoolSet')+'</div>');
     out.push('<p class="sm muted">'+(p.id==='zwift'?wsZwiftKb(f):'')+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+(f.stairs?esc(t('wsend.stairs'))+' ':'')+esc(t('wsend.copy'))+(p.id==='garmin'?' '+esc(t('wsend.garminMac')):'')+'</p>');
     out.push(uiBtn(t(p.id==='zwift'?wsShares(f)?'wsend.zShare':'wsend.zSave':wsShares(f)?'wsend.share':'wsend.save'),'wsGo('+calArg(id)+",'"+p.id+"')",'primary'));
-    if(p.id==='zwift')out.push(uiBtn(t('wsend.zDirect'),'void(0)','ghost ws-soon',' disabled aria-disabled="true"'));
+    /* A store app promises nothing that is coming (App Store 2.3, Google Play): there the button waits unseen. */
+    if(p.id==='zwift'&&!storeApp())out.push(uiBtn(t('wsend.zDirect'),'void(0)','ghost ws-soon',' disabled aria-disabled="true"'));
   }
   if(back)out.push(back);
   sheet('<h3>'+esc(p.name())+'</h3>'+uiStack(out.join('')));

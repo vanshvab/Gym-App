@@ -7,6 +7,7 @@ strings('wsend',{
   last:    ['Used last time','Минулого разу'],
   zwift1:  ['This needs a computer: Zwift takes the file on a Mac or a Windows PC.','Для цього потрібен комп’ютер: Zwift бере файл лише на Mac або на ПК з Windows.'],
   zwift3:  ['Restart Zwift: the workout is among your Custom workouts. On an iPad, iPhone or Apple TV it appears after Zwift restarts there.','Перезапусти Zwift: тренування буде серед твоїх власних (Custom). На iPad, iPhone чи Apple TV воно з’явиться після перезапуску Zwift там.'],
+  zwift3o: ['Restart Zwift: the workout is among your Custom workouts. On your other devices it appears after Zwift restarts there.','Перезапусти Zwift: тренування буде серед твоїх власних (Custom). На інших пристроях воно з’явиться після перезапуску Zwift там.'],
   zMac:    ['On a Mac','На Mac'],
   zMac1:   ['Copy the file, open Finder and go to Documents › Zwift › Workouts.','Скопіюй файл, відкрий Finder і перейди в Documents › Zwift › Workouts.'],
   zMac2:   ['Open the folder named with your Zwift ID, a number.','Відкрий теку з номером твого Zwift ID.'],
