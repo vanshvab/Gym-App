@@ -32,7 +32,7 @@ const ALL=['endurance','recovery','sweetspot','threshold','vo2'];
     Object.assign(__fake,{mode:'ok',legs:true,away:{},mute:{},pmK:0});__fake.log.length=0;__fake.asked.length=0;NAV=[];setTab('train');render()});
   const forget=()=>E(()=>{trnKnown().forEach(k=>trnForget(k.id))});
   const pair=async ids=>{await E(()=>{NAV=[];go('trn')});for(const id of ids){await tap('#trn_find');await run(900);await tap('[data-near]:has-text("'+id+'")');await run(1500)}};
-  const lib=async i=>{await tap('#sportplan .k-row');await tap('.cal-tpl:nth-child('+(i+1)+')');await tap('#calw_now');await tap('#cd_kind');await tap('.cd-tile[data-k="bike"]')};
+  const lib=async i=>{await tap('#sportplan_all');await tap('.cal-tpl:nth-child('+(i+1)+')');await tap('#calw_now');await tap('#cd_kind');await tap('.cd-tile[data-k="bike"]')};
   const held=()=>E(()=>__fake.held), T=()=>E(()=>({ctl:TRNM.T&&TRNM.T.ctl,why:TRNM.T&&TRNM.T.why}));
 
   await t('nothing is asked of the phone before the person looks for a device; then the trainer and the strap are found, connected and remembered',async()=>{

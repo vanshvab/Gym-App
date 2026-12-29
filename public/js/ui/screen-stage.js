@@ -6,6 +6,8 @@
    through sgEdit (one decision); the show itself is a calendar entry (calPut). */
 
 function sgDayN(d){return fmtDate(d,{day:'numeric',month:'long'})}
+/* a fifth of the narrowest phone holds «25 Sep», not «25 September» (button-lines); the whole date stays in the tile's name */
+function sgDayS(d){return fmtDate(d,{day:'numeric',month:'short'})}
 function sgPts(keys,p){return'<ul class="sg-pts">'+keys.map(k=>'<li>'+esc(t(k,p||{}))+'</li>').join('')+'</ul>'}
 const SG_PTS={build:['stage.build1','stage.build2','stage.build3'],prep:['stage.prep1','stage.prep2','stage.prep3','stage.prep4','stage.prep5','stage.prep6'],
   peak:['stage.peak1','stage.peak2','stage.peak3','stage.peak4','stage.peak5'],day:['stage.day1','stage.day2','stage.day3','stage.day4'],
@@ -55,7 +57,7 @@ function sgStrip(S,wk,ph){
   return'<div class="sg-strip">'+sgPhases(S,wk).map(function(p){
     const d=p.from?(p.from===p.to?sgDayN(p.from):sgDayN(p.from)):sgDayN(p.to);
     return'<button type="button" class="sg-st'+(p.k===ph?' on':'')+'" onclick="sgPhaseSheet(\''+p.k+'\')" aria-label="'+esc(t(SG_PH[p.k])+', '+d)+'">'+
-      '<b>'+esc(t(SG_SHORT[p.k]))+'</b><small>'+esc(d)+'</small></button>';
+      '<b>'+esc(t(SG_SHORT[p.k]))+'</b><small>'+esc(sgDayS(p.from||p.to))+'</small></button>';
   }).join('')+'</div>';
 }
 /* The carb load as a small chart: the carbs of each day from 5 days before to the show, from the day's own targets. */
