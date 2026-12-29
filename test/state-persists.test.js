@@ -47,6 +47,11 @@ const CONTROLS=[
    also:x=>{is([x.l[0],x.own,x.scr,x.gps,x.auto,x.km],['hr',true,'dim',false,false,5])}},
   /* the length of the pool (ui/swim-play.js), tapped before a swim */
   {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
+  /* the programme library (ui/screen-store.js): the sport tapped on its switch, then a goal of that sport */
+  {name:'the programme library on running, its plans with no race',do:"NAV=[{screen:'store',params:{}}];render();document.querySelector('.k-segbar [data-v=run]').click();[...document.querySelectorAll('#st_filt .k-chip')].find(b=>b.getAttribute('onclick').includes(\"'fit'\")).click()",
+   read:"[storeSport({}),storeGoal()]",also:x=>is(x,['run','fit'])},
+  {name:'the programme library at most three days a week and ten weeks, moved on its sliders',do:"NAV=[{screen:'store',params:{}}];render();for(const [id,v] of [['st_days',3],['st_wks',10]]){const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))}",
+   read:"[storeDays(),storeWks()]",also:x=>is(x,[3,10])},
   /* a trainer and the sensors (ui/trainer.js): three devices known, the choices tapped on their own screen */
   {name:'the sensors: watts taken from the trainer, a 32 mm tyre, the trainer not led by the workout',
    do:"viewSet('trn.web','1');TRNWEB={pick:true,state:async()=>'on',watch(){},scan:async()=>{},stop:async()=>{},connect:async()=>[],close:async()=>{},write:async()=>{},settings(){}};trnKnownSet([{id:'a',name:'T',kinds:['ftms']},{id:'b',name:'P',kinds:['power']}]);TRNM.dev={};TRNM.bt='on';TRNM.wheel=true;NAV=[{screen:'trn'}];render();const tap=s=>document.querySelector('#view '+s).click();tap('.k-chip[onclick*=\"_w(\\'ftms\"]');tap('.k-chip[onclick*=\"trnTyre(\\'32\"]');tap('[role=switch]');viewSet('trn.web','');TRNWEB=null;trnKnownSet([]);TRNM.dev={};TRNM.wheel=false;TRNM.bt='';NAV=[]",
