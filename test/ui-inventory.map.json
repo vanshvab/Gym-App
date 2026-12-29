@@ -61525,5 +61525,75 @@
   "screen": "viewOnboard",
   "block": "viewOnboard",
   "view": "як є"
+ },
+ "adviceArea|button|Once a week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "adviceArea",
+  "block": "adviceArea",
+  "view": "як є"
+ },
+ "advice|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "advice",
+  "block": "advice",
+  "view": "як є"
+ },
+ "adviceArea|button|Slow growth": {
+  "tab": "train",
+  "mode": null,
+  "screen": "adviceArea",
+  "block": "adviceArea",
+  "view": "як є"
+ },
+ "advice|button|Strength": {
+  "tab": "train",
+  "mode": null,
+  "screen": "advice",
+  "block": "advice",
+  "view": "як є"
+ },
+ "adviceArea|button|Last hard week of the block": {
+  "tab": "train",
+  "mode": null,
+  "screen": "adviceArea",
+  "block": "adviceArea",
+  "view": "як є"
+ },
+ "adviceArea|button|What is MEV": {
+  "tab": "train",
+  "mode": null,
+  "screen": "adviceArea",
+  "block": "adviceArea",
+  "view": "як є"
+ },
+ "adviceArea|button|What is RIR": {
+  "tab": "train",
+  "mode": null,
+  "screen": "adviceArea",
+  "block": "adviceArea",
+  "view": "як є"
+ },
+ "adviceArea|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "adviceArea",
+  "block": "adviceArea",
+  "view": "як є"
+ },
+ "advice|button|Food and weight": {
+  "tab": "train",
+  "mode": null,
+  "screen": "advice",
+  "block": "advice",
+  "view": "як є"
+ },
+ "advice|button|Muscle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "advice",
+  "block": "advice",
+  "view": "як є"
  }
 }

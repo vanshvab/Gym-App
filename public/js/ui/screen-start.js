@@ -156,7 +156,7 @@ function splWeek(p){
   if(last&&stfRaced(p)){const x=stpRace(p);rows.push({date:p.to,html:splRow({date:p.to,pic:splBars([[1,31]],'var(--sport)'),name:t('splan.race'),sub:splWhat(p.goal.km),v:splKm(p.goal.km),v2:p.goal.sec?splClock(p.goal.sec):'',go:x?"go('calItem',{id:"+calArg(x.id)+"})":''})})}
   const all=rows.concat(splGym(w),rsRows(p,i)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0), min=(w.slots||[]).reduce((a,s)=>a+s.min,0), hard=[...new Set((w.slots||[]).filter(s=>s.leg&&(s.hard||WKO_ON.why&&s.k==='long')).map(s=>s.d))];
   return'<div class="card spl-wk"><div class="spl-hd"><h3>'+esc(t('splan.week',{n:w.w,phase:splPhase(w)}))+'</h3><span>'+esc(last&&stfRaced(p)?splKm(splWkKm(p,i)):t('splan.sum',{km:splKm(stpKm(w)),time:splHM(min)}))+'</span></div>'+
-    (all.map(r=>r.html).join('')||'<p class="spl-p">'+esc(t('splan.noDays'))+'</p>')+(hard.length?'<p class="spl-p">'+esc(t(WKO_ON.why?'splan.legsLong':'splan.legs',{days:splDaysTx(hard)}))+'</p>':'')+'</div>';
+    (all.map(r=>r.html).join('')||'<p class="spl-p">'+esc(t('splan.noDays'))+'</p>')+(hard.length?'<p class="spl-p">'+esc(t(sp==='swim'?(WKO_ON.why?'splan.legsLongSwim':'splan.legsSwim'):WKO_ON.why?'splan.legsLong':'splan.legs',{days:splDaysTx(hard)}))+'</p>':'')+'</div>';
 }
 function splLoad(p){
   const s=stpSplit(p.weeks), T=s.easy+s.tempo+s.int; if(!T)return'';
@@ -212,11 +212,11 @@ function splDayAsk(p,a){
   }
   if(a.k==='missed'){
     const all=1+a.others.length, h=all>1?t('sadapt.missN',{n:all}):t('sadapt.missT'), out=b(all>1?'sadapt.outN':'sadapt.out','out',a.to?'':'primary');
-    return a.to?card(h,[t(({gym:'sadapt.missGym',after:'sadapt.missAfter'})[a.at]||'sadapt.miss',{name:what(a.x),day:calWd(a.to)})+(all>1?' '+t('sadapt.missRest'):'')],splMoveWeek(p,a),[out,b('sadapt.move','move','primary')]):
+    return a.to?card(h,[t(({gym:'sadapt.missGym',after:p.sports[0]==='swim'?'sadapt.missAfterSwim':'sadapt.missAfter'})[a.at]||'sadapt.miss',{name:what(a.x),day:calWd(a.to)})+(all>1?' '+t('sadapt.missRest'):'')],splMoveWeek(p,a),[out,b('sadapt.move','move','primary')]):
       card(h,[t('sadapt.missNo',{name:spdOf(p,a.x).name,day:calWd(a.from)})],splMoveWeek(p,a),[out]);
   }
   const s=a.swap, day=s&&calWd(s.date), swap=a.first==='swap', easyB=b(a.short?'wko.short':'sadapt.easy','easy',swap?'':'primary'), sw=s&&b('sadapt.swap','swap',swap?'primary':'',{day});
-  return card(t('sadapt.tiredT'),[a.signs.map(s=>splSign(s,sc)).join(' '),s?t(({gym:'sadapt.swapGym',after:'sadapt.swapAfter'})[s.at]||'sadapt.swapP',{day}):a.short?t('wko.shortP',{km:spdKmOf(a.easy.km,sc)}):t('sadapt.easyP')],splMoveWeek(p,a),(s?swap?[sw,easyB]:[easyB,sw]:[easyB]).concat(b('sadapt.asPlan','leave','ghost')));
+  return card(t('sadapt.tiredT'),[a.signs.map(s=>splSign(s,sc)).join(' '),s?t(({gym:'sadapt.swapGym',after:p.sports[0]==='swim'?'sadapt.swapAfterSwim':'sadapt.swapAfter'})[s.at]||'sadapt.swapP',{day}):a.short?t('wko.shortP',{km:spdKmOf(a.easy.km,sc)}):t('sadapt.easyP')],splMoveWeek(p,a),(s?swap?[sw,easyB]:[easyB,sw]:[easyB]).concat(b('sadapt.asPlan','leave','ghost')));
 }
 /* The answer to the question that stands now; one that is gone, by a sync or another day, does nothing. */
 function splDayDo(sc,v){
@@ -373,8 +373,8 @@ function splSize(sc,k){splPut(sc,{size:k});haptic('tap');render()}
 function splTake(sc,k,v){splPut(sc,k==='km'?{km:v,race:''}:{date:v,race:''});haptic('tap');render()}
 const splDaysBox=(days,go)=>'<div class="spl-days" role="group" aria-label="'+esc(t('splan.daysT'))+'">'+[0,1,2,3,4,5,6].map(d=>'<button type="button" aria-label="'+esc(fmtDate(addDays('2026-01-05',d),{weekday:'long'}))+'" aria-pressed="'+(days.indexOf(d)>=0)+'" onclick="'+(go?go+'('+d+')':'splDayTap('+d+',this)')+'">'+esc(splWdN(d))+'</button>').join('')+'</div>';
 function splDaysBody(sc,days){
-  const legs=stpGym().legs;
-  return'<p class="spl-p">'+esc(t('splan.daysSub'))+'</p>'+splDaysBox(days)+(legs.length?'<p class="spl-p">'+esc(t('splan.legDays',{days:splDaysTx(legs)}))+'</p>':'');
+  const swim=sc==='swim', legs=stpGym(sc).legs;
+  return'<p class="spl-p">'+esc(t('splan.daysSub'))+'</p>'+splDaysBox(days)+(legs.length?'<p class="spl-p">'+esc(t(swim?'splan.upDays':'splan.legDays',{days:splDaysTx(legs)}))+'</p>':'');
 }
 /* '1:55' and '1:55:30' are hours; nothing typed is no goal; anything else is -1. */
 function splGoalSec(v){

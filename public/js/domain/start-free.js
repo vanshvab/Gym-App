@@ -127,7 +127,7 @@ function stfC25kMake(days,sp){
   const from=stpFrom(), weeks=stfC25k(from,d,1,sp), B=stpBase(sp), old=stpOn(sp);
   if(old)prepStop(old.id);
   return prepMake({free:'c25k',goal:{km:sp==='swim'?STF_SWIM0.KM:5,sec:null,name:''},race:'',sports:[sp],level:'new',from:from,to:addDays(weeks[weeks.length-1].from,6),by:{[sp]:'min'},
-    base:stpKeep(B),gym:stpGym(),size:'easy',days:d,pain:false,rules:1,weeks:weeks});
+    base:stpKeep(B),gym:stpGym(sp),size:'easy',days:d,pain:false,rules:1,weeks:weeks});
 }
 /* The weeks still ahead on other days; this week keeps what is behind it. */
 function stfC25kDays(p,days){

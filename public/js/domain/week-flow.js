@@ -76,14 +76,16 @@ function muscleTiredness(now){
   }
   return typeof cardioTiredInto==='function'?cardioTiredInto(out,now):out;
 }
-function weekRecDay(m,w,now){
+/* o.noAhead: the choice as it would be with nothing kept for tomorrow (the calendar asks it for a gym day that falls
+   after the workout the legs are kept for: by then that workout is behind). */
+function weekRecDay(m,w,now,o){
   const open=openDays(m,w); if(!open.length)return{day:-1,tired:[],passed:-1,because:[],sore:false};
   const rec=muscleTiredness(now);
   /* A day whose movements the body blocks today goes behind one that can be trained (avoid.js). */
   const shut=i=>{const sl=m.days[i].slots||[];return typeof bodyBlocked==='function'&&sl.length?sl.filter(s=>bodyBlocked(s.exId)).length/sl.length:0};
   /* The muscles tomorrow's long or hard run or ride, or a start of the next days, will need (domain/one-week.js
      wkoAhead): a day that trains them goes behind one that does not, as a tired muscle does. */
-  const rn=typeof wkoRaceNear==='function'?wkoRaceNear():null, ah=typeof wkoAhead==='function'?wkoAhead():null,
+  const rn=typeof wkoRaceNear==='function'?wkoRaceNear():null, ah=typeof wkoAhead==='function'&&!(o&&o.noAhead)?wkoAhead():null,
     kept=i=>{const mus=(ah?ah.mus:[]).concat(rn?rn.mus:[]);return dayMuscles(m,i).filter(k=>mus.indexOf(k)>=0)};
   /* On the day of a start and the day before it no leg day is offered at all: only the days without legs stand to be
      chosen, and where every open day has legs the gym rests (rest: true; planToday says so to the day card). */

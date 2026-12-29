@@ -100,7 +100,7 @@ function splTunePut(sc,o,still){
 function splOwnPut(sc,o){const p=stpOn(sc);if(p)splTunePut(sc,{st_own:splOwnTx(Object.assign({},splTuneNow(p).c.own,o))})}
 const splWdLong=i=>{const s=fmtDate(addDays('2026-01-05',i),{weekday:'long'});return s.charAt(0).toUpperCase()+s.slice(1)};
 /* What the plan does by itself, said beside "as the app suggests". */
-const splAutoLong=(p,c)=>stpLongDay(c.days,stpGym().legs);
+const splAutoLong=(p,c)=>stpLongDay(c.days,stpGym(p.sports[0]).legs);
 const splHard=s=>s.k==='tempo'||s.k==='int';
 const splFastOf=weeks=>Math.max(0,...weeks.filter(w=>addDays(w.from,6)>=today()).map(w=>(w.slots||[]).filter(splHard).length));
 const splTuneDate=(p,N)=>N.date>today()&&N.date<=stpLast()?N.date:p.to;

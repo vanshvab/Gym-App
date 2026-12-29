@@ -34,20 +34,20 @@ function staHard(d,not){
 }
 /* Strength on this very day, done, on the calendar or likely by the program: 'legs' with leg work in it, 'gym' without or not
    known, '' none. The weekdays of stpGym are the coming two weeks' and would miss yesterday's, or one put on a day by hand. */
-const staLegs=l=>(l||[]).some(e=>e&&loadKindOf(exById(e.exId))===LOAD.KIND.lower);
-function staGym(d){
+const staLegs=(l,sport)=>(l||[]).some(e=>e&&stpHeavy(exById(e.exId),sport));
+function staGym(d,sport){
   const l=calItems(d,d,'gym').filter(i=>i.fact||i.st!=='skipped'&&i.st!=='missed'); if(!l.length)return'';
-  return l.some(i=>{if(i.fact&&i.fact.k==='sess')return staLegs(i.fact.rec.entries);const x=i.plan, m=x&&x.meso&&(ST.mesos||[]).find(y=>y&&y.id===x.meso.id), g=m&&m.days&&m.days[x.meso.d];return staLegs(g&&g.slots)})?'legs':'gym';
+  return l.some(i=>{if(i.fact&&i.fact.k==='sess')return staLegs(i.fact.rec.entries,sport);const x=i.plan, m=x&&x.meso&&(ST.mesos||[]).find(y=>y&&y.id===x.meso.id), g=m&&m.days&&m.days[x.meso.d];return staLegs(g&&g.slots,sport)})?'legs':'gym';
 }
 /* What stands in the way of a hard or long one there; an easy one minds only strength on the same day. */
-const staAt=(d,heavy)=>staGym(d)?'gym':heavy&&staGym(addDays(d,-1))==='legs'?'after':'';
+const staAt=(d,heavy,sport)=>staGym(d,sport)?'gym':heavy&&staGym(addDays(d,-1),sport)==='legs'?'after':'';
 /* May a workout {km, k, fast} of plan p stand on day d? not: the entries that leave their own days. */
 function staFits(p,q,d,not){
   const sp=p.sports[0], T=today(), own=p.own||{}, heavy=q.fast||q.k==='long', end=stfRaced(p)?p.to:'';
   if(d<T||end&&(d>=addDays(end,-1)||q.fast&&dayGap(d,end)<3)||stpRaces(sp,p.to,String(p.race||'').slice(2)).some(r=>Math.abs(dayGap(d,r.date))<2))return false;
   if((own.away||[]).some(a=>d>=a.from&&d<=a.to))return false;
   if((calIdx().day[d]||[]).some(x=>x.sport===sp&&!x.skip&&not.indexOf(x.id)<0)||calFacts(d,d).some(f=>f.sport===sp))return false;
-  if(heavy&&[-1,1].some(n=>staHard(addDays(d,n),not))||heavy&&(staHard(d,not)||staGym(d)==='legs'))return false;
+  if(heavy&&[-1,1].some(n=>staHard(addDays(d,n),not))||heavy&&(staHard(d,not)||staGym(d,sp)==='legs'))return false;
   /* as in stpBuild: the long one is run a little slower than the pace the week is counted at */
   const m=wdOf(d)>4?own.tWe:own.tWk; if(m&&q.km>m/60*stpEasy(staBy(p),{kmh:p.base.kmh},sp)*.96+staSlack(sp))return false;
   const before=stpActs(sp,addDays(d,-STP_LONG.DAYS),T).map(a=>a.km).concat(prepEntries(p).filter(x=>!x.off&&!x.skip&&x.date>=T&&x.date<d&&not.indexOf(x.id)<0).map(x=>x.dist||0));
@@ -58,7 +58,7 @@ const staBy=p=>{const sp=p.sports[0], by=(p.by||{})[sp]||'min';return by==='pace
 const staSlack=sp=>Math.min(.05,STP_DAY.STEP[sp]/10);
 /* The best day of a list: with nothing on it, then one with strength, then the day after legs; one the person runs on; soonest. */
 function staBest(p,days,heavy){
-  const cost=d=>['','gym','after'].indexOf(staAt(d,heavy))*2+(p.days.indexOf(wdOf(d))<0?1:0), c={};days.forEach(d=>{c[d]=cost(d)});
+  const cost=d=>['','gym','after'].indexOf(staAt(d,heavy,p.sports[0]))*2+(p.days.indexOf(wdOf(d))<0?1:0), c={};days.forEach(d=>{c[d]=cost(d)});
   return days.slice().sort((a,b)=>c[a]-c[b]||(a<b?-1:1))[0]||null;
 }
 /* This week's workouts as the calendar has them, each with what it asks for; an entry changed by hand is as it was left. */
@@ -80,7 +80,7 @@ function staMissed(p){
   const tired=staSigns(p).length>0, ahead=[];for(let d=T;d<=addDays(w.from,6);d=addDays(d,1))ahead.push(d);
   for(const r of can){
     const to=staBest(p,ahead.filter(d=>!(d===T&&tired&&rank(r)<2)&&staFits(p,r.q,d,[r.x.id])),rank(r)<2);
-    if(to)return{k:'missed',x:r.x,slot:r.slot,w:w.w,from:r.date,to:to,at:staAt(to,rank(r)<2),others:miss.filter(o=>o!==r).map(o=>o.x.id)};
+    if(to)return{k:'missed',x:r.x,slot:r.slot,w:w.w,from:r.date,to:to,at:staAt(to,rank(r)<2,p.sports[0]),others:miss.filter(o=>o!==r).map(o=>o.x.id)};
   }
   const r=can[0]; return rank(r)<2?{k:'missed',x:r.x,slot:r.slot,w:w.w,from:r.date,to:null,at:'',others:miss.filter(o=>o!==r).map(o=>o.x.id)}:null;
 }
@@ -130,7 +130,7 @@ function staTired(p){
   const signs=all.filter(s=>s.k!=='feel'||!r.slot.soft), short=!r.q.fast&&r.q.k==='long'; if(!signs.length)return null;
   /* pain and illness are not over by Thursday, so there is no changing places then */
   const can=signs.some(s=>s.k==='mark'||s.k==='ill'||s.k==='back')||r.q.k==='long'?[]:l.filter(y=>y.date>T&&y.st==='planned'&&y.q.k==='easy'&&y.date<=addDays(w.from,6)&&staFits(p,r.q,y.date,[r.x.id,y.x.id])), day=staBest(p,can.map(y=>y.date),true), y=can.find(z=>z.date===day);
-  return{k:'tired',x:r.x,slot:r.slot,w:w.w,signs:signs,short:short,easy:staEasySlot(p,r.slot,r.q.km,short?STP_LIGHT.LONG:1),swap:y?{x:y.x,slot:y.slot,date:y.date,at:staAt(y.date,true)}:null,first:y&&signs.every(s=>['sleep','hrv','sore','pulse','legs'].indexOf(s.k)>=0)?'swap':'easy'};
+  return{k:'tired',x:r.x,slot:r.slot,w:w.w,signs:signs,short:short,easy:staEasySlot(p,r.slot,r.q.km,short?STP_LIGHT.LONG:1),swap:y?{x:y.x,slot:y.slot,date:y.date,at:staAt(y.date,true,p.sports[0])}:null,first:y&&signs.every(s=>['sleep','hrv','sore','pulse','legs'].indexOf(s.k)>=0)?'swap':'easy'};
 }
 
 /* ---------- more than planned ---------- */
