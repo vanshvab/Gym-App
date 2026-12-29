@@ -63,7 +63,7 @@ function viewRacePace(q){
       sub:esc(t('rpace.climbSub',{km:rpcKm(y.km),g:fmtNum(y.grade),up:fmtNum(y.gain)})+(bike?' · '+t('rpace.kmhV',{n:fmtNum(y.kmh)}):'')),
       value:bike?t('rpace.wV',{n:fmtNum(y.w)}):y.walk?t('rpace.walk'):rpcPace(y.pace)})),t('rpace.climbsT')));
     blocks.push(uiList([uiRow({raw:true,pic:uiPic('plLap'),label:esc(t(bike?'rpace.all_bike':'rpace.all')),chev:true,onclick:"go('racePaceKm',{id:"+id+"})"}),
-      uiRow({raw:true,pic:uiPic('info'),label:esc(t('rpace.how')),chev:true,onclick:"rpcHow('"+x.sport+"')"})]));
+      uiRow({raw:true,pic:uiPic('note'),label:esc(t('rpace.how')),chev:true,onclick:"rpcHow('"+x.sport+"')"})]));
   }
   blocks.push(uiList([uiRow({raw:true,pic:uiPic('upload'),label:esc(t('rpace.replace')),onclick:'rpcFile('+id+')'}),
     uiRow({raw:true,pic:uiPic('trash'),label:esc(t('rpace.del')),onclick:'rpcDel('+id+')'})]));
