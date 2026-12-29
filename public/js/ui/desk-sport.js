@@ -470,8 +470,12 @@ function dksEndPlaces(kids){
      form tiles begin (this page has its own form), or after the last workouts. */
   const P={top:[],left:[],right:[],gone:[],own:''}, p=kids.findIndex(e=>e.querySelector('#sportplan')), c=kids.findIndex(e=>e.querySelector('.calb')), g=kids.findIndex(e=>e.querySelector('#sportgo')),
     f=kids.findIndex(e=>e.querySelector('[onclick*="\'form\'"]')), log=f>p?f-1:Math.max(p,c,kids.findIndex(e=>e.querySelector('.actlist')));
+  /* Today's ready workout of a day with no programme (sportFree, ui/sport-day-card.js): its place, its Start and «Another» are
+     the phone's first card, so the wide page keeps the card itself at the head of its main column rather than putting it away */
+  const free=kids.findIndex(e=>e.querySelector('#spdcard.free'));
   kids.forEach(function(e,n){
-    if(n===g)P.left.push(e);
+    if(n===free)P.top.push(e);
+    else if(n===g)P.left.push(e);
     else if(n<p||e.querySelector('.calb')||e.querySelector('.actlist')||n===log+1&&e.querySelector('[onclick*="\'form\'"]'))P.gone.push(e);
     else if(n<=log)(n===c+1&&e.querySelector('[onclick*="calItem"]')?P.gone:P.left).push(e);
     else P.right.push(e);
