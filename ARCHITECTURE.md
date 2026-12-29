@@ -150,6 +150,7 @@ public/
 | `domain/learn-obs.js` | Докази з блоків і рішення людини (`ST.learn.dec` з `at`) |
 | `domain/learn-cut.js` | Strength on a cut: main lifts falling while the weight drops → the next slower diet pace (`cutStrength`, S146) |
 | `domain/coach.js` | Правила над усім вищим. Жодної поради без даних під нею |
+| `domain/advice.js` | Advice in one place, for the lamp: what bears on today (`adviceNow`), the coach's notes by area (`adviceAreas`), whether the lamp is lit (`adviceLit`). Gathers, writes none of its own; reads only |
 | `domain/explain.js` | Бриф вердикту правила для пояснення ШІ — лише те, що правило порахувало |
 | `domain/weekly.js` | Тижневий звіт за правилами з власних записів |
 | `domain/compare.js` | Одне правило для кожного порівняння (Іван, 15.12): обраний період, середнє кількох завершених тижнів чи місяців, незавершений — лише з тими самими днями, тиша на малих даних, колір лише проти цілі (S23) |
