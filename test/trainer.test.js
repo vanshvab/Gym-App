@@ -120,6 +120,21 @@ t('one figure out of several devices: watts from the power meter, cadence from i
   /* the same turn told again and again: the legs have stopped */
   A.trnRead(L,'c','csc',u8('02 0c 00 00 08'),T0+3000); is(A.trnNow(L,T0+3000).rpm,0);
 });
+t('a treadmill and a rower are read, never driven: speed, incline, the way, strokes, watts, pulse',()=>{
+  const L=A.trnLiveNew();
+  /* Treadmill Data (flags 0x059C): 10.5 km/h, 2345 m, 4.5 %, 12.3 m up, 150 kcal, 152 bpm, 805 s (worked out in test/ble.test.js) */
+  is(A.trnRead(L,'tm','ftms',u8('9c 05 1a 04 29 09 00 2d 00 1a 00 7b 00 00 00 96 00 58 02 0a 98 25 03'),T0,null,'tread'),true);
+  is(A.trnNow(L,T0+1000),{dev:'tm',by:{hr:'tm',kmh:'tm',dist:'tm',incl:'tm',up:'tm',kcal:'tm',sec:'tm'},w:null,rpm:null,hr:152,kmh:10.5,dist:2345,incl:4.5,up:12.3,kcal:150,sec:805});
+  is(A.trnNow(L,T0+3001),{dev:'',by:{},w:null,rpm:null,hr:null,kmh:null},'3 s later: nothing, and no empty gym figures');
+  /* a trainer beside it stays the trainer: the treadmill's figures never take the place of the bike's */
+  A.trnRead(L,'t','ftms',u8('44 00 b8 0b b4 00 c8 00'),T0+1000,null,'bike'); is([A.trnNow(L,T0+1000).kmh,A.trnNow(L,T0+1000).by.kmh,A.trnNow(L,T0+1000).incl],[30,'t',4.5]);
+  /* the same bytes read as a bike's would be another machine: a bike is read as it always was */
+  const K=A.trnLiveNew(); A.trnRead(K,'t','ftms',u8('44 00 b8 0b b4 00 c8 00'),T0,null,'bike'); is(A.trnNow(K,T0).w,200);
+  /* Rower Data (flags 0x0B2C): 28 a minute, 312 strokes, 1500 m, 1:55 a 500 m, 230 W, 98 kcal, 161 bpm, 360 s; the pedals' own power meter would still go first */
+  const R=A.trnLiveNew(); A.trnRead(R,'r','ftms',u8('2c 0b 38 38 01 dc 05 00 73 00 e6 00 62 00 00 00 00 a1 68 01'),T0,null,'row');
+  const o=A.trnNow(R,T0); is([o.w,o.spm,o.n,o.dist,o.pace,o.hr,o.sec,o.by.w],[230,28,312,1500,115,161,360,'r']);
+  is(A.trnRead(R,'r','ftms',u8('2c 0b 38'),T0,null,'row'),false,'a short packet is no reading');
+});
 t('a speed sensor: 700 × 28, 5 turns in a second',()=>{
   const L=A.trnLiveNew(); A.trnRead(L,'c','csc',u8('01 00 00 00 00 00 00'),T0,2.136); A.trnRead(L,'c','csc',u8('01 05 00 00 00 00 04'),T0+1000,2.136);
   is(Math.round(A.trnNow(L,T0+1000).kmh*100)/100,38.45,'5 × 2.136 × 3.6');

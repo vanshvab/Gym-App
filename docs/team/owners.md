@@ -289,6 +289,8 @@ endurance   public/js/ui/screen-season.js
 endurance   public/js/domain/season.js
 endurance   public/js/domain/race-pace.js
 endurance   public/js/ui/screen-race-pace.js
+endurance   public/js/domain/race-time.js
+endurance   public/js/ui/screen-race-time.js
 endurance   public/js/ui/sport-day-card.js
 endurance   public/js/ui/weather.js
 endurance   public/js/domain/weather.js

@@ -25670,6 +25670,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike-day|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike-weather|button|# km": {
   "tab": "train",
   "mode": "gym",
@@ -25909,6 +25916,13 @@
   "view": "як є"
  },
  "nd-sport-bike-weather|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Race forecast": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -29422,6 +29436,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-swim-day|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-swim|button|Build a workout": {
   "tab": "train",
   "mode": "swim",
@@ -29577,6 +29598,13 @@
   "view": "як є"
  },
  "nd-sport-swim|tab|Swim": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Race forecast": {
   "tab": "train",
   "mode": "swim",
   "screen": "viewTrain",
@@ -38998,6 +39026,104 @@
   "block": "periods",
   "view": "як є"
  },
+ "phase-held|button|About: For the calculation": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|About: When": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Back": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Food, kcal": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|One week longer": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|One week shorter": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Pace": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|Start": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|button|This is not right": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|select|Meals a day#": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|tab|Bulk": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|tab|Cut": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|tab|Recomposition / Maintenance": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "phase-held|textbox|—": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
  "phase|button|About: For the calculation": {
   "tab": "food",
   "mode": null,
@@ -44766,6 +44892,97 @@
   "block": "racePace",
   "view": "новий"
  },
+ "raceTime bike|button|# km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime bike|button|How it is counted": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime bike|button|Ride": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime bike|button|Run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime bike|button|Swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime swim|button|# m": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime swim|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime swim|button|How it is counted": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime swim|button|Open water": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime swim|button|Pool": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
+ "raceTime|button|How it is counted": {
+  "tab": "train",
+  "mode": null,
+  "screen": "raceTime",
+  "block": "raceTime",
+  "view": "новий"
+ },
  "racePace none|button|Add course file": {
   "tab": "train",
   "mode": null,
@@ -46803,6 +47020,41 @@
   "block": "setFood",
   "view": "як є"
  },
+ "setHealth-pg|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|button|I have a cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|button|No cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|button|Open the cycle": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
+ "setHealth-pg|switch|Pregnancy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "setHealth",
+  "block": "setHealth",
+  "view": "як є"
+ },
  "setHealth|button|Back": {
   "tab": "me",
   "mode": null,
@@ -48530,6 +48782,34 @@
   "mode": null,
   "screen": "consentHtml",
   "block": "consent copy",
+  "view": "як є"
+ },
+ "sheet:consent cycle pregnancy|button|Close": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
+  "view": "як є"
+ },
+ "sheet:consent cycle pregnancy|button|Keep with my account": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
+  "view": "як є"
+ },
+ "sheet:consent cycle pregnancy|button|On this phone only": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
+  "view": "як є"
+ },
+ "sheet:consent cycle pregnancy|link|Privacy policy": {
+  "tab": "me",
+  "mode": null,
+  "screen": "consentHtml",
+  "block": "consent cycle pregnancy",
   "view": "як є"
  },
  "sheet:coverage|button|Close": {
@@ -60994,7 +61274,21 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-form-home|button|Race forecast": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-gear-in|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-in|button|Race forecast": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -61008,6 +61302,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-gear-off|button|Race forecast": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike|button|My map": {
   "tab": "train",
   "mode": "bike",
@@ -61015,7 +61316,21 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike|button|Race forecast": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-edit|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Race forecast": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -61036,7 +61351,21 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-c25k|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-day|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Race forecast": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -61050,6 +61379,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-done|button|Race forecast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-off|button|My map": {
   "tab": "train",
   "mode": "run",
@@ -61057,7 +61393,21 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-off|button|Race forecast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Race forecast": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",

@@ -119,6 +119,40 @@ t('one person\'s answer is not another\'s',async()=>{
   is((await W.call('POST','state',STATE,b)).status,403);
 });
 
+/* 28 Dec: wording 2 of the cycle's consent names a pregnancy; wording 1 did not. The app asks again before one is kept
+   (test/pregnancy-consent.test.js), and the server holds the same line by itself, whatever app sent the state:
+   under a yes to 1 her own word (cycle.pg, with its stamp) is not stored, a NEW mark on a period is stored as unmarked,
+   a mark the copy already held stays (it was there before wording 2), and the rest of the cycle is kept whole.
+   Under a yes to 2 all of it is stored. JSON and gzip alike. */
+const PGST=(marks,pg)=>({sessions:[{id:'s1',date:'2026-12-08'}],stamps:Object.assign({'settings.lang':1},pg?{'cycle.pg':5}:{}),
+  cycle:Object.assign({has:{has:true,asked:'2026-09-01',at:1},ask:null,days:[{id:'2026-11-14',date:'2026-11-14',flow:2,at:1}],
+    periods:['2026-10-16','2026-11-14'].map(d=>({id:d,date:d,end:null,real:null,preg:marks.indexOf(d)>=0,at:1}))},pg?{pg:{on:true,since:'2026-12-28',at:5}}:{})});
+const pgGz=async o=>({enc:'gzip64',data:Buffer.from(require('zlib').gzipSync(JSON.stringify(o))).toString('base64')});
+async function copyOf(W,a){const r=(await W.call('GET','state',undefined,a)).data;
+  return{rev:r.rev,st:JSON.parse(r.enc==='gzip64'?require('zlib').gunzipSync(Buffer.from(r.data,'base64')).toString():r.data)}}
+t('a yes to the cycle that did not name a pregnancy keeps none: not her word, not a new mark; an old mark and the cycle stay',async()=>{
+  for(const zip of [false,true]){
+    const W=await boot(), a=W.user('anna','Anna');
+    await W.call('POST','consents',{kind:'cycle',granted:true,v:'1'},a);
+    const send=async(o,base)=>W.call('POST','state',Object.assign({base},zip?await pgGz(o):{enc:'json',data:JSON.stringify(o)}),a);
+    /* the copy as it stood before wording 2: one period marked by a file */
+    W.DB.db.prepare("UPDATE consents SET v='2' WHERE user_id=? AND kind='cycle'").run(a.id);
+    is((await send(PGST(['2026-10-16'],false),0)).status,200);
+    W.DB.db.prepare("UPDATE consents SET v='1' WHERE user_id=? AND kind='cycle'").run(a.id);
+    let c=await copyOf(W,a); is(c.st.cycle.periods.map(p=>p.preg),[true,false],'ASSUMPTION BROKEN: the old mark is not in the copy');
+    /* now, under 1: her word and a second mark arrive */
+    is((await send(PGST(['2026-10-16','2026-11-14'],true),c.rev)).status,200);
+    c=await copyOf(W,a);
+    is([c.st.cycle.pg,c.st.stamps],[undefined,{'settings.lang':1}],(zip?'gzip':'json')+': her word or its stamp was stored');
+    is(c.st.cycle.periods.map(p=>[p.id,p.preg]),[['2026-10-16',true],['2026-11-14',false]],'the marks');
+    is([c.st.cycle.days.length,c.st.cycle.has.has,c.st.sessions.length],[1,true,1],'the rest of the state');
+    /* she says yes to wording 2: the same state is stored whole */
+    await W.call('POST','consents',{kind:'cycle',granted:true,v:'2'},a);
+    is((await send(PGST(['2026-10-16','2026-11-14'],true),c.rev)).status,200);
+    c=await copyOf(W,a);
+    is([c.st.cycle.pg&&c.st.cycle.pg.on,c.st.stamps['cycle.pg'],c.st.cycle.periods.map(p=>p.preg)],[true,5,[true,true]],'under wording 2');
+  }
+});
 (async()=>{
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);

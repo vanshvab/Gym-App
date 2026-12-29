@@ -58,6 +58,15 @@ const CONTROLS=[
   {name:'the sports picked on the first launch: running, then ski and snowboard',
    do:"const o=JSON.stringify(ST.onboard);ST.onboard.done=false;ST.onboard.at='sports';viewSet('start.sports','');NAV=[];render();document.querySelector('#view .fsp-card[data-k=run]').click();document.querySelector('#view .fsp-card[data-k=snow]').click();ST.onboard=JSON.parse(o);render()",
    read:"fspPicks()",also:x=>is(x,['run','snow'])},
+  /* the race time forecast (ui/screen-race-time.js): the sport, a distance of it and open water, tapped on its own chips */
+  {name:'the race forecast: a ride chosen, then 90 km',
+   do:"NAV=[];go('raceTime',{});[...document.querySelectorAll('#view .k-chip')].find(b=>b.getAttribute('onclick').indexOf(\"rtcSportSet('bike'\")===0).click();[...document.querySelectorAll('#view .k-chip')].find(b=>b.getAttribute('onclick').indexOf(\"('90'\")>0).click()",
+   read:"({s:viewOf('rtime.sport',''),k:viewOf('rtime.km.bike',''),g:[rtcSport(),rtcKm('bike')]})",
+   also:x=>is(x.g,['bike',90],'the forecast did not read the stored sport and distance')},
+  {name:'the race forecast: a swim in open water',
+   do:"NAV=[];go('raceTime',{sport:'swim'});[...document.querySelectorAll('#view .k-chip')].find(b=>b.getAttribute('onclick').indexOf(\"rtcOpenSet('open'\")===0).click()",
+   read:"({v:viewOf('rtime.open',''),g:rtcOpen()})",
+   also:x=>is(x.g,true,'the forecast did not read open water back')},
   /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
   {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
    do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",
@@ -101,6 +110,15 @@ const CONTROLS=[
    do:"ST.settings.rest=150;save();setSheet();go('setTrain');document.querySelector('#p_rest').click();document.querySelector('#view .st-step .istep button:last-of-type').click()",
    read:"({r:ST.settings.rest})",
    also:x=>is(x.r,165,'2:30 and one 15-second step is 2:45 = 165 s')},
+  /* the cycle's own switch (28 Dec, option B): Settings › Health & cycle › Pregnancy, on and then off again. Off is her
+     answer, a value in the cycle records, and must be there after a reload (a missing field would let a file's mark back).
+     This table shares one state, and "on" holds every phase at maintenance, which the rows of the phase below could not
+     survive: so the food state is put back here, and "on" with its hold has its own real reload in test/pregnancy-screen.test.js.
+     Before the row that answers "No cycle", which is the answer that row leaves. */
+  {name:'"Pregnancy" switched on and off again on Settings › Health & cycle',
+   do:"const keep=JSON.stringify(ST.food),goal=ST.profile.goal;setCycle(true);setSheet();go('setHealth');document.querySelector('#view [data-cycle=\"pg\"]').click();const on=pregNow();document.querySelector('#view [data-cycle=\"pg\"]').click();ST.food=JSON.parse(keep);ST.profile.goal=goal;ST.__pgWasOn=on;save()",
+   read:"({was:ST.__pgWasOn,pg:PRIV.pg?{on:PRIV.pg.on,day:PRIV.pg.since===today()}:null,held:pregNow()})",
+   also:x=>is(x,{was:true,pg:{on:false,day:true},held:false},'her "off" was not kept as a value')},
   {name:'the cycle answered No cycle on Settings › Health & cycle',
    do:"ST.profile.sex='f';save();setSheet();go('setHealth');document.querySelectorAll('#view .st-ck')[1].click()",
    read:"({a:!!cycleAsked(),h:!!hasCycle()})",

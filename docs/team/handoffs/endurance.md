@@ -360,3 +360,19 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   → the person picks; no model → asks for the label. Tested on a mocked reply only: a live run on the 33 shop photos of
   29 Dec (project files) is still to do once a key is at hand. Things and parts carry `brand` beside `name`; bike part
   `derailleur`. ground-rules AI 5 changed the same day.
+
+## 29 Dec 2026 — the race time forecast (coordinator for the user: «прогноз часу на старт… Згоден, додавай»)
+
+- `domain/race-time.js`: `rtFor(sport, km, {at, course, open})` gives `{mid, lo, hi, band, how, src…}` or `{none}`; never one
+  exact time. Run to the half: Riegel 1.06 from the best flat run outdoors of 56 days, at least a quarter of the race
+  (stpNow's rule). Marathon: Vickers & Vertosick 2016 with the weekly mileage (S948). Past the marathon: silence (`far`).
+  Bike: a power law through the person's 5–60 min bests of 90 days, capped by `RP_FTP` past an hour, the time from
+  race-pace.js's physics, so a course file counts. Swim: Riegel 1.03 in the pool, 85–93 % of CSS in open water.
+- Band (S949): our synthesis of the published errors, widened by doublings, age of the source and a training effort.
+- `rtTrend` recomputes it for each of 12 weeks. `rtRace(x)` for a calendar race (the season thread can read it).
+- Reads the best-efforts table of the gap thread through `typeof fastBest` (`domain/endur-records.js`, coming): with it a
+  fast 10 km inside a long run counts too; without it whole sessions only.
+- Screen `raceTime` (`ui/screen-race-time.js`): from a race (`{id}`) or a sport (`{sport}`, the row among its thresholds on
+  the sport page, `ui/screen-zones.js`), chips sport / distance / pool–open kept by `viewOf`. Test `test/race-time.test.js`.
+- The Vickers & Vertosick coefficients were checked against the paper's Additional file 1 (Europe PMC). OPEN: the start
+  plan's own "Now" tile (stpNow) and rpGoal still use Riegel only; switching them to this forecast changes their logic.

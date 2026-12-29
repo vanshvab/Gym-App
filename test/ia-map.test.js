@@ -47,7 +47,7 @@ const SCREEN_OF={
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion','say found':'say','say hear':'say','say ask':'say','say cam':'say','say scan':'say','say photo':'say','sheet:said food: how':'say','sheet:said food: change':'say','sheet:said food: which meal':'say','sheet:said food: language':'say','sheet:said food: ask AI':'say','sheet:said food: ask voice':'say',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
-  'splan asks':'splan','splanTune bike':'splanTune','splanPro len':'splanPro','splanPro fast':'splanPro','splanPro events':'splanPro','splanEvent race':'splanEvent','splanEvent away':'splanEvent','splanSet mine':'splanSet','splan bike':'splan','splan none':'splan','racePace bike':'racePace','racePace none':'racePace','splan few':'splan','splanSet dist':'splanSet','splanSet date':'splanSet','splanSet days':'splanSet','splanSet pain':'splanSet','splanSet size':'splanSet','splanSet closed':'splanSet',
+  'splan asks':'splan','splanTune bike':'splanTune','splanPro len':'splanPro','splanPro fast':'splanPro','splanPro events':'splanPro','splanEvent race':'splanEvent','splanEvent away':'splanEvent','splanSet mine':'splanSet','splan bike':'splan','splan none':'splan','racePace bike':'racePace','raceTime bike':'raceTime','raceTime swim':'raceTime','racePace none':'racePace','splan few':'splan','splanSet dist':'splanSet','splanSet date':'splanSet','splanSet days':'splanSet','splanSet pain':'splanSet','splanSet size':'splanSet','splanSet closed':'splanSet',
   'splanSet free':'splanSet','splanSet trail':'splanSet','splanSet c25k':'splanSet','splanSet solo':'splanSet','splanSet base':'splanSet','splan c25k':'splan','splan trail':'splan','splan base':'splan','nd-sport-run-c25k':'viewTrain','splanSet bike':'splanSet','splanSet bike free':'splanSet','nd-sport-bike-day':'viewTrain','splanSet swim':'splanSet','splanSet swim free':'splanSet','nd-sport-swim-day':'viewTrain','splan swim':'splan','splan swim0':'splan',
   'sheet:plan to a start: menu':'splMore','sheet:plan to a start: the long day':'splanWeek','sheet:plan to a start: fast workouts':'splanPro','sheet:plan to a start: its size':'splanTune',   // their choices stand on these screens since 27 Dec
   'sheet:plan to a start: a day of the week':'splWeekTap','sheet:plan to a start: the long one by hand':'splWeekTap','sheet:plan to a start: a free day':'splWeekTap','sheet:plan to a start: how it is counted':'splHow','sheet:plan to a start: counted again':'splAgain',
@@ -60,6 +60,7 @@ const SCREEN_OF={
   'recap gym':'recap','recap weeks':'recap','recap rec':'recap','recap mus':'recap','recap radar':'recap','recap radar detail':'recap','recap wt':'recap','recap sleep':'recap','recap end':'recap','recapList years':'recapList',
   'recap ydays':'recap','recap yvol':'recap','recap ylift':'recap','recap yrec':'recap','recap ymus':'recap','recap yhour':'recap','recap ysport':'recap','recap ynum':'recap','recap yme':'recap','recap yend':'recap','recap yph':'recap','recapShare year':'recapShare','nd-share-sports':'shareSports',
   swapOver:'swap',statsDay:'stats',exTech:'ex',exHist:'ex',exNever:'ex','compete-share':'cpShare',
+  'phase-held':'phase','setHealth-pg':'setHealth',   // a pregnancy said in the cycle records: the card over the phase, the switch (28 Dec)
   'install-card':'viewTrain','sheet:install: steps':'viewTrain','sheet:install: a copy first':'viewTrain',   // ui/install-card.js
   'sheet:activity':'actSheet','sheet:sign in':'authSheet','sheet:check-in':'weekAn','sheet:enter code':'codeSheet',
   'sheet:coverage':'coverageSheet','sheet:delete account':'eraseStart','sheet:goals':'goalsSheet','sheet:import files':'importFilesSheet',
@@ -146,7 +147,7 @@ const SCREEN_OF={
   /* a sheet with no function named …Sheet lives on the screen that opens it: a plan half built stands before the
      editor, where a file comes from is a row of the history from files, "⋯" of a friend's card is on More,
      the profile photo is the Profile's, the data on this phone is under the sign-in */
-  'sheet:consent copy':'consentHtml','sheet:consent copy again':'consentHtml','sheet:safety':'safetyFirst',
+  'sheet:consent copy':'consentHtml','sheet:consent copy again':'consentHtml','sheet:consent cycle pregnancy':'consentHtml','sheet:safety':'safetyFirst',
   'sheet:plan half built':'mesoNew','sheet:save changed day':'finProgSheet',
   'sheet:file from Hevy':'histImport','sheet:file from Garmin':'histImport','sheet:file from another app':'histImport',
   'sheet:friend card menu':'viewMe','sheet:data on this phone':'viewSignin',

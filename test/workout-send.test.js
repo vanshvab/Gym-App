@@ -21,6 +21,15 @@ const is=(a,b)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw ne
       const s=await sheetText();must(/Workouts/.test(s)&&/250 W/.test(s),s);
       const f=await file('Download the file');is(f.name,'Hills 5 3.zwo');const x=f.body.toString();must(/<IntervalsT Repeat="5" OnDuration="180" OffDuration="180"/.test(x),x);
     });
+    await t('Zwift: a computer, the Mac and Windows folders, a restart, the 64 KB limit with the file\'s own size, and Send straight to Zwift switched off',async()=>{
+      await plan('bike','vo2');await ev(()=>wsPlace('c','zwift'));await wait();const s=await sheetText();
+      must(/needs a computer/.test(s)&&/Finder/.test(s)&&/Documents › Zwift › Workouts/.test(s)&&/Open Logs Folder/.test(s)&&/Zwift ID/.test(s)&&/Restart Zwift/.test(s)&&/iPad, iPhone or Apple TV/.test(s),s);
+      const soon=await ev(()=>{const b=[...document.querySelectorAll('.sheet button')].find(e=>/Send straight to Zwift/.test(e.textContent));return b?[b.disabled,/Coming soon/.test(b.textContent)]:null});is(soon,[true,true]);
+      const f=await file('Download the file for Zwift');is(f.name,'Hills 5 3.zwo');
+      /* the size the sheet names is the downloaded file's, in whole KB rounded up */
+      must(s.includes('up to 64 KB')&&s.includes('This one is '+Math.ceil(f.body.length/1024)+' KB'),s);
+      await ev(()=>{const b=[...document.querySelectorAll('.sheet button')].find(e=>/Send straight to Zwift/.test(e.textContent));b.click()});await wait();must(/Send straight to Zwift/.test(await sheetText()),'the sheet changed on a switched-off button');
+    });
     await t('the place used last stands first next time, also after a reload',async()=>{
       await plan('bike','vo2');await tap('.k-row','Send to…');await tap('.sheet .k-row','Karoo');await file('Download the file');await p.waitForTimeout(600);await p.reload();await p.waitForFunction(()=>typeof ST==='object'&&ST&&ST.settings&&document.querySelector('#view').children.length);
       await plan('bike','vo2');await tap('.k-row','Send to…');const r=await ev(()=>[...document.querySelectorAll('.sheet .k-row')].map(e=>e.textContent));must(/Karoo/.test(r[0])&&/last time/.test(r[0]),r.join('|'));is(r.length,5);

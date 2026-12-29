@@ -11,6 +11,8 @@
    THE SHAPE IN ST, built for the merge rather than for reading:
      cycle.has    {has:true|false|null, asked:'YYYY-MM-DD'|'', at}  a decision
      cycle.ask    {on:true|false, at}                               a decision
+     cycle.pg     {on:true|false, since:'YYYY-MM-DD', at}           a decision: pregnant, said by the person
+                  (absent until she says it once; domain/cycle.js pregNow reads it)
      cycle.periods [{id:first day, date, end, real, preg, at}]      records
      cycle.days    [{id:day, date, sleep, energy, …, flow, lh, temp, at}]
    Each record carries `at`, so two devices that changed the same period take
@@ -45,6 +47,9 @@ function pblank(){return{
   real:{},
   /* First days a source marked as the start of a pregnancy. */
   preg:{},
+  /* Her own word on a pregnancy: null (never said), or {on, since}: on from that day, or "not pregnant" said
+     on that day, which also answers a source's mark on any first day up to it (domain/cycle.js pregNow). */
+  pg:null,
   /* Symptoms and the four daily questions, one record per day. */
   days:{},             // {'YYYY-MM-DD': {sleep,energy,calm,mood,pain,flow,note}}
   /* Whether the daily questions are asked at all. Default on, as [GUIDE]
@@ -67,6 +72,7 @@ function privFrom(c){
   if(c.has&&typeof c.has==='object'&&(c.has.has===true||c.has.has===false))
     v.cycle={has:c.has.has,asked:c.has.asked||''};
   if(c.ask&&typeof c.ask==='object'&&c.ask.on===false)v.ask=false;
+  if(c.pg&&typeof c.pg==='object'&&(c.pg.on===true||c.pg.on===false))v.pg={on:c.pg.on,since:c.pg.since||''};
   privList(c.periods).forEach(function(p){
     if(v.periods.indexOf(p.id)<0)v.periods.push(p.id);
     if(p.end)v.ends[p.id]=p.end;
@@ -87,8 +93,8 @@ let PRIVV=null, PRIVSRC=null;
 function privView(){
   if(privLocal())return PLOCAL;
   const c=cycStore();
-  if(!PRIVV||!PRIVSRC||PRIVSRC.st!==ST||PRIVSRC.c!==c||PRIVSRC.p!==c.periods||PRIVSRC.d!==c.days||PRIVSRC.h!==c.has||PRIVSRC.a!==c.ask){
-    PRIVV=privFrom(c); PRIVSRC={st:ST,c,p:c.periods,d:c.days,h:c.has,a:c.ask};
+  if(!PRIVV||!PRIVSRC||PRIVSRC.st!==ST||PRIVSRC.c!==c||PRIVSRC.p!==c.periods||PRIVSRC.d!==c.days||PRIVSRC.h!==c.has||PRIVSRC.a!==c.ask||PRIVSRC.g!==c.pg){
+    PRIVV=privFrom(c); PRIVSRC={st:ST,c,p:c.periods,d:c.days,h:c.has,a:c.ask,g:c.pg};
   }
   return PRIVV;
 }
@@ -164,8 +170,13 @@ function psave(){
   let ask=c.ask;
   const on=v.ask!==false;
   if(!(ask&&typeof ask==='object'&&ask.on===on))ask=(!ask&&on)?null:{on,at:now};
+  /* Her word on a pregnancy: kept as a value both ways and stamped when it changes; absent until said once. */
+  let pg=c.pg;
+  const gv=v.pg&&(v.pg.on===true||v.pg.on===false)?{on:v.pg.on,since:v.pg.since||''}:null;
+  if(gv&&!(pg&&typeof pg==='object'&&pg.on===gv.on&&(pg.since||'')===gv.since))pg=Object.assign(gv,{at:now});
   ST.cycle={has,ask,periods:privRecs(c.periods,periods,'cyc',now),days:privRecs(c.days,dayRecs,'cycday',now)};
-  PRIVSRC={st:ST,c:ST.cycle,p:ST.cycle.periods,d:ST.cycle.days,h:ST.cycle.has,a:ST.cycle.ask};
+  if(pg&&typeof pg==='object')ST.cycle.pg=pg;
+  PRIVSRC={st:ST,c:ST.cycle,p:ST.cycle.periods,d:ST.cycle.days,h:ST.cycle.has,a:ST.cycle.ask,g:ST.cycle.pg};
   return save();
 }
 
@@ -230,6 +241,7 @@ function ploadPrivate(){
 function privJoin(v,old,askDecided){
   if(!v.cycle&&old.cycle&&typeof old.cycle==='object')v.cycle={has:!!old.cycle.has,asked:old.cycle.asked||''};
   if(old.ask===false&&v.ask!==false&&!askDecided)v.ask=false;
+  if(!v.pg&&old.pg&&typeof old.pg==='object'&&(old.pg.on===true||old.pg.on===false))v.pg={on:old.pg.on,since:old.pg.since||''};
   v.ends=v.ends||{}; v.real=v.real||{}; v.preg=v.preg||{}; v.days=v.days||{};
   (Array.isArray(old.periods)?old.periods:[]).forEach(function(d){
     if(typeof d==='string'&&v.periods.indexOf(d)<0)v.periods.push(d);
@@ -248,7 +260,7 @@ function privJoin(v,old,askDecided){
 function privSettle(){
   const c=cycStore();
   if(privLocal()){
-    if(!privList(c.periods).length&&!privList(c.days).length&&!c.has&&!c.ask)return false;
+    if(!privList(c.periods).length&&!privList(c.days).length&&!c.has&&!c.ask&&!c.pg)return false;
     privJoin(PLOCAL,privFrom(c),false);
     if(!plocalWrite())return false;
     /* Never in the account under '1', so no tombstone: one would carry the dates. */
@@ -296,6 +308,10 @@ function privOwner(next,how){
 const hasCycle=()=>!!(PRIV.cycle&&PRIV.cycle.has);
 const cycleAsked=()=>!!PRIV.cycle;
 function setCycle(has){PRIV.cycle={has:!!has,asked:today()};psave()}
+
+/* "Pregnant" switched on or off by the person, from today. Off is a value too: it answers a source's mark
+   (domain/cycle.js pregNow) and travels to the other device, where a deleted mark would come straight back. */
+function setPregnant(on){PRIV.pg={on:!!on,since:today()};return psave()}
 
 const asksWellbeing=()=>PRIV.ask!==false;
 function setAskWellbeing(on){PRIV.ask=!!on;psave()}
@@ -367,4 +383,4 @@ function privWipeStores(){
 }
 
 /* Does this device hold anything about the cycle or the day at all? */
-const hasPrivate=()=>!!(PRIV.cycle||PRIV.periods.length||Object.keys(PRIV.days).length);
+const hasPrivate=()=>!!(PRIV.cycle||PRIV.periods.length||Object.keys(PRIV.days).length||PRIV.pg);

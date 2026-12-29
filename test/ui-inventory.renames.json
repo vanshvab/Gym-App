@@ -394,5 +394,7 @@
   {"from": "store-run|button|Any goal", "to": "store-run|tab|Any goal", "allowed": "дозвіл Івана, 2026-12-29", "why": "the programme library's goal chips became one sliding switch like the sport switch above them; Ivan circled the chips on a screenshot: «Це слайдером»"},
   {"from": "store-run|button|For a race", "to": "store-run|tab|For a race", "allowed": "дозвіл Івана, 2026-12-29", "why": "the programme library's goal chips became one sliding switch like the sport switch above them; Ivan circled the chips on a screenshot: «Це слайдером»"},
   {"from": "store-run|button|Get fitter", "to": "store-run|tab|Get fitter", "allowed": "дозвіл Івана, 2026-12-29", "why": "the programme library's goal chips became one sliding switch like the sport switch above them; Ivan circled the chips on a screenshot: «Це слайдером»"},
-  {"from": "store-run|button|Workouts", "to": "store-run|tab|Workouts", "allowed": "дозвіл Івана, 2026-12-29", "why": "the programme library's goal chips became one sliding switch like the sport switch above them; Ivan circled the chips on a screenshot: «Це слайдером»"}
+  {"from": "store-run|button|Workouts", "to": "store-run|tab|Workouts", "allowed": "дозвіл Івана, 2026-12-29", "why": "the programme library's goal chips became one sliding switch like the sport switch above them; Ivan circled the chips on a screenshot: «Це слайдером»"},
+ {"from":"sheet:send a workout: Zwift|button|Download the file","to":"sheet:send a workout: Zwift|button|Download the file for Zwift","allowed":"дозвіл Івана, 2026-12-29",
+  "why":"the Zwift sheet's button says what the file is for; Ivan, 29 Dec: «Завантажити файл для Zwift» (.ZWO), with the Mac and Windows steps beside it"}
 ]

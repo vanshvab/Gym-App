@@ -475,8 +475,15 @@ const cutWeeks=ph=>ph&&ph.kind==='cut'&&phaseDays(ph)!=null?Math.max(0,phaseDays
    An unknown age is not 18 (ageAllowsNow): a NEW cut waits for the date of
    birth, which the screens ask for first (ageCutAsk, ui/screen-age.js). A cut
    that already runs goes on, and may be re-aimed, until the date is known. */
+/* A pregnancy in the cycle records (domain/cycle.js pregNow): the app sets no pace for weight, down or up.
+   A cut and a bulk are maintenance, the weekly loop does not move the calories, and nothing judges the
+   pace (NHS: "pregnancy isn't the time to go on a diet"; the bodies leave weight to a midwife or doctor).
+   Asked each time and never stored: the phase written is an ordinary maintenance phase, and neither it nor
+   the journal says why, so the reason stays in the cycle records, on the phone or under their own consent. */
+const phaseHeld=()=>typeof pregNow==='function'&&pregNow();
 function phaseKindFor(k){
   const kind=dietKind(k);
+  if(kind!=='maintain'&&phaseHeld())return'maintain';
   if(kind!=='cut'||typeof ageAllowsNow!=='function'||ageAllowsNow('deficit'))return kind;
   const cur=ST.food&&ST.food.phase;
   return !ageMinorNow()&&isRec(cur)&&cur.kind==='cut'?kind:'maintain';
@@ -490,6 +497,16 @@ function phaseAgeCheck(){
   const ph=ST.food&&ST.food.phase; if(!isRec(ph))return false;
   if(ph.kind==='cut'){startPhase({kind:'maintain'});return true}
   if(isRec(ph.next)&&dietKind(ph.next.kind)==='cut'){ph.next=null;ph.at=stampAt();phaseNote('phaseAgeCheck: no cut under 18',ph);return true}
+  return false;
+}
+/* The same where the cycle records say a pregnancy: a cut or a bulk that runs, or waits for its day, ends
+   in maintenance. Called where the mark arrives (her switch, an import) and where state arrives. The journal
+   line names no reason. True when it wrote; the caller saves. */
+function phaseHoldCheck(){
+  if(!phaseHeld())return false;
+  const ph=ST.food&&ST.food.phase; if(!isRec(ph))return false;
+  if(ph.kind!=='maintain'){startPhase({kind:'maintain',weeks:0});return true}   // no length: nothing counts down
+  if(isRec(ph.next)&&dietKind(ph.next.kind)!=='maintain'){ph.next=null;ph.at=stampAt();phaseNote('planPhase: dropped',ph);return true}   // the journal syncs: the line names no reason
   return false;
 }
 function startPhase(o){
@@ -717,6 +734,9 @@ function dayFloor(){
    The old shape survives at the top level (kcal, p, c, f, tdee, perWeek, w);
    the rest is the reasoning, for the screen to show rather than hide.      */
 function checkIn(){
+  /* Held: the weekly loop would read a rising weight as too many calories and lower them. No check-in, so the
+     target stays where it was, and no reason is written anywhere. */
+  if(phaseHeld())return null;
   const e=expenditure(); if(!e)return null;
   const s=trendSeries(40), w=trendAt(s,today()); if(!w)return null;
   const f=foodState(), ph=curPhase(), pre=dietPreset(ph.kind,ph.preset), lean=leanMass(), noise=weightNoise();
@@ -977,6 +997,7 @@ function realVsPlan(days){
 }
 /* One line, or nothing. Nothing is the common answer and that is correct. */
 function realPush(days){
+  if(phaseHeld())return null;           // nothing presses on the target
   const r=realVsPlan(days);
   if(!r)return null;
   const P={n:r.days,p:r.p,goal:r.goalP,kcal:fmtNum(r.kcal),gk:fmtNum(r.goalKcal),hit:r.protDays};
@@ -1182,6 +1203,7 @@ function weightPaceSteady(){
   return Object.assign({},wp,{perWeek:b*7,pct:b*7/wp.kg*100,se});
 }
 function planReview(){
+  if(phaseHeld())return null;
   if(dietStyle()==='auto')return null;                 // the app's own targets follow the check-in
   const g=foodState().goals||{}; if(!(g.kcal>0))return null;
   const ph=curPhase(), wp=weightPaceSteady(); if(!wp)return null;
@@ -1261,6 +1283,7 @@ function goalPreview(kind,preset){
    honest suggestion is maintenance — offered as a change of goal, never
    applied by the calorie card. */
 function goalReached(){
+  if(phaseHeld())return null;
   const ph=curPhase(), gw=+((ST.profile||{}).goalW)||0;
   if(!(gw>0)||(ph.kind!=='cut'&&ph.kind!=='bulk'))return null;
   const w=trendAt(trendSeries(30),today()); if(!w)return null;
@@ -1408,6 +1431,7 @@ function suggCarb(){
 }
 /* What is on offer this round, most important first. */
 function suggList(){
+  if(phaseHeld())return [];
   if(!suggRoundOpen())return [];
   const f=foodState(), out=[];
   /* The goal weight reached: a change of goal is suggested, in words and
@@ -1507,6 +1531,7 @@ function phasePace(){
    weighs but logs no food was told "too little data" on Food › Analytics while
    the coach judged the very same pace (audit N9). null with no pace. */
 function paceNow(){
+  if(phaseHeld())return null;           // no verdict on the pace of weight
   const pc=phasePace(); if(pc)return pc;
   const wp=typeof weightPace==='function'?weightPace():null; if(!wp)return null;
   const ph=curPhase();
@@ -1946,6 +1971,7 @@ function nutritionCoach(){
    on the seventh day the Strategy tile read "in 0 days" and nothing was due
    (audit N12). */
 function checkInDue(){
+  if(phaseHeld())return false;
   const last=foodState().lastCheckIn;
   return !last || last<=addDays(today(),-DIET.LOOP.minDays);
 }

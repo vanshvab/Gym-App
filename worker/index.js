@@ -26,7 +26,7 @@ import { aiFault, aiFaultOf, aiKeyAlarm, aiKeyOk, aiSweep } from './ai-fault.js'
 import { noThink } from './ai-think.js';
 import { bodyAiRoute } from './body-ai.js';
 import { accountRoute } from './account.js';
-import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle } from './consent.js';
+import { consentRoute, consentGranted, consentNote, aiFeatOff, withoutCycle, consentSettle, consentVersion, withoutPreg, pregMarks, CYCLE_PG_V } from './consent.js';
 import { ageRoute, accountAge, ageGate, ageNew, ageBirth, MINOR_SYSTEM, minorScreen, minorSignal, minorLog } from './age.js';
 import { safetyRoute, safetyTables, notBlockedSql, blockBetween, isOwner, notHiddenSql, modRefusal, feedShownSql, mutedHandles } from './safety.js';
 import { photoRoute, photoResolve, photoRecheck, heldCount, wordsRefused } from './moderation.js';
@@ -1947,6 +1947,13 @@ const ROUTES = checkRoutes([
       if (w.cut) { body = { ...body, data: w.data }; left = true; }
     }
     await stateTables(env);
+    /* A yes to the cycle that did not name a pregnancy keeps none (worker/consent.js pregCut). */
+    if (cycle && typeof body.data === 'string' && body.data && body.data.length <= STATE_MAX && (await consentVersion(env, me.id, 'cycle')) < CYCLE_PG_V) {
+      const old = await readStateRaw(env, me.id);
+      const w = await withoutPreg(body.enc, body.data, await pregMarks(old.enc, old.data));
+      if (!w) return fail('consent.state');
+      if (w.cut) body = { ...body, data: w.data };
+    }
     const r = await writeState(env, me, body, left ? { left: ['cycle'] } : null);
     if (r.status === 200) await consentSettle(env, me.id, { cycle });
     return r; } },

@@ -104,10 +104,7 @@ function yearBuild(spec,keep){
    Every limit is the app's own (domain/diet.js, nutrition.js, age-policy.js); where the app only advises about a phase
    that already runs, a plan made ahead does not go past it. New here is one: the underweight line (S390). */
 /* A source marked the last recorded period as the start of a pregnancy (domain/cycle.js reads the same mark). */
-function yrPregnant(){
-  if(typeof hasCycle!=='function'||!hasCycle()||typeof PRIV==='undefined'||!(PRIV.periods||[]).length)return false;
-  return(PRIV.preg||{})[PRIV.periods.slice().sort().pop()]===true;
-}
+function yrPregnant(){return typeof pregNow==='function'&&pregNow()}
 /* The lightest a cut may end at: {kg, code}, or {code:'height'} when nothing is known to tell it by. */
 function yearLightest(){
   const h=HEIGHT(), l=leanMass(), B=dietSex(SEX()).bf;
@@ -143,11 +140,12 @@ function yrGuards(o){
       /* A cut that runs goes on while the age is not known, a new one waits for it (phaseKindFor). */
       const runs=i===0&&isRec(ph)&&ph.kind==='cut';
       if(ageMinorNow())add(i,'minor');
+      else if(preg)add(i,'preg');          // said first: phaseKindFor answers maintenance for it too, which is not the age
       else if(!(runs?phaseKindFor('cut')==='cut':ageAllowsNow('deficit')))add(i,'age');
-      if(preg)add(i,'preg');
       if(p.preset==='fast'&&p.weeks>L.fastCutMax)add(i,'fast',{n:p.weeks,max:L.fastCutMax});
     }
     if(p.kind==='bulk'){
+      if(preg)add(i,'pregb');              // no pace for gain either (domain/nutrition.js phaseHeld)
       const l=yrLean(p.w0), B=dietSex(SEX()).bf;
       if(l&&B&&l.pct>=B.hard)add(i,'fat',{n:B.hard});
     }
@@ -267,7 +265,7 @@ function yrMatch(p){
 /* {i, p, asked} when the plan is at a period the running phase does not answer; asked: the person has said "not now". */
 function yearDue(){
   const y=yearOn(); if(!y)return null;
-  const i=yearIdx(y,today()); if(i<0||yrMatch(y.list[i])||(yrKind(y.list[i])==='cut'&&yrPregnant()))return null;
+  const i=yearIdx(y,today()); if(i<0||yrMatch(y.list[i])||(dietSign(yrKind(y.list[i]))&&yrPregnant()))return null;
   return{i:i,p:y.list[i],asked:y.list[i].ans==='no'};
 }
 function yearAnswer(i,v){
