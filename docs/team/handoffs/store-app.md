@@ -31,6 +31,29 @@ Open, not decided: a short link (`maps.app.goo.gl`) says nothing until Google op
 it itself (it is not bound by a web page's CORS); the web version would need our server to open it. `routeLinkRead()` answers
 `{kind:'short'}` for it so the screen can ask the person to open the place in Google Maps and share its full link instead.
 
+## Voice coach: speaking and GPS with the screen locked (Ivan, 29 Dec 2026)
+
+Ivan, 29 Dec, of the voice coach on runs and rides: «Постав його як план, і щоб не забулося і не загубилося.» Plan:
+`docs/team/specs/voice-coach.md`. The web version speaks only while the screen is on: a locked iPhone suspends the page, so the
+voice stops and so does GPS. Runna, Strava and Nike Run Club speak from a pocket; the store app must too.
+
+The shell must bring:
+- **`globalThis.OverhumanVoice`**, defined before the page's scripts: `speak(text, {lang, prio})` → a promise that ends when it is said,
+  `stop()`, `ready()`. iOS: `AVSpeechSynthesizer` with the language's system voice; Android: `TextToSpeech`. `ui/say.js` uses it when it
+  is there, `speechSynthesis` otherwise; the queue and the priorities stay in the page.
+- **Music under the voice**: iOS `AVAudioSession` category `.playback`, options `.duckOthers` + `.interruptSpokenAudioAndMixWithOthers`
+  (a podcast pauses, music ducks), deactivated with `.notifyOthersOnDeactivation` after each sentence; Android audio focus
+  `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, abandoned after each sentence.
+- **Working while locked**, only between Start and Finish (Ivan, 24 Dec: «GPS only from Start to Finish»): iOS background modes
+  `audio` and `location`, `CLLocationManager.allowsBackgroundLocationUpdates = true` with the blue indicator shown
+  (`showsBackgroundLocationIndicator`), stopped at Finish; Android a foreground service of type `location` with its notification
+  (the ride's time and distance), stopped at Finish. The page keeps running its beat; positions reach `data/gps.js` the same way.
+- **This needs Ivan's word before it is built**: today this file says «location only while the app is in use» (24 Dec). Recording a
+  workout with the screen locked is location in the background while a workout runs, which Apple's review accepts for fitness apps
+  when the store text and the permission text say so. The permission texts (`NSLocationWhenInUseUsageDescription`, and on Android the
+  foreground-service notice) in both languages, and the privacy policy line, go with it.
+- Not wanted: «Always» location, location outside a recording, speaking from a notification.
+
 ## Pro: nothing is for sale in the store apps
 
 **Stopped by Ivan's word, 24 Dec 2026: Pro is hidden everywhere and postponed without a date. Do not build the shell's or the server's part below until he says so.**

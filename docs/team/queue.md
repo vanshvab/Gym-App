@@ -40,6 +40,14 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (d) `later`: adding what was said to the plate (PR 703).
 - (e) `foodui`: the shopping list by voice, own and family: several products in one sentence, checked before they are added. Ivan, 29 Dec: «список покупок теж голосом було б гарно додавати». After (c); not built.
 
+## Voice coach on runs and rides (Ivan, 29 Dec 2026)
+«Ой, давай зробимо. Постав його як план, і щоб не забулося і не загубилося.» Plan: `docs/team/specs/voice-coach.md`.
+- (a) endurance, voice-coach thread: `domain/voice-cues.js` (what is due when), `ui/say.js` (the one voice for coach, turns, ski runs), `strings/voice.js`, tests on real recorded runs and rides. Nothing on screen.
+- (b) One picture of the «Voice coach» sheet with a sample sentence, Ivan's yes, then the sheet and the hook in `ui/play-tiles.js` (recording thread).
+- (c) Route thread (`ui/ride-route.js`, PR 757) and `ui/snow.js` speak through `say()`.
+- (d) Store app: locked screen, background GPS between Start and Finish, music ducks (`docs/team/handoffs/store-app.md` › «Voice coach»). Needs Ivan's word on background location.
+- (e) Open: Norwegian voice before the app has Norwegian.
+
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
 - Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right.
