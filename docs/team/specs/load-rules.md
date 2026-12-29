@@ -53,6 +53,12 @@ Order when two rules meet (kept from one-week.md): **health → a start → the 
 - Region: legs / upper / whole. run, ride, hike, walk, alpine ski, snowboard, football, racket sports, HIIT → legs. swim, paddling, climbing → upper. rowing, cross-country ski → whole.
 - Eccentric sports (run, trail descents, hike, alpine ski, snowboard, football, racket) cost legs longer than ride or swim.
 
+### 0. The model is how professionals train (Ivan, 29 Dec: «як займаються професійні атлети»)
+The STRUCTURE is the professionals' and is the same at every level; only the DOSE follows the person's level and history.
+- Structure taken from elite practice: phases to a start (base, build, peak, taper); most work easy and a few key sessions (Seiler 2010; Haugen 2022, sessions of world-class distance runners, already S423/S424); hard days apart, easy days truly easy; heavy strength in the base phase and held with little volume near a start (Rønnestad 2010); a lighter week every third or fourth; a planned break after the main start.
+- Dose never copied from a professional: weekly volume, the count of fast workouts and the longest session come from the person's own last twelve weeks (S400-S406). A professional's week on an amateur's body is the commonest way to get hurt, so the app says "built the way professionals build it, sized for you".
+- Wording on screen may say "as elite runners structure it" only where a row in sources.md backs that structure.
+
 ### A. Health first (exists; make it one stop)
 A1. Illness, a marked sore place, pregnancy, under 18: one record stops or limits every sport the same way. C/D.
 A2. Back after illness or 7+ days off: the first session of EVERY sport is easier; never catching up. One number for "a break": 7 days. D.
