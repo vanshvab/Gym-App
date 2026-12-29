@@ -62,6 +62,7 @@ The shell must bring, in this order:
 - Many straps and trainers hold 2–3 Bluetooth links (Wahoo TICKR 3, KICKR 3), older ones only one. The app lets every device go a
   minute after the last screen that needs it (`TRN_REST`), so a watch can take it. A device that one phone holds is not found by
   another: if the person asks, the words for that are a picture first.
+
 ## Voice coach: speaking and GPS with the screen locked (Ivan, 29 Dec 2026)
 
 Ivan, 29 Dec, of the voice coach on runs and rides: «Постав його як план, і щоб не забулося і не загубилося.» Plan:
