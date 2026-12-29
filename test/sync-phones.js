@@ -36,14 +36,14 @@ function phone(K,worker,W,o){
   X.syncBaseline();
   return X;
 }
-function signIn(X,W){X.CL().token=W.token;X.CL().user={id:'u1',handle:'t',name:'T'};X.CL().consent={sync:{granted:true,at:1,v:'2'},cycle:{granted:true,at:1,v:'1'}};X.save()}
+function signIn(X,W){X.CL().token=W.token;X.CL().user={id:'u1',handle:'t',name:'T'};X.CL().consent={sync:{granted:true,at:1,v:'2'},cycle:{granted:true,at:1,v:'2'}};X.save()}
 
 module.exports=async function(K){
   const worker=(await import(path.join(ROOT,'worker','index.js'))).default;
   function world(){
     const DB=d1(), W={env:{DB,ASSETS:{fetch:()=>new Response('')}},token:crypto.randomBytes(32).toString('hex'),now:Date.parse('2026-12-14T09:00:00Z')};
     DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','t@example.invalid','t','T',1);
-    for(const k of ['sync','cycle','gear'])DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1',k,'1');
+    for(const k of ['sync','cycle','gear'])DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1',k,k==='cycle'?'2':'1');   // the cycle's current wording: it names a pregnancy (worker/consent.js CYCLE_PG_V)
     require('./adult-seed.js')(DB.db,'u1');
     DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)').run(crypto.createHash('sha256').update(W.token).digest('hex'),'u1',1,Date.now()+1e10);
     W.dev=o=>{const X=phone(K,worker,W,o);X.W=W;return X};
