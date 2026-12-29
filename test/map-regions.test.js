@@ -25,6 +25,14 @@ const mb=b=>(b>=1e7?Math.round(b/1e6):Math.round(b/1e5)/10);
     is(UA.regions.length,27); ok(UA.regions.some(r=>r.id==='UA-43')&&UA.regions.some(r=>r.id==='UA-40'),'Crimea, Sevastopol');
     is(VF.squares.filter(k=>TM.squares.indexOf(k)>=0).length,4,'shared squares'); ok(pairB<VF.bytes+TM.bytes,'the pair is lighter than the two summed')});
 
+  /* every country the index offers has its file, and a region's size is the sum of its own squares, counted here by hand */
+  await t('each country in the index has its file: Sweden 21 län, Denmark 5 regioner, every region sized by its own squares',()=>{
+    const IX=require('../public/data/regions/index.json');is(IX.cc,['NO','SE','DK','UA']);
+    for(const c of IX.cc){const C=require('../public/data/regions/'+c+'.json');is(C.cc,c,c+' file');
+      ok(C.regions.every(r=>r.id.indexOf(c+'-')===0),c+' ids');
+      for(const r of C.regions){if(r.held)continue;is(r.squares.reduce((s,k)=>s+(C.squares[k].route||0)+(C.squares[k].addr||0),0),r.bytes,r.id)}}
+    is(require('../public/data/regions/SE.json').regions.length,21);is(require('../public/data/regions/DK.json').regions.length,5)});
+
   const {boot}=require('./probe.js');
   let server='full', asked=[];
   const P=await boot({lang:'en',seed:'none',page:{serviceWorkers:'block'},wire:async p=>{
@@ -88,7 +96,7 @@ const mb=b=>(b>=1e7?Math.round(b/1e6):Math.round(b/1e5)/10);
   });
   await t('a long list of countries is a row that opens the search; the search finds a country by its name and takes it back to the map',async()=>{
     server='full';await open('NO');
-    is(await ev(()=>[document.querySelectorAll('.mr .k-chip').length,MR_LIST.slice()]),[2,['NO','UA']],'two countries are chips');
+    is(await ev(()=>[document.querySelectorAll('.mr .k-chip').length,MR_LIST.slice()]),[4,['DK','NO','SE','UA']],'four countries are chips, by name');
     /* five countries, as the index will hold once the rest of Europe is built: the chips give way to one row */
     await ev(()=>{MR_LIST=['DK','NO','SE','FI','UA'];render()});
     is(await ev(()=>[document.querySelectorAll('.mr .k-chip').length,!!document.querySelector('.mr .k-row[onclick*="openSearch"]')]),[0,true]);
