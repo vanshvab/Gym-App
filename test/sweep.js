@@ -292,8 +292,8 @@ const LANG_SCREENS=[
   ['phase',         "NAV=[];phaseSheet()"],
   /* a pregnancy said in the cycle records, for one drawing (28 Dec): the card over the phase and the switch in Settings;
      the same two entries as test/layout-lint.test.js, the records put back at once */
-  ['phase-held',    "window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};setTimeout(()=>{PRIV=JSON.parse(window.__pv)},0);NAV=[];phaseSheet()"],
-  ['setHealth-pg',  "window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};setTimeout(()=>{PRIV=JSON.parse(window.__pv)},0);NAV=[{screen:'settings'},{screen:'setHealth'}]"],
+  ['phase-held',    "window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};Promise.resolve().then(()=>{PRIV=JSON.parse(window.__pv)});NAV=[];phaseSheet()"],
+  ['setHealth-pg',  "window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};Promise.resolve().then(()=>{PRIV=JSON.parse(window.__pv)});NAV=[{screen:'settings'},{screen:'setHealth'}]"],
   ['strategy',      "NAV=[{screen:'strategy',params:{}}]"],
   ['own supplement',"NAV=[];suppOwn()"],
   ['stats',         "NAV=[{screen:'stats',params:{}}];if(typeof STATS_UI!=='undefined'){STATS_UI.ws=null;STATS_UI.day=null;STATS_UI.zero=false}"],
