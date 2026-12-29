@@ -154,7 +154,7 @@ function sportFree(sc){
   const act=spdBtn(on?cardioEntryOf(sc):t('cardio.begin'),go,'primary wkstart','spdstart').replace('<button ','<button aria-label="'+esc(cardioEntryOf(sc))+'" ')+spdBtn(t('spd.other'),"go('calAdd',{sport:'"+sc+"',only:'ready'})",'','spdother');
   return{id:'',start:true,free:true,more:[],
     html:'<div class="k-stack spd">'+spdHero({sports:[sc]},'free',t('spd.free'),x.name,spdPin(sc)+'<div class="dc-fig">'+(min>0?spdTime(min):'')+'</div>',
-      '<div class="spd-goal">'+(stwFlat(w.steps).length>1?calGraph(x,40):'<b>'+esc(t('spd.freeEasy'))+'</b>')+'<small>'+esc(t(sc==='swim'?'spd.freeEasy_swim':'spd.talk'))+'</small></div><div class="dy-act">'+act+'</div>')+'</div>'};
+      '<div class="spd-goal">'+(stwFlat(w.steps).length>1?calGraph(x,40):'<b>'+esc(t('spd.freeEasy'))+'</b>')+'<small>'+esc(t(sc==='swim'?'spd.freeEasy_swim':'spd.talk'))+'</small></div>'+wxLine(sc,today())+'<div class="dy-act">'+act+'</div>')+'</div>'};
 }
 
 /* ---------- another way today ---------- */
