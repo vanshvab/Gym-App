@@ -110,7 +110,6 @@ strings('cal',{
   full:       ['Full calendar','Увесь календар'],
   others:     ['other sports','інші види'],
   also:       ['also {list}','ще {list}'],
-  readySub:   ['{n} to choose from','{n} на вибір'],
   mineSub:    ['Saved: {n}','Збережено: {n}'],
   mineNone:   ['Nothing saved yet. Build a workout, and it stays here for other days.','Тут поки порожньо. Склади тренування, і воно лишиться тут для інших днів.'],
   addSub:     ['Your own, a ready one or a simple one','Своє, готове або просте'],

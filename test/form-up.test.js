@@ -41,7 +41,9 @@ const TILE='[data-metric^=form]';
       for(const sc of ['bike','run','swim'])is(place[sc+60],place[sc+6],sc);is(place.run60,place.bike60,'outside');ok(place.swim60[0]<=place.bike60[0],'the pool has no weather line')});
     await t('the watch brings the older rides while the page is read: the figures come and nothing under them moves',async()=>{
       await data(6);await open('bike');await ev(()=>scrollTo(0,200));await P.settled();
-      const see=()=>ev(()=>['#sportplan','.calb'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top))), was=await see();
+      /* the programmes strip stands above planning (Ivan, 29 Dec, «Кльово вийшло»); with sixty days the strip may open on «For you», a
+         card the history itself chose, so what lies under the strip is measured from the strip's end, and the strip from the top */
+      const see=()=>ev(()=>{const g=document.querySelector('#sportprogs'),b=g?Math.round(g.getBoundingClientRect().bottom):0;return[g?Math.round(g.getBoundingClientRect().top):null].concat(['#sportplan','.calb'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top)-b))}), was=await see();
       must(await ev(()=>!!document.querySelector('[data-metric=form-week]')),'premise: a short history');
       await data(60);await ev(()=>renderBg());await P.settled();
       ok(await ev(()=>!!document.querySelector('[data-metric=form]')),'the figures did not come');is(await see(),was);
@@ -54,7 +56,9 @@ const TILE='[data-metric^=form]';
     await t('a day of a plan: the tiles stand right under its card, before the days ahead, within a screen and a half; there and back by taps',async()=>{
       await ev(j=>{(0,eval)(j);render();scrollTo(0,0)},S.day(S.TODAY('int')));await P.settled();
       const c=await at('#spdcard'), T=await at(TILE), a=await at('#spdahead');must(c&&T&&a,'premise '+JSON.stringify([c,T,a]));
-      ok(T[0]>=c[1]&&T[0]-c[1]<=40&&T[1]<=a[0]&&T[1]<=1266,JSON.stringify([c,T,a]));
+      /* only the quiet row to write down one already done may stand between the card and the tiles (29 Dec, the approved page) */
+      const L=await at('#sportlog'), u=L&&L[0]>=c[1]&&L[0]-c[1]<=40&&L[1]<=T[0]?L[1]:c[1];
+      ok(T[0]>=u&&T[0]-u<=40&&T[1]<=a[0]&&T[1]<=1266+(u-c[1]),JSON.stringify([c,L,T,a]));
       await ev(()=>scrollTo(0,300));await P.settled();const y=await ev(()=>Math.round(scrollY));
       await tap(TILE);is(await top(),['form','run']);await tap('.k-back');is(await ev(()=>Math.round(scrollY)),y);
     });
