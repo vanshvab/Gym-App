@@ -23,7 +23,7 @@
      → 18 and over (hooks.ageGate, worker/age.js): every 'user' route is closed
        to an account under 18 or with no date of birth, unless it is `ageOpen` (403)
      → rate limit for the route's bucket (429)
-     → read the body (POST/DELETE; 413 when too large), always a plain object
+     → read the body (POST/DELETE; 413 when too large, `max` is a route's own smaller limit), always a plain object
      → the handler (validation, then work).
    `m` is the path's RegExp match, for routes with a pattern.
 
@@ -98,7 +98,7 @@ export async function dispatch(routes, req, env, url, ctx, hooks) {
 
   /* Always a plain object (worker/input.js): null, an array or broken JSON
      is an empty request, which each route refuses with 400 — never a 500. */
-  const body = method === 'POST' || method === 'DELETE' ? await (found.raw ? hooks.readRaw : hooks.readBody)(req) : {};
+  const body = method === 'POST' || method === 'DELETE' ? await (found.raw ? hooks.readRaw : hooks.readBody)(req, found.max) : {};
   if (body == null) return hooks.refuse('large');
 
   /* Pushes go out after the answer: a slow push service must not slow a send. */

@@ -33,7 +33,7 @@
    PRO_SPLIT = "1": the split between free and Pro stands before the payments do
    (Ivan, 23 Dec: «воно вже є, і оплат просто немає. Уже розподілення повинно
    бути»). Nothing can be bought or charged then: canBuy and shop are false.
-   Importing and photo moderation are never gated (PLAN_FREE). PRO_LATER names
+   Importing, photo moderation and speech are never gated (PLAN_FREE). PRO_LATER names
    items not finished yet: free for everybody and in no list.
 
    STRIPE (Managed Payments: Stripe's Link is the seller; hosted Checkout and
@@ -138,7 +138,7 @@ const API_VERSION = '2026-12-16.endive';
    no row: it does. What is planned and not built (coaching) is not an item. */
 const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
-  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
+  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'meal', ai: ['meal'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
   { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5, max: 1 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
   { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year', max: 1 }, { k: 'strength' }, { k: 'start', max: 1 }, { k: 'startWeeks', free: 4, max: 1 },
   { k: 'integrations', free: 2 }, { k: 'api' },
@@ -160,8 +160,9 @@ const proLater = env => String(env.PRO_LATER || '').split(',').map(s => s.trim()
 const proItems = env => PRO_ITEMS.filter(i => !proLater(env).includes(i.k));
 const proOff = async env => { await billingTables(env); return ((await env.DB.prepare('SELECT k FROM pro_switch WHERE pro = 0').all()).results || []).map(r => r.k).concat(proLater(env)); };
 /* Kinds of AI call no plan ever closes: reading an imported file (Ivan, 21 Dec:
-   «не повинно лімітуватися Pro чи звичайною версією») and photo moderation. */
-const PLAN_FREE = ['import', 'photo_mod'];
+   «не повинно лімітуватися Pro чи звичайною версією»), photo moderation, and speech turned into
+   words (worker/voice.js), which has its own number a day. */
+const PLAN_FREE = ['import', 'photo_mod', 'voice'];
 
 /* ---------- configuration ---------- */
 /* PRO_LAUNCH as a moment, or null. A date alone is midnight UTC. */

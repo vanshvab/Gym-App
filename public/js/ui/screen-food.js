@@ -1947,8 +1947,8 @@ function fpickGet(i){return i<0?FPLIVE[-i-1]:FPICK[i]}
    next opening. */
 let FMLOAD=null;
 function foodMoreLoad(){
-  if(FMLOAD||FOOD_MORE.length)return;
-  FMLOAD=loadScript('js/data/foods-more.js').then(function(){
+  if(FMLOAD||FOOD_MORE.length)return FMLOAD;
+  return FMLOAD=loadScript('js/data/foods-more.js').then(function(){
     foodMoreReady();
     (function warm(){if(foodMoreWarm(40))setTimeout(warm,30)})();
     const box=$('#slocal');
@@ -1959,9 +1959,9 @@ searchDef('food',{
   title:function(){return t('food.addTitle')},
   placeholder:function(){return t('food.searchPh')},
   focus:true,
-  tool:{icon:'scan',label:function(){return t('food.wayBarcode')},onclick:"scanSheet('barcode')"},
+  tool:[{icon:'scan',label:function(){return t('food.wayBarcode')},onclick:"scanSheet('barcode')"}],
   head:function(){
-    return'<div class="fways">'+
+    return(voiceShown()&&!rcPicking()&&!rcpPicking()&&!sayPicking()?sayCard():'')+'<div class="fways">'+
       /* beside the label as well as in the field (Ivan, 22 Dec: «лишити сканер з пошуку і ще раз продублювати біля лейбл») */
       '<button type="button" onclick="scanSheet(\'barcode\')">'+icon('scan',18)+'<span>'+esc(t('food.wayBarcode'))+'</span></button>'+
       '<button type="button" onclick="scanSheet(\'label\')">'+icon('label',18)+'<span>'+esc(t('food.wayLabel'))+'</span></button>'+

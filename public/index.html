@@ -2057,6 +2057,7 @@ body.sheet-open:has(.cl-bgsheet) main,body.sheet-open:has(.cl-bgsheet)>.pinhost{
 .srch .searchbox:focus-within{box-shadow:inset 0 0 0 2px var(--fg)}
 .srch .searchbox input{font-size:17px;padding:13px 0!important}
 .srch .searchbox input::placeholder{color:var(--fg-2)}
+.srch .searchbox input{text-overflow:ellipsis}
 /* An iPhone SE is 15 px narrower: 16 px (still no zoom on focus) keeps the
    food search's placeholder whole there. */
 @media (max-width:389px){.srch .searchbox input{font-size:16px}}
@@ -2064,7 +2065,8 @@ body.sheet-open:has(.cl-bgsheet) main,body.sheet-open:has(.cl-bgsheet)>.pinhost{
 .srchslot>*{grid-area:1/1}
 .srchtool{width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   border:0;background:transparent;color:var(--fg);border-radius:14px}
-.srchtool.off{visibility:hidden;pointer-events:none}
+.srchtools{display:flex;justify-self:end}
+.srchtools.off{visibility:hidden;pointer-events:none}
 .srchclr{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;
   border:0;background:transparent;color:var(--fg-3);border-radius:14px}
 /* Off, it keeps its place: the field must not change width when the first
@@ -3747,6 +3749,8 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .cd-head>div{display:grid;gap:var(--sp-1);min-width:0}
 .cd-head b{font-size:var(--fs-lg)}
 .k-btn.primary.cd-go,.k-btn.primary.cd-go:active{background:var(--sport);color:var(--accent-ink)}
+/* On the narrowest phone (SE 1st, 320 px) two bar buttons with an icon each leave «Продовжити» no room: the words stay, the icon goes. */
+@media (max-width:340px){.k-bar .k-btn#cd_pause>svg,.k-bar .k-btn#sr_stop>svg,.k-bar .k-btn#plt_lap>svg{display:none}}
 .cd-log{margin-top:var(--sp-2)}
 /* ---- a planned workout as it is run (ui/step-play.js; the picture of 28 Dec). Every line keeps its height from step to step:
    only words and figures change, nothing moves. ---- */
@@ -4487,7 +4491,7 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-host .rc-pick,.rc-host .rc-sw,.rc-host .rc-r2:nth-child(n+6){display:none}
 .k-sub.rc-note{margin:0 0 var(--sp-3)}
 /* words for a screen reader alone: unseen by its clip, not by cutting the line */
-.rcs .vh{height:auto}
+.rcs .vh,.sytip .vh{height:auto}
 /* an iPhone SE: the same screens with less air */
 /* the photos of the year: one large, the months under it, and the screen they are chosen on */
 .rc-stage.y-photo{padding-bottom:var(--sp-3)}
@@ -5453,6 +5457,107 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .bzst{display:flex;align-items:center;border-radius:14px;background:var(--ctl);flex:0 0 auto}
 .bzst button{width:44px;height:44px;display:grid;place-items:center;color:var(--fg)}
 .bzst input{width:48px;height:44px;padding:0!important;border:0;background:transparent;text-align:center;font-size:17px;font-weight:700;color:var(--fg)}
+/* ---- food said in one sentence (ui/screen-say.js) ---- */
+.syscr{--acc:var(--acc-food)}
+.sybox{position:relative}
+.sybox .k-area{font-size:24px;line-height:1.3;font-weight:600;padding:var(--sp-4) 52px var(--sp-4) var(--sp-4);resize:none;letter-spacing:-.01em}
+.sybox .srchclr{position:absolute;right:4px;top:4px}
+.synote{margin:0;color:var(--fg-2);font-size:16px;line-height:1.45}
+.syscr[data-on] .k-screen{--k-gap:var(--sp-3)}
+#sy_list{display:flex;flex-direction:column;gap:var(--sp-4)}#sy_top+#sy_list{margin-top:0}#sy_top[hidden]+#sy_list{margin-top:0}
+/* the way in, on top of Add food */
+.fsay{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:8px;align-items:center;margin-bottom:12px;padding:12px 12px 12px 18px;border-radius:24px;background:var(--tile)}
+.fsayt{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:64px;text-align:left;color:var(--fg)}
+.fsayt b{font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.02em}.fsayt span{font-size:14px;line-height:1.3;color:var(--fg-2)}
+.fsayb{height:64px;border-radius:20px;display:grid;place-items:center;background:var(--ctl);color:var(--acc);transition:transform .18s cubic-bezier(.22,1,.36,1)}
+.fsayb:active{transform:scale(.94)}
+.sytwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:var(--sp-3)}
+.sytwo button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:var(--sp-5);min-height:132px;padding:var(--sp-4);border-radius:24px;background:var(--tile);color:var(--fg);font-size:18px;font-weight:700;text-align:left}
+.sytwo svg{color:var(--acc)}
+/* listening: one shape, the height of the screen that is left */
+.systage{display:flex;flex-direction:column;gap:var(--sp-4);min-height:calc(var(--vvh,100vh) - var(--nav-h,80px) - 230px)}
+.syhear{align-items:center;justify-content:center;gap:var(--sp-5)}
+.wv{position:relative;width:calc(100% + 32px);margin:0 -16px;height:230px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
+.wv div{position:absolute;inset:0 auto 0 0;width:200%;animation:wvgo 7s linear infinite;will-change:transform}
+.wv div:nth-child(2){animation-duration:11s;animation-direction:reverse}.wv div:nth-child(3){animation-duration:17s}
+.wv svg{display:block;width:100%;height:100%;transform:scaleY(.08);will-change:transform}
+.wv path{fill:var(--fg);fill-opacity:.2}.wv div:nth-child(2) path{fill-opacity:.12}.wv div:nth-child(3) path{fill:var(--acc);fill-opacity:.85}
+@keyframes wvgo{to{transform:translateX(-50%)}}
+.syhear.small{padding:0;width:100%}.syhear.small .wv{height:88px;width:100%;margin:0}
+.syunder{width:100%;min-height:120px;display:flex;flex-direction:column;align-items:center;font-size:17px;color:var(--fg-2)}
+.sywords{margin:0;padding:0 var(--sp-3);text-align:center;font-size:28px;line-height:1.25;font-weight:700;letter-spacing:-.02em;text-wrap:balance;animation:syup .42s cubic-bezier(.22,1,.36,1) both}
+.sytip{min-height:112px;width:100%;text-align:center;transition:opacity .3s}
+.sytip.still{opacity:.35}
+.sytt{display:inline-flex;align-items:center;gap:6px;min-height:24px;font-size:16px;color:var(--fg-2)}
+.sytip p{margin:var(--sp-2) 0 0;font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em;color:var(--fg);text-wrap:balance;transition:opacity .22s}
+.sytip p.go{opacity:0}
+.vtsay{text-align:center}.vtsay p{margin:var(--sp-1) 0 0;font-size:22px;line-height:1.35;font-weight:600;text-wrap:balance}
+.vtout{min-height:120px}.vtraw{margin:var(--sp-1) 0;font-size:17px;line-height:1.4}
+.vtres+.vtres{margin-top:var(--sp-4);padding-top:var(--sp-4);border-top:1px solid var(--line)}
+.sylang{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:15px;font-weight:600;color:var(--fg)}
+/* the photo: the viewfinder over the whole screen, then the picture itself, large while it is looked at, a band over the list after */
+html:has(.syscr[data-on="cam"]) nav.tabbar{display:none}.syscr[data-on="cam"] :is(.k-head,.k-bar){visibility:hidden}
+.sycam{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(64px + env(safe-area-inset-top,0px)) 12px calc(28px + var(--safe-b,0px))}
+.syct{font-size:17px;font-weight:600;color:var(--fg-2)}
+.sycv{position:relative;flex:0 1 auto;aspect-ratio:3/4;width:100%;min-height:0;border-radius:32px;overflow:hidden;background:var(--tile)}
+.sycv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sycv span{display:none}.sycam.none :is(video,.sysh,.syct){visibility:hidden}
+.sycam.none .sycv span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-4);padding:0 40px;text-align:center;font-size:19px;line-height:1.4}
+.sycb{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;justify-items:center;width:100%;padding:4px 16px 0}
+.syci{position:relative;width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:var(--ctl);color:var(--fg)}
+.syci input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.sysh{width:84px;height:84px;padding:6px;border-radius:28px;background:var(--ctl)}.sysh i{display:block;height:100%;border-radius:22px;background:var(--fg);transition:transform .16s cubic-bezier(.22,1,.36,1)}.sysh:active i{transform:scale(.88)}
+.syph{position:relative;height:176px;border-radius:24px;overflow:hidden;background:var(--tile)}
+.syph.big{flex:1 1 auto;height:auto;min-height:260px}
+.syph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.syph.scan img{animation:sylook 3.2s ease-in-out infinite}
+.syfly{position:fixed;z-index:60;margin:0;pointer-events:none}
+.syray{position:absolute;inset:-40% 0;background:linear-gradient(transparent 32%,rgba(255,255,255,.34) 50%,transparent 68%);animation:syray 2.4s cubic-bezier(.45,0,.55,1) infinite alternate;will-change:transform}
+@keyframes syray{from{transform:translateY(-42%)}to{transform:translateY(42%)}}@keyframes sylook{50%{opacity:.72}}
+.sycap{position:absolute;left:0;right:0;bottom:0;padding:36px 16px 14px;color:#fff;font-size:15px;line-height:1.35;font-weight:500;background:linear-gradient(transparent,rgba(0,0,0,.72));overflow-wrap:anywhere}
+.synb{min-height:88px;display:flex;flex-direction:column;justify-content:center}
+.synf{position:relative}.synf .k-area{min-height:72px;padding:12px 60px 12px 16px;font-size:18px;line-height:1.35;border-radius:20px;resize:none}.synf .iconbtn{position:absolute;right:8px;top:14px;width:44px;height:44px;color:var(--acc)}
+.synw{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;color:var(--fg);text-align:center}.synw>span:last-child:not(:first-child){font-size:16px;color:var(--fg-2)}
+/* what was found: the sum, then the foods */
+.syfound{display:flex;flex-direction:column;gap:var(--sp-3)}
+.sytot{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-1) 2px}
+.sykc{font-size:17px;color:var(--fg-2);white-space:nowrap}.sykc b{font-size:46px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--fg)}
+.symc{display:flex;gap:14px;padding-bottom:3px}.symc span{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.25;color:var(--fg-2)}.symc b{font-size:19px;font-weight:700;color:var(--fg)}
+.sylist{display:flex;flex-direction:column;border-radius:24px;background:var(--tile);overflow:hidden}
+.syrow{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:var(--sp-2);padding:8px 12px;min-height:72px}
+.syrow+.syrow{box-shadow:inset 0 1px var(--line)}
+.syrow .iconbtn{width:var(--tap);height:var(--tap);color:var(--fg-2)}
+.syn{display:flex;align-items:center;gap:var(--sp-3);min-height:56px;min-width:0;text-align:left;color:var(--fg)}
+.sytx,.syq{display:flex;flex-direction:column;gap:3px;min-width:0}
+.syname{font-size:17px;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.sysub{display:flex;flex-wrap:wrap;gap:0 8px;font-size:14px;line-height:1.35;color:var(--fg-2)}.sysub b{font-weight:500}
+.syamt{display:flex;align-items:center;gap:4px;min-width:96px;height:48px;padding:0 12px 0 8px;border-radius:16px;background:var(--ctl);font-size:15px;color:var(--fg-2)}
+.syamt input{flex:1 1 40px;width:44px;min-width:0;height:48px;padding:0!important;border:0;background:transparent;text-align:right;font-size:19px;font-weight:700;color:var(--fg)}
+.syamt.est input{color:var(--acc)}
+.sych{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.sypick{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-height:96px;padding:12px 4px 10px;border-radius:18px;background:var(--ctl);color:var(--fg);font-size:13px;letter-spacing:-.01em;hyphens:auto;line-height:1.2;font-weight:600;text-align:center;overflow-wrap:anywhere}
+.sypick{flex:1 1 0;min-width:104px}.sypick:has(i):not(:only-child){flex:0 0 78px;min-width:0}.sypick i{height:40px;display:grid;place-items:center;color:var(--fg-2)}.sypick:active{background:var(--ctl-press)}
+.syhint{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0 4px;font-size:15px;line-height:1.4;color:var(--fg-2)}
+.syhint .ic,.syhint svg{flex:0 0 auto}
+.syfound.in .sytot,.syfound.in .syrow,.syfound.in .syhint{animation:syup .46s cubic-bezier(.22,1,.36,1) both}
+.syfound.in .syrow{animation-delay:calc(90ms + min(var(--i,0),7)*75ms)}.syfound.in .syhint{animation-delay:520ms}
+@keyframes syup{from{opacity:0;transform:translateY(18px)}}
+/* one food; a question asked once */
+.syone,.syas{display:flex;flex-direction:column;gap:var(--sp-4)}
+.syoh{display:flex;align-items:center;gap:var(--sp-4)}.syoh h3{margin:0 0 4px;font-size:22px;line-height:1.2}
+.systep{display:grid;grid-template-columns:64px 1fr 64px;align-items:center;text-align:center;border-radius:22px;background:var(--ctl)}
+.systep button{height:72px;display:grid;place-items:center;color:var(--fg)}.systep output{font-size:28px;font-weight:700;letter-spacing:-.02em}.systep small{display:block;font-size:14px;font-weight:500;letter-spacing:0;color:var(--fg-2)}
+.sydid{margin:0;font-size:16px;font-weight:600;color:var(--fg-2)}.syone .sych{margin:-6px 0 0}
+.syas h3{margin:4px 0;font-size:26px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.syas ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--sp-4)}.syas li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;font-size:17px;line-height:1.35}
+.syas li svg{box-sizing:border-box;width:44px;height:44px;padding:10px;border-radius:14px;background:var(--ctl);color:var(--acc)}
+.symore summary{display:flex;align-items:center;gap:6px;min-height:44px;font-size:16px;color:var(--fg-2);list-style:none}.symore summary::-webkit-details-marker{display:none}.symore[open] summary svg{transform:rotate(180deg)}.symore p{margin:0;font-size:15px;line-height:1.5;color:var(--fg-2)}
+.sywhen{display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:52px;min-width:72px;font-size:15px;line-height:1.2;color:var(--fg);text-align:left}
+.sywhen b{display:flex;align-items:center;gap:3px;font-weight:600}.sywhen span{color:var(--fg-2);font-size:14px}
+.sybtns{display:flex;gap:var(--sp-2);align-items:stretch;width:100%}.sybtns .k-btn{min-height:56px;border-radius:18px;font-size:18px}
+.sybtns .primary{flex:1}.sybtns .sym{flex:0 0 56px;padding:0;color:var(--fg)}
+#sy_bar{display:flex;flex-direction:column;gap:var(--sp-2);width:100%}#sy_bar>.k-btn{min-height:56px;border-radius:18px;font-size:18px;width:100%}.k-bar:has(>#sy_bar:empty){visibility:hidden}
+@media (prefers-reduced-motion:reduce){.wv div,.syray,.syph.scan img,.sywords,.syfound.in *{animation:none!important}.sytip,.sytip p{transition:none}.syray{opacity:0}.syph.scan img{animation:sylook 4s ease-in-out infinite!important}}
 .hstrip.bzth{gap:0;margin:0;padding:0;flex:1;min-width:0;overflow-y:hidden;scroll-snap-type:none}
 .bzth>button{flex:0 0 44px;height:44px;border-radius:12px;display:grid;place-items:center}
 .bzth>button.on{background:var(--ctl)}
@@ -9233,6 +9338,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/recipes.js"></script>
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
+<script src="js/data/strings/say.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/set.js"></script>
 <script src="js/data/strings/sfc.js"></script>
@@ -9317,6 +9423,9 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/food-label.js"></script>
 <script src="js/domain/nutrients.js"></script>
 <script src="js/domain/food-basic.js"></script>
+<script src="js/data/food-say.js"></script>
+<script src="js/domain/food-say.js"></script>
+<script src="js/domain/voice.js"></script>
 <script src="js/data/recipes.js"></script>
 <script src="js/domain/recipe-rules.js"></script>
 <script src="js/domain/food-sources.js"></script>
@@ -9529,6 +9638,9 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/sore-checkin.js"></script>
 <script src="js/ui/basic-foods.js"></script>
 <script src="js/ui/screen-food.js"></script>
+<script src="js/ui/voice-mic.js"></script>
+<script src="js/ui/screen-say.js"></script>
+<script src="js/ui/screen-voice.js"></script>
 <script src="js/ui/screen-food-an.js"></script>
 <script src="js/ui/day-fill.js"></script>
 <script src="js/ui/screen-checkin.js"></script>

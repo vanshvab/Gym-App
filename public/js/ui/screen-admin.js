@@ -197,6 +197,7 @@ function viewAdmin(){
       uiRow({label:t('admin.sync'),sub:t('admin.syncSub'),pic:uiPic('repeat'),value:o.sync.stuck?fmtNum(o.sync.stuck):'',chev:1,onclick:"go('adminSec',{s:'sync'})"}),
       uiRow({label:t('admin.ai'),sub:t('admin.aiSub'),pic:uiPic('flash'),value:admUsd(o.ai.week.usd),chev:1,onclick:"go('adminSec',{s:'ai'})"}),
       uiRow({label:t('admin.pro'),sub:t('admin.proSub'),pic:uiPic('star'),chev:1,onclick:"go('adminPro')"}),
+      uiRow({label:t('admin.vt'),sub:t('admin.vtSub'),pic:uiPic('mic'),chev:1,onclick:"go('adminVoice')"}),
       uiRow({label:ADM_GARMIN,sub:t('admin.garminSub'),pic:uiPic('clock'),value:fmtNum(o.garmin.active)+' / '+fmtNum(o.garmin.cap),chev:1,onclick:"go('adminSec',{s:'garmin'})"}),
       uiRow({label:t('admin.push'),sub:t('admin.pushSub'),pic:uiPic('bell'),value:fmtNum(o.push.accounts),chev:1,onclick:"go('adminSec',{s:'push'})"}),
       uiRow({label:t('admin.reports'),pic:uiPic('warn'),value:fmtNum(o.reports.open),chev:1,onclick:'safReports()'}),
@@ -376,7 +377,7 @@ function viewAdminLog(p){
    the server's list (worker/billing.js PRO_ITEMS) and nothing else, so an item is never written down twice; here are
    only its words. On: only with Pro. Off: free for everybody, from the next request. */
 const ADM_PRO={explain:()=>t('admin.itExplain'),weekly:()=>t('admin.itWeekly'),swap:()=>t('admin.itSwap'),draft:()=>t('admin.itDraft'),label:()=>t('admin.itLabel'),
-  bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),year:()=>t('admin.itYear'),strength:()=>t('admin.itStr'),start:()=>t('admin.itStart'),startWeeks:()=>t('admin.itStartW'),api:()=>t('admin.itApi'),integrations:()=>t('admin.itConn')};
+  meal:()=>t('admin.itMeal'),bodyfat:()=>t('admin.itFat'),mesocycles:()=>t('admin.itMeso'),programmes:()=>t('admin.itProg'),workouts:()=>t('admin.itStw'),exercises:()=>t('admin.itEx'),gyms:()=>t('admin.itGym'),recipes:()=>t('admin.itRec'),statsMonths:()=>t('admin.itStats'),periods:()=>t('admin.itPer'),year:()=>t('admin.itYear'),strength:()=>t('admin.itStr'),start:()=>t('admin.itStart'),startWeeks:()=>t('admin.itStartW'),api:()=>t('admin.itApi'),integrations:()=>t('admin.itConn')};
 const ADM_PRO_UPTO=n=>t('admin.itProgN',{n:n});
 const ADM_PRO_N={mesocycles:n=>t('admin.itMesoN',{n:n}),workouts:ADM_PRO_UPTO,exercises:ADM_PRO_UPTO,gyms:ADM_PRO_UPTO,recipes:ADM_PRO_UPTO,programmes:n=>t('admin.itProgN',{n:n}),statsMonths:n=>t('admin.itStatsN',{n:n}),startWeeks:n=>t('admin.itStartWN',{n:n}),integrations:n=>t('admin.itConnN',{n:n})};
 function viewAdminPro(){

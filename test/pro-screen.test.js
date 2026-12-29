@@ -220,7 +220,11 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
     await t(lang+': the server cannot be reached: its reason and a retry that works',async()=>{
       FAIL='me';await ev(()=>{PRO={tok:null};NAV=[];TAB='me';render();proOpen()});
       await pg.waitForFunction(()=>/The server said no/.test(document.querySelector('.pro-top').innerText),null,{timeout:20000});await noBuy();
-      FAIL='';ME=A.paid;await pg.click('.pro-top button');await wait('#pro_now[data-state=paid]')});
+      /* No question of before is still on its way: one answered after the server is switched would draw the plan by itself
+         and take the button from under the tap, and the retry would be proved by an answer it never asked for (CI, 28 Dec). */
+      await pg.waitForFunction(()=>!PRO.busy,null,{timeout:20000});
+      FAIL='';ME=A.paid;const asked=calls.length;await pg.click('.pro-top button');
+      await wait('#pro_now[data-state=paid]');ok(calls.slice(asked).some(c=>c==='GET me '),'the retry asked the server again')});
     await t(lang+': the cards are one size and swipe inside their own strip, the page does not move sideways; a sign in the table is also said in words, and the last card carries the own face and name',async()=>{
       await open(A.free,'free');
       const r=await ev(()=>{const s=document.querySelector('.pro-strip'),c=[...s.children].map(e=>e.getBoundingClientRect()),d=document.scrollingElement;s.scrollLeft=9999;

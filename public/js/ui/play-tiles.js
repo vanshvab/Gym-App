@@ -255,7 +255,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   let from=null;
   document.addEventListener('touchstart',function(e){const p=e.touches&&e.touches[0];from=p&&e.touches.length===1&&p.clientX>28&&document.querySelector('.plr .plt-dots')&&!document.querySelector('#scrim.on')&&!e.target.closest('.k-bar')?[p.clientX,p.clientY]:null},{passive:true});
   document.addEventListener('touchend',function(e){
-    if(!from)return; const p=e.changedTouches[0], dx=p.clientX-from[0], dy=p.clientY-from[1]; from=null; if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)/2)return;
+    const p=from&&e.changedTouches&&e.changedTouches[0]; if(!p){from=null;return} const dx=p.clientX-from[0], dy=p.clientY-from[1]; from=null; if(Math.abs(dx)<60||Math.abs(dy)>Math.abs(dx)/2)return;
     const l=[...document.querySelectorAll('.plt-dots button')], i=l.findIndex(b=>b.getAttribute('aria-pressed')==='true')+(dx<0?1:-1); if(l[i])pltGo(l[i].dataset.page);
   },{passive:true});
 }

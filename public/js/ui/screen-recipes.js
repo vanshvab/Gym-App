@@ -188,13 +188,14 @@ function rcpPickAt(){
    a sheet of its own (the scanner, the label, the form it fills). A part being added has its amount asked first, so
    it goes the way of every dish (rcPut). */
 function rcpPicking(){
+  if(typeof sayPicking==='function'&&sayPicking())return{k:-2,say:true};   // a food for a line that was said (ui/screen-say.js)
   const a=rcpPickAt(), k=a?a.o.pick:null, up=a&&NAV[a.i+1];
   if(k==null||k===-1)return null;
   return(up?up.screen==='search'&&up.params&&up.params.swap:SHEET)?{k:k}:null;
 }
 /* The scanner opened by anything else than the sheet is for the diary. */
 function rcpPickOver(){const a=rcpPickAt();if(a&&!NAV[a.i+1]&&a.o.pick!=null&&!SHEET)a.o.pick=null}
-function rcpPicked(f){const k=rcpPicking().k;(typeof k==='number'?rcpOwnPut:rcpPut)(k,f)}
+function rcpPicked(f){const w=rcpPicking(), k=w.k;if(w.say){sayPicked(f);return}(typeof k==='number'?rcpOwnPut:rcpPut)(k,f)}
 function rcpPut(base,f){
   while(NAV.length&&NAV[NAV.length-1].screen!=='rcp')NAV.pop();
   const p=rcpTop(); if(!p)return;

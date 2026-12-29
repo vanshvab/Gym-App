@@ -36,6 +36,7 @@ function viewFor(cur,ob){
     if(cur.screen==='newEx')return viewNewEx();
     if(cur.screen==='exList')return viewExList();
     if(cur.screen==='search')return viewSearch(cur.params);
+    if(cur.screen==='say')return viewSay();   // food said in one sentence (ui/screen-say.js)
     if(cur.screen==='portion')return viewPortion();
     if(cur.screen==='plate')return viewPlate();   // the plate collected in Add food (ui/basic-foods.js)
     if(cur.screen==='foodedit')return viewFoodEdit(cur.params);
@@ -141,6 +142,7 @@ function viewFor(cur,ob){
     if(cur.screen==='adminGive')return viewAdminGive();     // a plan given by the owner (ui/screen-give.js)
     if(cur.screen==='adminGiveTo')return viewAdminGiveTo(cur.params);
     if(cur.screen==='adminPro')return viewAdminPro();
+    if(cur.screen==='adminVoice')return viewAdminVoice();   // the owner's check of the speech recogniser (ui/screen-voice.js)
     if(cur.screen==='adminSec')return viewAdminSec(cur.params);
     if(cur.screen==='adminCode')return viewAdminCode();     // a fresh session for the panel, by a code
     if(cur.screen==='chat'&&CHAT)return viewChat();
@@ -323,6 +325,7 @@ function render(){
      0: read after it, "Add exercise" brought the logger back at its top
      (Ivan, 15 Dec: «Коли додаєш вправу завжди гортає сторінку в сами верх»). */
   if(typeof rcpWakeSync==='function')setTimeout(rcpWakeSync,0);   // the screen kept on only while a cooking recipe or the shop list asks for it (ui/screen-recipes.js)
+  if(was==='say'&&now!=='say')sayHush();if(was==='adminVoice'&&now!==was)vtHush();   // the microphone never outlives its screen
   if(was==='log'&&now!=='log')LOGY=window.scrollY;
   if(typeof searchLock==='function')searchLock(now==='search');
   const m=ST.mesos.find(x=>x.active);

@@ -21,7 +21,7 @@
 /* cycle '2' (28 Dec): the list names a pregnancy, marked by a file or switched on by the person. A yes to '1' did not
    name it, so it is asked once more before one is kept: at the start when a mark is already there, and at the tap
    that would write one (ui/screen-consent.js cyclePgAsk). Its no keeps the whole cycle on this phone only. */
-const CONSENT_V={sync:'3',ai:'1',cycle:'2',gear:'1'};
+const CONSENT_V={sync:'3',ai:'2',cycle:'2',gear:'1'};
 /* A yes to the copy given before the list named everything it holds: asked once more. The copy stays meanwhile;
    a no deletes it, as always. Raising CONSENT_V.sync is all it takes to ask again. */
 function syncAskAgain(){const c=consentOf('sync');return!!(c&&c.granted&&!(+c.v>=+CONSENT_V.sync))}

@@ -30,6 +30,14 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (c) the same PR: the year switch as a slider, the screen of the month by weeks, the running month on the list. Ivan, 27 Dec: «Перемикачі років слайдером», «Додай … тижні. Зроби професійніше. Якісніше. Зручніше».
 - (c) qa-reviewer: checks both (a) and (b); both are built.
 
+## Food by voice (Ivan, 28 Dec 2026)
+«Окей, можна почати розробляти таку штуку. Додати в план розробки.»
+- (a) `foodui`: the microphone in the food search, the sentence read on the phone (`domain/food-say.js`), the found list, one Add with Undo; speech by Whisper on our Worker (`worker/voice.js`), typing as the other way. Built, off (`VOICE_ON`).
+- (a2) `foodui`: one way in for voice, photo and typing, one list; a photo with a note, foods and grams by Claude (`worker/meal.js`), calories from our base. Ivan, 28 Dec: «Також аналіз їжі за фото», «Також до фото можна давати примітки», «Ai буде підбирати». Built, off with the same switch. His yes to the look, 28 Dec: «Супер», «Подобається», «Роби».
+- (b) The consent and privacy lines for the photo, the note, the words and the recording: his yes, 28 Dec, «Так». In the same PR as the code (ground rules 5.3, 5.10).
+- (c) Ivan: ten sentences and a few photos through Admin › Voice check on his iPhone, in Safari and from the home screen; then `VOICE_ON = "1"`. Too many wrong: Azure, by a key.
+- (d) `later`: adding what was said to the plate (PR 703).
+
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
 - Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right.

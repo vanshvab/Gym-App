@@ -28,6 +28,13 @@ const GY_SCREENS=[...['myBody','bodyAreas','bodyPlace','bodyRoutine'].map(k=>[k,
   ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
   .map(x=>[x[0],GY_SEED+x[1]]);
 /* Every screen the app can draw, reached the way the app reaches it. */
+const SAY_SEED="TAB='food';SAY={t:LANGUAGE()==='uk'?'два яйця, сир і хачапурі':'two eggs, juice and khachapuri',ed:{},w:null,on:'',err:'',R:null};";
+/* the microphone on with an example under the bars, and the question before the first recording (28 Dec) */
+const SAY_HEAR="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='hear';SAYTIP={i:0,last:0,timer:0};SAYTIP.first=sayTipNow();";
+const SAY_ASK="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='note';SAY.img='img/recipes/salmon-mash-s.webp';";
+const SAY_CAM="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='cam';";
+const SAY_SCAN=SAY_ASK+"SAY.on='scan';SAY.note='fried in oil';";
+const SAY_PHOTO=SAY_ASK+"SAY.on='';SAY.note='fried in oil, half eaten';SAY.ph=[{names:['Rice, brown, cooked'],g:180,sure:.9},{names:['chicken breast, grilled'],g:130,sure:.9},{names:['cottage cheese','cheddar cheese'],g:30,sure:.4}];";
 const SCREENS=[
   ...GY_SCREENS,
   ['pro',           "PROON=true;NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
@@ -65,6 +72,10 @@ const SCREENS=[
   ['access and privacy', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}}]"],
   ['access: AI', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accAi',params:{}}]"],
   ['access: one AI feature', "NAV=[{screen:'settings',params:{}},{screen:'access',params:{}},{screen:'accDet',params:{k:'explain'}}]"],
+  /* food said in one sentence (ui/screen-say.js, Ivan, 28 Dec): before anything is said, listening, the question, then what was found with one unclear and one unknown */
+  ['say',        "TAB='food';SAY=null;NAV=[{screen:'say',params:{}}]"],
+  ['say found',  SAY_SEED+"NAV=[{screen:'say',params:{}}]"],
+  ['say hear',   SAY_HEAR],['say ask', SAY_ASK],['say cam', SAY_CAM],['say scan', SAY_SCAN],['say photo', SAY_PHOTO],
   /* the water settings and the day's entries, behind the water card's gear (a screen since 14 Dec: it takes typing) */
   ['water',      "TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water',params:{}}]"],
   /* Food › Analytics, a tile opened (Ivan, 22 Dec) */
@@ -171,6 +182,12 @@ const SFC_REL_FN="()=>{"+SFC_REL(13)+"srInfo();"+SFC_RELOFF+"if(window.SFCWAS){S
 const SFC_END=SFC_RELOFF+"if(window.SFCWAS){ST.sessions=SFCWAS.s;ST.draft=SFCWAS.d;ST.profile.inj=SFCWAS.i;ST.profile.injBack=SFCWAS.b;window.SFCWAS=null}";
 const GEAR_END="GEAR_OPEN=false;ST.gear={};ST.activities=ST.activities.filter(function(a){return!/^gr\\d/.test(a.id)});";
 const SHEETS=[
+  ['said food: change', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayChange", '0'],
+  ['said food: which meal', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayWhenSheet"],
+  ['said food: how', SAY_SEED+"SAYTIP=null;NAV=[{screen:'say',params:{}}];render();sayHowSheet"],
+  ['said food: language', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayLangSheet"],
+  ['said food: ask voice', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayAsk", "'voice',sayListen"],
+  ['said food: ask AI', SAY_SEED+"NAV=[{screen:'say',params:{}}];render();sayAsk", "'meal',sayLook"],
   ['install: steps', 'instShow', "{photos:2,cycle:true,rides:true,gyms:true},true"],
   ['install: a copy first', 'instMsg', "'inst.onlyT','inst.onlyS',uiBtn(t('inst.onlyB'),'closeSheet()','primary')"],
   ['year plan: more', 'yearMore'],
@@ -365,6 +382,10 @@ const UK_ALLOWED=new Set([
   'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
   'Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
   'Edge',                   // the bike computer of the seeded ride (nd-act), named on the bike's page too
+  'GPS','Bluetooth',        // the phone's position and the radio the sensors use: the same word in every language
+  'Connect',                // Garmin Connect, the name of the source the watch's figures come from
+  'KICKR','CORE','HRM-Dual',
+  'Slopes',                 // the ski app a day's runs are read from, by its own name (ui/snow.js)   // the seeded trainer and strap (nd-trn-*): devices are named as their maker names them
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
   'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
@@ -743,4 +764,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={SFC_SEED,SFC_REL,SFC_RELOFF,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SAY_SEED,SAY_HEAR,SAY_ASK,SAY_CAM,SAY_SCAN,SAY_PHOTO,SFC_SEED,SFC_REL,SFC_RELOFF,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
