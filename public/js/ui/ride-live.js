@@ -34,13 +34,13 @@ async function rideLiveTown(R){
     if(!one||RL!==R)return;
     const d=await exploreJson(one.id+'.json'); if(RL!==R)return;
     R.town={id:one.id,lines:exploreRest(explorePlace(d),new Map()).map(l=>l.c)};
-    if(document.querySelector('.rl-map'))renderBg();
+    if(document.querySelector('.rlv-map'))renderBg();
   }catch(e){}
 }
 function rideLive(o){
   const R=RL;
   mapWant({key:'live/'+(R?R.key:''),live:true,sport:'bike',routes:R&&R.pts.length>1?[{id:'trk',pts:R.pts}]:[],on:'trk',me:true,
     streets:R&&R.town?R.town.lines:null,at:R&&R.at?{lat:R.at.lat,lon:R.at.lon,z:RL_ZOOM}:{lat:59.91,lon:10.75,z:12}});
-  return mapSlot({cls:'rl-map'+(o&&o.compact?' compact':''),label:t('rlive.map')});
+  return mapSlot({cls:'rlv-map'+(o&&o.compact?' compact':''),label:t('rlive.map')});
 }
 function rideLiveDraw(){const R=RL;if(R&&R.at)mapNav(R.at,R.dir,RL_ZOOM)}

@@ -85,12 +85,18 @@ function pltExtraSet(v){viewSet('ride.extra',v);haptic('tap');render()}
    and the next turn stands over every page in place of the line on the sensors (Ivan, 29 Dec, of the picture: map and tiles «мені
    подобається»). Without a route nothing of it is drawn; without that file nothing of it exists. */
 const pltRoute=r=>!!r&&!!r.c&&gpsOut(r.c.k)&&!snowOn(r)&&typeof routeForRide==='function'&&!!routeForRide();
+/* Without a route, the same two places show the map of where you are and the line ridden so far (ui/ride-live.js, Ivan, 29 Dec,
+   on the call: the phone remembers the way and shows it while riding). Only outdoors, never on snow or in the water, and only
+   once the first fix has come: before it the map would stand somewhere else. */
+const pltLiveOn=r=>!!r&&!!r.c&&gpsOut(r.c.k)&&!snowOn(r)&&!swimIs(r)&&typeof rideLive==='function'&&typeof RL!=='undefined'&&!!RL&&RL.key===r.t0&&!!RL.at;
+const pltMapOn=r=>pltRoute(r)||pltLiveOn(r);
+const pltMapHtml=(r,o)=>pltRoute(r)?rideMap(o):rideLive(o);
 let PLTTURN=null;
 const pltTurnKey=x=>x?x.dir+'|'+x.street+'|'+Math.round(x.m/10):'';
 const pltTurnBox=r=>pltRoute(r)&&typeof rideBanner==='function'?'<div id="plt_turn">'+(PLTTURN?rideBanner(PLTTURN):'')+'</div>':'';
 function pltPages(r,o,s){
   if(snowOn(r)&&snowGps())return['main','laps'].concat(plfHas('hr',s)&&plfZones(s)?['hr']:[],['big']);
-  const m=!o&&pltRoute(r)?['map']:[];
+  const m=!o&&pltMapOn(r)?['map']:[];
   if(!pltAny(s))return['main'].concat(m,o?[]:['laps'],pltExtra(r.c.k)?['extra']:[]);
   return['main'].concat(m,o?[]:['laps'],plfHas('hr',s)&&plfZones(s)?['hr']:[],['big'],pltExtra(r.c.k)?['extra']:[]);
 }
@@ -237,12 +243,12 @@ function viewFree(r){
   const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s), snow=snowOn(r);
   const wig=page==='main'&&pltWigOn(r); if(!wig)PLTWIG=false;
   const h=l[0], g=h&&h.st==='on'?pltFig(h.id,s):{n:'',u:'',sub:t('ptile.noSignal'),at:''};
-  const rt=pltRoute(r), mapMain=rt&&!snow?'<div class="plt-mapc">'+rideMap({compact:true})+'</div>'+pltGrid(l,s,null,0)+pltNoteGps(r):'';
+  const rt=pltMapOn(r), mapMain=rt&&!snow?'<div class="plt-mapc">'+pltMapHtml(r,{compact:true})+'</div>'+pltGrid(l,s,null,0)+pltNoteGps(r):'';
   const main=mapMain?mapMain:h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNoteGps(r):'';
   return uiScreen({compact:true,title:wig?t('ptile.tiles'):page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:r.tp||wig?'':pltState(r),
     right:wig?'<span'+sportAttr(d.fam)+'><button type="button" class="plt-hb go" id="plt_wdone" onclick="pltWig(false)">'+esc(t('ptile.done'))+'</button></span>':pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
     body:sportIn(d.fam,'<div class="k-stack plr plr-free'+(r.tp?' plr-tp':'')+'" data-key="'+pltKey(l)+'" data-page="'+page+'">'+(wig?'':pltPause(r)+pltTurnBox(r))+
-      (page==='main'&&snow&&!wig?snowHead(s):'')+(wig?pltWigBody(r,s,d.k,d):page==='map'?'<div class="plt-mapp">'+rideMap({})+'</div>':page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+(wig?'':pltDots(pages,page))+'</div>')+
+      (page==='main'&&snow&&!wig?snowHead(s):'')+(wig?pltWigBody(r,s,d.k,d):page==='map'?'<div class="plt-mapp">'+pltMapHtml(r,{})+'</div>':page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+(wig?'':pltDots(pages,page))+'</div>')+
       (ST.draft?uiList([uiRow({raw:true,pic:sportPic('gym'),label:esc(t('cardio.toWorkout')),chev:true,onclick:'openLog()',attr:'id="cd_gym"'})]):''),
     bar:snow?snowBar(r,d):r.tp?cardioRunBar(r,d,true):pltBtn('plLap',uiBtn(t('ptile.lapGo'),'pltLap()','grow primary cd-go',sportAttr(d.fam)+' id="plt_lap"'))+pltBtn('pause',uiBtn(t('cardio.pause'),'cardioTurn()','grow',' id="cd_pause"'))});
 }
@@ -336,7 +342,8 @@ const pltLapKm=k=>pltMoves(k)?+viewOf('ride.lapkm.'+plfKey(k),0)||0:0;
 let PLTSEEN=0, PLTSTEP='', PLTLOCK=false;
 const pltEditing=()=>{const x=NAV.length&&NAV[NAV.length-1];return!!x&&(x.screen==='ptiles'||x.screen==='pset'||x.screen==='search'&&(x.params||{}).id==='ptile')};
 function pltBeat(){
-  const r=smoRun(), now=Date.now(); if(!r||!r.c||r.t1){PLTLOCK=false;pltDark(false);return}
+  const r=smoRun(), now=Date.now(); if(!r||!r.c||r.t1){PLTLOCK=false;pltDark(false);if(typeof rideLiveEnd==='function')rideLiveEnd();return}
+  pltLiveBeat(r);
   const o=plrNow(now), step=o?o.pos.i+(o.pos.end?'e':''):''; if(step!==PLTSTEP){PLTSTEP=step;PLTSEEN=now}
   if(pltAutoOn(r.c.k)&&!(swimIs(r)&&r.c.plan)){        // at the wall a planned swim rests by its own clock
     const live=gpsJoin(trnNowLive(),gpsLive(now)), x=gpsAuto(GPSM.S,r,live.kmh,now);
@@ -352,6 +359,14 @@ function pltBeat(){
   pltDark(!!document.querySelector('.plr')&&plfScreenNow(r.c.k,PLTSEEN,now).dim);
   pltDraw();
 }
+/* Each fix of an outdoor ride goes to the live map's line; the first one brings the map onto the page, a new point turns it. */
+function pltLiveBeat(r){
+  if(typeof rideLiveFix!=='function'||!gpsOut(r.c.k)||snowOn(r)||swimIs(r))return;
+  const w=GPSM.G&&GPSM.G.win, f=w&&w[w.length-1]; if(!f)return;
+  const had=pltLiveOn(r), n=RL&&RL.key===r.t0?RL.pts.length:0; rideLiveFix(r.t0,{lat:f.lat,lon:f.lon,acc:f.acc});
+  if(!had&&pltLiveOn(r)&&document.querySelector('.plr'))renderBg();
+  else if(RL&&RL.pts.length!==n&&document.querySelector('.plr :is(.plt-mapc,.plt-mapp) .rlv-map'))try{rideLiveDraw()}catch(e){}
+}
 /* The page cannot turn the light of the phone down, so it covers itself in black, the time shining through faintly. The touch that
    wakes it does nothing else. */
 function pltDark(on){document.documentElement.classList.toggle('plr-dark',!!on)}
@@ -365,7 +380,8 @@ function pltMount(){
   const old=document.querySelector('.plt-lockw'), on=PLTLOCK&&document.querySelector('.plr'); if(old)old.remove();
   if(on)document.body.insertAdjacentHTML('beforeend',pltLockHtml());
   if(!document.querySelector('.plr'))pltDark(false);
-  if(document.querySelector('.plr :is(.plt-mapc,.plt-mapp)')&&typeof rideMapDraw==='function')try{rideMapDraw()}catch(e){}
+  if(document.querySelector('.plr :is(.plt-mapc,.plt-mapp) .rlv-map'))try{rideLiveDraw()}catch(e){}
+  else if(document.querySelector('.plr :is(.plt-mapc,.plt-mapp)')&&typeof rideMapDraw==='function')try{rideMapDraw()}catch(e){}
   const on1=document.querySelector('#view .plt-gs .k-chip.on'), box=on1&&on1.closest('.plt-gs'); if(box)box.scrollLeft+=on1.getBoundingClientRect().left-box.getBoundingClientRect().left-24;   // the group chosen is in sight
 }
 if(typeof setInterval==='function')setInterval(function(){if(typeof document!=='undefined'&&!document.hidden)pltBeat()},500);
