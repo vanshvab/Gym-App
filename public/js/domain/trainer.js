@@ -143,6 +143,30 @@ function trnNow(L,now,pick){
   return o;
 }
 
+/* ---------- power match: the pedals say the watts, the trainer holds them ----------
+   Two meters never agree: pedals that read 200 W may sit on a trainer that reads 220 W. When the watts come from a power meter
+   (pedals, cranks) and a trainer holds a step, the trainer is asked for what IT must read for the PEDALS to show the target: the
+   target times the trainer's watts over the pedals'. That ratio is learnt from seconds when both speak, steady and above MIN
+   watts: a plain mean of the first TAU, then each new second weighs 1/TAU, so an old offset fades; a ratio outside LO..HI is a meter gone wrong, not an offset, and is not learnt.
+   Until N seconds are learnt the target goes as it is. The way TrainerRoad (PowerMatch) and Zwift do it.            */
+const TRN_MATCH={MIN:50,LO:0.8,HI:1.25,TAU:30,N:10};                                             // @source S601
+/* pair: whose two meters these are; a new pair learns from nothing */
+function trnMatchNew(pair){return{pair:pair||'',k:1,n:0,sec:-1}}
+/* tw: the trainer's own watts, pw: the power meter's, of the same second */
+function trnMatchAdd(M,tw,pw,sec){
+  if(!M||sec===M.sec||!(tw>=TRN_MATCH.MIN&&pw>=TRN_MATCH.MIN))return M;
+  const r=tw/pw; if(r<TRN_MATCH.LO||r>TRN_MATCH.HI)return M;
+  M.sec=sec; M.n++; M.k+=(r-M.k)/Math.min(M.n,TRN_MATCH.TAU); return M;
+}
+/* the watts to ask of the trainer for w watts on the power meter */
+const trnMatched=(M,w)=>w==null||!M||M.n<TRN_MATCH.N?w:Math.round(w*M.k);
+/* From the readings: {tw, pw, pair} when the watts shown are a power meter's and the trainer tid tells its own now; else null. */
+function trnMatchOf(L,tid,now,pick){
+  const o=trnNow(L,now,pick), m=(L.w||{}).ftms; if(!tid||o.w==null||!o.by.w||o.by.w===tid)return null;
+  if(!m||m.dev!==tid||now-m.at>TRN.FRESH*1000)return null;
+  return{tw:m.v,pw:o.w,pair:tid+'|'+o.by.w};
+}
+
 /* What one device says now: {w, rpm, hr, kmh}, the fresh ones only. */
 function trnOf(L,id,now){
   const o={}; Object.keys(TRN_ORDER).forEach(k=>Object.keys(L[k]||{}).forEach(s=>{const x=L[k][s];if(x.dev===id&&now-x.at<=TRN.FRESH*1000)o[k]=x.v})); return o;
