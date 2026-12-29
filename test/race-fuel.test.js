@@ -21,7 +21,7 @@ const calList=()=>Object.keys(ST.cal).map(k=>ST.cal[k]);const calGet=id=>ST.cal[
 const calOrder=(a,b)=>a.date<b.date?-1:1;let KG=75;const trendSeries=()=>[{date:today(),trend:KG}];const trendAt=s=>s.length?s[0].trend:null;
 const actSport=x=>x;let LOG=[];const addFood=o=>{const e=Object.assign({id:'e'+LOG.length},o);ST.food.log.push(e);LOG.push(e);return e};
 `+fs.readFileSync(path.join(D,'fuel.js'),'utf8')+fs.readFileSync(path.join(D,'race-fuel.js'),'utf8')+
-`;globalThis.X={rfBand,rfPlan,rfLoadDays,rfDayKind,rfTargets,rfEdit,rfRace,rfWrite,rfWritten,rfTested,rfGut,get ST(){return ST},set KG(v){KG=v}};`,ctx);
+`;globalThis.X={rfBand,rfPlan,rfLoadDays,rfDayKind,rfTargets,rfEdit,rfRace,rfWrite,rfWritten,rfTested,rfGut,rfGutPlan,rfRemind,rfRemindFrom,rfRemindFor,rfRemindOn,get ST(){return ST},set KG(v){KG=v}};`,ctx);
 const X=ctx.X;
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -106,5 +106,54 @@ t('tested: a food eaten on a day with a long session, before today',()=>{
   X.ST.food.log.push({date:'2026-04-20',name:'gel '},{date:'2026-04-22',name:'Gel'});
   is(X.rfTested('Gel'),1,'the 40-min run is not long');
   is(X.rfGut([{n:'Gel',c:25}]),{long:1,fed:1});
+});
+
+/* The stomach's days, worked out from the race date 2026-05-16 by hand: TEST_BY 7 → 05-09; low FODMAP 6 days → 05-10 to
+   05-15 (Lis 2018: 6 days); little fibre 2 days → 05-14 to 05-15; a start as a workout, 1 day → 05-15. */
+t('the stomach plan: dates for a main start, easier food only when it acts up, one light day for a workout start',()=>{
+  const P=X.rfGutPlan(ultra,{trouble:false,untested:2});
+  is(P.map(x=>x.k),['test','fibre','morning','way','pain']);
+  is(P[0],{k:'test',from:'',to:'2026-05-09',n:2});
+  is(P[1],{k:'fibre',from:'2026-05-14',to:'2026-05-15'});
+  is(P[3].every,20);
+  const Q=X.rfGutPlan(ultra,{trouble:true,untested:0});
+  is(Q.map(x=>x.k),['low','fibre','morning','way','pain'],'nothing to test when every food was tried');
+  is(Q[0],{k:'low',from:'2026-05-10',to:'2026-05-15'});
+  const W=X.rfGutPlan(Object.assign({},ultra,{prio:'train',dur:100,dist:20}),{});
+  is(W.find(x=>x.k==='fibre'),{k:'fibre',from:'2026-05-15',to:'2026-05-15'});
+  const S=X.rfGutPlan(Object.assign({},ultra,{dur:45,dist:10}),{});
+  is(S.map(x=>x.k),['fibre','morning','pain'],'a 45-min start: no eating on the way');
+});
+t('a start run as a workout is not loaded for',()=>{
+  is(X.rfLoadDays(Object.assign({},ultra,{prio:'train'}),75),[]);
+  is(X.rfLoadDays(Object.assign({},ultra,{prio:'second'}),75).length,2,'one on the way for a result still is');
+});
+/* Reminders: first at 20 min, every 20; at 60 g and 500 ml an hour a third of an hour is 20 g and 166.7 → 170 ml. */
+t('reminders: at 20, 40, 60 min, once each, never for minutes already passed',()=>{
+  const o={gph:60,ml:500,first:20,every:20,items:['Gel','Bar']};
+  let m=null,x;
+  x=X.rfRemind(m,19*60,o);is(x.cue,null);m=x.mem;
+  x=X.rfRemind(m,20*60,o);is(x.cue,{n:1,g:20,ml:170,item:'Gel'});m=x.mem;
+  x=X.rfRemind(m,21*60,o);is(x.cue,null,'not twice for one moment');m=x.mem;
+  x=X.rfRemind(m,40*60+5,o);is(x.cue,{n:2,g:20,ml:170,item:'Bar'});m=x.mem;
+  x=X.rfRemind(m,95*60,o);is(x.cue.n,4,'after a gap (screen off) one reminder, the 4th at 80 min, not the 3rd and the 4th');
+  const mid=X.rfRemindFrom(50*60,o);is(mid,{n:1});
+  is(X.rfRemind(mid,55*60,o).cue,null,'opened again at 50 min: the one of 40 min is not said');
+  is(X.rfRemind(mid,60*60,o).cue.n,3);
+  is(X.rfRemindFrom(5*60,o),{n:-1});
+});
+t('what a recording is reminded of: the race plan on its day, a planned long ride, any run from 45 min, never a swim',()=>{
+  X.ST.food.race=null;
+  is(X.rfRemindOn(),true,'on until switched off');
+  const ride=X.rfRemindFor({sport:'bike',min:180,date:'2026-05-01'});
+  is(ride,{gph:60,ml:500,first:20,every:20,items:[]},'3 h planned: 30–60, 60 by default');
+  is(X.rfRemindFor({sport:'run',min:null,date:'2026-05-01'}),{gph:60,ml:500,first:45,every:20,items:[]},'not planned: from the 45th minute, the band of 2 h');
+  is(X.rfRemindFor({sport:'swim',min:120,date:'2026-05-01'}),null);
+  X.ST.cal.r1={id:'r1',date:'2026-05-16',t:360,sport:'run',kind:'race',dur:840,dist:100};
+  X.rfEdit({on:true,cal:'r1',kit:[{n:'Gel',c:25}]});
+  is(X.rfRemindFor({sport:'run',min:null,date:'2026-05-16'}),{gph:50,ml:500,first:20,every:20,items:['Gel']},'race day: the plan\'s 50 g');
+  X.rfEdit({remind:false});
+  is(X.rfRemindFor({sport:'run',min:null,date:'2026-05-16'}),null,'switched off: nothing');
+  is(X.ST.food.race.remind,false,'off is stored as a value');
 });
 console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);

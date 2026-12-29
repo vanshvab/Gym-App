@@ -7,7 +7,7 @@
    holds on the way.
 
    What is stored is one decision, ST.food.race (SYNC_DECISIONS, the newer `at` wins it whole):
-     {at, on, cal, dur, t, gph, ml, gut, pre, kit:[{n, c}], stops:[{km, n}], wrote}
+     {at, on, cal, dur, t, gph, ml, gut, pre, kit:[{n, c}], stops:[{km, n}], wrote, trouble, remind}
        on     the goal is on (a value, false when switched off — never a missing field)
        cal    the calendar's race entry it prepares for (kind 'race', domain/calendar.js)
        dur    minutes the person expects, when the entry has none; t the start's minute of the day, likewise
@@ -18,6 +18,8 @@
        kit    what will be eaten on the way: name and grams of carbohydrate in one piece
        stops  the feed stations, by km
        wrote  the date the plan was written into that day's diary, '' before
+       trouble the stomach often acts up on long sessions: the plan adds days of easier food (rfGutPlan)
+       remind reminders to eat and drink while a run or a ride records (false: off; ui/race-fuel-beat.js)
    Everything else is worked out on every read and never written.
 
    The numbers (docs/science/sources.md S730):
@@ -46,12 +48,22 @@ const RFUEL={  // @source S730
   CALM_BEFORE:14, CALM_AFTER:1,  // days without a deficit around the start
   GUT_WEEKS:4, GUT_MIN:120       // gut training: long sessions of 2 h and more in the last 4 weeks
 };
+/* The stomach and the reminders on the way (docs/science/sources.md S731):
+     LOW_DAYS     days before with fewer fermenting foods, only for a stomach that often troubles on long sessions
+                  (Lis 2018, 6 days; Wiffin 2019, 7 days: fewer symptoms in runners; small trials, C)
+     FIBRE_DAYS   days before with little fibre and fat, so the gut is light on the day (Burke 2011; Thomas 2016)
+     TEST_BY      days before the start by which every food of the way has been tried on a long session
+     EVERY        minutes between reminders on the way: small amounts often rather than much at once
+                  (Jeukendrup 2014; coaches' practice of every 15–20 min, D)
+     FIRST_RACE   the first reminder of a start, minutes in; FIRST_LONG of a long session not planned as one
+     LONG_MIN     a session of the calendar this long or longer is reminded from FIRST_RACE                     */
+const RFGUT={LOW_DAYS:6,FIBRE_DAYS:2,TEST_BY:7,EVERY:20,FIRST_RACE:20,FIRST_LONG:45,LONG_MIN:90};  // @source S731
 
 const rfState=()=>{const f=ST.food;return f&&f.race&&typeof f.race==='object'?f.race:null};
 const rfOn=()=>{const r=rfState();return!!(r&&r.on)};
 /* Writes the decision: the whole record with its `at`, so the newer device takes it whole. */
 function rfEdit(patch){
-  const old=rfState()||{on:false,cal:'',dur:null,t:null,gph:null,ml:null,gut:false,pre:null,kit:[],stops:[],wrote:''};
+  const old=rfState()||{on:false,cal:'',dur:null,t:null,gph:null,ml:null,gut:false,pre:null,kit:[],stops:[],wrote:'',trouble:false,remind:true};
   ST.food.race=Object.assign({},old,patch,{at:Math.max(stampAt(),(old.at||0)+1)});
   save();
   return ST.food.race;
@@ -67,7 +79,7 @@ function rfRace(){
   const r=rfState(); if(!r||!r.cal)return null;
   const x=calGet(r.cal); if(!x||x.kind!=='race')return null;
   const dur=+x.dur>0?+x.dur:+r.dur>0?+r.dur:null, t=Number.isInteger(x.t)?x.t:Number.isInteger(r.t)?r.t:null;
-  return{id:x.id,date:x.date,t:t,sport:x.sport,name:x.name||'',dur:dur,dist:+x.dist>0?+x.dist:null};
+  return{id:x.id,date:x.date,t:t,sport:x.sport,name:x.name||'',dur:dur,dist:+x.dist>0?+x.dist:null,prio:x.prio||''};
 }
 
 /* The band of carbohydrate an hour on the way for a start of `dur` minutes: {lo, hi, def}. */
@@ -84,7 +96,8 @@ const rfClamp=(v,b)=>v==null||!isFinite(+v)?b.def:Math.max(b.lo,Math.min(b.hi,Ma
 
 /* The days before: [{date, gkg:[lo,hi], g}] for weight kg, nearest day last. */
 function rfLoadDays(race,kg){
-  if(!race||!(race.dur>0))return[];
+  /* a start run as a workout (prio 'train', domain/season.js) is fed like a hard session, not loaded for */
+  if(!race||!(race.dur>0)||race.prio==='train')return[];
   const long=race.dur>RFUEL.LOAD_LONG, n=long?2:race.dur>=RFUEL.LOAD_SHORT?1:0, r=long?RFUEL.LOAD_GKG:RFUEL.SHORT_GKG, out=[];
   for(let i=n;i>=1;i--)out.push({date:addDays(race.date,-i),gkg:r,g:kg>0?Math.round(kg*r[0]):null});
   return out;
@@ -214,4 +227,56 @@ function rfWrite(o){
   });
   if(n)rfEdit({wrote:R.date});
   return n;
+}
+
+/* ---------- the stomach: what to do on which days so it holds on the way ----------
+   The plan for one start, for any start of the calendar (main, on the way or as a workout). o: {trouble, kit, gph,
+   untested}. Rows, by date: {k, from, to, n?}
+     'test'    try each food of the way on a long session, by TEST_BY days before (n: how many are still untried)
+     'low'     fewer onion, garlic, beans, wheat, apples, milk: only when trouble (LOW_DAYS before up to the day before)
+     'fibre'   little fibre and fat: the FIBRE_DAYS before (one for a start run as a workout or under LOAD_SHORT min)
+     'morning' the last meal: familiar food, little fibre, fat and protein; coffee only if it is usual
+     'way'     every EVERY minutes a little, a gel with water, not more than the stomach has practised
+     'pain'    painkillers such as ibuprofen make it worse (the person asks a doctor; nothing here is about a medicine)
+   Returns codes and dates only. */
+function rfGutPlan(R,o){
+  if(!R||!R.date)return[];
+  o=o||{}; const out=[], d=R.date, short=!(R.dur>=RFUEL.LOAD_SHORT)||R.prio==='train';
+  if(o.untested>0)out.push({k:'test',from:'',to:addDays(d,-RFGUT.TEST_BY),n:o.untested});
+  if(o.trouble)out.push({k:'low',from:addDays(d,-RFGUT.LOW_DAYS),to:addDays(d,-1)});
+  out.push({k:'fibre',from:addDays(d,short?-1:-RFGUT.FIBRE_DAYS),to:addDays(d,-1)});
+  out.push({k:'morning',from:d,to:d});
+  if(R.dur>RFUEL.LOAD_SHORT)out.push({k:'way',from:d,to:d,every:RFGUT.EVERY});
+  out.push({k:'pain',from:d,to:d});
+  return out;
+}
+
+/* ---------- reminders to eat and drink while a run or a ride records ----------
+   rfRemind(mem, sec, o) → {mem, cue}: sec is the moving time in seconds; o {gph, ml, first (min), every (min), items?}.
+   A cue {n, g, ml, item} is due at first, first+every, …; one at a time, never two for one moment. rfRemindFrom(sec, o)
+   is the mem of a recording opened again in the middle: nothing is said for what has passed. mem is kept by the caller, never stored.
+   rfRemindFor(o) → the o for a recording: {sport, min (planned minutes or null), date}. A start of that day with its
+   plan gives the plan's numbers from the 20th minute; a session planned for LONG_MIN or more the band's from the
+   20th; any other run or ride from the 45th, at the band of two hours. null: off, or a swim, or nothing to say. */
+function rfRemind(mem,sec,o){
+  const M=Object.assign({n:-1},mem||{}); if(!o||!(sec>=0))return{mem:M,cue:null};
+  const min=sec/60; if(min<o.first)return{mem:M,cue:null};
+  const n=Math.floor((min-o.first)/o.every);
+  if(n<=M.n)return{mem:M,cue:null};
+  M.n=n;
+  const part=o.every/60, it=o.items&&o.items.length?o.items[n%o.items.length]:null;
+  return{mem:M,cue:{n:n+1,g:Math.round(o.gph*part),ml:Math.round(o.ml*part/10)*10,item:it}};
+}
+/* A recording opened again in the middle: what has passed is not said again. */
+function rfRemindFrom(sec,o){return{n:o&&sec/60>=o.first?Math.floor((sec/60-o.first)/o.every):-1}}
+const rfRemindOn=()=>{const r=rfState();return!r||r.remind!==false};
+function rfRemindFor(o){
+  if(!o||!rfRemindOn()||!FUEL_ENDUR[o.sport]||o.sport==='swim')return null;
+  const r=rfState(), R=rfRace();
+  if(r&&r.on&&R&&R.date===o.date&&R.sport===o.sport){
+    const P=rfPlanNow(); if(P&&P.gph>0)return{gph:P.gph,ml:P.ml,first:RFGUT.FIRST_RACE,every:RFGUT.EVERY,items:(r.kit||[]).filter(x=>x&&+x.c>0).map(x=>x.n)};
+  }
+  const planned=+o.min>=RFGUT.LONG_MIN, b=rfBand(planned?+o.min:RFGUT.LONG_MIN+30,o.sport,!!(r&&r.gut));
+  if(!(b.def>0))return null;
+  return{gph:b.def,ml:RFUEL.ML_DEF,first:planned?RFGUT.FIRST_RACE:RFGUT.FIRST_LONG,every:RFGUT.EVERY,items:[]};
 }

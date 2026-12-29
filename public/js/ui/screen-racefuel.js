@@ -56,6 +56,8 @@ function viewRaceFuel(){
   if(pre)bef.push(rfStep(t('rfuel.morning'),t('rfuel.preT',{time:rfTime(pre.t)}),t('rfuel.preSub',{h:Math.round((P.t0-pre.t)/60),g:fmtNum(pre.g)}),''));
   h+=uiList(bef,t('rfuel.before'));
   if(typeof rfMaint==='function'&&rfMaint())h+='<p class="tiny muted rf-note">'+esc(t('rfuel.calm',{from:rfDayN(addDays(R.date,-RFUEL.CALM_BEFORE)),to:rfDayN(addDays(R.date,RFUEL.CALM_AFTER))}))+'</p>';
+  /* the stomach: what to do on which days so it holds on the way, for this start whatever its kind */
+  h+=rfGutList(R,r,P);
   /* on the way: the two numbers the person moves, and the stomach */
   h+=uiList([
     '<div class="k-row rf-wrap"><span class="k-main"><span class="k-label">'+esc(t('rfuel.gph'))+'</span><span class="k-sub">'+esc(t('rfuel.gphRange',{lo:P.band.lo,hi:P.band.hi}))+'</span></span>'+
@@ -63,7 +65,8 @@ function viewRaceFuel(){
     '<div class="k-row rf-wrap"><span class="k-main"><span class="k-label">'+esc(t('rfuel.mlph'))+'</span><span class="k-sub">'+esc(t('rfuel.mlRange'))+'</span></span>'+
       rfStepper('rf_ml',t('rfuel.ml',{n:P.ml}),'rfMl(-50)','rfMl(50)',P.ml<=RFUEL.ML[0],P.ml>=RFUEL.ML[1])+'</div>',
     uiRow({cls:'rf-wrap',label:t('rfuel.gut'),sub:t('rfuel.gutOnSub'),rawSub:true,
-      end:'<button type="button" class="pp-sw" id="rf_gut" role="switch" aria-checked="'+!!r.gut+'" aria-label="'+esc(t('rfuel.gut'))+'" onclick="rfGutFlip()"><i class="sw" aria-hidden="true"></i></button>'})
+      end:'<button type="button" class="pp-sw" id="rf_gut" role="switch" aria-checked="'+!!r.gut+'" aria-label="'+esc(t('rfuel.gut'))+'" onclick="rfGutFlip()"><i class="sw" aria-hidden="true"></i></button>'}),
+    rfSwitch('rf_remind',t('rfuel.remind'),t('rfuel.remindSub',{n:RFGUT.EVERY}),rfRemindOn(),'rfRemindFlip()')
   ],t('rfuel.way'));
   h+='<div class="k-list rf-hours">'+P.rows.filter(y=>y.k!=='pre').map(rfHourRow).join('')+'</div>';
   /* what will be eaten */
@@ -91,6 +94,27 @@ function viewRaceFuel(){
   return uiScreen({title:t('rfuel.title'),body:h,
     bar:n?'<p class="sm muted rf-wrote">'+esc(t('rfuel.written',{n:n,date:rfDayN(R.date)}))+'</p>':uiBtn(t('rfuel.write',{date:rfDayN(R.date)}),'rfWriteNow(this)','primary rf-go')});
 }
+function rfSwitch(id,label,sub,on,js){
+  return uiRow({cls:'rf-wrap',label:label,sub:sub,rawSub:true,
+    end:'<button type="button" class="pp-sw" id="'+id+'" role="switch" aria-checked="'+!!on+'" aria-label="'+esc(label)+'" onclick="'+js+'"><i class="sw" aria-hidden="true"></i></button>'});
+}
+/* The stomach's days for start R (domain/race-fuel.js rfGutPlan): a dated row each, the switch for a stomach that often
+   troubles on long sessions first, since it adds the days of fewer fermenting foods. */
+function rfGutList(R,r,P){
+  const untested=(r.kit||[]).filter(k=>k&&k.n&&!rfTested(k.n)).length;
+  const rows=rfGutPlan(R,{trouble:!!r.trouble,untested:untested,gph:P.gph});
+  const sd=d=>fmtDate(d,{day:'numeric',month:'short'});
+  const when=x=>x.from&&x.from!==x.to?t('rfuel.gFromTo',{from:sd(x.from),to:sd(x.to)}):x.from?sd(x.from):t('rfuel.gBy',{date:sd(x.to)});
+  const step=x=>{
+    if(x.k==='test')return rfStep(when(x),t('rfuel.gTestT'),t('rfuel.gTestSub',{n:x.n}),'');
+    if(x.k==='way')return rfStep(t('rfuel.gWayW'),t('rfuel.gWayT',{n:x.every}),t('rfuel.gWaySub',{g:P.gph}),'');
+    if(x.k==='pain')return rfStep(t('rfuel.gPainW'),t('rfuel.gPainT'),t('rfuel.gPainSub'),'');
+    if(x.k==='morning')return rfStep(t('rfuel.morning'),t('rfuel.gMornT'),t('rfuel.gMornSub'),'');
+    if(x.k==='low')return rfStep(when(x),t('rfuel.gLowT'),t('rfuel.gLowSub'),'');
+    return rfStep(when(x),t('rfuel.gFibreT'),t('rfuel.gFibreSub'),'');
+  };
+  return uiList([rfSwitch('rf_trouble',t('rfuel.trouble'),t('rfuel.troubleSub'),!!r.trouble,'rfTroubleFlip()')].concat(rows.map(step)),t('rfuel.stomach'));
+}
 function rfStep(when,what,sub,end){
   return'<div class="k-row rf-step"><span class="rf-when">'+esc(when)+'</span><span class="k-main"><span class="k-label">'+esc(what)+'</span>'+
     '<span class="k-sub">'+esc(sub)+'</span>'+(end?'<span class="k-sub">'+esc(end)+'</span>':'')+'</span></div>';
@@ -105,7 +129,7 @@ function rfHourRow(y){
     '<span class="k-value num">'+esc(t('rfuel.g',{n:y.g}))+'</span></div>';
 }
 function rfWhy(){return uiList([uiRow({label:t('rfuel.why'),onclick:'rfWhySheet()',chev:true})])}
-function rfWhySheet(){sheet('<h3>'+esc(t('rfuel.why'))+'</h3>'+['rfuel.why1','rfuel.why2','rfuel.why3','rfuel.why4','rfuel.why5'].map(k=>'<p class="sm muted">'+esc(t(k))+'</p>').join(''))}
+function rfWhySheet(){sheet('<h3>'+esc(t('rfuel.why'))+'</h3>'+['rfuel.why1','rfuel.why2','rfuel.why3','rfuel.why4','rfuel.why6','rfuel.why5'].map(k=>'<p class="sm muted">'+esc(t(k))+'</p>').join(''))}
 
 /* ---------- what a tap does: every change is one rfEdit ---------- */
 function rfFlip(id){const r=rfState();rfEdit({on:!(r&&r.on&&r.cal===id),cal:id});render()}
@@ -114,6 +138,8 @@ function rfDur(d){const R=rfRace();if(!R)return;rfEdit({dur:clamp((R.dur||240)+(
 function rfStart(d){const R=rfRace();if(!R)return;rfEdit({t:clamp((Number.isInteger(R.t)?R.t:540)+d,0,1410)});render()}
 function rfGph(d){const P=rfPlanNow();if(!P)return;rfEdit({gph:clamp(P.gph+d,P.band.lo,P.band.hi)});render()}
 function rfMl(d){const P=rfPlanNow();if(!P)return;rfEdit({ml:clamp(P.ml+d,RFUEL.ML[0],RFUEL.ML[1])});render()}
+function rfTroubleFlip(){const r=rfState();rfEdit({trouble:!(r&&r.trouble)});render()}
+function rfRemindFlip(){rfEdit({remind:!rfRemindOn()});render()}
 function rfGutFlip(){const r=rfState();rfEdit({gut:!(r&&r.gut)});render()}
 function rfKitAdd(){
   const n=String(($('#rf_kn')||{}).value||'').trim().slice(0,60), c=Math.round(decNum(($('#rf_kc')||{}).value));

@@ -6,7 +6,7 @@ const KEEP="if(!window.__rfl)window.__rfl=JSON.stringify({c:ST.cal||{},r:ST.food
 const RACE="ST.cal=Object.assign({},ST.cal,{rfl:{id:'rfl',at:stampAt(),off:false,date:addDays(today(),140),t:null,sport:'run',sub:'',src:'free',kind:'race',dur:null,dist:100,zone:null,"+
   "name:LANGUAGE()==='en'?'Ultra 100 km':'Ультра 100 км',stw:'',steps:null,meso:null,note:'',ser:'',skip:false,fact:null,by:null,prep:null}});";
 const OFF="ST.food.race={at:stampAt(),on:false,cal:'rfl',dur:null,t:null,gph:null,ml:null,gut:false,pre:null,kit:[],stops:[],wrote:''};";
-const ON="ST.food.race={at:stampAt(),on:true,cal:'rfl',dur:840,t:360,gph:null,ml:null,gut:false,pre:null,"+
+const ON="ST.food.race={at:stampAt(),on:true,cal:'rfl',dur:840,t:360,gph:null,ml:null,gut:false,pre:null,trouble:true,remind:true,"+
   "kit:[{n:LANGUAGE()==='en'?'Gel':'Гель',c:25},{n:LANGUAGE()==='en'?'Bar':'Батончик',c:40}],stops:[{km:25,n:''},{km:50,n:''},{km:75,n:''}],wrote:''};";
 const RFL_UNDO="if(window.__rfl){const o=JSON.parse(window.__rfl);delete window.__rfl;ST.cal=o.c;if(ST.cal.rfl)ST.cal.rfl.off=true;ST.food.race=o.r?o.r:Object.assign({},ST.food.race||{},{on:false,at:stampAt()});}";
 const AT="TAB='food';NAV=[{screen:'racefuel',params:{}}];";
