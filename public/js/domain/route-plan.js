@@ -4,7 +4,9 @@
    fetches whole squares and searches them itself.
 
    routeGraph()                 an empty graph; routeGraphAdd(g, square) joins one square's file to it
-   routePlan(g, a, b, profile)  {pts:[[lat,lon]], m, steps:[{at, dir, street}]} or null; a and b are [lat, lon]
+   routePlan(g, a, b, profile)  {pts:[[lat,lon]], m, steps:[{at, dir, street}], ele} or null; a and b are [lat, lon];
+                                ele is the height of each point in whole metres, null where the squares carry no heights
+                                (the climb is counted where the route is kept, by routeSums in domain/routes.js)
    routeTurnAt(route, done)     the next step after `done` metres along the route: {dir, m, street} or null
    routeMetres(pts)             the length of a line, in metres
 
@@ -47,12 +49,14 @@ function routeGraph(){return{id:{},pt:[],adj:[]}}
 /* One square's file into the graph. Returns the graph. */
 function routeGraphAdd(g,sq){
   if(!sq||!sq.n||!sq.e)return g;
-  const local=[]; let y=0,x=0;
+  const local=[], H=Array.isArray(sq.h)&&sq.h.length*2===sq.n.length?sq.h:null; let y=0,x=0,h=0;
+  if(!g.ht)g.ht=[];
   for(let i=0;i<sq.n.length;i+=2){
-    y+=sq.n[i]; x+=sq.n[i+1];
+    y+=sq.n[i]; x+=sq.n[i+1]; if(H)h+=H[i/2];
     const key=y+','+x;
     let id=g.id[key];
     if(id===undefined){id=g.pt.length;g.id[key]=id;g.pt.push([y/1e5,x/1e5]);g.adj.push([])}
+    if(H&&g.ht[id]==null)g.ht[id]=h;
     local.push(id);
   }
   sq.e.forEach(function(e){
@@ -95,13 +99,21 @@ function routePlan(g,a,b,profile){
   }
   if(!dist.has(t))return null;
   const legs=[]; for(let v=t;v!==s;v=from.get(v).u)legs.unshift(from.get(v).x);
-  const pts=[g.pt[s]], at=[];
+  const pts=[g.pt[s]], at=[], H=g.ht||[], ele=[H[s]==null?null:H[s]];
+  let v=s;
   legs.forEach(function(x){
-    const line=x.rev?x.w.line.slice().reverse():x.w.line;
+    const line=x.rev?x.w.line.slice().reverse():x.w.line, ha=H[v], hb=H[x.to], all=routeMetres(line);
     at.push({i:pts.length-1,name:x.w.name});
-    for(let i=1;i<line.length;i++)pts.push(line[i]);
+    let done=0;
+    for(let i=1;i<line.length;i++){
+      done+=routeDist(line[i-1],line[i]); pts.push(line[i]);
+      /* between two joins the height goes in proportion along the way */
+      ele.push(ha==null||hb==null?null:i===line.length-1?hb:ha+(hb-ha)*(all?done/all:1));
+    }
+    v=x.to;
   });
-  return{pts:pts,m:routeMetres(pts),steps:routeSteps(pts,at)};
+  const hasH=ele.every(e=>e!=null);
+  return{pts:pts,m:routeMetres(pts),steps:routeSteps(pts,at),ele:hasH?ele.map(e=>Math.round(e)):null};
 }
 
 /* Where to turn: at the joins of ways, when the bend is sharp or the name changes. dir: left, right, slight-left,

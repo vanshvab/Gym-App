@@ -32,7 +32,8 @@ async function rtfLay(pts,profile){
   for(let i=1;i<pts.length;i++){
     const r=routePlan(G.g,[pts[i-1].lat,pts[i-1].lon],[pts[i].lat,pts[i].lon],profile); if(!r)return null;
     if(!all){all=r;continue}
-    const off=all.m; all={pts:all.pts.concat(r.pts.slice(1)),m:all.m+r.m,steps:all.steps.filter(s=>s.dir!=='arrive').concat(r.steps.map(s=>Object.assign({},s,{at:s.at+off})))};
+    const off=all.m; all={pts:all.pts.concat(r.pts.slice(1)),m:all.m+r.m,ele:all.ele&&r.ele?all.ele.concat(r.ele.slice(1)):null,
+      steps:all.steps.filter(s=>s.dir!=='arrive').concat(r.steps.map(s=>Object.assign({},s,{at:s.at+off})))};
   }
   return all;
 }

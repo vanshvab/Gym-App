@@ -49,6 +49,14 @@ const A={lat:59.9258,lon:10.7605}, START=[59.9258,10.7605];
     await p.waitForFunction(()=>RP&&RP.r,null,{timeout:30000});
     const km=await ev(()=>RP.r.km); ok(km>3.3&&km<5,'km '+km);      // 3.3 km as the crow flies (route-plan.test.js)
     ok((await ev(()=>document.querySelector('.rp-sum').innerText)).includes('км'),'no length shown');
+    /* heights from the square (scripts/maps/add_heights.py over the open terrain tiles): the climb is shown and the line drawn,
+       between the route's own lowest and highest point */
+    const hz=await ev(()=>({up:RP.r.up,low:RP.r.low,top:RP.r.top,alts:RP.r.pts.map(p=>p.alt),say:document.querySelector('.rp-sum').innerText,
+      prof:document.querySelector('svg.rp-prof')&&document.querySelector('svg.rp-prof').getAttribute('aria-label')}));
+    ok(hz.alts.every(a=>Number.isFinite(a)),'a point without a height');
+    is([hz.low,hz.top],[Math.min(...hz.alts),Math.max(...hz.alts)]);
+    ok(hz.up>0&&hz.say.includes(hz.up+' м угору'),'no climb shown: '+hz.say);
+    ok(hz.prof&&hz.prof.includes(String(hz.low))&&hz.prof.includes(String(hz.top)),'no height line: '+hz.prof);
     is(asked.filter(u=>/59\.92|10\.76|10\.70/.test(u)),[],'a place in a request');
     is(await ev(()=>/59\.925|10\.760/.test(JSON.stringify(ST)+JSON.stringify(Object.assign({},localStorage)))),false,'a place written down');
   });

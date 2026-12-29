@@ -77,5 +77,18 @@ t('Oslo: the same trip on foot is not longer than by bicycle',()=>{
   ok(plan(OSLO,a,b,'run').m<=plan(OSLO,a,b,'bike').m+1);
 });
 
+
+/* Heights (scripts/maps/add_heights.py): "h" is each node's height in whole metres, as a difference from the node before. */
+t('heights: a way from 10 m to 60 m with a point halfway stands at 35 m at the point between',()=>{
+  // three nodes due north, 0.001° apart (111.2 m); the edge a-b has one point exactly halfway, b-c none
+  const f=sq([[6000000,1000000],[6000100,1000000],[6000200,1000000]],[[0,1,K('residential'),0,-1,0,50,0],[1,2,K('residential'),0,-1,0]]);
+  f.h=[10,50,0];   // 10, 60, 60
+  const r=plan(f,[60,10],[60.002,10],'bike');
+  ok(r&&r.ele,'no heights'); ok(JSON.stringify(r.ele)==='[10,35,60,60]',JSON.stringify(r.ele));
+});
+t('heights: a square without them gives a route without a profile, never zeros',()=>{
+  const f=sq([[6000000,1000000],[6000100,1000000]],[[0,1,K('residential'),0,-1,0]]);
+  const r=plan(f,[60,10],[60.001,10],'bike'); ok(r&&r.ele===null,'made up heights');
+});
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

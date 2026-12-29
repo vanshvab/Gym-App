@@ -42,7 +42,11 @@ async function rpLay(){
   try{r=await rtfLay([P.a,P.b],rpProfile(rpKind()));if(!r)err='none'}catch(e){err=e&&/^(far|none)$/.test(e.message)?e.message==='far'?'far':'out':'net'}
   if(seq!==rpLay.n||RP!==P)return;
   P.busy=false; P.err=err;
-  if(r)P.r={pts:r.pts.map(p=>({lat:p[0],lon:p[1]})),km:r.m/1000,steps:r.steps};
+  if(r){
+    /* heights where the map's squares carry them (scripts/maps/add_heights.py): the climb is counted as for any route (routeSums) */
+    const pts=r.pts.map((p,i)=>r.ele?{lat:p[0],lon:p[1],alt:r.ele[i]}:{lat:p[0],lon:p[1]}), sum=routeSums(pts);
+    P.r={pts:pts,km:r.m/1000,steps:r.steps,up:sum.up,down:sum.down,top:sum.top,low:sum.low};
+  }
   renderBg();
 }
 function rpKindSet(k){viewSet('routes.plan',k);if(RP&&RP.a&&RP.b)rpLay();else render()}
@@ -57,13 +61,27 @@ function rpEnd(end){
     onclick:"openSearch('routeTo',{end:'"+end+"'})",chev:true,cls:x?'':'rp-ask'});
 }
 const rpTurns=r=>r.steps.filter(s=>s.dir!=='arrive'&&s.dir!=='straight').length;
+/* The height along the route, as a line under the figures; nothing where the map carries no heights. Distance across,
+   height up, between the route's own lowest and highest point (never from zero, or a hill in Oslo looks flat). */
+function rpHeights(r){
+  if(!r||r.up==null||r.top==null)return'';
+  const P=r.pts, n=P.length, W=320, H=48, step=Math.max(1,Math.floor(n/96)), span=Math.max(10,r.top-r.low);
+  const pts=[], km=[0];
+  for(let i=1;i<n;i++)km.push(km[i-1]+locKm(P[i-1].lat,P[i-1].lon,P[i].lat,P[i].lon));
+  const all=km[n-1]||1;
+  for(let i=0;i<n;i+=step)pts.push([km[i]/all*W,H-2-(P[i].alt-r.low)/span*(H-4)]);
+  pts.push([W,H-2-(P[n-1].alt-r.low)/span*(H-4)]);
+  return'<svg class="rp-prof" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="'+esc(t('rplan.prof',{low:r.low,top:r.top}))+'">'+
+    '<polyline fill="none" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="'+pts.map(p=>Math.round(p[0]*10)/10+','+Math.round(p[1]*10)/10).join(' ')+'"/></svg>';
+}
 function rpState(){
   const P=RP;
   if(P.pick)return'<p class="rp-say" role="status">'+icon('pin',20)+'<span>'+esc(t(P.pick==='a'?'rplan.pickA':'rplan.pickB'))+'</span></p>'+uiBtn(t('rplan.pickStop'),'rpPickOff()','ghost');
   if(P.busy)return uiWait(t('rplan.laying'));
   if(P.err)return'<p class="muted">'+esc(t({far:'rplan.far',out:'rplan.out',none:'rplan.none',net:'rplan.net'}[P.err]))+'</p>'+(P.err==='net'?uiBtn(t('rplan.again'),'rpLay()',''):'');
   if(!P.r)return P.b&&rpMeA()?'<p class="rp-say">'+icon('locate',20)+'<span>'+esc(t('rplan.atStart'))+'</span></p>':'';
-  return'<p class="rp-sum"><b>'+esc(t('trails.km',{n:rtKm(P.r.km)}))+'</b><span>'+esc(t('rplan.turnsN',{n:rpTurns(P.r)}))+'</span></p>';
+  return'<p class="rp-sum"><b>'+esc(t('trails.km',{n:rtKm(P.r.km)}))+'</b>'+(P.r.up!=null?'<span>'+esc(t('rplan.up',{n:P.r.up}))+'</span>':'')+
+    '<span>'+esc(t('rplan.turnsN',{n:rpTurns(P.r)}))+'</span></p>'+rpHeights(P.r);
 }
 /* Choosing a point on the map is called off: the screen as it was. */
 function rpPickOff(){RP.pick='';render()}
