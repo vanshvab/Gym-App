@@ -261,6 +261,8 @@ public/
 | `domain/gps-live.js` | GPS телефона як ще одне джерело показників (Іван, 28.12: телефон замість велокомп'ютера): швидкість, відстань, підйом, нахил, захід сонця; кола кнопкою і за відстанню; пауза, що настає сама на зупинці. Місця не зберігає ніде |
 | `domain/voice-cues.js` | Голосовий тренер на бігу й вело: що сказати й коли (відрізок, крок тренування й наступний, «трохи швидко», старт і пауза). Лише ключі й числа; говорить `ui/voice-say.js` |
 | `domain/route-link.js` | Where a shared or pasted link points (Google Maps, Apple Maps, `geo:`), for planning a route: one reader for the paste field today and the store app's "Share → OVERHUMAN" later. Takes the place, never Google's route |
+| `domain/route-plan.js` | Laying a route on the phone: A* over the squares of roads, cycle paths and trails from `scripts/maps/build_route_graph.py`, by bicycle or on foot, with the turns to tell (direction, metres, street). Nothing is sent: the phone fetches whole squares |
+| `domain/route-find.js` | Finding an address on the phone in Kartverket's register (`scripts/maps/build_addresses.py`): the streets of Norway in one list, the house numbers with their square, nearer first. What is typed is never sent |
 | `domain/play-fields.js` | Показники на екрані тренування (Іван, 28.12: «не видно ні пульсу, нічого… немає кастомізації»): перелік, значення з живих даних датчиків (зараз, за 3 і 10 с, середнє за крок і за все), порівняння з ціллю кроку, секунди в зонах пульсу, вибір людини для кожного виду спорту (`settings.tiles`). Сам нічого не вимірює й не зберігає |
 | `domain/trainer.js`, `data/trainer.js` | розумний тренажер і датчики Bluetooth: що вони кажуть зараз, їхній стан і запис секунд тренування; зв'язок із ними |
 | `data/gps.js` | GPS телефону, поки йде тренування надворі: слухає й передає в `domain/gps-live.js`, місця не зберігає |
@@ -285,6 +287,7 @@ public/
 | `data/body-photocheck.js` | Перевірка 18+ на телефоні: вбудована NSFWJS на TensorFlow.js, вантажиться лише перед відправленням фото; пояснення відмови |
 | `data/photos.js` | Фото на пристрої (IndexedDB), зменшені й без EXIF |
 | `data/map-store.js` | Файли карти: список ділянок, маршрути квадратами 1°×0,5°, назви для пошуку, тайли PMTiles частинами; збережене офлайн і власні GPX (IndexedDB `overhuman-maps`). Точне місце не надсилається. Тут же, поза станом, треки «Моєї карти» (`trk/`) і вже пораховане (`exp/`), кожному власникові свої; запис лише коли людина ввімкнула «Моя карта» (`exploring()`, `settings.explore`) |
+| `data/route-files.js` | The files a planned route is laid on, from the same place as the map: squares of roads, cycle paths and trails (`scripts/maps/build_route_graph.py`) grown into one graph as needed, and Kartverket's addresses (`build_addresses.py`). Whole squares are fetched, so nothing says where in one the person goes |
 | `data/place-source.js` | Звідки беруться положення на маршруті (`PLACE_SRC`: `can()`, `watch()`). Єдине місце, де потім стане джерело, що працює з вимкненим екраном; екран і правила його не бачать |
 | `data/research.js` | Участь в анонімних зведеннях (за згодою) |
 | `data/ai-coach.js` | Єдине місце, де клієнт питає Worker про ШІ-функції коуча (заміна, тиждень, блок) |

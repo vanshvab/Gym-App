@@ -154,6 +154,12 @@ function mapEndsPut(){
     b.style.transform='translate('+Math.round(best.o[0])+'px,'+Math.round(best.o[1])+'px)'; put.push([c.x+best.o[0],c.y+best.o[1],bw]);
   });
 }
+/* Following: the map turns so the way ahead is up, and comes close (picture 2, 29 Dec). */
+function mapNav(p,dir,zoom){
+  const v=MAPV, b=dir==null?(v&&v.map?v.map.getBearing():0):dir;
+  mapMe(Object.assign({},p,{dir:p.dir==null?null:p.dir-b}),false); if(!v||!v.map)return;      // the arrow on the turned map: ahead is up
+  v.map.easeTo({center:[p.lon,p.lat],zoom:zoom,bearing:b,offset:[0,Math.round(v.el.offsetHeight*.18)],duration:700});
+}
 function mapMe(p,follow){
   MAPME=p; const v=MAPV; if(!v||!v.map)return;
   const ring=v.map.style&&v.map.getSource('acc'); if(ring)ring.setData(mapAcc());
@@ -258,7 +264,8 @@ async function mapShow(slot){
   map.touchZoomRotate.disableRotation(); map.touchPitch.disable();
   MAPV={G:G,map:map,el:el,dark:dark,ends:[],own:{},me:null,key:null,sport:mapFace()};
   map.on('click',function(e){
-    const w=MAPWANT; if(!w||!w.tap||!map.getLayer('rt'))return;
+    const w=MAPWANT; if(w&&w.pick){w.pick({lat:e.lngLat.lat,lon:e.lngLat.lng});return}      // a planned route: the tap is the place
+    if(!w||!w.tap||!map.getLayer('rt'))return;
     const f=map.queryRenderedFeatures([[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]],{layers:['rt','rtOn']}).map(x=>x.properties.id), at={lat:e.lngLat.lat,lon:e.lngLat.lng};
     w.tap((w.routes||[]).filter(r=>f.indexOf(r.id)>=0).map(r=>[routeAt(r.pts,at).off,r.id]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
   });
