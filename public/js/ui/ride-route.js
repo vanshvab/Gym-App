@@ -13,6 +13,10 @@
    phone's own (speechSynthesis): nothing is sent. A web page cannot speak with the screen locked, so the screen is kept on. */
 const RN_SAY_FAR=200, RN_SAY_NEAR=30;
 const RN_DIRS=['left','right','slight-left','slight-right','sharp-left','sharp-right','straight','arrive'];
+const RN_WORD={left:'rnav.d.left',right:'rnav.d.right','slight-left':'rnav.d.slight-left','slight-right':'rnav.d.slight-right',
+  'sharp-left':'rnav.d.sharp-left','sharp-right':'rnav.d.sharp-right',straight:'rnav.d.straight',arrive:'rnav.d.arrive'};
+const RN_ONTO={left:'rnav.on.left',right:'rnav.on.right','slight-left':'rnav.on.slight-left','slight-right':'rnav.on.slight-right',
+  'sharp-left':'rnav.on.sharp-left','sharp-right':'rnav.on.sharp-right',straight:'rnav.on.straight'};
 function rideTurnFor(row,st){
   const steps=row&&row.st; if(!steps||!steps.length||!st||st.km==null||!st.all)return null;
   const total=steps[steps.length-1].at, done=st.km/st.all*total;
@@ -27,9 +31,9 @@ function rideArrow(dir,size){
 }
 const rideMetres=m=>m>=1000?t('trails.km',{n:fmtNum(Math.round(m/100)/10)}):t('trails.m',{n:fmtNum(m<100?Math.round(m/10)*10:Math.round(m/50)*50)});
 const rideDir=turn=>RN_DIRS.indexOf(turn.dir)>=0?turn.dir:'straight';
-const rideTurnWord=turn=>t('rnav.d.'+rideDir(turn));
+const rideTurnWord=turn=>t(RN_WORD[rideDir(turn)]);
 /* The whole instruction, as said: "Turn right onto Markveien". */
-const rideTurnSay=turn=>turn.street&&turn.dir!=='arrive'?t('rnav.on.'+rideDir(turn),{s:turn.street}):rideTurnWord(turn);
+const rideTurnSay=turn=>turn.street&&turn.dir!=='arrive'?t(RN_ONTO[rideDir(turn)],{s:turn.street}):rideTurnWord(turn);
 function rideBanner(turn){
   if(!turn)return'';
   return'<div class="rn-ban" role="status" aria-live="polite">'+rideArrow(turn.dir,40)+'<span class="rn-w"><b>'+esc(rideMetres(turn.m))+'</b>'+

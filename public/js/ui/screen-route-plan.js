@@ -125,7 +125,7 @@ searchDef('routeTo',{
     const s=String(q||'').trim(), link=routeLinkRead(s);
     if(link){
       rpLinkTake.l=link;
-      if(link.kind==='point')return uiList([uiRow({pic:uiPic('pin'),raw:true,label:'<span translate="no">'+esc(link.name||t('rplan.fromLink'))+'</span>',sub:esc(t('rplan.linkAt',{lat:link.lat.toFixed(5),lon:link.lon.toFixed(5)})),onclick:'rpLinkTake()',chev:true})],t('rplan.link'));
+      if(link.kind==='point')return uiList([uiRow({pic:uiPic('pin'),raw:true,label:'<span translate="no">'+esc(link.name||t('rplan.fromLink'))+'</span>',sub:esc(t('rplan.linkAt',{lat:fmtFix(link.lat,5),lon:fmtFix(link.lon,5)})),onclick:'rpLinkTake()',chev:true})],t('rplan.link'));
       if(link.kind==='short')return'<p class="muted">'+esc(t('rplan.short'))+'</p>';
       if(link.kind==='query'){const i=document.getElementById('sq');if(i&&i.value!==link.q){setTimeout(()=>{i.value=link.q;searchTyped()},0)}return''}
     }

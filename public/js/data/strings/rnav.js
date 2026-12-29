@@ -1,0 +1,20 @@
+/* OVERHUMAN — the turns on the way (ui/ride-route.js). English first, Ukrainian beside it (core/lang.js). */
+strings('rnav',{
+  'd.left':         ['Turn left','Ліворуч'],
+  'd.right':        ['Turn right','Праворуч'],
+  'd.slight-left':  ['Keep left','Тримайся лівіше'],
+  'd.slight-right': ['Keep right','Тримайся правіше'],
+  'd.sharp-left':   ['Sharp left','Різко ліворуч'],
+  'd.sharp-right':  ['Sharp right','Різко праворуч'],
+  'd.straight':     ['Go straight','Прямо'],
+  'd.arrive':       ['You have arrived','Ти на місці'],
+  in:               ['In {m}, {what}','Через {m} {what}'],
+  'on.left':        ['Turn left onto {s}','Ліворуч на {s}'],
+  'on.right':       ['Turn right onto {s}','Праворуч на {s}'],
+  'on.slight-left': ['Keep left onto {s}','Тримайся лівіше на {s}'],
+  'on.slight-right':['Keep right onto {s}','Тримайся правіше на {s}'],
+  'on.sharp-left':  ['Sharp left onto {s}','Різко ліворуч на {s}'],
+  'on.sharp-right': ['Sharp right onto {s}','Різко праворуч на {s}'],
+  'on.straight':    ['Go straight onto {s}','Прямо на {s}'],
+  map:              ['Map of the route ahead','Карта маршруту попереду'],
+});
