@@ -68,13 +68,16 @@ function mapFull(dark){
   if(fog){fogSet(fog);const k=MAPWANT.sport, e=k&&document.createElement('i');let hue=null;if(e){e.style.color=sportHue(k);document.body.appendChild(e);hue=getComputedStyle(e).color;e.remove()}return mapMine(fog.v,fog.open>1,at0,hue)}
   const s=mapStyle(dark,at0,{m:t('map.m')});
   const edge=dark?'#FFFFFF':'#1A1A1D', hue=mapHue((MAPWANT&&MAPWANT.sport)||'hike'), on=['==',['get','on'],1], wen=['==',['get','w'],1], fade=(v,q)=>['case',['==',['get','q'],1],q,v], pale=mapPale(hue,MAP_INK[dark?'dark':'light'].land), at=s.layers.findIndex(l=>l.type==='symbol');
-  s.sources.rt={type:'geojson',data:mapLines(),tolerance:0}; s.sources.acc={type:'geojson',data:mapAcc()};      // tolerance 0: every point of the trail, at every zoom
+  s.sources.rt={type:'geojson',data:mapLines(),tolerance:0}; s.sources.acc={type:'geojson',data:mapAcc()};
+  /* w.streets [[lon, lat]…]: a town's streets from My map's files, where there are no map tiles (the ride's live map) */
+  s.sources.st={type:'geojson',data:mapStreets()};
   const line=(id,f,c,w,o)=>({id:id,type:'line',source:'rt',filter:f,layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':c,'line-width':w,'line-opacity':o||1}});
   s.layers.splice(at<0?s.layers.length:at,0,
     line('rtE',['!',on],edge,mapW(8,4,15,8),fade(.8,0)),line('rt',['!',on],fade(hue,pale),mapW(8,2.6,15,5.5)),
     line('rtWent',['all',on,wen],hue,mapW(8,4,15,7),.42),
     line('rtOnE',['all',on,['!',wen]],edge,mapW(8,6,15,10)),line('rtOn',['all',on,['!',wen]],hue,mapW(8,4,15,7)),
     {id:'acc',type:'fill',source:'acc',paint:{'fill-color':dark?'#FFFFFF':'#1A1A1D','fill-opacity':.14}},{id:'accE',type:'line',source:'acc',paint:{'line-color':edge,'line-width':1.5,'line-opacity':.6}});
+  s.layers.splice(s.layers.findIndex(l=>l.id==='rtE'),0,{id:'st',type:'line',source:'st',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':dark?'#4A4A52':'#C4C4CC','line-width':mapW(12,1,16,4)}});      // under every line of a route
   return s;
 }
 /* My map (mapMine, ui/map-style.js): what the person passed, by how often, and the summits. w.fog: the clouds (ui/map-fog.js);
@@ -153,6 +156,13 @@ function mapEndsPut(){
     });
     b.style.transform='translate('+Math.round(best.o[0])+'px,'+Math.round(best.o[1])+'px)'; put.push([c.x+best.o[0],c.y+best.o[1],bw]);
   });
+}
+const mapStreets=()=>({type:'FeatureCollection',features:((MAPWANT&&MAPWANT.streets)||[]).map(c=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:c}}))});
+/* Following: the map turns so the way ahead is up, and comes close. */
+function mapNav(p,dir,zoom){
+  const v=MAPV, b=dir==null?(v&&v.map?v.map.getBearing():0):dir;
+  mapMe(Object.assign({},p,{dir:p.dir==null?null:p.dir-b}),false); if(!v||!v.map)return;      // the arrow on the turned map: ahead is up
+  v.map.easeTo({center:[p.lon,p.lat],zoom:zoom,bearing:b,offset:[0,Math.round(v.el.offsetHeight*.18)],duration:700});
 }
 function mapMe(p,follow){
   MAPME=p; const v=MAPV; if(!v||!v.map)return;
@@ -269,7 +279,7 @@ async function mapShow(slot){
   map.on('idle',function(){MAPV&&(MAPV.idle=(MAPV.idle||0)+1)});
   mapSay(now,'');
   /* My map draws its streets itself (the town's file travels with the app): no tiles is plain ground under them, not an empty map */
-  if(!ix&&!(MAPWANT&&MAPWANT.fog))mapPlain(now);
+  if(!ix&&!(MAPWANT&&(MAPWANT.fog||MAPWANT.live)))mapPlain(now);      // the ride's live map draws without the map's files
   mapUpdate();
 }
 /* What the style itself is made for: the sport's colour, and whether there is fog. */
@@ -281,6 +291,7 @@ function mapUpdate(){
   if(dark!==v.dark||mapFace()!==v.sport){v.dark=dark;v.sport=mapFace();v.map.setStyle(mapFull(dark),{diff:false})}
   else{
     const s=v.map.getSource('rt');if(s)s.setData(mapLines());
+    const q=v.map.getSource('st');if(q&&v.streets!==(MAPWANT.streets||null)){v.streets=MAPWANT.streets||null;q.setData(mapStreets())}
     if(w.fog&&v.map.getSource('lit')){
       const was=FOG&&FOG.rev; fogSet(w.fog);
       if(FOG.rev!==was){v.map.getSource('lit').setData(mapLit());v.map.getSource('todo').setData(mapLit('todo'))}
