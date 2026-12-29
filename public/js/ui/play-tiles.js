@@ -139,13 +139,89 @@ function gpsAgain(){closeSheet();if(GPSM.id!=null)navigator.geolocation.clearWat
 /* ---------- a ride without a plan ---------- */
 /* Beside the largest number stands its average, once there is one; else what the number says. */
 const pltBeside=(id,s,g)=>{if(id==='spd'&&s.sport==='snow')return'';if(id==='tAll')return t('smode.started')+' '+smoHM(s.s0); const a={spd:'spdAvg',pace:'paceAvg',hr:'hrAvg',w:'wAvg',w3:'wAvg'}[id], v=a&&g.n&&pltFig(a,s).n;return v?t(id==='spd'||id[0]==='w'?'ptile.avgVf':'ptile.avgS')+' '+v:g.sub};
+/* Standing still is said by one yellow block over the figures, the way Garmin's yellow does (Ivan, 29 Dec, of the picture: «Так, тепер
+   зрозуміло що це пауза. Топ»): auto-pause, or Pause pressed, and for how long. */
+const pltPzSec=r=>Math.max(0,Math.round((Date.now()-r.tp)/1000));
+const pltPause=r=>!r||!r.tp?'':'<div class="plt-pz" id="plt_pz" role="status"><span class="plt-pzi" aria-hidden="true">'+icon('pause',26)+'</span>'+
+  '<span class="plt-pzt"><b>'+esc(t(r.c.auto?'ptile.pzAuto':'ptile.pzMan'))+'</b><small>'+esc(t(r.c.auto?'ptile.pzAutoS':'ptile.pzManS'))+'</small></span>'+
+  '<b class="num plt-pzm" id="plt_pzm" role="timer" aria-live="off">'+fmtClock(pltPzSec(r))+'</b></div>';
+/* The moment it stops and the moment it goes on are heard and felt: two notes down, two up; a long buzz, a short one. Whoever
+   silenced the rest's sound hears neither. */
+function pltPauseSay(on){
+  haptic(on?'heavy':'ok');
+  try{if(sndChoice('rest')==='none')return;const a=sndCtx();if(!a||a.state!=='running')return;
+    const f=on?[880,587]:[587,880];sndTone(a,f[0],0.16,a.currentTime,null,0.2);sndTone(a,f[1],0.22,a.currentTime+0.18,null,0.2)}catch(e){}
+}
+/* ---------- the tiles changed on the ride itself, the way the iPhone's home screen is ---------- */
+/* Held for half a second, a tile starts to wiggle with the rest: each is dragged by any part of it to another place, and its ⋯ gives
+   the figures to put there instead, with what each says now, and the bin. «Готово» is the ride again (Ivan, 29 Dec: «почала дрижати,
+   як типу iPhone»; «з'явилися 3 кнопочки … замінити поле … обрати з списку»).
+   The recording goes on all the while. */
+let PLTWIG=false, PLTWM=null;
+const pltWigOn=r=>PLTWIG&&!!r&&!snowOn(r)&&viewOf('ride.page.'+r.c.k,'main')!=='big';
+function pltWig(on){PLTWIG=!!on;PLTWM=null;haptic(on?'heavy':'success');render()}
+function pltWigBody(r,s,k,d){
+  const L=plfLayout(k,'main'), ids=L.ids.slice(0,L.n), out=gpsOut(k), sets=Object.keys(PLF_SETS).filter(x=>!/^snow/.test(x)&&(plfSport(k)==='bike'||x!=='steps')&&(x!=='hills'||gpsCan())), cur=sets.find(x=>PLF_SETS[x].join()===ids.join());
+  const tile=(id,i)=>pltTile({id:id,st:'on'},s,i,null).replace('<div class="plt','<div data-n="'+i+'" class="plt').replace(/<\/div>$/,
+    '<button type="button" class="plt-more" id="plt_more'+i+'" aria-label="'+esc(t('ptile.moreA',{name:pltName(id)}))+'" onclick="pltWmenu('+i+')">'+icon('more',20)+'</button></div>');
+  return'<div class="hstrip plt-sets plt-wsets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltWset(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b></button>').join('')+'</div>'+
+    '<div class="plt-cnt" role="group" aria-label="'+esc(t('ptile.count'))+'"><span>'+esc(t('ptile.count'))+'</span>'+[2,4,6,8,10].map(x=>'<button type="button" data-cn="'+x+'" aria-pressed="'+(x===L.n)+'" onclick="pltWn('+x+')">'+x+'</button>').join('')+'</div>'+
+    '<div class="plts plt-wig'+(ids.length>6?' many':'')+'" aria-label="'+esc(t('ptile.wigTip'))+'">'+ids.map(tile).join('')+'</div>';
+}
+function pltWset(x){if(plfUse(pltWk(),'main',x)){haptic('tap');render()}}
+function pltWn(n){if(plfSize(pltWk(),'main',+n)){haptic('tap');render()}}
+const pltWk=()=>{const r=smoRun();return r&&r.c?r.c.k:''};
+/* The ⋯ of a tile: the figures there are, by group, each with what it says now; the bin under them. One popup, no typing. */
+function pltWmenu(i,g){
+  const r=smoRun(); if(!r||!r.c)return; const k=r.c.k, L=plfLayout(k,'main'), id=L.ids[i]; if(!id)return;
+  const s=pltSrc(r,null), groups=pltGroups(k), favs=plfFavs(); g=g||(PLTWM&&PLTWM.i===i&&PLTWM.g)||(groups.indexOf(plfDef(id).g)>=0?plfDef(id).g:groups[0]); PLTWM={i:i,g:g};
+  const list=g==='fav'?favs:PLF_LIST.filter(f=>f.g===g&&pltHere(f,k)).map(f=>f.id);
+  sheet('<h3>'+esc(pltName(id))+'</h3><div class="hstrip plt-gs">'+uiChips((favs.length?[['fav',t('ptile.favs')]]:[]).concat(groups.map(x=>[x,pltT('ptile.g.'+x)])),g,'pltWg')+'</div>'+
+    '<div class="plt-rows plt-wrows">'+list.map(x=>pltRow(x,id,s,'pltWput',g==='fav')).join('')+'</div>'+
+    (L.n>1?'<div class="plt-rows">'+uiRow({raw:true,pic:uiPic('trash'),label:esc(t('ptile.remove')),onclick:'pltWdel('+i+')',attr:'id="plt_wdel"'})+'</div>':''));
+}
+function pltWg(g){if(PLTWM)pltWmenu(PLTWM.i,g)}
+function pltWput(id){const m=PLTWM;if(!m)return;closeSheet();if(plfPut(pltWk(),'main',m.i,id)){haptic('tap');render()}}
+/* Taken away, it goes to the end of the list, out of sight, and one tile fewer is shown. */
+function pltWdel(i){const k=pltWk(), L=plfLayout(k,'main');closeSheet();if(L.n<2)return;if(i!==L.n-1)plfMove(k,'main',i,L.n-1);if(plfSize(k,'main',L.n-1)){haptic('heavy');render()}}
+/* Held: half a second on a tile of the ride without moving more than a finger's width. Dragged in the wiggle: any part of a tile but
+   its ⋯, the tile under the finger following it frame by frame, the place it is dropped on taking it. */
+let PLTW=null;
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('pointerdown',function(e){
+    const w=e.target.closest&&e.target.closest('.plt-wig .plt[data-n]');
+    if(w&&!e.target.closest('.plt-more')){PLTW={drag:1,n:+w.dataset.n,el:w,x:e.clientX,y:e.clientY,id:e.pointerId,go:false};return}
+    const h=e.target.closest&&e.target.closest('.plr-free[data-page="main"] :is(.plt,.plt-hero)');
+    if(!h||PLTWIG||h.classList.contains('plt-ask'))return;
+    PLTW={hold:setTimeout(function(){PLTW=null;pltWig(true)},500),x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  document.addEventListener('pointermove',function(e){
+    const d=PLTW; if(!d||e.pointerId!==d.id)return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(d.hold){if(Math.abs(dx)+Math.abs(dy)>10){clearTimeout(d.hold);PLTW=null}return}
+    if(!d.go){if(Math.abs(dx)+Math.abs(dy)<6)return;d.go=true;d.el.classList.add('drag');haptic('tap')}
+    e.preventDefault(); d.dx=dx; d.dy=dy; d.cx=e.clientX; d.cy=e.clientY;
+    if(!d.raf)d.raf=requestAnimationFrame(function(){d.raf=0;d.el.style.transform='translate3d('+d.dx+'px,'+d.dy+'px,0) scale(1.04)';
+      const x=document.elementFromPoint(d.cx,d.cy), to=x&&x.closest('.plt-wig .plt[data-n]');
+      document.querySelectorAll('.plt-wig .plt.drop').forEach(y=>{if(y!==to)y.classList.remove('drop')}); if(to&&to!==d.el&&!to.classList.contains('drop')){to.classList.add('drop');haptic('tap')}});
+  },{passive:false});
+  const end=function(e){
+    const d=PLTW; if(!d||e.pointerId!==d.id)return; PLTW=null; if(d.hold){clearTimeout(d.hold);return}
+    if(d.raf)cancelAnimationFrame(d.raf); const to=e.type==='pointerup'&&d.go&&document.querySelector('.plt-wig .plt.drop');
+    d.el.style.transform='';d.el.classList.remove('drag');document.querySelectorAll('.plt-wig .plt.drop').forEach(y=>y.classList.remove('drop'));
+    if(to&&plfMove(pltWk(),'main',d.n,+to.dataset.n)){haptic('tap');render()}
+  };
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+  document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.plr-free :is(.plt,.plt-hero),.plt-wig'))e.preventDefault()});
+}
 function viewFree(r){
   const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s), snow=snowOn(r);
+  const wig=page==='main'&&pltWigOn(r); if(!wig)PLTWIG=false;
   const h=l[0], g=h&&h.st==='on'?pltFig(h.id,s):{n:'',u:'',sub:t('ptile.noSignal'),at:''};
   const main=h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNotes(r):'';
-  return uiScreen({compact:true,title:page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:pltState(r),right:pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
-    body:sportIn(d.fam,'<div class="k-stack plr plr-free" data-key="'+pltKey(l)+'" data-page="'+page+'">'+
-      (page==='main'&&snow?snowHead(s):'')+(page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+pltDots(pages,page)+'</div>')+
+  return uiScreen({compact:true,title:wig?t('ptile.tiles'):page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:r.tp||wig?'':pltState(r),
+    right:wig?'<span'+sportAttr(d.fam)+'><button type="button" class="plt-hb go" id="plt_wdone" onclick="pltWig(false)">'+esc(t('ptile.done'))+'</button></span>':pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
+    body:sportIn(d.fam,'<div class="k-stack plr plr-free'+(r.tp?' plr-tp':'')+'" data-key="'+pltKey(l)+'" data-page="'+page+'">'+(wig?'':pltPause(r))+
+      (page==='main'&&snow?snowHead(s):'')+(wig?pltWigBody(r,s,d.k,d):page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+(wig?'':pltDots(pages,page))+'</div>')+
       (ST.draft?uiList([uiRow({raw:true,pic:sportPic('gym'),label:esc(t('cardio.toWorkout')),chev:true,onclick:'openLog()',attr:'id="cd_gym"'})]):''),
     bar:snow?snowBar(r,d):r.tp?cardioRunBar(r,d,true):pltBtn('plLap',uiBtn(t('ptile.lapGo'),'pltLap()','grow primary cd-go',sportAttr(d.fam)+' id="plt_lap"'))+pltBtn('pause',uiBtn(t('cardio.pause'),'cardioTurn()','grow',' id="cd_pause"'))});
 }
@@ -183,13 +259,30 @@ function pltPlay(r,o){
 /* ---------- between draws ---------- */
 function pltPut(id,v){const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v}
 /* The numbers of whatever page is on the screen. Tiles that changed what they are (a sensor lost or found) ask for a new drawing. */
+/* A figure never leaves its tile (Ivan, 29 Dec: «будь-який текст, будь-які цифри … не має виходити за межі своїх шейпів»): drawn
+   at its own size first, it steps down two pixels at a time until it fits; the unit follows it down. The big figures of the
+   main page keep their own rules. */
+function pltFit(root){
+  (root||document).querySelectorAll('.plt .plt-v,.plt .plt-no').forEach(function(v){
+    if(v.closest('.plr[data-page="main"]')&&!v.closest('.plts'))return;
+    const b=v.tagName==='B'||v.classList.contains('plt-no')?v:v.querySelector('b'), u=v.querySelector&&v.querySelector('small'); if(!b)return;
+    b.style.fontSize='';if(b.dataset.mw!=null){b.style.minWidth=b.dataset.mw;delete b.dataset.mw}if(u)u.style.fontSize='';
+    const over=()=>v.scrollWidth>v.clientWidth+.5; if(!v.clientWidth||!over())return;
+    if(b.style.minWidth){b.dataset.mw=b.style.minWidth;b.style.minWidth='0'}
+    let fs=parseFloat(getComputedStyle(b).fontSize), us=u?parseFloat(getComputedStyle(u).fontSize):0;
+    while(over()&&fs>12){fs-=2;b.style.fontSize=fs+'px';if(u&&us>11&&us>fs*.45){us=Math.max(11,Math.round(fs*.45));u.style.fontSize=us+'px'}}
+  });
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){try{pltFit()}catch(e){}});
 function pltDraw(){
   const box=document.querySelector('.plr[data-key],.ptiles[data-k]'), r=smoRun(); if(!box||!r||!r.c||r.t1)return;
   const o=plrNow(), s=pltSrc(r,o), pages=pltPages(r,o,s), dots=document.querySelectorAll('.plt-dots button').length, edit=box.classList.contains('ptiles');
+  if(r.tp)pltPut('plt_pzm',fmtClock(pltPzSec(r)));
   if(!edit&&(box.dataset.key!==pltKey(snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s))||(pages.length>1?pages.length:0)!==dots))return void renderBg();
   document.querySelectorAll('[data-plt][data-st="on"]').forEach(function(e){
     const i=e.id.slice(4), g=pltFig(e.dataset.plt,s), v=document.getElementById('plt_v'+i); if(!v)return;
-    pltPut('plt_v'+i,g.n||'—');pltPut('plt_u'+i,g.u);pltPut('plt_s'+i,g.sub); v.parentNode.className='plt-v'+pltLong(g.n);
+    const was=v.textContent+'|'+v.parentNode.className;pltPut('plt_v'+i,g.n||'—');pltPut('plt_u'+i,g.u);pltPut('plt_s'+i,g.sub); v.parentNode.className='plt-v'+pltLong(g.n);
+    if(was!==v.textContent+'|'+v.parentNode.className)pltFit(e);
     if(e.dataset.at!==g.at){e.dataset.at=g.at;document.getElementById('plt_m'+i).innerHTML=pltMark(g.at)}
     const z=document.getElementById('plt_z'+i); if(z.dataset.z!==String(g.z)){z.dataset.z=g.z;z.innerHTML=g.z?pltPips(g.z):''}
   });
@@ -218,12 +311,13 @@ function pltStatePut(st,r,x){
 const pltAutoOn=k=>pltMoves(k)&&viewOf('ride.auto.'+plfKey(k),k==='ride'?'1':'0')==='1';
 const pltLapKm=k=>pltMoves(k)?+viewOf('ride.lapkm.'+plfKey(k),0)||0:0;
 let PLTSEEN=0, PLTSTEP='', PLTLOCK=false;
+const pltEditing=()=>{const x=NAV.length&&NAV[NAV.length-1];return!!x&&(x.screen==='ptiles'||x.screen==='pset'||x.screen==='search'&&(x.params||{}).id==='ptile')};
 function pltBeat(){
   const r=smoRun(), now=Date.now(); if(!r||!r.c||r.t1){PLTLOCK=false;pltDark(false);return}
   const o=plrNow(now), step=o?o.pos.i+(o.pos.end?'e':''):''; if(step!==PLTSTEP){PLTSTEP=step;PLTSEEN=now}
   if(pltAutoOn(r.c.k)&&!(swimIs(r)&&r.c.plan)){        // at the wall a planned swim rests by its own clock
     const live=gpsJoin(trnNowLive(),gpsLive(now)), x=gpsAuto(GPSM.S,r,live.kmh,now);
-    if(x==='pause'&&gpsAutoPause(GPSM.S.since)||x==='go'&&cardioGo(now)){PLTSEEN=now;haptic('tap');if(document.querySelector('.plr'))renderBg();return}
+    if(x==='pause'&&gpsAutoPause(GPSM.S.since)||x==='go'&&cardioGo(now)){PLTSEEN=now;pltPauseSay(x==='pause');if(document.querySelector('.plr'))renderBg();return}
   }
   if(snowOn(r))snowBeat(r,pltSrc(r,null));
   if(!o){const m=pltLapKm(r.c.k)&&lapDue(r,pltSrc(r,null).live.m,pltLapKm(r.c.k));if(m)pltLap(m)}
@@ -277,7 +371,9 @@ function pltGroup(g){pltTop().g=g;haptic('tap');render()}
 function pltChoose(id){plfPut(pltK(),pltPg(),pltTop().i||0,id);haptic('tap');render()}
 function pltN(n){if(plfSize(pltK(),pltPg(),+n)){const p=pltTop();if(p.i>=+n)p.i=0;haptic('tap');render()}}
 function pltMoveTo(i,to){const p=pltTop();if(plfMove(pltK(),pltPg(),i,to)){p.i=to;haptic('tap');render()}}
-function pltSet(set){if(plfUse(pltK(),'main',set)){haptic('success');render()}}
+/* A ready set chosen during a ride puts the ride in front again at once, to see it (Ivan, 29 Dec: «логічніше, щоб воно відразу викидало
+   мене на екран заїзду»): no Back after Back and no Done. */
+function pltSet(set){const k=pltK();if(plfUse(k,'main',set)){haptic('success');if(pltRunOf(k))while(pltEditing())back();render()}}
 function pltBack(){plfReset(pltK(),pltPg());pltTop().i=0;haptic('tap');render()}
 function pltFavTap(id){plfFav(id);haptic('tap');render()}
 function pltScr(v){plfScreenSet(pltK(),v);haptic('tap');render()}
@@ -343,11 +439,11 @@ function viewPset(){
   const row=(l,sub,on,js,a)=>'<button type="button" class="plt-sc" '+a+' onclick="'+js+'"><span><b>'+esc(l)+'</b><small>'+esc(sub)+'</small></span>'+(on?icon('check',24):'')+'</button>';
   const said=x=>{const f=plfDef(x);return(pltWin(f)&&f.how!=='now'&&f.how!==PLF.NOW?pltName(x)+' ('+pltSaysOf(x)+')':pltName(x)).toLowerCase()};
   return uiScreen({compact:true,title:ready?t(bike?'ptile.beforeRide':'cardio.before'):t('ptile.screen'),body:sportIn(d.fam,'<div class="k-stack pset" data-k="'+k+'">'+
+      (pltMoves(k)?uiList([switchRow(t('ptile.auto'),pltAutoOn(k),'pltAuto',{sub:t('ptile.autoSub')}),gpsCan()?switchRow(t('ptile.gps'),gpsWanted(),'gpsSet',{sub:t('ptile.gpsSub')}):'',pltExtraCan(k)?switchRow(PLT_EXTRA.name(),pltExtra(k),'pltExtraSet',{sub:PLT_EXTRA.sub?PLT_EXTRA.sub():''}):''].filter(Boolean))+
+        '<div class="k-group"><div class="k-sec">'+esc(t('ptile.lapBy'))+'</div>'+uiSeg({id:'plt_lapkm',label:t('ptile.lapBy'),items:[0,1,5,10].map(n=>[String(n),n?t('ptile.lapKm',{n:n}):t('ptile.lapNo')]),cur:String(pltLapKm(k)),act:'pltLapBy({v})',fit:true})+'</div>':'')+
       '<div class="k-group"><div class="k-sec">'+esc(t('ptile.sets'))+'</div><div class="hstrip plt-sets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltSet(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b><small>'+esc(t('ptile.fields',{n:PLF_SETS[x].length}))+'</small></button>').join('')+'</div>'+
         '<p class="sm muted">'+esc(pltCap(ids.map(said).join(', ')))+'</p></div>'+
       '<div class="k-group"><div class="k-sec">'+esc(t('ptile.screen'))+'</div><div class="plt-card" role="radiogroup" aria-label="'+esc(t('ptile.screen'))+'">'+PLF_SCR.map(x=>row(t(PLT_SCR[x][0]),t(x!=='off'?PLT_SCR[x][1]:gpsCan()?storeApp()?'ptile.scr_offApp':'ptile.scr_offWeb':storeApp()?'ptile.scr_offApp0':'ptile.scr_offWeb0'),x===scr,"pltScr('"+x+"')",'role="radio" aria-checked="'+(x===scr)+'" data-scr="'+x+'"')).join('')+'</div></div>'+
-      (pltMoves(k)?uiList([switchRow(t('ptile.auto'),pltAutoOn(k),'pltAuto',{sub:t('ptile.autoSub')}),gpsCan()?switchRow(t('ptile.gps'),gpsWanted(),'gpsSet',{sub:t('ptile.gpsSub')}):'',pltExtraCan(k)?switchRow(PLT_EXTRA.name(),pltExtra(k),'pltExtraSet',{sub:PLT_EXTRA.sub?PLT_EXTRA.sub():''}):''].filter(Boolean))+
-        '<div class="k-group"><div class="k-sec">'+esc(t('ptile.lapBy'))+'</div>'+uiSeg({id:'plt_lapkm',label:t('ptile.lapBy'),items:[0,1,5,10].map(n=>[String(n),n?t('ptile.lapKm',{n:n}):t('ptile.lapNo')]),cur:String(pltLapKm(k)),act:'pltLapBy({v})',fit:true})+'</div>':'')+
       uiList([uiRow({raw:true,pic:uiPic('plSteps'),label:esc(t('ptile.open')),chev:true,onclick:"pltEdit('"+k+"')",attr:'id="plt_edit"'}),uiRow({raw:true,pic:uiPic('heart'),label:esc(t('ptile.sensors')),chev:true,onclick:"go('trn')",attr:'id="plt_trn"'})])+'</div>'),
     bar:run?pltPauseBar(run):ready?cardioBtn(k,t(bike?'ptile.startRide':'cardio.begin'),'pltStart()','plt_start'):''});
 }

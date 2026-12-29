@@ -51,9 +51,16 @@ async function hold(pg,id){
     const b=document.querySelector('#thread .clb[data-mid="'+id+'"]'); if(!b)return null;
     const r=b.getBoundingClientRect(); if(!r.width||!r.height)return null;
     const x=r.left+Math.min(30,r.width/2), y=r.top+r.height/2, e=document.elementFromPoint(x,y);
-    return e&&e.closest&&e.closest('#thread .clb[data-mid="'+id+'"]')?{x,y}:null;
-  },id,{timeout:8000})).jsonValue();
-  await pg.mouse.move(pt.x,pt.y);await pg.mouse.down();await pg.waitForTimeout(650);await pg.mouse.up();await settle(pg);
+    /* and has stopped moving: a sheet just closed still eases the page back from its scaled-down look, so a point taken
+       mid-way lands beside the message by the time the mouse goes down (red on CI under load, PR 693, 28 Dec) */
+    const k=Math.round(x)+','+Math.round(y), still=window.__holdAt===k; window.__holdAt=k;
+    return still&&e&&e.closest&&e.closest('#thread .clb[data-mid="'+id+'"]')?{x,y}:null;
+  },id,{timeout:8000,polling:120})).jsonValue();
+  await pg.evaluate(()=>{window.__holdAt=null});
+  /* The finger stays down until the bar is open: the page opens it on its own timer (CL_HOLD), which a loaded machine fires
+     late, and a release by the wall clock came first (CI, 29 Dec: «no row Видалити»). A person keeps holding the same way. */
+  await pg.mouse.move(pt.x,pt.y);await pg.mouse.down();await pg.waitForTimeout(500);
+  await pg.waitForFunction(()=>!!document.getElementById('clrx'),null,{timeout:8000}).catch(()=>{});await pg.mouse.up();await settle(pg);
 }
 /* The layer as drawn: the menu's rows, and whether the bar, the lifted message and the menu are on screen and apart. */
 const layer=pg=>pg.evaluate(()=>{

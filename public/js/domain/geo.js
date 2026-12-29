@@ -152,6 +152,29 @@ function locFind(rows,q,cc,max){
   return rank[0].concat(rank[1],rank[2],rank[3]).slice(0,max);
 }
 
+/* The countries of Europe (UN M49, with Cyprus and Kosovo). */
+const LOC_EUROPE=' AL AD AT AX BA BE BG BY CH CY CZ DE DK EE ES FI FO FR GB GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SJ SK SM UA VA XK ';
+const locEurope=cc=>LOC_EUROPE.indexOf(' '+cc+' ')>=0;
+/* Places to look at on a map (Ivan, 23 Dec: «європа, норвегія»). at: {lat, lon} of the person or null; home: the country the
+   map begins with. The start of a word before the middle of one; then, with no place known, `home`, the rest of Europe, the
+   others, bigger first; from a place in Europe, Europe and what is within LOC_NEAR_KM, then the others, and from a place
+   outside it everything, nearest first. In each of these a full name stands before a beginning, and the biggest place
+   whose full name was typed is never crowded out of the list. */
+function locPlaces(rows,q,at,home,max){
+  const f=locFold(q).trim(); if(!f)return[];
+  const key=at?at.lat+','+at.lon:'', was=locPlaces.near;                                  // found once for a place, not on every letter
+  if(at&&!(was&&was.key===key&&was.rows===rows)){const me=locNearest(rows,at.lat,at.lon);locPlaces.near={key:key,rows:rows,far:!(me&&locEurope(me[4]))}}
+  const far=at&&locPlaces.near.far;
+  const hit=locFind(rows,q,'',1e9).map(function(c){
+    const names=[c[7],c[8]], d=at?locKm(at.lat,at.lon,c[2],c[3]):-c[6];
+    return{c:c,d:d,mid:names.some(n=>n&&(n.indexOf(f)===0||/[\s-]/.test(n[n.indexOf(f)-1]||'')))?0:1,full:names.indexOf(f)>=0?0:1,
+      g:at?(far||d<=LOC_NEAR_KM||locEurope(c[4])?0:2):c[4]===home?0:locEurope(c[4])?1:2};
+  }).sort((a,b)=>a.mid-b.mid||a.g-b.g||a.full-b.full||a.d-b.d);
+  const top=hit.slice(0,max), full=hit.filter(x=>!x.full).sort((a,b)=>b.c[6]-a.c[6])[0];
+  if(full&&!top.some(x=>!x.full&&x.c[6]===full.c[6]))top[top.length-1]=full;
+  return top.map(x=>x.c);
+}
+
 /* ---------- writing: the only places the records are made ---------- */
 /* A place the person chose. Coordinates never come here: only what the person can read. */
 function locSetPlace(o){

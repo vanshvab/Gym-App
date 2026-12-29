@@ -127,6 +127,57 @@ const gps=fix=>{
   await t('no phone measures anything: the workout keeps its words of effort, with no tiles',async()=>{
     await clean(); await E(()=>{window.__w=trnLink;trnLink=()=>null}); await start('airbike','threshold'); eq(await E(()=>[document.querySelectorAll('.plt').length,!!document.getElementById('pl_feel'),!!document.getElementById('plt_open')]),[0,true,false]); await E(()=>{trnLink=window.__w});
   });
+  /* Ivan, 29 Dec, on a ride: «кілометри за годину виходять за плитки … вони не мають ніколи виходити». Ten figures on a free ride,
+     the speed of the Edge's own file, on the narrow phones: every number and its unit inside its tile, the unit beside the number. */
+  await t('the speed in km/h never leaves its tile, ten figures on a narrow phone',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await E(()=>{plfUse('ride','main','full');render()}); await run(20000);
+    for(const w of [320,375,390]){
+      await p.setViewportSize({width:w,height:H}); await run(1200);
+      const bad=await E(()=>{const o=[];document.querySelectorAll('#view .plts .plt').forEach(t=>{const R=t.getBoundingClientRect();
+        t.querySelectorAll('.plt-v>b,.plt-v>small,.plt-no').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>R.right-1||r.left<R.left))o.push(t.dataset.plt+' '+e.textContent)});
+        const b=t.querySelector('.plt-v>b'),u=t.querySelector('.plt-v>small');if(b&&u&&u.textContent&&u.getBoundingClientRect().left<b.getBoundingClientRect().right-.5)o.push(t.dataset.plt+' unit over its number')});return o});
+      eq(bad,[],w+' px');
+      if(w===375)eq(await E(()=>{const t=document.querySelector('#view .plts .plt[data-plt="spdAvg"]');return!!t&&/km\/h|км\/год/.test(t.textContent)&&/\d/.test(t.querySelector('.plt-v>b').textContent)}),true,'a speed in km/h is drawn');
+    }
+    await p.setViewportSize({width:W,height:H}); await run(500);
+  });
+  /* Ivan, 29 Dec: «логічніше, щоб воно відразу викидало мене на екран заїзду». */
+  await t('a ready set chosen during a ride puts the ride in front at once',async()=>{
+    await tap('#plt_open'); await run(400); await tap('#plt_set2'); await run(400); await tap('[data-set="simple"]'); await run(600);
+    eq(await E(()=>plfLayout('ride').ids.slice(0,3).join()),'spd,dist,tAll');
+    eq(await E(()=>NAV[NAV.length-1].screen),'srun');
+  });
+  /* Ivan, 29 Dec: «та пауза не дуже зрозуміло, що то пауза»; of the yellow block: «Так, тепер зрозуміло що це пауза. Топ». Standing
+     still, the ride says so in one yellow block with the time it has stood, and it buzzes; Pause pressed says «Pause» the same way. */
+  await t('a ride standing still says it is paused: a yellow block with the time, a buzz, and Pause pressed says so too',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await E(()=>{window.__hz=[];const h=haptic;haptic=k=>{__hz.push(k);h(k)}}); await run(20000);
+    eq(await E(()=>!!document.querySelector('#plt_pz')),false,'nothing while it rides');
+    await run(130e3); eq(await E(()=>[!!smoRun().tp,smoRun().c.auto,__hz.includes('heavy')]),[true,1,true],'standing pauses it, felt');
+    const a=await E(()=>{const b=document.querySelector('#view #plt_pz');return b&&[/Auto-pause|Автопауза/.test(b.textContent),getComputedStyle(b).backgroundColor,document.querySelector('#plt_pzm').textContent]});
+    if(!a||!a[0]||!/rgb\(245, 213, 71\)/.test(a[1]))throw new Error('the block '+JSON.stringify(a)); await shot('t11-auto');
+    await run(5000); const b=await text('plt_pzm'); if(b===a[2])throw new Error('the time it stands does not move: '+b);
+    eq(await E(()=>getComputedStyle(document.querySelector('#plt_hv')).color),'rgb(245, 213, 71)','the figures in its yellow');
+    await tap('#cd_pause'); await run(600); eq(await E(()=>[!!smoRun().tp,!!document.querySelector('#plt_pz')]),[false,false],'Resume');
+    await E(()=>{__hz.length=0;__gps.moves=false}); await tap('#cd_pause'); await run(600);
+    eq(await E(()=>[!!smoRun().tp,!smoRun().c.auto,/Paused|Пауза/.test(document.querySelector('#plt_pz').textContent),__hz[0]]),[true,true,true,'heavy'],'Pause pressed');
+  });
+  /* Ivan, 29 Dec: «почала дрижати, як типу iPhone»; «з'явилися 3 кнопочки …
+     замінити поле … обрати з списку»; «логічніше, щоб воно відразу викидало мене на екран заїзду». On the ride itself, its clock running. */
+  await t('a tile held on the ride wiggles; dragged it changes places, its ⋯ replaces or removes it, Done is the ride, and the clock never stops',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await E(()=>{plfUse('ride','main','speed');render()}); await run(3000);
+    const ids=()=>E(()=>{const l=plfLayout('ride','main');return l.ids.slice(0,l.n)}), was=await ids();
+    const hold=async(sel,ms)=>{const b=await p.locator(sel).first().boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height-14);await p.mouse.down();await run(ms);await p.mouse.up();await run(300)};
+    await hold('#view .plts .plt',250); eq(await E(()=>!!document.querySelector('.plt-wig')),false,'a short touch is a touch');
+    await hold('#view .plts .plt',700); eq(await E(()=>[document.querySelectorAll('#view .plt-wig .plt[data-n]').length,document.querySelectorAll('#view .plt-wig .plt-more').length,!!smoRun().tp]),[was.length,was.length,false],'held: all of them, each with its ⋯');
+    await shot('t12-wig');
+    const a=await p.locator('.plt-wig .plt[data-n="1"]').boundingBox(), b=await p.locator('.plt-wig .plt[data-n="4"]').boundingBox();
+    await p.mouse.move(a.x+a.width/2,a.y+a.height-12); await p.mouse.down(); for(let i=1;i<=8;i++){await p.mouse.move(a.x+a.width/2+(b.x-a.x)*i/8,a.y+a.height-12+(b.y-a.y)*i/8);await run(20)} await p.mouse.up(); await run(400);
+    const moved=was.slice(); moved.splice(4,0,moved.splice(1,1)[0]); eq(await ids(),moved,'dragged from the second place to the fifth');
+    await p.click('#plt_more0',{force:true}); await run(600); const other=await E(()=>document.querySelector('.sheet .plt-wrows [data-fid]:not([aria-current])').dataset.fid);
+    await tap('.sheet .plt-wrows [data-fid="'+other+'"]'); await run(500); eq((await ids())[0],other,'⋯ put another figure in its place');
+    await p.click('#plt_more2',{force:true}); await run(600); await tap('#plt_wdel'); await run(500); eq((await ids()).length,was.length-1,'the bin takes one away'); eq((await ids()).indexOf(moved[2]),-1);
+    await tap('#plt_wdone'); await run(400); eq(await E(()=>[!!document.querySelector('.plt-wig'),NAV[NAV.length-1].screen,!!smoRun().tp,!!document.querySelector('#plt_hv')]),[false,'srun',false,true],'Done: the ride');
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});

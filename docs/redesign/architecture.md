@@ -107,8 +107,8 @@ uiScope({key:'sport.scope', items:[['gym','Зал'],…], cur:'gym', onpick:'sco
 
 - **`core/resume.js` (чисте):** `resumeTarget(rec, now, has)` → `{tab, nav, y, logY}`, де `rec` —
   запис про місце, `has` — `{draft, onboarding, link}`. Уся логіка п'яти правил тут; константа
-  `RESUME_MS = 30*60*1000`; список `NOT_RESUMABLE` (`bpCam`, `chat`, `progReview`, `erase` та екран
-  запиту Claude). Тестується в Node без браузера.
+  `RESUME_MS = 30*60*1000`; список `NOT_RESUMABLE` (`bpCam`, `chat`, `progReview`, `erase`, екран
+  запиту Claude і `trailGo`: GPS вмикає лише «Почати»). Тестується в Node без браузера.
 - **`ui/workout-bar.js` (`saveUI` / `restoreUI`):** пише й читає `localStorage['overhuman.ui']`.
   Формат `{v:2, tab, nav:[{screen,params}], ys:[…], logY, at}`; запис `v:1` (теперішній:
   `{tab, at, y}`) читається як «місце логера без часу». Після відмальовки `restoreUI` ставить скрол і

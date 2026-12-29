@@ -122,8 +122,10 @@ export const VOICE_BY = {
 const provider = env => VOICE_BY[env.VOICE_PROVIDER] || VOICE_BY.cloudflare;
 
 /* VOICE_ON is the switch of the whole feature; the owner may use it before it is on, to check it. */
-export const voiceOn = env => env.VOICE_ON === '1' && provider(env).ready(env);
 export const voiceOpen = (env, me) => env.VOICE_ON === '1' || roleOf(env, me) === 'owner';
+/* Whether the app shows the way in to this person: to everybody once it is on, to the owner before that (docs/ground-rules.md:
+   the owner has everything, whatever the switches say). */
+export const voiceSeen = (env, me) => voiceOpen(env, me) && provider(env).ready(env);
 const nextDay = t => (Math.floor(t / 86400e3) + 1) * 86400e3 - t;
 
 /* One recording through one provider, with its seat in the ledger. → {raw} or {off, …} */

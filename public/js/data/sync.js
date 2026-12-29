@@ -25,7 +25,9 @@
    it belongs to this device and this moment, not to the account. */
 /* 'forms' is what is being typed right now and not saved (core/drafts.js):
    it belongs to this device and this moment, not to the account. */
-const SYNC_SKIP=['cloud','draft','forms','invite'];   // invite: a link opened on this phone and not yet answered (ui/crew-look.js)
+/* 'trails' is a route's heart, its done mark and day, and an own file's name (domain/routes.js): together they say where the
+   person went and when, and the privacy policy promises My map and its places stay on the phone. */
+const SYNC_SKIP=['cloud','draft','forms','invite','trails'];   // invite: a link opened on this phone and not yet answered (ui/crew-look.js)
 let SYNCT=null, SYNCING=null, SYNCAGAIN=false, LASTPULL=0;
 /* Set while a push is pulling first to put its own history back, so the
    pull's own push does not turn around and do it again. */
@@ -239,7 +241,7 @@ function syncMerge(a,b,d,inRec){
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
 const SYNC_DECISIONS=[['food','phase'],['food','year'],['food','rswap','*'],['food','rshopx','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['profile','marks','*'],['thr','*'],['cal','*'],['calSent','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','profVis'],['settings','safety'],['profile','bio'],['profile','pron'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
-  ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
+  ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // the safety text before a route is followed (ui/screen-routes.js); where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
      // a product of one's own in place of a recipe's ingredient (domain/recipe-rules.js); one mark on the body or one change in life (SYNC_MARKS below)
 /* A path ending in '*' stands for every key of that object: each answer to
@@ -657,7 +659,7 @@ function syncApply(state){
      back over the account's (syncGuardPush). A cut in the account became the bulk the phone had been told before
      signing in (28 Dec). From here on it remembers what the two came to (syncRemember below). */
   if(syncFirst())CL().dec={};
-  const keep={cloud:ST.cloud,draft:ST.draft,invite:ST.invite};   // invite: answered on this phone only (ui/crew-look.js)
+  const keep={cloud:ST.cloud,draft:ST.draft,invite:ST.invite,trails:ST.trails};   // invite: answered on this phone only (ui/crew-look.js)
   /* Both paths come through here — the merge and the pure take-it-whole — so
      this is where history is defended and where every list of days is put in
      order, rather than in one of the two callers. */
@@ -1440,6 +1442,7 @@ function syncOwnerSee(){
   if(typeof privOwner==='function')privOwner(o);
   if(typeof gearTakeBack==='function')gearTakeBack(o);
   if(typeof photoJoin==='function')photoJoin();
+  if(typeof trackSettle==='function')trackSettle().catch(()=>{});
 }
 saveHook('after',syncOwnerSee);
 document.addEventListener('visibilitychange',()=>{

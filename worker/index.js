@@ -4,6 +4,7 @@
    inbox). Signing in needs the code posted from that page or typed into the
    app — an action no scanner takes. */
 
+import { mapFile } from './map.js';
 import { researchPut, researchDrop, researchGet } from './research.js';
 import { notify, saveSub, dropSub, vapidPublic, saveReminder, runReminders, saveSupps, runSupps, L, saveLang, setRest, clearRest, saveSettings, savePlan, runPlans, runInviteSoon } from './push.js';
 export { RestTimer } from './push.js';
@@ -14,7 +15,7 @@ import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLabelRoute } from './supp-lookup.js';
 import { mealRoute, MEAL } from './meal.js';
-import { voiceRoute, voiceOn, VOICE } from './voice.js';
+import { voiceRoute, voiceSeen, VOICE } from './voice.js';
 import { gymFindRoute } from './gym-find.js';
 import { weatherRoute } from './weather.js';
 import { avatarRoute, avatarTables } from './avatar.js';
@@ -1620,6 +1621,8 @@ const ROUTES = checkRoutes([
      agreed values are about products, not people, so reading them needs no
      account, as the USDA search does not; contributing needs one, and the
      owner alone rolls a value back by hand. --- */
+  /* public: the map's own files, open data and the same for everyone (worker/map.js) */
+  { method: 'GET', path: /^map\/((?:[a-z0-9][a-z0-9_-]{0,40}\/){0,2}-?[a-z0-9][a-z0-9_-]{0,60}\.(pmtiles|json))$/i, auth: 'public', handler: async ({ env, req, m }) => mapFile(env, req, m) },
   { method: 'GET', path: 'food/fix', auth: 'public', rate: 'usda', handler: async ({ env, url }) => foodFixGet(env, url) },
   { method: 'POST', path: 'food/fix', auth: 'user', handler: async ({ env, body, me }) => foodFixSubmit(env, me, body, FOODFIX_DEP) },
   { method: 'POST', path: 'food/fix/rollback', auth: 'user', handler: async ({ env, body, me }) => isOwner(env, me) ? foodFixRollback(env, body) : fail('foodfix.owner', 403) },
@@ -1774,7 +1777,7 @@ const ROUTES = checkRoutes([
     const cl = await claudeWaits(env, me.id);
     return json({
       claude: cl.changes, advice: cl.advice,
-      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0, voice: voiceOn(env) ? 1 : 0,
+      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0, voice: voiceSeen(env, me) ? 1 : 0,
       last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
     });
   } },
