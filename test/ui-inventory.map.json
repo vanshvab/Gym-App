@@ -61987,5 +61987,327 @@
   "screen": "store",
   "block": "store",
   "view": "як є"
+ },
+ "phase|button|Prepare for a show": {
+  "tab": "food",
+  "mode": null,
+  "screen": "phase",
+  "block": "phase",
+  "view": "як є"
+ },
+ "stage back|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Building, # July": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Peak week, # November": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Prep and carb load": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Prep, # July": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Safety: water, salt, warning signs": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Show day, # November": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Tan and the last day": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|The way back, # December": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|When to stop and get help": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage back|button|Where the numbers come from": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage none|button|Add the show": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage none|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage none|button|Safety: water, salt, warning signs": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage none|button|Tan and the last day": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage none|button|Where the numbers come from": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage none|date|#sg_date": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage off|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage off|button|Safety: water, salt, warning signs": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage off|button|Tan and the last day": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage off|button|Where the numbers come from": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage off|switch|Prepare for this show": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Building, # July": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Peak week, # December": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Prep and carb load": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Prep, # July": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Safety: water, salt, warning signs": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Show day, # December": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Tan and the last day": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|The way back, # December": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|When to stop and get help": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage peak|button|Where the numbers come from": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Back": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Building, # September": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Peak week, # February": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Prep and carb load": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Prep, # September": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Safety: water, salt, warning signs": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Show day, # February": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Start the cut until # February": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Tan and the last day": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|The way back, # February": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|When to stop and get help": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
+ },
+ "stage prep|button|Where the numbers come from": {
+  "tab": "food",
+  "mode": "strategy",
+  "screen": "stage",
+  "block": "stage",
+  "view": "як є"
  }
 }
