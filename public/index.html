@@ -5538,8 +5538,8 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .syscr{--acc:var(--acc-food)}
 .sybox{position:relative}
 .sybox .k-area{font-size:24px;line-height:1.3;font-weight:600;padding:var(--sp-4) 52px var(--sp-4) var(--sp-4);resize:none;letter-spacing:-.01em}
-/* the whole sentence is in sight, so a misheard word is found and typed over where it stands (Ivan, 29 Dec: «швиденько поправити»); past five lines it scrolls */
-.sybox .k-area{field-sizing:content;min-height:calc(2lh + 2*var(--sp-4));max-height:calc(5lh + 2*var(--sp-4));overflow-y:auto}
+/* four lines of the sentence are in sight, so a misheard word is found and typed over where it stands (Ivan, 29 Dec: «швиденько поправити»); the field keeps one height so the list under it never moves while typing (layout-stability), and past four lines it scrolls inside */
+.sybox .k-area{height:calc(4lh + 2*var(--sp-4));overflow-y:auto}
 .sybox .srchclr{position:absolute;right:4px;top:4px}
 .synote{margin:0;color:var(--fg-2);font-size:16px;line-height:1.45}
 .syscr[data-on] .k-screen{--k-gap:var(--sp-3)}
