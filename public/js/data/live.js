@@ -10,7 +10,7 @@
      liveGo(k)          at Start (ui/cardio.js cardioBegin), k the cardio kind
      liveFix(p, km, s)  each fix the distance used (data/gps.js gpsFix), p {t, lat, lon}
      liveEnd(done)      Finish saved (true) or the workout thrown away (false) (ui/sport-modes.js) */
-let LIVE_UI=false;              // let: the sweep may open it to measure the screens; nothing in the app writes it
+let LIVE_UI=true;               // on: Ivan, 29 Dec («Ну, вмикай відразу її»); let, so a test can turn it off
 const LIVE_SEND=15000;          // ms between batches: a viewer polls every 20 s (public/live.html)
 const LIVE_BUF=500;             // places in one batch at most (worker/live.js takes 500)
 /* The cardio kinds with a place outdoors, as the server names their sport; the others are never shown. */

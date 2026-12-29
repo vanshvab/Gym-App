@@ -21,6 +21,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | A person with Pro has the Pro label by the name, and no frame round the picture (Ivan: «Рамку прибрати всім»). Friends and accepted followers see it, as a yes or no and nothing else | 25 Dec |
 | The owner's account always has everything of Pro and AI, whatever the switches, dates and payments say. The server decides it by the secret `OWNER_USER_ID` alone | 24 Dec |
 | Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored. The track stays on the phone; the name of a city and its percentage reach the server only when the person shows them to friends | 24 Dec |
+| One exception to "the track stays on the phone": showing the people you pick where you are during a recorded run, ride, walk, hike or ski day. Only family members picked in the app or relatives' addresses that said yes; only Start to Finish; deleted at Finish or Stop, without either 72 h after the last signal; never in the state, a log or an AI. Off by default, a consent of its own (`live`). Wording checked by Fable three times (Ivan: «Якщо Фейбл погодив, публікуй»), then «Ну, вмикай відразу її» | 29 Dec |
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
 | Files a person exports from TrainingPeaks can be imported. We do not apply for its API | 24 Dec |

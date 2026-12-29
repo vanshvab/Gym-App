@@ -40,7 +40,7 @@ import { profPrefs, profOpen } from './profile.js';
 import { sha256Hex, randomHex, uid } from './lib/crypto.js';
 import { consentGranted } from './consent.js';
 
-export const LIVE_OPEN = false;     // Ivan's yes to the finished screens and the revised wording first (29 Dec)
+export const LIVE_OPEN = true;      // on: Ivan, 29 Dec 15:31 UTC «Ну, вмикай відразу її», after Fable's third check of the wording
 export const LIVE_TRAIL = true;     // the way too, not only the last place (Ivan, 29 Dec: «Місце і шлях»)
 export const LIVE_TAKE_H = 24;      // new places are taken this long from Start at most
 export const LIVE_KEEP_H = 72;      // no Finish: the last place and the way stay this long after the last signal (Fable check, 29 Dec)
