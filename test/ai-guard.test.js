@@ -102,7 +102,7 @@ function history(W, id, n, agoMs, usd, kind) {
   });
 
   await t('the deployed values are read (self-check)', async () => {
-    ok(+DEPLOYED.AI_MONTH_USD === 2 && +DEPLOYED.AI_MONTH_CLAUDE_USD === 1 && +DEPLOYED.AI_DAY_USD > 0 && +DEPLOYED.AI_BURST_MIN > 0, JSON.stringify(DEPLOYED));
+    ok(+DEPLOYED.AI_MONTH_USD === 1.5 && +DEPLOYED.AI_MONTH_MAX_USD === 2.5 && +DEPLOYED.AI_DAY_USD > 0 && +DEPLOYED.AI_BURST_MIN > 0, JSON.stringify(DEPLOYED));
   });
 
   await t('a person\'s day is never refused: 50 label scans and a long guide read in 50 parts, on the deployed values', async () => {

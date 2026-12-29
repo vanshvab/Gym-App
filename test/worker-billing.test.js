@@ -104,7 +104,7 @@ async function stand(env, o) {
     const e = await ent(W, a, Z('2027-04-14T23:59:59Z'));
     is([e.pro, e.source, e.status, e.until], [true, 'early', 'early', Z('2027-04-15T00:00:00Z')]);
     const x = await ent(W, a, Z('2027-04-15T00:00:00Z'));
-    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { tier: null, aiX: 1, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, startWeeks: 4, integrations: 2 }]);
+    is([x.pro, x.source, x.status, x.features], [false, null, 'expired', { tier: null, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, startWeeks: 4, integrations: 2 }]);
     is(B.addMonths(Z('2026-11-30T00:00:00Z'), 3), Z('2027-02-28T00:00:00Z'), 'a launch on the 30th of November');
   });
   await t('accounts made at the launch or later have 14 days from their creation, to the second', async () => {
@@ -181,7 +181,7 @@ async function stand(env, o) {
     for (const v of ['', 'soon', '2027-13-45', '2099-01-01']) {
       const W = await stand(Object.assign({}, LIVE, { PRO_LAUNCH: v })), a = W.user('anna'), m = await W.me(a);
       is([m.launched, m.pro, m.enforced, m.canBuy, m.source], [false, true, false, false, null], v);
-      is(m.features, { tier: 'max', aiX: 3, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), mesocycles: null, programmes: null, workouts: null, exercises: null, gyms: null, recipes: null, statsMonths: null, startWeeks: null, integrations: null }, 'nothing is limited before the launch, ' + v);
+      is(m.features, { tier: 'max', maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), mesocycles: null, programmes: null, workouts: null, exercises: null, gyms: null, recipes: null, statsMonths: null, startWeeks: null, integrations: null }, 'nothing is limited before the launch, ' + v);
       is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.off', v);
     }
   });
@@ -684,7 +684,7 @@ async function stand(env, o) {
     const W = await bare(), at = Z(DAY1().PRO_LAUNCH + 'T00:00:00Z'), a = W.user('anna'), b = W.user('ben'); W.born(a, at - DAY); W.born(b, at + DAY);
     is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2027-01-01', '1']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-04-01T00:00:00Z')]);
     e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-16T00:00:00Z')]);
-    e = await ent(W, b, Z('2027-01-16T00:00:00Z')); is([e.pro, e.features], [false, { tier: null, aiX: 1, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, startWeeks: 4, integrations: null }]);
+    e = await ent(W, b, Z('2027-01-16T00:00:00Z')); is([e.pro, e.features], [false, { tier: null, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, startWeeks: 4, integrations: null }]);
   });
   await t('as set but for the date, in the hours before the start (31 Dec, 18:00 UTC): everything is open to everyone, nothing is sold or refused, and an account made then still gets the 3 months', async () => {
     const real = Date.now, now = Z('2026-12-31T18:00:00Z'); Date.now = () => now;
@@ -693,7 +693,7 @@ async function stand(env, o) {
       for (const x of [a, b]) {
         const m = await W.me(x);
         is([m.launched, m.pro, m.status, m.until, m.enforced, m.canBuy, m.shop], [false, true, 'open', null, false, false, false]);
-        is(m.features, { tier: 'max', aiX: 3, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), mesocycles: null, programmes: null, workouts: null, exercises: null, gyms: null, recipes: null, statsMonths: null, startWeeks: null, integrations: null });
+        is(m.features, { tier: 'max', maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: true, api: true, coach: true, coachSeats: 1, cycling: true, open: AIS(true), mesocycles: null, programmes: null, workouts: null, exercises: null, gyms: null, recipes: null, statsMonths: null, startWeeks: null, integrations: null });
         is([await B.planRefuses(W.env, x, 'explain'), await B.integrationsFull(W.env, x.id, 99)], [false, false]);
         const e = await ent(W, x, Z('2027-01-01T00:00:00Z')); is([e.pro, e.source, e.until], [true, 'early', Z('2027-04-01T00:00:00Z')]);
       }
@@ -709,7 +709,7 @@ async function stand(env, o) {
   });
   await t('as set but for the date: when the free days are over, what Pro holds is closed though Pro cannot be bought yet (Ivan, 29 Dec: «буде показуватися, але її не можна буде використати»)', async () => {
     const W = await bare({ PRO_LAUNCH: LONG_AGO }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
-    const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop], [false, true, false, false]); is(await B.planRefuses(W.env, a, 'explain'), true); is(await B.aiTimes(W.env, a.id), 1);
+    const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop], [false, true, false, false]); is(await B.planRefuses(W.env, a, 'explain'), true); is(await B.aiMax(W.env, a.id), false);
     is((await W.call('POST', 'ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }, a)).data.reason === 'plan', true);
   });
   await t('the days the page names are the server\'s: how long a failed payment keeps Pro, when the letter before a yearly renewal goes', async () => {
@@ -727,7 +727,7 @@ async function stand(env, o) {
     is((await W.call('POST', 'admin/pro/switch', { k: 'integrations', pro: true }, o)).status, 400);
   });
   await t('what the free plan holds is told to anyone, signed in or not', async () => {
-    const { W, a } = await free(), want = { tier: null, aiX: 1, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, startWeeks: 4, integrations: 2 };
+    const { W, a } = await free(), want = { tier: null, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, startWeeks: 4, integrations: 2 };
     is((await W.call('GET', 'billing/plan', undefined, null)).data.free, want); gift(W, a); is((await W.me(a)).free, want);
   });
 
@@ -771,14 +771,14 @@ async function stand(env, o) {
     const pro = Object.assign(AIS(true), { year: false, start: false });
     for (const [u, src, open] of [[paid, 'paid', pro], [g, 'grant', AIS(true)], [tr, 'trial', AIS(true)]]) { const m = await W.me(u); is([m.source, m.features.open, m.features.programmes, m.free.open.label], [src, open, null, false]) }
   });
-  await t('Max: a subscription bought before Max keeps all it had, one bought as Pro is Pro, as Max is Max with three months of AI', async () => {
+  await t('Max: a subscription bought before Max keeps all it had, one bought as Pro is Pro, as Max is Max with its own month of AI', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO, STRIPE_PRICE_MAX_MONTH: 'price_max_month' }, LIVE)), a = W.user('anna'), b = W.user('bea');
     for (const u of [a, b]) W.born(u, Date.now() - 100 * DAY);
     await W.buy(a);
-    let m = await W.me(a); is([m.tier, m.features.open.start, m.features.open.year, m.features.startWeeks, m.features.workouts, m.features.aiX], ['pro', false, false, 4, 5, 1]);
+    let m = await W.me(a); is([m.tier, m.features.open.start, m.features.open.year, m.features.startWeeks, m.features.workouts, await B.aiMax(W.env, a.id)], ['pro', false, false, 4, 5, false]);
     /* the row as a database from before Max holds it: no tier */
     W.DB.db.prepare('UPDATE billing_subs SET tier = NULL WHERE user_id = ?').run(a.id);
-    m = await W.me(a); is([m.tier, m.features.open.start, m.features.startWeeks, m.features.aiX], ['max', true, null, 3]);
+    m = await W.me(a); is([m.tier, m.features.open.start, m.features.startWeeks, await B.aiMax(W.env, a.id)], ['max', true, null, true]);
     await W.cron(); m = await W.me(a); is(m.tier, 'max', 'read again from Stripe, it keeps what it had');
     is((await W.call('POST', 'billing/checkout', { plan: 'month', tier: 'gold', now: true }, b)).data.error, 'billing.plan');
     is((await W.call('POST', 'billing/checkout', { plan: 'month', who: 'family', now: true }, b)).data.error, 'billing.plan');

@@ -53,7 +53,7 @@ import { appleReady, appleNonce, appleSignIn, appleStart, appleCallback, appleEv
 import { reviewCode, reviewId } from './review.js';
 import { foodFixSubmit, foodFixGet, foodFixRollback, foodFixSweep } from './food-fix.js';
 import { retentionSweep } from './retention.js';
-import { billingRoute, stripeWebhook, billingCron, planRefuses, aiTimes, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
+import { billingRoute, stripeWebhook, billingCron, planRefuses, aiMax, integrationsFull, freePlan, proShown, proItemsRoute, proAmong } from './billing.js';
 import { giveRoute, planOfPerson, openWaiting } from './give.js';
 import { giftRoute } from './gift.js';
 import { adminGate, adminMe, adminRoute, adminAccessFor, adminDaily } from './admin.js';
@@ -621,15 +621,15 @@ async function aiReserve(env, me, kind, estUsd, model, job, take) {
   /* which side of the breaker this call is on, decided now and kept on the row */
   const fresh = (await aiNewAccount(env, me)) ? 1 : 0;
   const jb = aiJob(kind, job);
-  const x = await aiTimes(env, me.id);   // Max: three months' room in one (worker/billing.js BILL.maxAi)
-  const row = { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh, x };
+  const max = await aiMax(env, me.id);   // Max has a month of its own (worker/ai-guard.js monthCap)
+  const row = { id, user: me.id, kind, at, model, usd, tier, job: jb, fresh, max };
   if (take) { const full = await take(row); if (full) return full; }
-  else if (!(await aiSeat(env, row))) return aiMonthOver(env, me.id, at, model, x);
+  else if (!(await aiSeat(env, row))) return aiMonthOver(env, me.id, at, model, max);
   /* The allowances first (aiRoom: the strong models' day, the breaker), then
      the abuse guard (worker/ai-guard.js), which holds on every model. */
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: jb, kind });
   if (no) { await aiRelease(env, id); return no; }
-  return { id, at, x };
+  return { id, at, max };
 }
 /* Before the backup model is asked: the same row, re-reserved at what has
    been spent so far plus the most the backup can cost, at the backup's tier,
@@ -639,7 +639,7 @@ async function aiReserve(env, me, kind, estUsd, model, job, take) {
    or {no, retry}; refused, the row is put back as it was. */
 async function aiRetake(env, me, kind, seat, usd, model, job, back) {
   const tier = aiTier(model), id = seat.id;
-  if (!(await aiSeatMove(env, { id, user: me.id, at: seat.at, usd, model, tier, x: seat.x }))) return { no: 'month' };
+  if (!(await aiSeatMove(env, { id, user: me.id, at: seat.at, usd, model, tier, max: seat.max }))) return { no: 'month' };
   const no = await aiRoom(env, me, { id, usd, tier }) || await aiGuardRoom(env, me, { id, usd, job: aiJob(kind, job), kind });
   if (no) await env.DB.prepare('UPDATE ai_calls SET usd = ?2, model = ?3, tier = ?4, vendor = ?5 WHERE id = ?1').bind(id, back.usd, back.model, aiTier(back.model), aiVendor(back.model)).run();
   return no;

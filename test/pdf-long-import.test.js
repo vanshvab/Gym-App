@@ -217,7 +217,7 @@ const cases=[
   /* a limit says when to come back, never which limit or whose: no provider, budget or breaker */
   ['the day\'s AI budget used up (the breaker): says to try again later, and nothing of why',PDF,{env:{AI_DAY_USD_MAX:'0.0000001'}},
     {en:/^(?![\s\S]*(limit|budget|breaker|Anthropic|Claude))[\s\S]*Try again later/,uk:/^(?![\s\S]*(ліміт|бюджет|Anthropic|Claude))[\s\S]*Спробуй пізніше/i}],
-  ['the month\'s AI used up: says so, when it renews, and that the plan can be built by hand',PDF,{env:{AI_MONTH_USD:'0'}},
+  ['the month\'s AI used up: says so, when it renews, and that the plan can be built by hand',PDF,{env:{AI_MONTH_USD:'0',AI_MONTH_MAX_USD:'0'}},
     {en:/You’ve used this month’s AI\. It renews (on 1 [A-Z][a-z]+|tomorrow at \d\d:\d\d|at \d\d:\d\d|in \d+ minutes?)\. Everything else works without it\. You can build the plan by hand\./,
      uk:/AI на цей місяць використано\. Оновиться .+\. Усе інше працює й без нього\. План можна скласти вручну\./}],
 ];

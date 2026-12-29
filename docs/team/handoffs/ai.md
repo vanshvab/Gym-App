@@ -44,13 +44,13 @@ Ivan: «там і там обрав весну», and the second said winter; «
 - The three buttons say which period each would take; a week is said by its days with the year under them, a half year by its
   months; a season over the new year shows both years; the other period's week stays in the list, named.
 
-## The account's month (24 Dec 2026)
+## The account's month (24 Dec 2026, the sums of 29 Dec)
 
-Ivan: «якщо 2 моделі, це $2, це максимум, тотал по моделях».
+Ivan, 29 Dec: «$1,5 в місяць на людину. На Pro і 2,5 на Max»; a family $4 on Pro and $5 on Max, built with its places.
 
-- $1 a calendar month (UTC) at each provider and $2 in all, every feature, import and photo check together:
-  `aiSeat` / `aiSeatMove` / `aiMonthOver` in `worker/ai-guard.js`, `AI_MONTH_USD`, `AI_MONTH_CLAUDE_USD`,
-  `AI_MONTH_OPENAI_USD`. The daily $2 per account and the daily $1 for its imports are gone; the pace guards, the
+- $1.50 a calendar month (UTC), $2.50 on Max, every provider, feature, import and photo check together:
+  `aiSeat` / `aiSeatMove` / `aiMonthOver` in `worker/ai-guard.js`, `aiMax` in `worker/billing.js`, `AI_MONTH_USD`,
+  `AI_MONTH_MAX_USD`. The daily $2 per account and the daily $1 for its imports are gone; the pace guards, the
   strong allowance, the new accounts' pools and the breaker stay.
 - The sum is checked inside the INSERT that writes the reservation. `ai_calls.vendor` says whose bill a row is on.
 - A reservation nobody settled is closed at its estimate by `aiSweep`, no longer deleted.

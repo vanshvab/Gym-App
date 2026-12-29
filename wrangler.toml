@@ -63,8 +63,9 @@ AI_IMPORT_MODEL = "claude-haiku-5-5"
 # What AI may cost (worker/index.js aiLimits, worker/ai-guard.js guardLimits;
 # SECURITY.md, "Стелі витрат", explains each).
 #   AI_MONTH_USD    the most one account may spend in a calendar month (UTC), every
-#                   feature and import together; AI_MONTH_CLAUDE_USD and
-#                   AI_MONTH_OPENAI_USD the most of it at each provider (Ivan, 24 Dec)
+#                   feature, provider and import together (Ivan, 29 Dec: «$1,5
+#                   в місяць на людину. На Pro і 2,5 на Max»)
+#   AI_MONTH_MAX_USD  the same for an account on Max
 #   AI_STRONG_DAY   calls a person a day on Sonnet and stronger models
 #   AI_BURST_JOB       parts of one import job a minute (the job is one request
 #                      for AI_BURST_MIN; every part still counts for the rest)
@@ -87,9 +88,8 @@ AI_STRONG_DAY  = "30"
 AI_BURST_MIN   = "10"
 AI_BURST_HOUR  = "120"
 AI_BURST_JOB   = "30"
-AI_MONTH_USD   = "2"
-AI_MONTH_CLAUDE_USD = "1"
-AI_MONTH_OPENAI_USD = "1"
+AI_MONTH_USD   = "1.5"
+AI_MONTH_MAX_USD = "2.5"
 AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"
 AI_NEW_DAYS    = "7"
@@ -234,9 +234,8 @@ AI_STRONG_DAY  = "30"
 AI_BURST_MIN   = "10"
 AI_BURST_HOUR  = "120"
 AI_BURST_JOB   = "30"
-AI_MONTH_USD   = "2"
-AI_MONTH_CLAUDE_USD = "1"
-AI_MONTH_OPENAI_USD = "1"
+AI_MONTH_USD   = "1.5"
+AI_MONTH_MAX_USD = "2.5"
 AI_DAY_USD     = "5"
 AI_DAY_USD_MAX = "25"
 AI_NEW_DAYS    = "7"

@@ -3,7 +3,7 @@
 
    - Every attempt a provider answered was paid for, so it is on the ledger
      (ai_calls), even when nothing usable came back; the account's month
-     (AI_MONTH_CLAUDE_USD) then stops the account.
+     (AI_MONTH_USD) then stops the account.
    - A call cut at our deadline was sent, and is billed as a rule: it is
      counted at its estimate, never released.
    - The body-fat estimate reads the account's own consent records, not only
@@ -58,7 +58,7 @@ function claude(reply, usage, log) {
      The pace guards are set out of reach so the money is what stops it. */
   await t('fifteen body-fat requests with unusable answers: every paid attempt is on the ledger, and the account\'s month then stops them', async () => {
     const log = { ai: 0, mail: [] };
-    const W = await boot({ env: { AI_IMPORT_KEY: 'sk-test', AI_BURST_MIN: '1000', AI_BURST_HOUR: '1000' },
+    const W = await boot({ env: { AI_IMPORT_KEY: 'sk-test', AI_BURST_MIN: '1000', AI_BURST_HOUR: '1000', AI_MONTH_MAX_USD: '1' },
       net: claude('I cannot help with that', { input_tokens: 10000, output_tokens: 1000 }, log) });
     const me = W.user('eve');
     const out = [];

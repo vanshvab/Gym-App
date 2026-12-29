@@ -86,8 +86,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    record (Ivan, 24 Dec; changed by Ivan, 29 Dec, «Воно ж може йти спорядження до ШІ», after the legal check of that day; the
    Strava API Policy 5.3 and 5.10 forbids its data and anything derived from it in any AI; worker/gear-scan.js).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
-7. One person's AI costs at most $1 a calendar month at each provider and $2 in all, every feature and import together (Ivan,
-   24 Dec: «якщо 2 моделі, це $2, це максимум, тотал по моделях»). Past it the app works on its rules: `worker/ai-guard.js`.
+7. One person's AI costs at most $1.50 a calendar month, $2.50 on Max, every feature, provider and import together (Ivan,
+   29 Dec: «$1,5 в місяць на людину. На Pro і 2,5 на Max»). A family shares $4 on Pro and $5 on Max (same day: «На сім'ю,
+   получається, на Pro 4»; «на Max 5»): it is built with the family plan's places. No screen names the sums. Past it the app works on its rules: `worker/ai-guard.js`.
 
 ## 5. Personal data
 

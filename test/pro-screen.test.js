@@ -256,8 +256,8 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
     await t(lang+': only what the owner has under Pro stands on the screen: switched off, a row and its words are gone, and nothing unbuilt is named',async()=>{
       const ids=()=>ev(()=>[...document.querySelectorAll('.pro-item')].map(e=>e.dataset.item));
       const w=over=>{const f=Object.assign({},A.free.features,over);return Object.assign({},A.free,{features:f,free:f})}, open1=o=>Object.assign({},A.free.features.open,o);
-      await open(A.free,'free');/* Max (Ivan, 28 Dec): the plan to a start, own intervals without a limit and the year plan moved from Pro to Max, with three
-         times the AI; they stand in the Max group, after what Pro gives */
+      await open(A.free,'free');/* Max (Ivan, 28 Dec): the plan to a start, own intervals without a limit and the year plan moved from Pro to Max, with a
+         larger AI month; they stand in the Max group, after what Pro gives */
       eq(await ids(),['explain','weekly','label','swap','stats','strength','periods','api','bodyfat','programs','meso','lift','exercises','gyms','recipes','integrations','history','compare','apikey','ai','race','workouts','yearplan','ai3','clients','support']);
       eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Тренування','Їжа','Дані та AI','З Max','Скоро']:['Training','Food','Data and AI','With Max','Coming soon']);
       /* every number is the server\'s: change the map and the rows say the new one */
