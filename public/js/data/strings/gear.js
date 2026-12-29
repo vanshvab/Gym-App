@@ -348,7 +348,7 @@ strings('gear',{
   spanNone: ['No workouts without gear in these days.','У ці дні немає тренувань без спорядження.'],
   spanBusy: [{one:'{n} more already belongs to another thing and stays there.',other:'{n} more already belong to other things and stay there.'},
              {one:'Ще {n} вже має інше спорядження і там лишається.',few:'Ще {n} вже мають інше спорядження і там лишаються.',many:'Ще {n} вже мають інше спорядження і там лишаються.'}],
-  addedPast:[{one:'Added, with {n} workout',other:'Added, with {n} workouts'},{one:'Додано, з {n} тренуванням',few:'Додано, з {n} тренуваннями',many:'Додано, з {n} тренуваннями'}],
+  addedPast:[{one:'Took {n} workout',other:'Took {n} workouts'},{one:'Взято {n} тренування',few:'Взято {n} тренування',many:'Взято {n} тренувань'}],
   dayPick:  ['Pick a day','Обрати день'],
   /* the sizes a maker prints, all optional */
   sizeT:    ['Sizes','Розміри'],
