@@ -722,6 +722,27 @@
   "block": "adminWhy",
   "view": "як є"
  },
+ "adm-food-voice|button|Say it by voice": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "adm-food-voice|button|Say it or snap it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
+ "adm-food-voice|button|Take a photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "search",
+  "block": "search",
+  "view": "як є"
+ },
  "adm-garmin|button|Back": {
   "tab": "me",
   "mode": null,
@@ -1115,6 +1136,13 @@
   "view": "як є"
  },
  "adm-overview|button|Sync stuck, #, seen, copy older than # d": {
+  "tab": "me",
+  "mode": null,
+  "screen": "admin",
+  "block": "admin",
+  "view": "як є"
+ },
+ "adm-overview|button|Voice check": {
   "tab": "me",
   "mode": null,
   "screen": "admin",
@@ -1595,6 +1623,69 @@
   "mode": null,
   "screen": "adminSec",
   "block": "adminSec",
+  "view": "як є"
+ },
+ "adm-voice|button|Back": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Clear the marks": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|English": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Peanut butter on toast": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Right": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Speak": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|The whole screen": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Ukrainian": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
+  "view": "як є"
+ },
+ "adm-voice|button|Wrong": {
+  "tab": "me",
+  "mode": null,
+  "screen": "adminVoice",
+  "block": "adminVoice",
   "view": "як є"
  },
  "adm-why|button|Back": {
@@ -45739,6 +45830,377 @@
   "block": "recapShare",
   "view": "як є"
  },
+ "say ask|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|Find the foods": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|Say the note": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|button|Take another photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say ask|textbox|Note to the photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say cam|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say cam|button|Take the photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say cam|file|Choose a photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Add # of #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Apple juice, unsweetened": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Ask AI": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Change Egg, hard-boiled": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Clear the text": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Leave out: juice": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Leave out: khachapuri": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Lemon juice": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Orange juice": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Other": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Say more": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|button|Search": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|textbox|Amount: Egg, hard-boiled": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say found|textbox|What you ate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|button|Done": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say hear|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Add # of #": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Change Chicken breast, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Change Rice, brown, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Cheddar cheese": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Cottage cheese #%": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Leave out: Cottage cheese #%": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|button|Other": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|textbox|Amount: Chicken breast, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say photo|textbox|Amount: Rice, brown, cooked": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|Cancel": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say scan|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say|button|Back": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say|button|How to say it": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say|button|Language you speak: English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say|button|Speak": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say|button|Take a photo": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
+ "say|textbox|What you ate": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "say",
+  "view": "як є"
+ },
  "search-city|button|Back": {
   "tab": "me",
   "mode": null,
@@ -52380,6 +52842,181 @@
   "mode": "gym",
   "screen": "safetyFirst",
   "block": "safety",
+  "view": "як є"
+ },
+ "sheet:said food: ask AI|button|Allow and find": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: ask AI",
+  "view": "як є"
+ },
+ "sheet:said food: ask AI|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: ask AI",
+  "view": "як є"
+ },
+ "sheet:said food: ask AI|button|Not now": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: ask AI",
+  "view": "як є"
+ },
+ "sheet:said food: ask voice|button|Allow and speak": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: ask voice",
+  "view": "як є"
+ },
+ "sheet:said food: ask voice|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: ask voice",
+  "view": "як є"
+ },
+ "sheet:said food: ask voice|button|Not now": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: ask voice",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|Another food": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|Done": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|Egg, fried": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|Egg, scrambled": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|Leave out: Egg, hard-boiled": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|Less: Egg, hard-boiled": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: change|button|More: Egg, hard-boiled": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: change",
+  "view": "як є"
+ },
+ "sheet:said food: how|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: how",
+  "view": "як є"
+ },
+ "sheet:said food: language|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: language",
+  "view": "як є"
+ },
+ "sheet:said food: language|button|English": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: language",
+  "view": "як є"
+ },
+ "sheet:said food: language|button|Norsk": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: language",
+  "view": "як є"
+ },
+ "sheet:said food: language|button|Українська": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: language",
+  "view": "як є"
+ },
+ "sheet:said food: which meal|button|Breakfast": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: which meal",
+  "view": "як є"
+ },
+ "sheet:said food: which meal|button|Close": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: which meal",
+  "view": "як є"
+ },
+ "sheet:said food: which meal|button|Dinner": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: which meal",
+  "view": "як є"
+ },
+ "sheet:said food: which meal|button|Lunch": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: which meal",
+  "view": "як є"
+ },
+ "sheet:said food: which meal|button|Now": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: which meal",
+  "view": "як є"
+ },
+ "sheet:said food: which meal|button|Snack": {
+  "tab": "food",
+  "mode": "log",
+  "screen": "say",
+  "block": "said food: which meal",
   "view": "як є"
  },
  "sheet:save changed day|button|Close": {

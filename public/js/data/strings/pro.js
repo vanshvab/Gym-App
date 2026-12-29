@@ -323,6 +323,7 @@ strings('pro',{
   markSwap:   ['AI picks from this list for you', 'AI вибере з цього списку для тебе'],
   markDraft:  ['A block draft written by AI', 'Чернетка блоку від AI'],
   markLabel:  ['AI reads the label from a photo', 'AI читає етикетку з фото'],
+  markMeal:   ['AI finds the foods on a photo and in your words', 'AI знаходить продукти на фото і в словах'],
   markFat:    ['An estimate of body fat from photos', 'Оцінка відсотка жиру за фото'],
   markStats:  ['Statistics older than 3 months', 'Статистика, старша за 3 місяці'],
   labelNo:    ['Reading a label from a photo is part of Pro. You can type the numbers from the pack.', 'Читання етикетки з фото входить у Pro. Цифри з упаковки можна ввести вручну.'],

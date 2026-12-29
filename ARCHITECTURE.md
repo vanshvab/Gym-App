@@ -204,6 +204,8 @@ public/
 | `data/recipes.js` | The recipe catalogue: 36 dishes as food ids and grams for one portion, minutes, level, meal, picture credit |
 | `domain/recipe-rules.js` | A recipe's macros, true labels, level gates and difficulty from FOOD_BASE; the hearts (`ST.food.rfav`); a product of one's own in place of an ingredient (`ST.food.rswap`). `ui/screen-recipes.js` draws the catalogue and a recipe's page |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
+| `domain/food-say.js` | A said or typed sentence about food read into foods and amounts, in Ukrainian, English and Norwegian: numbers, measures, meal, time; what is unclear stays a question (`ui/screen-say.js` draws it) |
+| `domain/voice.js` | A recording of speech as numbers: when the sentence is over, the silence cut off, 16 kHz, a WAV (`ui/voice-mic.js` records it) |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |
 | `domain/food-crowd.js` | Shared corrections of a product's numbers: a person's own fix applies to them at once; 3 adult contributors within ±5 % make it everyone's (S120–S123); nothing kept about who |
@@ -303,6 +305,7 @@ public/
 | `data/ex-images.js` | Фото вправ (free-exercise-db, закріплена версія) |
 | `data/body-things-art.js` | Які предмети картки «цікавий факт» мають свій малюнок у `public/img/things/` і його тип; пише `scripts/things-import.js`, руками не правити |
 | `data/eq-icons.js` | Ілюстрації обладнання |
+| `data/food-say.js` | The words `domain/food-say.js` reads by: numbers, measures, joins, meals and plain food names of the three languages; the examples shown while it listens and the owner's ten sentences |
 | `data/basic-art.js` | The pictures of the basic foods' groups (Add food), ours in the food pictures' style |
 | `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma: на якому боці тіла який м'яз; на екрані їх немає з 22 грудня |
@@ -348,6 +351,8 @@ public/
 | `worker/body-ai.js` | Оцінка жиру за фото — лише за згодою, лише Claude |
 | `worker/food-fix.js` | Server side of `domain/food-crowd.js`: takes a correction with an opaque token (no account id stored), applies it for everyone once 3 agree, serves `GET food/fix`, owner rollback, daily sweep of old tokens |
 | `worker/retention.js` | The periods `privacy.html` states, kept by the cron for every table that has one: cached AI answers, expired sign-ins and codes, the under-18 note, old planned weeks |
+| `worker/meal.js` | Які продукти на фото чи в реченні й приблизно скільки грамів: Claude повертає лише назви й грами, калорії завжди з бази застосунку; фото не зберігається й не кешується |
+| `worker/voice.js` | Короткий запис мовлення → текст: Whisper на Cloudflare (`env.AI`), запасний Azure без ключа; згода, вік, довжина, місце в `ai_calls`, прибирання вигаданих речень; нічого не зберігає |
 | `worker/supp-lookup.js` | Етикетка добавки з фото: лише в Claude, кеш за картинкою; упаковку ліків не читає |
 | `worker/gym-find.js` | «Знайти на карті» зал: лише слова пошуку йдуть в OpenStreetMap (Nominatim), лише на «Пошук», не частіше раз на секунду, кеш 30 днів |
 | `worker/weather.js` | `POST /api/weather`: прогноз MET Norway за заокругленим місцем, спільний кеш на клітинку до `Expires`, далі `If-Modified-Since`; хто питає, туди не йде |
@@ -393,7 +398,7 @@ public/
 **ШІ** — лише через `aiAsk()` / `aiAskImage()`: порядок провайдерів, резерв у
 `ai_calls` до виклику, стелі, кеш, запасна модель того самого Anthropic на погану
 хвилину провайдера (Haiku ↔ Sonnet, перерезервована за її ціною), фолбек на правила. Деталі й числа —
-`SECURITY.md`, «Шар ШІ».
+`SECURITY.md`, «Шар ШІ». Мовлення в текст (`worker/voice.js`) — окремо, у Whisper на Cloudflare, з місцем у тому самому `ai_calls`.
 
 **D1.** `schema.sql` — повна схема; кожна таблиця `CREATE TABLE IF NOT EXISTS`. Баз
 дві (див. нижче), і жодна міграція не запускається вручну: `worker/schema.js` перед

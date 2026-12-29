@@ -31,7 +31,9 @@
            (Ivan, 20 Dec: «Так само і AI, доступи до AI мають бути… все дуже
            зручно і якісно розбито»; Settings › Access › AI). One per kind
            aiAsk / aiAskImage are called with: explain, weekly, swap, draft,
-           label, supp, import. No record is the default, allowed, as before;
+           label, supp, import. meal and voice are the other way round: no
+           record is a no, each has its question first (AI_ASKED), and voice
+           goes to Whisper on Cloudflare, not to Anthropic. No record is the default, allowed, as before;
            a record with granted 0 makes that feature answer {off, reason:
            'consent'} and nothing of it leaves (worker/index.js aiAsk). The
            phone keeps the decision stamped in ST.settings.aiFeat and mirrors
@@ -68,7 +70,10 @@ import { profileTables } from './profile.js';
 
 export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear', 'safety'];
 /* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
-export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'supp', 'import'];
+export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'meal', 'voice', 'import'];
+/* Off until the person has said yes to it, not on until a no: asked by its own question at its first use.
+   Its number is the wording a yes has to be for (public/js/data/ai-feat.js AI_ASKED_V): an older yes named other recipients. */
+const AI_ASKED_V = { meal: 2, voice: 2 };
 const AI_FEAT_KINDS = AI_FEATS.map(k => 'ai.' + k);
 const knownKind = k => CONSENT_KINDS.indexOf(k) >= 0 || AI_FEAT_KINDS.indexOf(k) >= 0;
 
@@ -199,12 +204,19 @@ export async function consentGranted(env, userId, kind) {
   return !!(r && r.granted);
 }
 
-/* True only when this one AI feature was turned off and not turned on again. */
+/* True only for a no on record: a question never answered is not one. */
+export async function consentRefused(env, userId, kind) {
+  await consentTables(env);
+  const r = await env.DB.prepare('SELECT granted FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, kind).first();
+  return !!(r && !r.granted);
+}
+
+/* True when this one AI feature was turned off and not turned on again; one of AI_ASKED also when it was never allowed. */
 export async function aiFeatOff(env, userId, kind) {
   if (!userId || AI_FEATS.indexOf(kind) < 0) return false;
   await consentTables(env);
-  const r = await env.DB.prepare('SELECT granted FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, 'ai.' + kind).first();
-  return !!(r && !r.granted);
+  const r = await env.DB.prepare('SELECT granted, v FROM consents WHERE user_id = ?1 AND kind = ?2').bind(userId, 'ai.' + kind).first();
+  return AI_ASKED_V[kind] ? !(r && r.granted && +r.v >= AI_ASKED_V[kind]) : !!(r && !r.granted);
 }
 
 /* Writes a consent the person gave inside a feature's own request, the first

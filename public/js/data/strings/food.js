@@ -63,7 +63,7 @@ strings('food',{
   favourites:     ['Favourites', 'Обране'],
   /* the food search (Ivan's variant C, 20 Dec): the field, the ways in under it, Own's choice */
   addTitle:       ['Add food', 'Додати їжу'],
-  searchPh:       ['Search foods and brands', 'Пошук продуктів і брендів'],
+  searchPh:       ['Food or brand', 'Їжа чи бренд'],
   wayBarcode:     ['Barcode', 'Штрихкод'],
   wayLabel:       ['Label', 'Етикетка'],
   wayCode:        ['Enter code', 'Ввести код'],

@@ -35,7 +35,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true') }
 function is(a, b, m) { const x = JSON.stringify(a), y = JSON.stringify(b); if (x !== y) throw new Error((m || '') + ' got ' + x + ' want ' + y) }
 
 /* Every host the Worker may name, and what it is. `ai: true` marks an AI
-   model provider: there is exactly one. */
+   model provider: there is exactly one, and one exception for speech below. */
 const HOSTS = {
   'api.anthropic.com': { what: 'Anthropic, the AI provider', ai: true },
   'api.stripe.com': { what: 'Stripe, payments for Pro' },
@@ -78,6 +78,18 @@ t('every host the Worker names is known, and Anthropic is its only AI provider',
   const unknown = Object.keys(seen).filter(h => !HOSTS[h]).map(h => h + ' (' + [...new Set(seen[h])].join(', ') + ')');
   is(unknown, [], 'hosts the Worker names that nobody has accounted for:');
   is(Object.keys(seen).filter(h => HOSTS[h].ai), ['api.anthropic.com'], 'the AI providers the Worker reaches:');
+});
+
+/* Ivan's one exception, 28 Dec: «давай підключимо або Azure, або Whisper». Speech, and nothing but speech. */
+t('speech is the only thing that leaves for another model, and one file holds it', () => {
+  const uses = re => WORKER.filter(f => re.test(rd(f).replace(/\/\*[\s\S]*?\*\//g, '')));
+  is(uses(/\benv\.AI\b/), ['worker/voice.js'], 'the Workers AI binding is used in:');
+  is(uses(/cognitive\.microsoft|cognitiveservices/), ['worker/voice.js'], 'Azure is named in:');
+  const v = rd('worker/voice.js');
+  is([...new Set(v.match(/@cf\/[a-z0-9./-]+/g))], ['@cf/openai/whisper-large-v3-turbo'], 'its models:');
+  is([...new Set(v.match(/\/speechtotext\/[a-z:]+/g))], ['/speechtotext/transcriptions:transcribe'], 'its Azure routes:');
+  const toml = rd('wrangler.toml');
+  ok(!/^VOICE_PROVIDER|^AZURE_/m.test(toml), 'the settings that ship name another speech provider than Whisper');
 });
 
 t('AI_UP, the table of AI upstreams, holds Anthropic alone', () => {

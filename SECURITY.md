@@ -44,7 +44,9 @@ put` перезаписує значення.
 |---|---|---|
 | `/api/food/usda`, `/api/food/usda/:id` | USDA FoodData Central | ключ `FDC_API_KEY` (без нього `DEMO_KEY`); відповідь кешується на краю на тиждень |
 | `/api/import/hevy` | Hevy API | ключ людини йде лише в цей запит і **ніде не зберігається**; сторінки сайту Hevy не відкриваються (лише офіційні шляхи, 20 груд.) |
-| `/api/ai/*`, `/api/import/*`, `/api/food/label` | Claude (Anthropic) | ключ ШІ (див. «Шар ШІ») |
+| `/api/ai/voice` | Whisper на Cloudflare | прив'язка `AI`, без ключа |
+| `/api/ai/meal` | Claude (Anthropic) | ключ ШІ; фото або речення ніде не зберігається, відповідь без калорій |
+| решта `/api/ai/*`, `/api/import/*`, `/api/food/label` | Claude (Anthropic) | ключ ШІ (див. «Шар ШІ») |
 | `/api/billing/*` | Stripe | секретний ключ Stripe; картка вводиться лише на сторінці Stripe (див. «OVERHUMAN Pro») |
 
 Open Food Facts браузер читає **напряму** (`world.` і `search.openfoodfacts.org`,
@@ -201,7 +203,7 @@ Content-Security-Policy:
 Strict-Transport-Security: max-age=63072000; includeSubDomains
 X-Content-Type-Options: nosniff
 Referrer-Policy: strict-origin-when-cross-origin
-Permissions-Policy: camera=(self), microphone=(), geolocation=(self), payment=(), usb=()
+Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()
 X-Frame-Options: DENY
 ```
 
@@ -379,7 +381,19 @@ EXIF і GPS. Окремої серверної копії немає: на ін�
 **Застосунок працює без ШІ.** Без ключа, після ліміту чи при помилці маршрут
 відповідає `{off:true, reason}`, і функція працює на правилах.
 
-**Один провайдер — Anthropic.**
+**Один виняток — мовлення** (Іван, 28 грудня). Короткий запис голосу стає текстом у Whisper на Cloudflare
+(`worker/voice.js`, прив'язка `env.AI`), там само, де працює застосунок; `test/ai-hosts.test.js` тримає, що
+прив'язку вживає лише цей файл.
+- Лише після власного запитання `ai.voice`, до першого вмикання мікрофона; «Усі AI-функції» вимкнено або до 16 років — відмова.
+- Запис до 30 с (WAV, 16 кГц); довжина й формат перевіряються за заголовком, тіло запиту — до 1,34 МБ.
+- Ні звук, ні текст не лишаються: ні в базі, ні в кеші, ні в лозі. У лозі лише код (`voice whisper 3040`).
+- 20 записів людини на добу UTC, 8 000 нейронів на всіх (`aiVoiceSeat`, перевірка в тому самому INSERT), далі — звичайна відповідь
+  «спробуй завтра» і текст руками.
+- `VOICE_ON = "0"`: поки що працює лише у власника, «Адмін › Перевірка голосу».
+- Azure (`VOICE_BY.azure`) — запасний варіант без ключа; для всіх він потребує зміни запитання й сторінки приватності.
+- Тести: `test/worker-voice.test.js`, `test/voice.test.js`, `test/food-say-screen.test.js`.
+
+**Решта — один провайдер, Anthropic.**
 `AI_PROVIDERS` = `claude`; запити ШІ не йдуть більше нікуди, і
 `test/ai-hosts.test.js` падає на будь-якому іншому хості моделі в `worker/`. Маршрут
 із фіксованим планом моделей (`IMP_PLAN` в `worker/import-ai.js`) пробує наступну
@@ -430,6 +444,8 @@ $1 на імпорт. Сильні моделі (Sonnet, Opus і вище — з
 | `AI_STRONG_DAY` | 30 | викликів сильної моделі на людину за 24 год |
 | `AI_BURST_MIN` | 10 | викликів одного акаунта за хвилину — далеко понад руку на телефоні, далеко менше за цикл |
 | `AI_BURST_HOUR` | 120 | те саме за годину |
+| `VOICE_DAY` | 20 | голосових записів однієї людини за добу UTC (у власника 100, `voiceOwnerDay`, для перевірки розпізнавання) |
+| `VOICE_NEURONS_DAY` | 8000 | нейронів Workers AI на голос усіх разом за добу UTC; безкоштовних 10 000, хвилина мовлення — 46,63 |
 | `AI_BURST_JOB` | 30 | частин одного завдання імпорту за хвилину. Для `AI_BURST_MIN` завдання (усі частини одного PDF з тим самим `job`) — один запит; година, доба, місяць і $ рахують кожну частину |
 | `AI_MONTH_USD` | 2 | $ на один акаунт за календарний місяць (UTC), усі постачальники, функції й імпорт разом |
 | `AI_MONTH_CLAUDE_USD` | 1 | скільки з них може піти на Claude |

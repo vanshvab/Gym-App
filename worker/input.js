@@ -29,12 +29,12 @@ export const recs = (v, max) => list(v, max).filter(isRec);
    - empty, or not JSON → {}   (a body that cannot be read says nothing)
    - JSON that is not an object (null, [], 1, "x") → {}
    The route's own validation then decides what is missing. */
-export async function readBody(req) {
-  const len = +(req.headers.get('content-length') || 0);
-  if (len > BODY_MAX) return null;
+export async function readBody(req, max) {
+  const most = Math.min(max || BODY_MAX, BODY_MAX), len = +(req.headers.get('content-length') || 0);
+  if (len > most) return null;
   let text = '';
   try { text = await req.text(); } catch (e) { return {}; }
-  if (text.length > BODY_MAX) return null;
+  if (text.length > most) return null;
   if (!text) return {};
   try { const v = JSON.parse(text); return isRec(v) ? v : {}; } catch (e) { return {}; }
 }

@@ -18,7 +18,7 @@
    docs/legal-questions.md 5a). core/private.js privLocal reads the two.
    sync '3' (28 Dec): the list names every kind of data the copy holds (domain/copy-list.js), and a yes to '1' or '2' is
    asked again. `safety` is written with the version of its own text (ui/safety.js SAFETY_V). */
-const CONSENT_V={sync:'3',ai:'1',cycle:'1',gear:'1'};
+const CONSENT_V={sync:'3',ai:'2',cycle:'1',gear:'1'};
 /* A yes to the copy given before the list named everything it holds: asked once more. The copy stays meanwhile;
    a no deletes it, as always. Raising CONSENT_V.sync is all it takes to ask again. */
 function syncAskAgain(){const c=consentOf('sync');return!!(c&&c.granted&&!(+c.v>=+CONSENT_V.sync))}
