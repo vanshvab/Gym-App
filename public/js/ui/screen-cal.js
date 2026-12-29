@@ -159,6 +159,7 @@ function viewCalItem(p){
   if(x.fact===false&&x.date<=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('undo'),label:esc(t('cal.again')),sub:esc(t('cal.againSub')),onclick:'calPick('+calArg(x.id)+',null)'})]));
   if(x.src==='stw')blocks.push(calSteps(x));
   if(x.kind==='race'&&ahead&&typeof rpcRow==='function')blocks.push(rpcRow(x));     // the pace of the race over its climbs (ui/screen-race-pace.js)
+  if(x.kind==='race'&&ahead&&typeof rtcRow==='function')blocks.push(rtcRow(x));     // the race time forecast (ui/screen-race-time.js)
   if(x.src==='stw'&&!f&&ahead&&x.date>=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('edit'),label:esc(t('build.edit')),chev:true,onclick:'go(\'calEdit\',{cal:'+calArg(x.id)+'})'}),wtRow(x),wsRow(x)].filter(Boolean)));
   if(x.src==='meso'){
     const m=(ST.mesos||[]).find(y=>y.id===x.meso.id);
