@@ -2,7 +2,7 @@
    The numbers are the table of docs/science/sources.md S930–S936, worked out by hand beside each check; the plan around a
    start is read off the weeks domain/start-plan.js counts. node test/season.test.js */
 const boot=require('./start-plan-boot.js');
-const NAMES='blank,prepRebuild,addDays,wdOf,calPut,calGet,calList,calSet,stpSizes,stpMake,stpOn,stpAsk,seaPrio,seaRest,seaTaper,seaAs,seaMarks,seaGap,seaList,seaNext,seaSet';
+const NAMES='blank,prepRebuild,addDays,wdOf,calPut,calGet,calList,calSet,stpSizes,stpMake,stpOn,stpAsk,seaPrio,seaRest,seaTaper,seaAs,seaMarks,seaGap,seaList,seaNext,seaSet,seaCross,seaTheme';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES);
 let pass=0,fail=0;
@@ -103,6 +103,37 @@ t('a start put into a plan in force is asked about until the weeks are counted a
   X.at('2026-12-15');const x=X.calPut({date:'2027-03-07',sport:'run',kind:'race',dist:21.1,name:'',prio:'train'});is(X.stpAsk(X.stpOn('run')),{k:'race',id:x.id,date:'2027-03-07',km:21.1,prio:'train'});
   X.at('2026-12-16');X.prepRebuild(p.id,{});const a=X.stpAsk(X.stpOn('run'));ok(!a||a.k!=='race','left as it is, still asked: '+J(a));
 });
+/* ---------- across sports (rule B4 of docs/team/specs/load-rules.md: one start eases every plan) ---------- */
+t('a 100 km ride on the way eases the run plan too: no run the day before, of and after; nothing hard 2 days before (the easing of a workout, not a run taper) and 2 after (a 4-hour ride, 1 and 2)',()=>{
+  fresh();const Q=plan();
+  ok(['2027-02-13','2027-02-14','2027-02-15'].some(d=>Q[d]),'ASSUMPTION BROKEN: no run around that Sunday without the ride');
+  ok(span('2027-02-12','2027-02-16').some(d=>hard(Q[d])),'ASSUMPTION BROKEN: no hard run in those days without the ride');
+  fresh();X.calPut({date:'2027-02-14',sport:'bike',kind:'race',dist:100,name:''});const P=plan();
+  /* no rides behind: 25 km/h, 100 km is 4 h: 1 day off, 2 calm; before it the easing of a ride over 40 km run as a workout: 2 days */
+  ['2027-02-13','2027-02-14','2027-02-15'].forEach(d=>ok(!P[d],'a run on '+d+': '+J(P[d])));
+  span('2027-02-12','2027-02-16').forEach(d=>ok(!hard(P[d]),'hard on '+d+': '+J(P[d])));
+});
+t('the ride is read with its own sport, as it is run: seaCross gives it to the run plan, not to the bike one',()=>{
+  fresh();X.calPut({date:'2027-02-14',sport:'bike',kind:'race',dist:100,name:'',prio:'train'});X.calPut({date:'2027-02-21',sport:'run',kind:'race',dist:10,name:''});
+  is(X.seaCross('run','2027-04-04').map(r=>[r.date,r.sport,r.km,r.prio]),[['2027-02-14','bike',100,'train']]);
+  is(X.seaCross('bike','2027-04-04').map(r=>[r.date,r.sport]),[['2027-02-21','run']]);
+  is(X.seaCross('run','2027-02-14'),[],'a start on or after the plan\'s own day');
+});
+t('the start that leads now: inside the days around a half it is the half; outside them the plan\'s own start from its first day; nothing with neither',()=>{
+  fresh();is(X.seaTheme(),null);
+  const p=X.stpMake(ask());ok(p,'no plan');const h=X.calPut({date:'2027-03-07',sport:'run',kind:'race',dist:21.1,name:'Half'});
+  const m=X.seaTheme();is([m.kind,m.id,m.day,m.from,m.prio],['start',String(p.race).slice(2),'2027-04-04',p.from,'main']);
+  /* the half on the way: taper 5 days before (2 Mar); 1 off and 7 calm, but on 3 Mar the twelve weeks behind hold no run
+     (the history ends in December), so the person reads as a first-timer: 7 x 1.5 = 10.5, 11 calm days, to 18 Mar */
+  X.at('2027-03-03');const a=X.seaTheme();is([a.id,a.from,a.day,a.to,a.prio,a.sport,a.name],[h.id,'2027-03-02','2027-03-07','2027-03-18','second','run','Half']);
+  X.at('2027-03-18');is(X.seaTheme().id,h.id);X.at('2027-03-19');is(X.seaTheme().id,String(p.race).slice(2));
+});
+t('beyond a marathon or 8 hours on the bike the ultra table answers the days after, when it is there',()=>{
+  const keep=X;X=boot(NAMES,(f,s)=>/domain\/season\.js$/.test(f)?s+'\n;function ultraTail(x){return x.sport==="run"&&x.km>60?{rest:5,calm:21,back:7}:{rest:2,calm:7,back:7}}':s);
+  try{fresh();is(X.seaRest('run',80,{kmh:9}),{rest:5,calm:21});is(X.seaRest('bike',250,{kmh:25}),{rest:2,calm:7});
+    is(X.seaRest('run',42.2,{kmh:12}),{rest:2,calm:14},'a marathon stays this table\'s');is(X.seaRest('bike',175,{kmh:25}),{rest:2,calm:7},'7 hours stays this table\'s')}
+  finally{X=keep}
+});
 /* ---------- the defects put back ---------- */
 const without=(name,from,to,f)=>t('put back: '+name+' is caught',()=>{
   const keep=X;let hit=0;X=boot(NAMES,(file,src)=>{if(src.indexOf(from)<0)return src;hit++;return src.replace(from,to)});
@@ -114,6 +145,8 @@ without('no longest before it not looked at','for(let i=1;i<=P.long;i++)','for(l
 without('the days before it not halved','if(kms[d]>0&&mk(addDays(from,d)).half)','if(0)','the days just before');
 without('a start as a workout taking no hard run','nh=other&&oth===\'train\'?Math.max(0,nh0-1):nh0;','nh=other?0:nh0;','the same 10 km');
 without('a start put into the plan not asked about','x.at>dec).sort(','false).sort(','a start put into a plan');
+without('a start of another sport not looked at','ways.concat(o.cross||[])','ways','a 100 km ride');
+without('the leading start taken from outside its days','s.from<=T&&s.to>=T','false','the start that leads');
 without('a start too close kept on the way','return n<(big?SEA_NEAR.BIG:SEA_NEAR.SMALL)?','return false?','a start on the way too close');
 
 (async()=>{for(const [n,f] of L){try{await f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('  FAIL '+n+'\n      '+e.message)}}

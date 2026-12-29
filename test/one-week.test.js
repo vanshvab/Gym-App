@@ -22,8 +22,10 @@ const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m||'')+' got '+JSON.
 /* the defect back: `f` must throw on the app edited by `edit` (file, source) -> source, and the edit must have changed a line */
 function broken(name,file,from,to,f){
   let hit=0;
-  const Y=bootOn(NAMES,(fn,src)=>{if(fn.indexOf(file)<0)return src;const out=src.split(from).join(to);if(out!==src)hit++;return out});
-  if(!hit)throw new Error('the defect was not put back: `'+from+'` is not in '+file);
+  /* from may be a list of [from, to] when two guards hold the same line (the season's marks and the plan's own look) */
+  const pairs=Array.isArray(from)?from:[[from,to]];
+  const Y=bootOn(NAMES,(fn,src)=>{if(fn.indexOf(file)<0)return src;let out=src;pairs.forEach(([a,b])=>{const n=out.split(a).join(b);if(n!==out)hit++;out=n});return out});
+  if(hit<pairs.length)throw new Error('the defect was not put back: `'+pairs.map(p=>p[0]).join('`, `')+'` is not all in '+file);
   let threw=false;try{f(Y)}catch(e){threw=true}
   if(!threw)throw new Error('with the defect back ('+name+') the check still passes: it proves nothing');
 }
@@ -115,7 +117,7 @@ t('sixty people: seeing the other plan moves days, never the size of a week — 
 const race=Y=>{const day=person(Y,{});const x=Y.calPut({date:day(34),sport:'bike',kind:'race',dist:80,name:'r'});ok(x&&Y.wdOf(x.date)===6,'ASSUMPTION BROKEN: the ride\'s start is not on a Sunday');
   const p=RUN(Y,[1,3,5,6]), H=heavy(Y,p);ok(H[day(27)]==='long'&&H[day(41)]==='long','ASSUMPTION BROKEN: the long run is not on Sundays');eq([day(33),day(34)].filter(d=>H[d]),[],'the day before and the day of another sport\'s start')};
 t('a start of another sport: nothing long or hard on its day or the day before',()=>race(X));
-t('…proved: with the start not looked at, the long run stands on its day',()=>broken('another start is not looked at','start-plan.js',"hasL=!race&&!instead&&!raced&&","hasL=!race&&!instead&&",race));
+t('…proved: with the start not looked at, the long run stands on its day',()=>broken('another start is not looked at','start-plan.js',[["hasL=!race&&!instead&&!raced&&","hasL=!race&&!instead&&"],["ways.concat(o.cross||[])","ways"]],null,race));
 const lite=Y=>{person(Y,{});const a=RUN(Y,[1,3,6]);Y.at(Y.addDays(T,14));
   /* the two weeks between were ridden as usual */
   [[2,25],[3,30],[5,60],[9,25],[10,30],[12,60]].forEach(([d,k])=>Y.ST.activities.unshift({id:'n'+d,type:'bike',date:Y.addDays(T,d),dist:k,dur:k*2.3,hr:140,source:'manual'}));Y.ST.activities.sort((x,y)=>x.date<y.date?1:-1);Y.save();

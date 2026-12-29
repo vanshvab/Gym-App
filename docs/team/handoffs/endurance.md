@@ -286,3 +286,8 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Screens: `splanSeason` (row on the plan page), `seaAdd`, the sheet `seaPick`; the start-on-the-way form asks how it is run.
 - Open: the plan to the next main start is made by the person after the first one (button «План до наступного старту» once the
   plan in force is behind); no automatic chaining of two plans; swim has no table of its own.
+
+### Season across sports (29 Dec, follow-up to PR 784)
+- seaCross(sp,date): starts of the other endurance sports before a plan's start; stpBuild passes them to seaMarks, which reads each with its own sport's table (days after) and only the short easing of a workout before it (a taper sharpens the sport that races). Swim keeps ±1 day either way.
+- seaTheme(): the start that leads now for the lamp, Food strategy and the plan page (load-rules thread, rule H/B4): inside a start's window that start, else the next main start of a plan in force from the plan's first day; null otherwise.
+- seaRest hands over to ultraTail({sport,km,hours,level,age,prio}) beyond a marathon or an 8-hour ride (S937); null keeps this table.
