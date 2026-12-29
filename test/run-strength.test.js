@@ -1,0 +1,148 @@
+/* OVERHUMAN — strength for runners, offered by the run plan (domain/run-strength.js)
+   Ivan, 29 Dec (voice): a suggestion added with one tap or turned down; nothing for someone the gym already trains or who
+   runs once a week; limits on sets and movements; built as coaches of distance runners build it, for every background.
+   Shared rules D6, C2 and 0b of the load-ecosystem thread. Every expected value here is worked out by hand from those rules
+   and RP's landmarks as written in docs/science/sources.md (S21), never read off the function.
+
+     node test/run-strength.test.js                                                                                 */
+const boot=require('./start-plan-boot.js');
+const NAMES='blank,save,addDays,weekStart,today,stpMake,stpOn,newMeso,activateMeso,MUS,exById,exCountsVolume,'+
+  'rsNeed,rsBack,rsJump,rsSlots,rsSets,rsDays,rsWeek,RS';
+const T='2026-12-14';                                        // a Monday
+let pass=0,fail=0;
+function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
+function ok(c,m){if(!c)throw new Error(m||'not true')}
+const eq=(a,b,m)=>ok(JSON.stringify(a)===JSON.stringify(b),(m||'')+' got '+JSON.stringify(a)+', expected '+JSON.stringify(b));
+function broken(name,from,to,f){
+  let hit=0;
+  const Y=boot(NAMES,(fn,src)=>{if(fn.indexOf('run-strength.js')<0)return src;const out=src.split(from).join(to);if(out!==src)hit++;return out});
+  if(!hit)throw new Error('the defect was not put back: `'+from+'` is not in run-strength.js');
+  let threw=false;try{f(Y)}catch(e){threw=true}
+  if(!threw)throw new Error('with the defect back ('+name+') the check still passes: it proves nothing');
+}
+
+/* ---------- people ----------
+   P: {runs: runs a week in the history (each 8 km at 6 min a km), legs: the gym's leg days a week (squat, Romanian deadlift,
+   calf raise, 3 sets each) or 0, upper: an upper-body programme on, plan: make a half-marathon plan 16 weeks ahead on these days}. */
+function person(Y,P){
+  Y.fresh(T);const S=Y.ST, day=n=>Y.addDays(T,n);
+  S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:day(-1),kg:75}];
+  const wd=[[1],[1,3],[1,3,6],[1,3,5,6],[0,1,3,5,6]][Math.max(0,(P.runs||1)-1)];
+  for(let w=1;w<=14;w++)wd.forEach((d,i)=>S.activities.push({id:'r'+w+i,type:'run',date:day(-7*w+d),dist:i===wd.length-1&&wd.length>1?14:8,dur:(i===wd.length-1&&wd.length>1?14:8)*6,hr:140,source:'manual'}));
+  S.activities.sort((a,b)=>a.date<b.date?1:-1);
+  const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:3,repLow:6,repHigh:10}))});
+  const L=['s_back_squat','s_romanian_deadlift','s_standing_calf_raise'], U=['s_bench_press','s_barbell_row','s_overhead_press'];
+  if(P.legs||P.upper){
+    const days=[mk('Upper',U)];for(let i=0;i<(P.legs||0);i++)days.push(mk('Lower '+(i+1),L));
+    const m=Y.newMeso({name:'Own',plain:true,days:days,start:day(-7)});Y.ST.mesos=[];Y.activateMeso(m);
+  }
+  if(P.lifted)S.sessions.push({id:'g1',date:day(-10),dayName:'x',durationMin:50,entries:[{exId:'s_back_squat',sets:[0,1,2].map(()=>({done:true,w:60,reps:6,rir:2}))}]});
+  const p=P.plan===false?null:Y.stpMake({sport:'run',km:21.1,date:day(P.weeksTo?7*P.weeksTo-1:111),days:P.days||wd,size:'mid',name:''});
+  return p&&p.id?Y.stpOn('run'):null;
+}
+const X=boot(NAMES);
+
+/* ---------- who is offered: the four people of the brief ---------- */
+t('gym only, no run plan: nothing is said',()=>{person(X,{runs:1,legs:2,plan:false});eq(X.rsNeed(X.stpOn('run')),null)});
+t('gym with legs and one run a week: no plan to a start can be made of one day, so nothing is said',()=>{
+  const p=person(X,{runs:1,legs:2,days:[3]});eq(X.rsNeed(p),null);
+});
+t('a runner with no gym, three runs a week, 16 weeks to a half: strength is offered',()=>{
+  const p=person(X,{runs:3});ok(p,'plan made');const n=X.rsNeed(p);eq(n.k,'add');eq(n.legs,{quads:0,hams:0,calves:0});
+});
+t('a runner with an own programme that trains legs: their programme stays, nothing added',()=>{
+  /* one lower day: squat 3 + RDL 3 = quads 3, hams 3 = RP MV (quads 2-4 → mv 4? read below) */
+  const p=person(X,{runs:3,legs:2});const n=X.rsNeed(p);
+  /* two lower days of 3 sets: quads 6, hams 6 — over RP's MV (quads 4, hams 3) */
+  eq(n.legs.quads,6);eq(n.legs.hams,6);eq(n.k,'own');
+});
+t('a runner whose own programme is upper body only: offered',()=>{const p=person(X,{runs:3,upper:1});eq(X.rsNeed(p).k,'add')});
+t('three weeks before the start nothing new is offered (rule 0b: the offer comes at its stage)',()=>{
+  const p=person(X,{runs:3,weeksTo:3});if(!p)return;eq(X.rsNeed(p).k,'late');
+});
+
+/* ---------- the dose: RP's landmarks, never over MEV ---------- */
+const MEV={quads:6,hams:4,calves:6}, MV={quads:4,hams:3,calves:4};
+t("RP's landmarks the dose is read from are the ones in sources.md S21",()=>{['quads','hams','calves'].forEach(k=>{eq(X.MUS[k].mev,MEV[k],k);eq(X.MUS[k].mv,MV[k],k)})});
+function week(o){const h=X.rsSlots('heavy',o), l=X.rsSlots('light',Object.assign({},o,{heavy:h}));return{h:h,l:l,s:X.rsSets(h.concat(l))}}
+[[0,'no jumps'],[1,'jump rope'],[2,'jump squat'],[3,'box jump']].forEach(([j,n])=>[true,false].forEach(lift=>t('a week of two sessions ('+n+', '+(lift?'lifted before':'new to lifting')+') reaches MEV and never passes it',()=>{
+  const w=week({lift:lift,jump:j});
+  ['quads','hams','calves'].forEach(k=>ok((w.s[k]||0)<=MEV[k],k+' '+w.s[k]+' over MEV '+MEV[k]));
+  /* reaches it: quads by squat 3 + jump or split squat to 6, hams by hinge 3 + single-leg 1, calves 3 + 3 */
+  ['quads','hams','calves'].forEach(k=>eq(w.s[k],MEV[k],k));
+})));
+t('no session has more than 4 movements or 12 sets',()=>[0,1,2,3].forEach(j=>{const w=week({lift:true,jump:j});[w.h,w.l].forEach(s=>{
+  ok(s.length<=4,s.length+' movements');ok(s.reduce((a,x)=>a+x.sets,0)<=12,'sets')})}));
+t('heavy and short of failure: 4-8 reps, calves up to 10',()=>{const w=week({lift:true,jump:0});w.h.concat(w.l).forEach(s=>{
+  const e=X.exById(s.exId);if(s.exId==='s_side_plank')return;
+  ok(s.repLow>=4&&s.repHigh<=(e.pri[0]==='calves'?10:8),s.exId+' '+s.repLow+'-'+s.repHigh)})});
+t("the taper's one session is maintenance: RP's MV for quads and hams, never more",()=>{
+  [true,false].forEach(l=>{const o=X.rsSlots('one',{lift:l}), s=X.rsSets(o);eq(s.quads,MV.quads,'quads');eq(s.hams,MV.hams,'hams');eq(s.calves,MV.calves,'calves');
+    ok(o.length<=4&&o.reduce((a,x)=>a+x.sets,0)<=12,'limits')});
+});
+t('new to lifting: a goblet squat and a dumbbell Romanian deadlift; lifted before: the barbell',()=>{
+  eq(X.rsSlots('heavy',{lift:false,jump:0}).slice(0,2).map(s=>s.exId),['s_goblet_squat','s_dumbbell_romanian_deadlift']);
+  eq(X.rsSlots('heavy',{lift:true,jump:0}).slice(0,2).map(s=>s.exId),['s_back_squat','s_romanian_deadlift']);
+});
+t('every movement is in our catalogue (its media is the catalogue’s own)',()=>[0,1,2,3].forEach(j=>[true,false].forEach(l=>{const w=week({lift:l,jump:j});
+  w.h.concat(w.l,X.rsSlots('one',{lift:l})).forEach(s=>ok(X.exById(s.exId)&&X.exById(s.exId).id===s.exId,s.exId))})));
+
+/* ---------- jumps: a form for every level (rule 0b) ---------- */
+t('after pain no jumps at all',()=>eq(X.rsJump({pain:true,level:'adv',lift:true,weeks:20}),0));
+t('new to running starts with the rope even with a lifting background (the impact dose follows running)',()=>eq(X.rsJump({level:'new',lift:true,weeks:0}),1));
+t('a regular runner starts with jump squats, an experienced lifter-runner with box jumps',()=>{eq(X.rsJump({level:'mid',lift:false,weeks:0}),2);eq(X.rsJump({level:'adv',lift:true,weeks:0}),3)});
+t('one step up after every 4 weeks of strength, never past the box',()=>{eq(X.rsJump({level:'new',weeks:3}),1);eq(X.rsJump({level:'new',weeks:4}),2);eq(X.rsJump({level:'new',weeks:8}),3);eq(X.rsJump({level:'new',weeks:40}),3)});
+
+/* ---------- the days (rule C2) ---------- */
+/* week: Tue easy, Thu intervals, Sun long */
+const W=[{d:1,k:'easy'},{d:3,k:'int'},{d:6,k:'long'}];
+t('Tue easy, Thu intervals, Sun long: strength on Mon and Thu (after the intervals)',()=>{
+  /* Sun: the long day. Fri, Sat: within 2 days of Sun. Tue, Wed: within 2 days of Thu. Mon: Tue easy, Wed nothing → allowed.
+     Thu: the hard day itself, Fri and Sat hold nothing key → allowed, the best (cost 0). Mon (a free day, cost 2) is 3 days away. */
+  eq(X.rsDays(W,2,{}),[3,0],'Thu first: the heavy one goes after the intervals');
+});
+const W2=[{d:0,k:'easy'},{d:2,k:'int'},{d:4,k:'easy'},{d:6,k:'long'}];
+t('two sessions: the hard day, and a day 2+ days away with nothing key within 48 h after it',()=>{
+  /* key: Wed (2) int, Sun (6) long. Allowed: Wed (hard day; Thu, Fri not key), Mon? Tue and Wed after Mon: Wed key → no.
+     Tue (1)? Wed key next day → no. Thu (3)? Fri no, Sat no → yes. Fri (4): Sat no, Sun key → no. Mon (0): Tue, Wed key → no.
+     So Wed and Thu, but they are 1 day apart: Wed only, unless the next week opens Mon/Tue. Then Thu (cost 1: after the hard day,
+     next day easy) is the only partner: still 1 apart → one session. */
+  eq(X.rsDays(W2,2,{}),[2]);
+});
+const W3=[{d:1,k:'int'},{d:3,k:'easy'},{d:6,k:'long'}];
+t('a week with room: Tue intervals and Sun long take strength on Tue and Thu',()=>{
+  /* allowed: Tue (hard day; Wed, Thu not key) cost 0; Wed (after hard, Thu easy) cost 1, Thu: Fri, Sat not key → yes, cost 3 (easy run);
+     Mon: Tue key → no; Fri: Sun within 2 → no; Sat: Sun → no. Tue first, Wed too close, Thu */
+  eq(X.rsDays(W3,2,{}),[1,3]);
+});
+t('the heavy session takes the hard day in a whole week',()=>{const p={weeks:[{w:1,from:'2027-01-04',phase:'build',slots:W}],to:'2027-05-01',level:'mid'};
+  const s=X.rsWeek(p,0,{lift:true});eq(s.map(x=>[x.d,x.kind]),[[0,'light'],[3,'heavy']])});
+t('the next week counts: Mon intervals next week keep Sat and Sun free of strength',()=>{
+  eq(X.rsDays([{d:1,k:'easy'}],2,{next:[0]}).every(d=>d<5),true);
+});
+t('none in the last 5 days before the start',()=>{eq(X.rsDays([{d:1,k:'easy'},{d:3,k:'easy'},{d:6,k:'race'}],1,{race:6}),[0])});
+t('never on the long run’s day',()=>ok(X.rsDays([{d:6,k:'long'}],2,{}).indexOf(6)<0));
+
+/* ---------- a whole plan ---------- */
+t('every week of a real half-marathon plan keeps every rule',()=>{
+  const p=person(X,{runs:3});ok(p&&p.weeks.length>8,'plan');
+  p.weeks.forEach((w,i)=>{
+    const s=X.rsWeek(p,i,{lift:true,weeks:i}), race=p.to>=w.from&&p.to<=X.addDays(w.from,6);
+    ok(s.length<=(w.phase==='taper'?1:2),'week '+w.w+' '+w.phase+': '+s.length+' sessions');
+    const key=d=>w.slots.some(x=>x.d===d&&['tempo','int','long','race'].indexOf(x.k)>=0)||(d>6&&p.weeks[i+1]&&p.weeks[i+1].slots.some(x=>x.d===d-7&&['tempo','int','long','race'].indexOf(x.k)>=0));
+    s.forEach(x=>{ok(!key(x.d+1)&&!key(x.d+2),'week '+w.w+': strength on '+x.d+' within 48 h of a key run');
+      ok(!w.slots.some(y=>y.d===x.d&&y.k==='long'),'on the long day');
+      if(race)ok(X.addDays(w.from,x.d)<X.addDays(p.to,-5),'in the last 5 days')});
+    const sets=X.rsSets([].concat(...s.map(x=>x.slots)));['quads','hams','calves'].forEach(k=>ok((sets[k]||0)<=MEV[k],'week '+w.w+' '+k+' over MEV'));
+  });
+});
+
+/* ---------- each rule proved by putting the defect back ---------- */
+t('defect: the 48 h gap shortened to one day is caught',()=>broken('gap 1',"[1,2].slice(0,RS.GAP)","[1,2].slice(0,1)",Y=>eq(Y.rsDays(W3,2,{}),[1,3])||(()=>{eq(Y.rsDays(W2,2,{}),[2])})()));
+t('defect: the light session not capped at MEV is caught',()=>broken('no cap',"Math.min(3,rsMev(k)-(had[k]||0))","3",Y=>{const h=Y.rsSlots('heavy',{lift:true,jump:3}),s=Y.rsSets(h.concat(Y.rsSlots('light',{lift:true,heavy:h})));ok(s.quads<=6,'quads '+s.quads)}));
+t('defect: legs already trained ignored is caught',()=>broken('own ignored',"return{k:'own'","return{k:'add'",Y=>{const p=person(Y,{runs:3,legs:2});eq(Y.rsNeed(p).k,'own')}));
+t('defect: jumps after pain is caught',()=>broken('pain',"if(o.pain)return 0;","",Y=>eq(Y.rsJump({pain:true,level:'adv',lift:true}),0)));
+t('defect: a lifter new to running started high is caught',()=>broken('engine',"o.level==='new'?1:","",Y=>eq(Y.rsJump({level:'new',lift:true,weeks:0}),1)));
+
+console.log('\n'+pass+' passed, '+fail+' failed');
+process.exit(fail?1:0);
