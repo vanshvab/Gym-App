@@ -95,7 +95,7 @@ function pltHrPage(s,r,o){
   const h=hrOn(s.date), z=plfZones(s), top=Math.max(60,z.reduce((a,b)=>a+b,0)), v=plfVal('hr',s), lo=[0,.6,.7,.8,.9].map(p=>Math.ceil(h.max*p-1e-9)), now=v.v==null?0:v.z;
   const line=i=>'<div class="plt-zl" data-on="'+(now===i)+'"><b>'+i+'</b><span>'+esc(t(PLT_ZN[i]))+'</span><span class="num">'+esc(i===1?t('ptile.upTo',{n:lo[1]-1}):i===5?t('ptile.from',{n:lo[4]}):lo[i-1]+'–'+(lo[i]-1))+'</span><b class="num" id="plt_zt'+i+'">'+fmtClock(z[i-1])+'</b><i><em id="plt_zb'+i+'" style="width:'+(z[i-1]/top*100).toFixed(1)+'%"></em></i></div>';
   const small=(id,l)=>'<div><span>'+esc(l)+'</span><b class="num" id="plt_h_'+id+'">'+esc(pltFig(id,s).n||'—')+'</b></div>';
-  return'<b class="plt-huge hrb num" id="plt_h_hr">'+esc(v.v==null?'—':fmtNum(Math.round(v.v)))+'</b>'+
+  return'<div class="plt-fill"><b class="plt-huge hrb num" id="plt_h_hr">'+esc(v.v==null?'—':fmtNum(Math.round(v.v)))+'</b></div>'+
     '<div class="plt-hz"><b id="plt_h_z">'+esc(now?t('ptile.zoneName',{n:now,name:t(PLT_ZN[now])}):t('ptile.noSignal'))+'</b><span id="plt_h_p">'+esc(now?t('ptile.ofMax',{n:Math.round(v.v/h.max*100)}):t('ptile.again'))+'</span></div>'+
     '<div class="plt-zt">'+[5,4,3,2,1].map(line).join('')+'</div>'+
     '<div class="plt-3">'+small('hrAvg',t('ptile.avgS'))+small('hrMax',t('ptile.topS'))+(o&&!o.pos.end?'<div><span id="pl_name">'+esc(plrWords(o).pl_name)+'</span><b class="num" id="pl_big">'+esc(plrWords(o).pl_big)+'</b></div>':small('tAll',pltName('tAll')))+'</div>';
@@ -108,9 +108,9 @@ function pltLapsPage(s){
   const small=(id,l)=>'<div><span>'+esc(l)+'</span><b class="num"><span id="plt_l_'+id+'">'+esc(pltFig(id,s).n||'—')+'</span>'+(id==='distLap'?' '+esc(t('ptile.u_km')):'')+'</b></div>';
   const row=(a,l,b)=>'<tr'+(b?' class="best"':'')+'><th scope="row">'+esc(a)+'</th><td class="num">'+fmtClock(l.sec)+(b?' <em>'+esc(t('ptile.best'))+'</em>':'')+'</td><td class="num">'+esc(v(spd(l)))+'</td><td class="num">'+esc(hr(l))+'</td></tr>';
   return'<div class="plt-top"><span>'+esc(t('ptile.lapNow',{n:n}))+'</span>'+(best?'<span>'+esc(t('ptile.best2'))+' <b class="num">'+fmtClock(best)+'</b></span>':'')+'</div>'+
-    '<b class="plt-huge num'+pltHuge(fmtClock(cur.sec))+'" id="plt_l_lapT">'+fmtClock(cur.sec)+'</b><div class="plt-3">'+small('distLap',t('ptile.g.dist'))+small(pace?'paceLap':'spdLap',t(pace?'ptile.g.pace':'ptile.g.speed'))+small('hrLap',t('ptile.m.hr'))+'</div>'+
-    (done.length?'<table class="plt-laps"><thead><tr><th scope="col">'+esc(pltName('lapN'))+'</th><th scope="col">'+esc(t('ptile.g.time'))+'</th><th scope="col">'+esc(pltUnit(pace?'pace':'kmh',s))+'</th><th scope="col">'+esc(t('ptile.m.hr'))+'</th></tr></thead><tbody>'+
-      done.map((l,i)=>row(i+1,l,l.sec===best)).reverse().join('')+row(t('ptile.lapAll'),{at:0,sec:s.sec,m:s.live.m})+'</tbody></table>':'<p class="sm muted">'+esc(t('ptile.lapNone'))+'</p>');
+    '<div class="plt-fill"><b class="plt-huge num'+pltHuge(fmtClock(cur.sec))+'" id="plt_l_lapT">'+fmtClock(cur.sec)+'</b></div><div class="plt-3">'+small('distLap',t('ptile.g.dist'))+small(pace?'paceLap':'spdLap',t(pace?'ptile.g.pace':'ptile.g.speed'))+small('hrLap',t('ptile.m.hr'))+'</div>'+
+    (done.length?'<div class="plt-lapsw"><table class="plt-laps"><thead><tr><th scope="col">'+esc(pltName('lapN'))+'</th><th scope="col">'+esc(t('ptile.g.time'))+'</th><th scope="col">'+esc(pltUnit(pace?'pace':'kmh',s))+'</th><th scope="col">'+esc(t('ptile.m.hr'))+'</th></tr></thead><tbody>'+
+      done.map((l,i)=>row(i+1,l,l.sec===best)).reverse().join('')+row(t('ptile.lapAll'),{at:0,sec:s.sec,m:s.live.m})+'</tbody></table></div>':'<p class="sm muted">'+esc(t('ptile.lapNone'))+'</p>');
 }
 /* Three at most, as large as the screen is wide. A figure that says nothing now gives its place to the time. */
 function pltBigPage(r,o,s){

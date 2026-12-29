@@ -220,7 +220,13 @@ const gps=fix=>{
         const d=document.scrollingElement.scrollHeight-innerHeight;if(d>0)o.push('scrolls '+d+' px');return o},n);
       eq(bad,[],w+'x'+h+' '+n+' tiles'+(tp?' paused':''));
     }
-    await p.setViewportSize({width:W,height:H}); await E(()=>{if(smoRun().tp)cardioGo();render()}); await run(300);
+    for(const [w,h] of [[375,667],[390,844]])for(const tp of [0,1])for(const pg of ['laps','hr','big']){
+      await p.setViewportSize({width:w,height:h});
+      await E(([pg,tp])=>{const r=smoRun();if(r.tp&&!tp)cardioGo();if(!r.tp&&tp)cardioPause();const q=smoRun();q.c.laps=Array.from({length:14},(v,i)=>[(i+1)*9000,(i+1)*70]);cardioWrite(q);viewSet('ride.page.ride',pg);render()},[pg,tp]); await run(700);
+      const got=await E(()=>[document.querySelector('#view .plr').dataset.page,Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]); if(pg!=='hr'&&got[0]!==pg)throw new Error(pg+' page not shown: '+got[0]);
+      eq(got[1],0,w+'x'+h+' '+got[0]+(tp?' paused':''));
+    }
+    await p.setViewportSize({width:W,height:H}); await E(()=>{if(smoRun().tp)cardioGo();viewSet('ride.page.ride','main');render()}); await run(300);
   });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);

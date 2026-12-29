@@ -3944,10 +3944,22 @@ html:has(#view .plr) nav.tabbar{display:none}
    одна висота екрану … нічого не має свайпатись вниз чи вверх»): the largest figure and the rows of tiles share what is left
    between the title and the buttons, 1.6 to every row, and each figure takes the size of its own box. */
 @media (orientation:portrait){
-  .k-screen:has(.plr-free[data-page="main"]){height:calc(var(--vvh,100dvh) - 14px);min-height:0}
-  .k-screen:has(.plr-free[data-page="main"])>.k-body{flex:1 1 0;min-height:0}
-  .k-screen:has(.plr-free[data-page="main"]) .sportin{display:contents}
-  .plr-free[data-page="main"]{flex:1 1 0;min-height:0}
+  .k-screen:has(.plr-free[data-page]:not([data-page="extra"])){height:calc(var(--vvh,100dvh) - 14px);min-height:0}
+  .k-screen:has(.plr-free[data-page]:not([data-page="extra"]))>.k-body{flex:1 1 0;min-height:0}
+  .k-screen:has(.plr-free[data-page]:not([data-page="extra"])) .sportin{display:contents}
+  .plr-free[data-page]:not([data-page="extra"]){flex:1 1 0;min-height:0}
+  /* the pulse and the laps: the largest figure fills what the zones, the three below and the list leave */
+  .plr-free .plt-fill{flex:1 1 0;min-height:0;container-type:size;display:flex;align-items:center}
+  .plr-free .plt-fill>.plt-huge{height:auto;margin:0 0 0 -4px;line-height:.86em}
+  .plr-free .plt-fill>.plt-huge.hrb{font-size:min(168px,43vw,max(28px,calc(100cqh*1.12)))}
+  .plr-free .plt-fill>#plt_l_lapT{font-size:min(128px,33vw,max(28px,calc(100cqh*1.12)))}
+  .plr-free .plt-fill>#plt_l_lapT.long{font-size:min(120px,30.5vw,max(28px,calc(100cqh*1.12)))}.plr-free .plt-fill>#plt_l_lapT.xl{font-size:min(84px,21.5vw,max(28px,calc(100cqh*1.12)))}
+  .plr-free .plt-lapsw{flex:1.2 1 0;min-height:112px;overflow-y:auto;overflow-x:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}.plr-free[data-page="laps"] .plt-fill{min-height:min(112px,17dvh)}
+  /* three at most, each the same share of the height */
+  .plr-free[data-page="big"]>.plt-bigs{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .plr-free[data-page="big"]>.plt-bigs>div{min-height:0;container-type:size;display:flex;flex-direction:column;padding:var(--sp-2) 0}
+  .plr-free[data-page="big"] .plt-bigs .plt-huge{height:auto;margin:auto 0 auto -4px;line-height:.86em;font-size:min(136px,35vw,max(28px,calc((100cqh - 30px)*1.12)))}
+  .plr-free[data-page="big"] .plt-bigs .plt-huge.long{font-size:min(112px,28.5vw,max(28px,calc((100cqh - 30px)*1.12)))}.plr-free[data-page="big"] .plt-bigs .plt-huge.xl{font-size:min(82px,21vw,max(28px,calc((100cqh - 30px)*1.12)))}
   .plr-free[data-page="main"]>.plt-hero{flex:1.6 1 0;min-height:0;container-type:size;display:flex;flex-direction:column}
   .plr-free[data-page="main"]>.plt-hero #plt_hv{height:auto;margin:auto 0 auto -2px;font-size:min(150px,38.5vw,max(22px,calc((100cqh - 26px)*1.12)));line-height:.86em}
   .plr-free[data-page="main"]>.plt-hero #plt_hv.long{font-size:min(120px,30.5vw,max(22px,calc((100cqh - 26px)*1.12)))}
@@ -3968,6 +3980,7 @@ html:has(#view .plr) nav.tabbar{display:none}
   .plr-free .plt-pz{min-height:56px;padding:8px 12px}.plr-free .plt-pzi{width:40px;height:40px;border-radius:12px}
   .plr-free .plt-pzt small{display:none}.plr-free .plt-pzt b{font-size:20px;line-height:24px}.plr-free .plt-pzm{font-size:24px;line-height:28px}
   .plr-free[data-page="main"]>.plt-hero .plt-top{font-size:14px;line-height:18px}
+  .plr-free .plt-zt{gap:8px}
 }
 @media (orientation:portrait) and (max-height:600px){
   .plr-free[data-page="main"]>.plts>.plt{padding:4px 12px}
