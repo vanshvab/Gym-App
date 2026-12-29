@@ -223,6 +223,7 @@ async function trnRecBack(){
 function trnRecEnd(r,saved){
   const rec=trnRecOf(r); if(!rec)return; const tr=saved?trnTrace(r):null;
   if(tr){const o={};o['file:'+Math.round(rec.id/1000)]=tr;traceSave(o)}
+  if(typeof gpsTrackEnd==='function')gpsTrackEnd(r,rec,saved);      // My map's track of it, on this phone only (data/gps.js)
   TRNREC=null; TRNM.n=0; photoDel(trnRecKey(rec.id)).catch(()=>{});
 }
 if(typeof addEventListener==='function'){
