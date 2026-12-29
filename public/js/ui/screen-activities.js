@@ -248,7 +248,7 @@ function recoveryCard(date,newest){
   const old=!!(newest&&R.stale), V=REC_V[R.verdict];
   let h='<div class="card rec">'+recAttr([R.date]);
   h+=old?'<div class="recv"><i></i><div><b>'+esc(t('rec.staleT',{date:fmtD(R.date)}))+'</b><span>'+esc(t('rec.staleS',{n:R.age}))+'</span></div></div>':
-    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(R.sets&&R.sets.after<R.sets.before&&R.verdict==='easy'?t('rec.vEasySets',{n:R.sets.after,of:R.sets.before}):t(WKO_ON.verdict&&REC_S2[R.verdict]||V[2]))+'</span></div></div>';
+    '<div class="recv '+V[0]+'"><i></i><div><b>'+esc(t(V[1]))+'</b><span>'+esc(R.sets&&R.sets.after<R.sets.before&&R.verdict==='easy'?t('rec.vEasySets',{n:R.sets.after,of:R.sets.before}):t(WKO_ON.verdict&&R.age===0&&REC_S2[R.verdict]||V[2]))+'</span></div></div>';
   h+=R.metrics.map(m=>{const lv=old?'':(m.lvl==='bad'||m.lvl==='warn'?m.lvl:'');
     return'<button class="recrow" onclick="recInfo(\''+m.k+'\''+(m.k==='sleep'&&!newest?',\''+R.date+'\'':'')+')"><span class="grow"><span class="recn">'+esc(recN(m.k))+''+uiInfoGlyph()+'</span>'+
       '<small class="'+lv+'">'+(m.man?esc(t('sleepfix.hand'))+' · ':'')+esc(recCmp(m))+'</small></span>'+recSpark(m.series,old?'':m.lvl)+
