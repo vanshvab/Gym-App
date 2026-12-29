@@ -60951,5 +60951,89 @@
   "screen": "explored",
   "block": "my map delete",
   "view": "як є"
+ },
+ "my routes all|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutesAll",
+  "block": "myRoutesAll",
+  "view": "як є"
+ },
+ "my routes all|button|Ride · # Dec": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutesAll",
+  "block": "myRoutesAll",
+  "view": "як є"
+ },
+ "my routes all|button|Run · # Dec": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutesAll",
+  "block": "myRoutesAll",
+  "view": "як є"
+ },
+ "my routes|button|All routes": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Biggest climb": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Longest": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Month": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Most new": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Year": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my route|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoute",
+  "block": "myRoute",
+  "view": "як є"
+ },
+ "my route|button|More": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoute",
+  "block": "myRoute",
+  "view": "як є"
  }
 }

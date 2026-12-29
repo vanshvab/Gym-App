@@ -39,6 +39,10 @@ const EX_D=id=>JSON.stringify(JSON.parse(require('fs').readFileSync(require('pat
 const EX_SEED=id=>"(()=>{const d="+EX_D(id)+",r="+JSON.stringify(TR_ROW)+",P=explorePlace(d),K=exploreNew(P,d.v);exploreAdd(K,P,{id:'a',k:'run',at:'2026-05-01'},routeUnpack({p:d.s[0].slice(1)},'',true));exploreAdd(K,P,{id:'b',k:'hike',at:'2026-06-01'},d.kind==='hills'?routeUnpack(r,'',true):routeUnpack({p:d.s[1].slice(1)},'',true));viewSet('explored.place',d.id);EXP_M={id:d.id,list:[{id:'oslo',n:'Oslo',uk:'Осло'},{id:'jotunheimen',n:'Jotunheimen',uk:'Ютунгеймен'}],P:P,kind:d.kind,K:K,n:2,sum:{},unit:null}})();TAB='train';";
 TR_SCREENS.push(['my map city',EX_SEED('oslo')+"NAV=[{screen:'explored',params:{}}]"],['my map hills',EX_SEED('jotunheimen')+"NAV=[{screen:'explored',params:{}}]"],['my map full',EX_SEED('oslo')+"NAV=[{screen:'exploredMap',params:{}}]"],
   ['my map all places',EX_SEED('oslo')+"EXP_ALL={wait:false,rows:[{id:'oslo',share:.011,m:14000,all:1241000}],km2:2.4};NAV=[{screen:'exploredAll',params:{}}]"]);
+/* My routes: the two streets of the seed above as two routes, the second with a climb, and Torshov's share opened */
+const MYR_SEED=EX_SEED('oslo')+"(()=>{const d="+EX_D('oslo')+",T=[{id:'a',k:'run',at:'2026-12-01T08:00:00Z',pts:routeUnpack({p:d.s[0].slice(1)},'',true)},{id:'b',k:'bike',at:'2026-12-03T08:00:00Z',pts:routeUnpack({p:d.s[1].slice(1)},'',true)}],pts={};T.forEach(x=>{pts[x.id]=x.pts});"+
+  "MYR={wait:false,rows:myrRows(T,[{date:'2026-12-03',elev:85,ext:'b'}],EXP_M.K.gain||{}).reverse(),pts:pts,place:{id:'oslo',name:'Oslo',share:.011,m:14000,all:1241000}}})();";
+TR_SCREENS.push(['my routes',MYR_SEED+"NAV=[{screen:'myRoutes',params:{}}]"],['my routes all',MYR_SEED+"NAV=[{screen:'myRoutesAll',params:{}}]"],['my route',MYR_SEED+"NAV=[{screen:'myRoute',params:{id:'a'}}]"]);
 const TR_SHEET=js=>'(()=>{'+TR_SEED+js+'})';
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SAY_SEED="TAB='food';SAY={t:LANGUAGE()==='uk'?'два яйця, сир і хачапурі':'two eggs, juice and khachapuri',ed:{},w:null,on:'',err:'',R:null};";
