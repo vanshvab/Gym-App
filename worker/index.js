@@ -37,7 +37,7 @@ import { reactRoute, reactionsFor } from './reactions.js';
 import { replyTarget, editText, msgEdit, msgDelete, msgExtra } from './messages.js';
 import { competeRoute } from './compete.js';
 import { familyRoute } from './family.js';
-import { liveRoute } from './live.js';
+import { liveRoute, liveOpen } from './live.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
@@ -299,6 +299,7 @@ const RATE = {
   claude:   { max: 3000, win: 60 * 1000 },
   admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
   share:    { max: 60, win: 15 * 60 * 1000 },             // a program behind a link, before an account (worker/shares.js)
+  live:     { max: 400, win: 15 * 60 * 1000 },            // a relative's map from a letter, polled every ~15 s, a few people behind one network (worker/live.js)
   invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 /* The network an address stands for. An IPv6 address is counted by its /64:
@@ -1460,6 +1461,7 @@ const PROFILE_DEP = { areFriends, canSee, posts: profPosts, proAmong, chatState:
 const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(env, to, { kind: 'msg', title: me.name || me.handle, body: line.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin)) });
 /* A family's notices: someone asked in, someone joined (worker/family.js). */
 const FAMILY_DEP = { notify, L };
+const LIVE_DEP = { send: (env, to, subj, html) => sendLetter(env, to, subj, html), letter };
 const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
@@ -1727,10 +1729,14 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'family/remove', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/leave', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   /* where you are now, for the family you pick, Start to Finish only (worker/live.js; off until Ivan's yes) */
-  { method: 'GET', path: 'live', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
-  { method: 'POST', path: 'live/start', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
-  { method: 'POST', path: 'live/at', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
-  { method: 'POST', path: 'live/stop', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
+  { method: 'GET', path: 'live', auth: 'user', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/start', auth: 'user', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/at', auth: 'user', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: ['GET', 'POST'], path: 'live/contacts', auth: 'user', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/contacts/drop', auth: 'user', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'GET', path: 'live/open', auth: 'public', rate: 'live', handler: async ({ env, url }) => liveOpen(env, url, 'GET') },
+  { method: 'POST', path: 'live/out', auth: 'public', rate: 'live', handler: async ({ env, url }) => liveOpen(env, url, 'POST') },
+  { method: 'POST', path: 'live/stop', auth: 'user', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
   { method: 'GET', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   /* the profile as others see it, and what its owner shows (worker/profile.js, Ivan 27 Dec) */
