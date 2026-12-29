@@ -362,15 +362,16 @@ CREATE TABLE IF NOT EXISTS family_log (family_id TEXT NOT NULL, at INTEGER NOT N
   item_id TEXT, name TEXT, g REAL);
 CREATE INDEX IF NOT EXISTS idx_family_log_f ON family_log(family_id, at);
 -- Where a person is now, for the members of their family they picked, Start to Finish of one recorded workout only
--- (worker/live.js; off until Ivan's yes). Deleted at Finish or stop, and 24 h after Start at the latest.
+-- (worker/live.js; off until Ivan's yes). Places deleted at Finish or Stop; with neither, 72 h after the last signal.
 CREATE TABLE IF NOT EXISTS family_live (user_id TEXT PRIMARY KEY, family_id TEXT NOT NULL, to_ids TEXT NOT NULL,
   sport TEXT NOT NULL, started_at INTEGER NOT NULL, at INTEGER NOT NULL, km REAL NOT NULL DEFAULT 0, s INTEGER NOT NULL DEFAULT 0,
-  pts TEXT NOT NULL DEFAULT '[]');
+  pts TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'live', ended_at INTEGER);
 CREATE INDEX IF NOT EXISTS idx_family_live_f ON family_live(family_id);
 -- Relatives without the app (worker/live.js): the addresses a person typed (five at most), the links of the letters (only
 -- their hash, until Finish or 24 h), and who asked for no more letters from whom (only the address's hash).
 CREATE TABLE IF NOT EXISTS live_contacts (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL, name TEXT,
-  created_at INTEGER NOT NULL, out_hash TEXT, PRIMARY KEY (user_id, id));
+  created_at INTEGER NOT NULL, out_hash TEXT, ok INTEGER NOT NULL DEFAULT 0, ok_hash TEXT, day TEXT, n INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, id));
 CREATE TABLE IF NOT EXISTS live_links (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, contact_id TEXT NOT NULL,
   email_hash TEXT NOT NULL, started_at INTEGER NOT NULL, expires_at INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_live_links_u ON live_links(user_id);
