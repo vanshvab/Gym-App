@@ -23,6 +23,7 @@ const THING_PLATE=25;          // @source S78
 const THING_LABRADOR=33;       // @source S79
 const THING_FRIDGE=69;         // @source S430
 const THING_WASHER=74;         // @source S431
+const THING_KOMODO=80;         // @source S731
 const THING_GORILLA=180;       // @source S260
 const THING_GRIZZLY=187;       // @source S80
 const THING_LION=190;          // @source S261
@@ -65,6 +66,7 @@ const THING_LIBERTY=254000;    // @source S100
 const THING_A380=277000;       // @source S101
 const THING_ISS=420000;        // @source S102
 const THING_MRIYA=640000;      // @source S103
+const THING_VASA=1210000;      // @source S732
 const THING_SHUTTLE=2041166;   // @source S110
 const THING_LONDONEYE=2100000; // @source S443
 const THING_SATURNV=2800000;   // @source S104
@@ -77,7 +79,7 @@ const THING_CARRIER=101605000; // @source S108
 const SHARE_THINGS=[
   ['barbell',THING_BARBELL,'gym'],['plate',THING_PLATE,'gym'],
   ['labrador',THING_LABRADOR,'animal'],['fridge',THING_FRIDGE,'thing'],
-  ['washer',THING_WASHER,'thing'],['gorilla',THING_GORILLA,'animal'],
+  ['washer',THING_WASHER,'thing'],['komodo',THING_KOMODO,'animal'],['gorilla',THING_GORILLA,'animal'],
   ['grizzly',THING_GRIZZLY,'animal'],['lion',THING_LION,'animal'],
   ['moose',THING_MOOSE,'animal'],['piano',THING_PIANO,'thing'],
   ['camel',THING_CAMEL,'animal'],['polarbear',THING_POLARBEAR,'animal'],
@@ -99,7 +101,7 @@ const SHARE_THINGS=[
   ['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
   ['b747',THING_B747,'machine'],['liberty',THING_LIBERTY,'place'],
   ['a380',THING_A380,'machine'],['iss',THING_ISS,'space'],
-  ['mriya',THING_MRIYA,'machine'],['shuttle',THING_SHUTTLE,'space'],
+  ['mriya',THING_MRIYA,'machine'],['vasa',THING_VASA,'machine'],['shuttle',THING_SHUTTLE,'space'],
   ['londoneye',THING_LONDONEYE,'place'],
   ['saturnv',THING_SATURNV,'space'],['eiffel',THING_EIFFEL,'place'],
   ['pisa',THING_PISA,'place'],['titanic',THING_TITANIC,'machine'],

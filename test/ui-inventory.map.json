@@ -21988,7 +21988,21 @@
   "block": "pset",
   "view": "як є"
  },
+ "nd-pset|button|What it says": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
  "nd-pset|switch|Pause by itself at a stop": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
+ "nd-pset|switch|Voice coach": {
   "tab": "train",
   "mode": null,
   "screen": "pset",

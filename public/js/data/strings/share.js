@@ -137,6 +137,12 @@ strings('share',{
   'thing.humpback': [{one:"{n} humpback whale",other:"{n} humpback whales"},
       {one:"{n} горбатий кит",few:"{n} горбаті кити",many:"{n} горбатих китів",other:"{n} горбатого кита"}],
   'what.humpback': ["the largest, ≈ 36 t (NOAA)","найбільші, ≈ 36 т (NOAA)"],
+  'thing.komodo': [{one:"{n} Komodo dragon",other:"{n} Komodo dragons"},
+      {one:"{n} комодський варан",few:"{n} комодські варани",many:"{n} комодських варанів",other:"{n} комодського варана"}],
+  'what.komodo': ["an average adult male, ≈ 80 kg (Guinness)","середній дорослий самець, ≈ 80 кг (Guinness)"],
+  'thing.vasa': [{one:"{n} warship Vasa",other:"{n} warships Vasa"},
+      {one:"{n} корабель «Васа»",few:"{n} кораблі «Васа»",many:"{n} кораблів «Васа»",other:"{n} корабля «Васа»"}],
+  'what.vasa': ["the 1628 warship, loaded, ≈ 1,210 t (Vasa Museum)","корабель 1628 року з вантажем, ≈ 1 210 т (музей «Васа»)"],
   'thing.b737': [{one:"{n} Boeing 737",other:"{n} Boeing 737s"},
       {one:"{n} літак Boeing 737",few:"{n} літаки Boeing 737",many:"{n} літаків Boeing 737",other:"{n} літака Boeing 737"}],
   'what.b737': ["a 737-800, empty, ≈ 41 t","737-800, порожній, ≈ 41 т"],
@@ -234,6 +240,7 @@ strings('share',{
   farRound:   [{one:'About {n} time around the Earth',other:'About {n} times around the Earth'},{one:'Приблизно {n} раз навколо Землі',few:'Приблизно {n} рази навколо Землі',many:'Приблизно {n} разів навколо Землі',other:'Приблизно {n} раза навколо Землі'}],
   farEquator: ['{p}% of the way around the Earth','{p}% шляху навколо Землі'],
   lenLine:    ['One way is {v} km in a straight line','В один бік {v} км по прямій'],
+  lenSpan:    ['The bridge is {v} km long','Міст завдовжки {v} км'],
   lenRace:    ['One is {v} km long','Довжина дистанції: {v} км'],
   lenEquator: ['Once around the equator is {v} km','Один раз по екватору: {v} км'],
   'race.half': [{one:'{n} half marathon',other:'{n} half marathons'},{one:'{n} півмарафон',few:'{n} півмарафони',many:'{n} півмарафонів',other:'{n} півмарафону'}],
@@ -257,6 +264,7 @@ strings('share',{
   'way.londonTokyo': ['from London to Tokyo','від Лондона до Токіо'],
   'way.osloCapeTown': ['from Oslo to Cape Town','від Осло до Кейптауна'],
   'way.londonSydney': ['from London to Sydney','від Лондона до Сіднея'],
+  'way.oresund': ['across the Øresund Bridge','через Ересуннський міст'],
   'way.gibraltar': ['across the Strait of Gibraltar','через Гібралтарську протоку'],
   'way.channel': ['across the English Channel','через Ла-Манш'],
   'way.equator': ['around the Earth','навколо Землі'],
@@ -291,6 +299,8 @@ strings('share',{
   'fact.hubble': ['Hubble has made over 1.6 million observations','На рахунку Габбла понад 1,6 мільйона спостережень'], // NASA
   'fact.bus': ['All 16,000 buses of Shenzhen run on electricity','Усі 16 000 автобусів Шеньчженя їздять на електриці'], // The Guardian, 2018
   'fact.humpback': ['A humpback\'s song can last 20 minutes','Пісня горбатого кита триває до 20 хвилин'], // NOAA Fisheries
+  'fact.komodo': ['A Komodo dragon can eat 80% of its own weight in one meal','Комодський варан може зʼїсти за раз 80 % власної ваги'], // Smithsonian National Zoo
+  'fact.vasa': ['In 1628 the Vasa sank about 1,300 m into its first voyage','Перше плавання «Васи» 1628 року скінчилося на дні за 1 300 м'], // Vasa Museum
   'fact.b737': ['A Boeing 737 takes off or lands every 1.5 seconds','Boeing 737 злітає або сідає щопівтори секунди'], // Boeing
   'fact.locomotive': ['A French train reached 574.8 km/h in 2007','Рекорд французького потяга — 574,8 км/год, 2007 рік'], // SNCF, TGV record, 3 Apr 2007
   'fact.bluewhale': ['A blue whale\'s heart weighs about 180 kg','Серце синього кита важить близько 180 кг'], // Royal Ontario Museum, 2015

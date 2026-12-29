@@ -222,7 +222,8 @@ export async function profileRoute(env, me, p, method, body, url, dep) {
     follow: friend || own ? 'none' : await dep.followState(env, me, u.id), chat: own ? null : await dep.chatState(env, me, u.id),
     relation: own || friend ? 'friends' : await relationOf(env, me.id, u.id),
     hidden: !!r && r.shown !== 1 && !own, limited: stranger && !wide,
-    pro: wide || known ? (await dep.proAmong(env, [u.id])).has(u.id) : null };
+    pro: null, max: null };
+  if (wide || known) { const p = await dep.proAmong(env, [u.id]); out.pro = p.has(u.id); out.max = !!p.max && p.max.has(u.id); }
   const face = own || friend || (!!r && (known ? await adult(env, u.id) : grown));
   if (face && open('photo') && u.ava != null) out.ava = u.ava;
   if (r && (known || grown) && open('bio') && r.bio) out.bio = r.bio;

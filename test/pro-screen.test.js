@@ -325,12 +325,15 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
     await t(lang+': the label beside the own name: 44 px to a real finger, opens the Pro screen and nothing else, Back returns; none without Pro or before the launch',async()=>{
       const me=async m=>{ME=m;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();"+proSet(m)+"NAV=[];TAB='me';render()")};
       await me(A.early);const r=await ev(()=>{const b=document.querySelector('.mehead .k-probtn').getBoundingClientRect();return[b.width,b.height,document.querySelector('.mehead .k-probtn').tagName,document.querySelector('.mehead .k-pro').textContent]});
-      ok(r[0]>=44&&r[1]>=44,'the tap: '+r);eq(r.slice(2),['BUTTON','Pro']);
+      ok(r[0]>=44&&r[1]>=44,'the tap: '+r);eq(r.slice(2),['BUTTON','Max'],'the free time at the launch is Max');
       await pg.tap('.mehead .k-probtn .k-pro');await wait('#pro_now');eq(await ev(()=>[NAV.map(x=>x.screen),!!SHEET]),[['pro'],false]);ok(await has('.pro-item'),'no benefits');
       await pg.tap(':is(#view,#pinhost) .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0]);
       for(const k of ['free','off','soon']){await me(A[k]);eq(await ev(()=>document.querySelectorAll('.mehead .k-pro').length),0,k)}});
     await t(lang+': the name of the plan carries the label in every state, and every "Pro" label is the one shape of the kit',async()=>{
-      for(const k of Object.keys(A)){await ev(js=>{(0,eval)(js);NAV=[];TAB='me';go('pro')},proSet(A[k]));eq(await ev(()=>document.querySelector('.pro-name').textContent+'|'+document.querySelectorAll('.pro-name .k-pro').length),'OVERHUMAN Pro|1',k)}});
+      for(const k of Object.keys(A)){await ev(js=>{(0,eval)(js);NAV=[];TAB='me';go('pro')},proSet(A[k]));eq(await ev(()=>document.querySelector('.pro-name').textContent+'|'+document.querySelectorAll('.pro-name .k-pro').length),
+        /* the plan the account holds names itself: Max on Max (Ivan, 29 Dec: «у мене повинен бути Max, а ще досі світиться Pro») */
+        'OVERHUMAN '+(A[k].launched&&A[k].pro&&A[k].tier!=='pro'?'Max':'Pro')+'|1',k)}
+      ok(Object.keys(A).some(k=>A[k].launched&&A[k].pro&&A[k].tier==='pro')&&Object.keys(A).some(k=>A[k].launched&&A[k].pro&&A[k].tier!=='pro'),'both plans among the states')});
     /* the Pro row at the AI places */
     /* AI is asked first: its waiting line turns until the answer, then the app's own answer stands */
     const rest=()=>pg.waitForFunction(()=>!document.querySelector('#view .k-spin,#view .k-wait,#scrim .k-wait,#scrim .k-spin,#scrim .k-skel'),null,{timeout:20000});
