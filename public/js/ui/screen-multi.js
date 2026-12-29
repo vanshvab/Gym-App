@@ -66,7 +66,7 @@ function viewMulti(){
     body:mspHero(M)+mspWeek(M)+mspWhy(M)});
 }
 /* The figure of the race: its own mannequin once it is in the image set (img/sport-big/tri|du|aqua.webp), else the runner. */
-const MSP_FIG=[];
+const MSP_FIG=['tri','du','aqua'];
 const mspFigure=k=>MSP_FIG.indexOf(k)>=0?'/img/sport-big/'+k+'.webp':sportBigSrc('run');
 function mspHero(M){
   const p=M.plans[0], n=dayGap(today(),M.date), w=n>=14, v=w?Math.round(n/7):n;
