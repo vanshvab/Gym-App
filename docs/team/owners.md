@@ -320,6 +320,7 @@ endurance   public/js/domain/play-fields.js
 endurance   public/js/domain/gps-live.js
 endurance   public/js/domain/route-link.js
 endurance   public/js/domain/route-plan.js
+endurance   public/js/domain/route-find.js
 endurance   public/js/ui/step-play.js
 endurance   public/js/domain/trainer.js
 endurance   public/js/data/trainer.js

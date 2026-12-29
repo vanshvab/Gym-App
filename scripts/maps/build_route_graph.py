@@ -70,45 +70,55 @@ def cut(line, a, b):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--segments', required=True); p.add_argument('--out', required=True); p.add_argument('--release', default='')
+    p.add_argument('--only', help='a directory of build_addresses.py: keep only the squares that hold addresses (Norway)')
     o = p.parse_args()
     import shapely.ops  # noqa
-    t = pq.read_table(o.segments).to_pylist()
-    sq = collections.defaultdict(lambda: {'names': [], 'nx': {}, 'n': [], 'e': [], 'ni': {}})
-    for r in t:
-        if r['subtype'] != 'road' or r['class'] in SKIP or r['subclass'] in SKIP_SUB: continue
-        if closed(r, 'bicycle') and closed(r, 'foot'): continue
-        line = shapely.from_wkb(r['geometry'])
-        if line.geom_type != 'LineString' or line.length == 0: continue
-        cons = sorted((c['at'], c['connector_id']) for c in (r['connectors'] or []))
-        if len(cons) < 2: continue
-        x0, y0 = line.coords[0]
-        key = '%.2f_%.2f' % (math.floor(y0 / SQ_LAT) * SQ_LAT, math.floor(x0 / SQ_LON) * SQ_LON)
-        S = sq[key]
-        nm = (r['names'] or {}).get('primary')
-        if nm and nm not in S['ni']: S['ni'][nm] = len(S['names']); S['names'].append(nm)
-        kind = KINDS.index(r['class']) if r['class'] in KINDS else KINDS.index('unknown')
-        sf, one = surface(r), oneway(r)
-        for (fa, ca), (fb, cb) in zip(cons, cons[1:]):
-            if fb <= fa: continue
-            part = cut(line, fa, fb).simplify(FLAT)
-            pts = [(round(y * 1e5), round(x * 1e5)) for x, y in part.coords]
-            ends = []
-            for cid, pt in ((ca, pts[0]), (cb, pts[-1])):
-                if cid not in S['nx']: S['nx'][cid] = len(S['nx']); S['n'].append(pt)
-                ends.append(S['nx'][cid])
-            mid = []
-            for y, x in pts[1:-1]: mid += [y - pts[0][0], x - pts[0][1]]
-            S['e'].append([ends[0], ends[1], kind, sf, S['ni'].get(nm, -1), one] + mid)
+    only = {f[:-5] for f in os.listdir(o.only) if f[0].isdigit()} if o.only else None
+    tmp = os.path.join(o.out, 'route-tmp'); os.makedirs(tmp, exist_ok=True)
+    nx, nodes, names, ni, outs = {}, {}, {}, {}, {}
+    cols = ['names', 'subtype', 'class', 'subclass', 'road_surface', 'access_restrictions', 'connectors', 'geometry']
+    for batch in pq.ParquetFile(o.segments).iter_batches(batch_size=20000, columns=cols):   # a country does not fit in memory at once
+        for r in batch.to_pylist():
+            if r['subtype'] != 'road' or r['class'] in SKIP or r['subclass'] in SKIP_SUB: continue
+            if closed(r, 'bicycle') and closed(r, 'foot'): continue
+            line = shapely.from_wkb(r['geometry'])
+            if line.geom_type != 'LineString' or line.length == 0: continue
+            cons = sorted((c['at'], c['connector_id']) for c in (r['connectors'] or []))
+            if len(cons) < 2: continue
+            x0, y0 = line.coords[0]
+            key = '%.2f_%.2f' % (math.floor(y0 / SQ_LAT) * SQ_LAT, math.floor(x0 / SQ_LON) * SQ_LON)
+            if only is not None and key not in only: continue
+            if key not in outs:
+                outs[key] = open(os.path.join(tmp, key), 'w'); nx[key] = {}; nodes[key] = []; names[key] = []; ni[key] = {}
+            nm = (r['names'] or {}).get('primary')
+            if nm and nm not in ni[key]: ni[key][nm] = len(names[key]); names[key].append(nm)
+            kind = KINDS.index(r['class']) if r['class'] in KINDS else KINDS.index('unknown')
+            sf, one = surface(r), oneway(r)
+            for (fa, ca), (fb, cb) in zip(cons, cons[1:]):
+                if fb <= fa: continue
+                pts = [(round(y * 1e5), round(x * 1e5)) for x, y in cut(line, fa, fb).simplify(FLAT).coords]
+                ends = []
+                for cid, pt in ((ca, pts[0]), (cb, pts[-1])):
+                    if cid not in nx[key]: nx[key][cid] = len(nodes[key]); nodes[key].append(pt)
+                    ends.append(nx[key][cid])
+                mid = []
+                for y, x in pts[1:-1]: mid += [y - pts[0][0], x - pts[0][1]]
+                outs[key].write(json.dumps([ends[0], ends[1], kind, sf, ni[key].get(nm, -1), one] + mid, separators=(',', ':')) + '\n')
     os.makedirs(os.path.join(o.out, 'route'), exist_ok=True)
     idx = {'v': 1, 'release': o.release, 'sq': [SQ_LAT, SQ_LON], 'kinds': KINDS, 'by': 'osm', 'files': {}}
-    for key, S in sorted(sq.items()):
+    for key in sorted(outs):
+        outs[key].close()
         flat, py, px = [], 0, 0
-        for y, x in S['n']: flat += [y - py, x - px]; py, px = y, x
-        body = json.dumps({'v': 1, 'sq': key, 'names': S['names'], 'n': flat, 'e': S['e']}, separators=(',', ':'), ensure_ascii=False)
+        for y, x in nodes[key]: flat += [y - py, x - px]; py, px = y, x
+        edges = '[' + ','.join(l.strip() for l in open(os.path.join(tmp, key))) + ']'
+        body = '{"v":1,"sq":"%s","names":%s,"n":%s,"e":%s}' % (key, json.dumps(names[key], ensure_ascii=False, separators=(',', ':')),
+                                                              json.dumps(flat, separators=(',', ':')), edges)
         open(os.path.join(o.out, 'route', key + '.json'), 'w').write(body)
-        idx['files'][key] = len(body)
+        os.remove(os.path.join(tmp, key)); idx['files'][key] = len(body)
+        del nodes[key], nx[key]
+    os.rmdir(tmp)
     json.dump(idx, open(os.path.join(o.out, 'route', 'index.json'), 'w'), separators=(',', ':'))
-    print(len(sq), 'squares,', sum(idx['files'].values()) // 1024, 'KB')
+    print(len(idx['files']), 'squares,', sum(idx['files'].values()) // 1024, 'KB')
 
 
 if __name__ == '__main__':
