@@ -7171,6 +7171,9 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .spw-lg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:var(--sp-3);font-size:14px;color:var(--fg-2)}.spw-lg span{display:inline-flex;align-items:center;gap:6px}.spw-lg i{width:16px;height:3px;border-radius:1px}
 .spw-fl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.spw-fl button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;padding:8px 4px;border-radius:16px;background:var(--tile);color:var(--fg);font-size:15px;font-weight:600}.spw-fl button[aria-checked="true"]{background:var(--ctl)}.spw-fl button[aria-checked="true"] svg{color:var(--sport)}
 .spw-ev .iconbtn{width:44px;height:44px;flex:none}.spw-ev{display:flex;flex-direction:column;gap:9px}.spw-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.spw-2 small{display:block;font-size:14px;color:var(--fg-2)}.spw-2 b{font-size:19px;font-weight:600}
+/* the season (ui/screen-season.js): a choice of how a start is run as rows; a warning about two starts too close is the one `warn` mark */
+.sea-pick{display:flex;flex-direction:column;gap:9px}.sea-pick .spw-b[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--sport)}.sea-pick .spw-b>svg:last-child{flex:none;color:var(--sport)}.sea-r small+small{margin-top:2px}
+.sea-note h3{display:flex;align-items:center;gap:8px}.sea-note h3>svg{flex:none;color:var(--warn)}
 .spw-pr{padding:0 0 14px}.spw-pr:last-child{padding:0}.spw-pr .spw-l{margin-bottom:6px;padding:0}.spw-pr .spw-l b{font-weight:500;color:var(--fg)}.spw-pr .spw-m i{background:var(--sport)}
 @media (max-width:359px){.spw-f b{font-size:19px}.spw-top h3{font-size:22px}.spw-top p{max-width:62%}.spw-t{padding-inline:8px}.spw-t b{font-size:14px}.spw-b{gap:8px;padding-right:8px}.spw-x{font-size:11.5px;grid-template-columns:24px repeat(7,minmax(0,1fr)) 34px}}
 /* today of a plan on a sport's page (ui/sport-day-card.js) */
@@ -9569,6 +9572,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
 <script src="js/data/strings/say.js"></script>
+<script src="js/data/strings/season.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/set.js"></script>
 <script src="js/data/strings/sfc.js"></script>
@@ -9700,6 +9704,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
 <script src="js/domain/workout-verdict.js"></script>
+<script src="js/domain/season.js"></script>
 <script src="js/domain/calendar.js"></script>
 <script src="js/domain/prep.js"></script>
 <script src="js/domain/start-plan.js"></script>
@@ -9963,6 +9968,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-start.js"></script>
 <script src="js/ui/screen-start-set.js"></script>
+<script src="js/ui/screen-season.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-free.js"></script>
 <script src="js/ui/weather.js"></script>

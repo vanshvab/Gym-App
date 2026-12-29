@@ -60,7 +60,8 @@ function calEntry(p,w){
     return Object.assign(e,{id:'m:'+m.id+':'+m.w+':'+m.d,src:'meso',sport:'gym',meso:{id:m.id,w:m.w,d:m.d}});
   }
   if(CAL_SPORTS.indexOf(e.sport)<0||(p.kind&&CAL_KINDS.indexOf(p.kind)<0))return null;
-  return Object.assign(e,{kind:p.kind||'easy',dur:num(p.dur),dist:num(p.dist),zone:p.zone>=1&&p.zone<=5?p.zone:null});
+  /* a start keeps how it is run: 'main', 'second' or 'train' (domain/season.js) */
+  return Object.assign(e,{kind:p.kind||'easy',dur:num(p.dur),dist:num(p.dist),zone:p.zone>=1&&p.zone<=5?p.zone:null},p.kind==='race'&&['main','second','train'].indexOf(p.prio)>=0?{prio:p.prio}:{});
 }
 /* A day already behind is not a plan: it is logged, not planned. */
 function calPut(p,w){

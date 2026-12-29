@@ -274,3 +274,15 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 - On 40012546 and cef2507e a draft save between fixture reset and opening the next run restored 9:00 before invalid input. Leaving the old editor before reset keeps the new run at 4:15. The test now checks that starting value too. No product code changed.
 - Recovery goes first. Check CI on the fix and then on main before resuming #622 and #623. The trainer row in #621 remains a disabled announcement.
+
+## Season with several starts (29 Dec 2026, Ivan: «Роби все одночасно»)
+- Every calendar start (`kind:'race'`) may carry `prio`: `main` | `second` (for a result) | `train` (as a workout); none = the
+  plan's own is main, any other is `second` (the old behaviour of every start on the way). `calEntry` keeps it; `seaSet` changes it.
+- `domain/season.js` holds the rules (S930–S936): days off and calm days after a start by distance (run) or hours (bike), the
+  mini-taper before one for a result, a workout start that is one of the week's hard runs, a start too close to the main one run as
+  a workout, two main starts' spacing (21 / 56 / 84 days). `stpBuild` reads them through `seaMarks` and `seaAs`; swim keeps the
+  old day-before/of/after rule.
+- `stpAsk` → `{k:'race'}` when a start was put inside the weeks after they were decided (`stpNewRace`); the card offers Count again.
+- Screens: `splanSeason` (row on the plan page), `seaAdd`, the sheet `seaPick`; the start-on-the-way form asks how it is run.
+- Open: the plan to the next main start is made by the person after the first one (button «План до наступного старту» once the
+  plan in force is behind); no automatic chaining of two plans; swim has no table of its own.
