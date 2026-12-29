@@ -44710,6 +44710,139 @@
   "block": "setId",
   "view": "як є"
  },
+ "racePace bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace bike|button|Every # km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace bike|button|Goal time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace bike|button|How it is counted": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace bike|button|In the drops": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace bike|button|On the hoods": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace bike|button|Remove course": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace bike|button|Replace course file": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace none|button|Add course file": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace none|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePaceKm|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePaceKm",
+  "block": "racePaceKm",
+  "view": "новий"
+ },
+ "racePace|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Even effort": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Every km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Faster second half": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Goal time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|How it is counted": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Remove course": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Replace course file": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
  "recap end|button|All numbers": {
   "tab": "prog",
   "mode": null,

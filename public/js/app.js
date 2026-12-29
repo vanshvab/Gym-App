@@ -112,6 +112,8 @@ function viewFor(cur,ob){
     if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
     if(cur.screen==='multi')return viewMulti(cur.params);              // one preparation for a triathlon (ui/screen-multi.js)
     if(cur.screen==='multiSet')return viewMultiSet(cur.params);
+    if(cur.screen==='racePace')return viewRacePace(cur.params);        // the pace of a race over its climbs (ui/screen-race-pace.js)
+    if(cur.screen==='racePaceKm')return viewRacePaceKm(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
     if(cur.screen==='recap')return viewRecap(cur.params);
     if(cur.screen==='recapList')return viewRecapList();

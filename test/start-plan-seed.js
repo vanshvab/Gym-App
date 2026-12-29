@@ -68,6 +68,11 @@ const ULTRAF="if(!ST.activities.some(a=>/^spu/.test(a.id))){for(let w=0;w<14;w++
 const ULTRA_RUN="stpMake({sport:'run',km:100,date:addDays(weekStart(today()),7*22+5),days:[0,1,3,5,6],size:'mid',name:''});";
 const ULTRA_BIKE="stpMake({sport:'bike',km:480,n:3,date:addDays(weekStart(today()),7*20+4),days:[1,3,5,6],size:'easy',name:''});"+
   "{const p=stpOn('bike'),x=p&&stpRace(p);if(x)calSet(x.id,{stages:x.stages.map(s=>Object.assign({},s,{t:420,dur:540}))})};";
+/* The pace of the race over its climbs (ui/screen-race-pace.js): the plan's start with a course of rolling hills, heights
+   every 100 m from two waves anyone can draw; up and down added up from them. */
+const COURSE=km=>"{const a=Array.from({length:Math.round("+km+"*10)+1},(_,i)=>Math.round((120+45*Math.sin(i/22)+18*Math.sin(i/7))*10)/10);let u=0,d=0;for(let i=1;i<a.length;i++){const z=a[i]-a[i-1];if(z>0)u+=z;else d-=z}"+
+  "window.__rpc={name:'',km:"+km+",step:.1,alt:a,up:Math.round(u),down:Math.round(d)}};";
+const RACE=(sp,k)=>"{const p=stpOn('"+sp+"'),id=p.race.slice(2);"+(k?"calSet(id,{course:window.__rpc});":"")+"NAV=[{screen:'"+(k==='km'?'racePaceKm':'racePace')+"',params:{id}}]};";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -131,6 +136,10 @@ const SCREENS=[
   {id:'nd-sport-swim-day',go:FILL+';'+ZERO+SWIM+SWIMDAY+"NAV=[];TAB='train';viewSet('sport.scope','swim');"},
   {id:'splan swim',go:FILL+';'+ZERO+SWIM+at('splan',{sc:'swim'})},
   {id:'splan swim0',go:FILL+';'+ZERO+SWIMF+"stfC25kMake([1,3,5],'swim');"+at('splan',{sc:'swim'})},
+  {id:'racePace',go:FILL+';'+ZERO+RUN+COURSE(21.1)+RACE('run',1)},
+  {id:'racePace none',go:FILL+';'+ZERO+RUN+RACE('run',0)},
+  {id:'racePaceKm',go:FILL+';'+ZERO+RUN+COURSE(21.1)+RACE('run','km')},
+  {id:'racePace bike',go:FILL+';'+ZERO+BIKE+COURSE(100)+RACE('bike',1)+"if(!(ST.profile.bw||[]).length){ST.profile.bw=[{date:addDays(today(),-3),kg:75}];save()}"},
   /* strength for running (ui/run-strength.js): a runner with no leg work in the gym is offered it; added, the week carries it.
      The lifter's programme and sessions are set aside for these two and SPS_UNDO puts them back. */
   {id:'splan strength offer',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+at('splan',{sc:'run'})},
