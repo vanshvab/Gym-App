@@ -6843,10 +6843,11 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 /* Maps on phone (ui/screen-mapreg.js): the map pinned under Back, shrinking to a strip on scroll; picked in the area's hue
    with a glow, on the phone a lighter grey, not offered yet dimmer */
 .mr-mapw{position:sticky;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:3;height:260px;padding:var(--sp-2);border-radius:var(--r);background:var(--tile);
-  box-shadow:0 0 0 var(--sp-2) var(--bg);transition:height .25s ease}
+  box-shadow:0 0 0 var(--sp-2) var(--bg);transition:height .25s ease,margin-bottom .25s ease}
 .mr .k-bar>.k-btn{flex:1 1 auto}
 .mr-row .iconbtn{min-width:44px;min-height:44px}
-.mr-mapw.small{height:96px;box-shadow:0 0 0 var(--sp-2) var(--bg),0 -60px 0 var(--sp-2) var(--bg)}
+/* the room the map gives up stays below it as margin, so nothing under it moves when it shrinks (screen-stability: Back at a scroll) */
+.mr-mapw.small{height:96px;margin-bottom:164px;box-shadow:0 0 0 var(--sp-2) var(--bg),0 -60px 0 var(--sp-2) var(--bg)}
 .mr-map{display:block;width:100%;height:100%;cursor:pointer}
 .mr-map path{fill:var(--fg-3);fill-opacity:.35;stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke;transition:fill .2s,fill-opacity .2s}
 .mr-map path.have{fill:var(--fg-2);fill-opacity:.8}
