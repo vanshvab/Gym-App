@@ -18,6 +18,8 @@
 
 const recapP2=n=>String(n).padStart(2,'0');
 const recapY=ym=>ym.slice(0,4), recapMi=ym=>+ym.slice(5,7);
+/* A period's number in a row of them: months count on across the new year (December, then January, are one apart), years by the year. */
+const recapTurn=ym=>ym.length>4?+recapY(ym)*12+recapMi(ym):+ym;
 const RECAP_M=['recap.m.1','recap.m.2','recap.m.3','recap.m.4','recap.m.5','recap.m.6','recap.m.7','recap.m.8','recap.m.9','recap.m.10','recap.m.11','recap.m.12'];
 const RECAP_IN=['recap.in.1','recap.in.2','recap.in.3','recap.in.4','recap.in.5','recap.in.6','recap.in.7','recap.in.8','recap.in.9','recap.in.10','recap.in.11','recap.in.12'];
 /* The keys of the distance screens, written out so each one is found where it is used. */
@@ -135,7 +137,7 @@ far(R,i){
   const F=R.fars[i||0], n=x=>fmtNum(x<100?Math.round(x*10)/10:Math.round(x)), say=shspFarSay(F.f), len=shspFarLen(F.f);
   const when=R.year?t('recap.farY',{y:R.ym}):t(RECAP_AT[recapMi(R.ym)-1]), what=t(RECAP_FAR_DID[F.kind]||RECAP_FAR_DID.run,{when});
   return{area:'train',num:n(F.km),unit:t('recap.km'),mid:true,h:what,p:len?t('recap.farIs',{say,len}):t('recap.farIsLap',{say}),a:say,kind:'art',
-    stage:'<img class="rc-art rc-in" src="'+uiAttr(shspFarSrc(F.f,F.kind,F.prev))+'" alt="" decoding="async">',
+    stage:'<img class="rc-art rc-in" src="'+uiAttr(shspFarSrc(F.f,F.kind,F.prev,recapTurn(R.ym)))+'" alt="" decoding="async">',
     bot:F.inKm>0?'<p class="rc-calc">'+esc(t((F.inKm>=F.km?RECAP_FAR_ALLIN:RECAP_FAR_IN)[F.kind]||'recap.farIn.run',{km:n(F.inKm)}))+'</p>':''};
 },
 far1(R){return RECAP_SCREENS.far(R,1)},
