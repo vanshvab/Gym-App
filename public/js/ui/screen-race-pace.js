@@ -36,7 +36,7 @@ function viewRacePace(q){
     return uiScreen({title:t('rpace.title'),body:sportIn(x.sport,uiBlocks(blocks))});
   }
   const off=x.dist>0&&Math.abs(x.dist/c.km-1)>RP.FIT;
-  blocks.push('<div class="card"><div class="spl-hd"><h3>'+esc(calName(x))+'</h3><span>'+esc(calDate(x.date,1))+'</span></div>'+rpcProfile(c,P.need?null:P)+
+  blocks.push('<div class="card"><div class="spl-hd"><h3 translate="no">'+esc(calName(x))+'</h3><span>'+esc(calDate(x.date,1))+'</span></div>'+rpcProfile(c,P.need?null:P)+
     '<p class="sm muted">'+esc(t('rpace.course',{km:rpcKm(c.km),up:fmtNum(c.up),down:fmtNum(c.down)}))+(off?'<br>'+esc(t('rpace.fileKm',{a:rpcKm(c.km),b:rpcKm(x.dist)})):'')+'</p></div>');
   /* the goal and the one choice */
   const G=P.goal||rpGoal(x);
