@@ -117,6 +117,8 @@ const SHEET='#scrim [data-safety]';
     await E(()=>{CL().consent.sync={granted:false,at:1,v:'3'};save();beginEmpty()}); await pg.click(SHEET+' [data-yes]'); await pg.waitForTimeout(600);
     eq([await E(()=>ST.settings.safety.v===SAFETY_V),W.DB.db.prepare(REC).get(a.id)||null],[true,null]);
     await E(()=>{CL().consent.sync={granted:true,at:1,v:'3'};save();return consentRead()});
+    /* with the copy on again the account is told of the answer after all: waited for, or it arrives in the next case as an answer to the new words */
+    await told();
   });
   await t('new words ask again: an answer to an older version does not count',async()=>{
     await reset(); await E(()=>{ST.settings.safety={v:'2026-12-01',at:1};save();beginEmpty()}); eq([await here(),(await begun())[0]],[true,false]);
