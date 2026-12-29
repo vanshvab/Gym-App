@@ -49,7 +49,10 @@ function splProgs(sc,D){
       '<span class="spw-tag">'+esc(!no?t('spown.ready'):no==='week'?t('spown.moreWeek',{v:splN(Math.ceil((r.of-r.has)*10)/10)}):t('spown.moreLong',{v:splN(r.of)}))+'</span>'+
       (r&&r.l?splRoute(r.l,{w:150,h:46}):no?'<span class="spw-m"><i style="width:'+Math.round(r.has/r.of*100)+'%"></i></span>':'')+'</button>'};
   return lead+'<div class="spw-g2">'+l.filter(x=>x!==best).map(tile).join('')+
-    splTrailTile(sc)+'<button type="button" class="spw-p" onclick="splOwnGo()"><b>'+esc(t('spown.own'))+'</b><small>'+esc(t('spown.ownSub'))+'</small><span class="add">'+icon('plus',24)+'</span></button></div>';
+    splTrailTile(sc)+'</div>'+
+    /* Ivan, 29 Dec: «свою можна трошки підсвітити… плюсик… зелененьким… щоб зверху були рекомендовані, і знизу своя»:
+       one row under the tiles, its plus in the sport's hue. */
+    '<button type="button" class="spw-own" onclick="splOwnGo()"><span class="add" aria-hidden="true">'+icon('plus',24)+'</span><span><b>'+esc(t('spown.own'))+'</b><small>'+esc(t('spown.ownSub'))+'</small></span></button>';
 }
 function splOwnGo(){const e=document.getElementById('sp_km');if(e){e.scrollIntoView({block:'center'});e.focus()}}
 /* The plans this person made: the one in force opens, one behind starts a new one with its distance and days. */

@@ -35,7 +35,10 @@ const TILE='[data-metric^=form]';
       await tap('[data-metric=form-fit]');is(await top(),['form',sc]);
       await tap('.k-back');is(await top(),['','']);is(await ev(()=>Math.round(scrollY)),y,'the scroll after Back');is(await at(TILE),T,'the place after Back');
     });
-    await t('one place on every sport, and the same room before the figures are there and after',()=>{const v=Object.values(place);is(v.length,6);v.forEach(x=>is(x,v[0]))});
+    /* Today's card of a day with no programme carries the weather line outside (29 Dec), the pool has none: the tiles stand one line
+       higher on Swim. Each sport keeps its own place whether the figures are there or not, and the sports outside share one. */
+    await t('one place on every sport outside, and the same room before the figures are there and after',()=>{const v=Object.values(place);is(v.length,6);
+      for(const sc of ['bike','run','swim'])is(place[sc+60],place[sc+6],sc);is(place.run60,place.bike60,'outside');ok(place.swim60[0]<=place.bike60[0],'the pool has no weather line')});
     await t('the watch brings the older rides while the page is read: the figures come and nothing under them moves',async()=>{
       await data(6);await open('bike');await ev(()=>scrollTo(0,200));await P.settled();
       const see=()=>ev(()=>['#sportplan','.calb'].map(s=>Math.round(document.querySelector(s).getBoundingClientRect().top))), was=await see();
