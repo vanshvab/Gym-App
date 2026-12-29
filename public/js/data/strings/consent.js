@@ -59,15 +59,15 @@ strings('consent',{
                   '«Не зараз» лишає їх лише на цьому телефоні; спитаємо знову не раніше ніж за місяць.'],
   'cycle.yes':   ['Keep with my account', 'Зберігати в акаунті'],
   'cycle.no':    ['Not now', 'Не зараз'],
-  /* The gear's own question, on the first look at Gear. `what` and `never` are the words Ivan agreed to on 24 Dec; the place and
-     the two buttons are those of the questions above. The rest waits for his yes: GEAR_OPEN (ui/screen-gear.js) stays off until then. */
+  /* The gear's own question, on the first look at Gear. `what` and `never` follow the privacy paragraph Ivan agreed to on 29 Dec
+     («Так, можна публікувати»), which replaced his words of 24 Dec once a part's photo may be read by AI; nobody had been asked yet. */
   'gear.title': ['Keep your gear in your account too?', 'Зберігати спорядження і в акаунті?'],
   'gear.lead':  ['Then it is on your other devices, and its distance and parts are not lost with a phone.',
                  'Тоді воно є й на інших твоїх пристроях, а пробіг і частини не зникнуть разом із телефоном.'],
-  'gear.what':  ['What is kept: your gear (bikes, shoes, skis, boards, their parts and distance). Photos of your gear stay on this phone.',
-                 'Що зберігається: спорядження (велосипеди, взуття, лижі, дошки, їхні частини й пробіг). Фото спорядження лишаються на цьому телефоні.'],
-  'gear.never': ['Your gear is never sent to an AI, a coach and friends do not see it.',
-                 'Спорядження ніколи не йде до ШІ, його не бачать тренер і друзі.'],
+  'gear.what':  ['What is kept: your gear (bikes, shoes, skis, boards, their parts, distance and reminders). Photos of your gear and the rain log the chain wear is counted by stay on this phone.',
+                 'Що зберігається: спорядження (велосипеди, взуття, лижі, дошки, їхні частини, пробіг і нагадування). Фото спорядження й журнал дощу, за яким рахується знос ланцюга, лишаються на цьому телефоні.'],
+  'gear.never': ['Only a photo you ask to recognise goes to Anthropic (Claude), with its own yes. Nothing else about your gear goes to an AI, and a coach and friends do not see it.',
+                 'До Anthropic (Claude) йде лише фото, яке ти просиш розпізнати, з окремою згодою. Більше нічого про спорядження до ШІ не йде, його не бачать тренер і друзі.'],
   'gear.undo':  ['You can take this back in Settings → Access and privacy: the gear is removed from the account and stays on this phone.',
                  'Скасувати можна в «Налаштування» → «Доступи і приватність»: з акаунта спорядження буде прибрано, на цьому телефоні воно лишиться.'],
   'row.gear':    ['Gear in the account', 'Спорядження в акаунті'],

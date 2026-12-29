@@ -234,6 +234,28 @@ domain move must not lose the connections. The vars (`GARMIN_STARTER_MAX_ACTIVE_
    "Send to Garmin watch" row says honestly that it is not available yet.
 3. **30 days' notice (§6.6):** before switching it on, write to Garmin (the contact from the approval mail) that the app
    adds a new way of showing and sending Garmin data: workouts to the watch, completed strength sets back in the log.
+   Send it **the day the approval mail arrives**, not after the code is done: the 30 days are the longest step, and the
+   code (step 2) fits inside them. Ivan sends it, or says yes to it being sent; the text, ready to paste:
+
+   > Subject: OVERHUMAN — notice of new use of the Training API (Developer Program Agreement §6.6)
+   >
+   > Hello, our app OVERHUMAN (Starter access granted on *date*) will start using the Training API no earlier than
+   > 30 days from today. A person who has connected Garmin and allowed workout import can send planned workouts from
+   > our calendar to Garmin Connect: runs, rides and swims with their steps and pace, power or heart-rate targets, and
+   > strength days with exercises, sets, reps, weight and rest. Each workout goes only after the person chooses it and
+   > agrees to the transfer, with a link to Garmin's privacy policy; a changed plan replaces what was sent and a deleted
+   > one is removed. Completed activities come back through the Activity API we already use, shown with "Garmin
+   > [device model]". Nothing else changes in how Garmin data is shown. Please tell us if you need anything more.
+   > *Name*, OVERHUMAN, *ENK number*
+
+**D3. The day it is switched on (30 days after the notice, step 2 done)**
+- `GARMIN_TRAINING_ON = "1"` in `wrangler.toml`, both environments; nothing in the app changes by hand. The planned
+  workout's "Send to watch" sheet then shows Garmin's two switches ("This workout", "Send every new one automatically")
+  first, and the file by cable stays as one row under them (`ui/watch-send.js` `wtBody`): wireless is the way, the
+  cable is the spare.
+- Check on Ivan's Fenix 8: send tomorrow's run, sync Garmin Connect, the watch shows it in its training calendar with
+  its steps; run it; the activity comes back by itself and the calendar day turns done.
+- Planned, not built: comparing each finished lap with its planned step (target against done).
 
 **E. While it is "unverified"**
 Developers report that Starter apps show as "unverified" on Garmin's consent page until Garmin reviews them, and

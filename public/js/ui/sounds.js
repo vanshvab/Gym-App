@@ -35,10 +35,16 @@ function sndChoice(ev){
    with whatever is playing and is silent with the ring/silent switch on. 'playback' is for a sound the person chose
    to listen to, the breathing (ui/breath.js): heard with the switch on silent too, and other audio pauses for it.
    Whoever asks for 'playback' gives it back: sndType('ambient'). */
-let SNDTYPE='ambient';
+let SNDTYPE='ambient', SNDMIC=false;
 function sndType(type){
-  SNDTYPE=type;
+  SNDTYPE=type; if(SNDMIC)return;
   try{const s=navigator.audioSession; if(s&&s.type!==type)s.type=type}catch(e){}
+}
+/* The microphone (ui/voice-mic.js): Safari refuses it, and ends it, while the page is 'ambient' or 'playback'. So while it
+   is on the page is 'play-and-record' whatever sounds meanwhile; off, it goes back to what was asked for last. */
+function sndMic(on){
+  if(on===SNDMIC)return;
+  SNDMIC=false; const was=SNDTYPE; sndType(on?'play-and-record':was); SNDTYPE=was; SNDMIC=on;
 }
 /* The one audio context, made and resumed inside a tap. iOS leaves it 'suspended' until a tap and 'interrupted'
    after a call, Siri or a while in the background: both are woken the same way. */

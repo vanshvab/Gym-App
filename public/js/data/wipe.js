@@ -135,6 +135,8 @@ async function wipeStores(ks,keep,all){
     });
     if(ids.length)await photoTx('readwrite',s=>{ids.forEach(k=>s.delete(k));return null});
     if(on.rides)Object.keys(TRACEHAVE).forEach(k=>{delete TRACEHAVE[k]});
+    /* My map's tracks are the rides' places, kept apart from the photos (data/map-store.js). */
+    if(on.rides&&typeof trackWipe==='function')await trackWipe(!!all).catch(function(){});
   }catch(e){ok=false}
   return ok;
 }

@@ -72,6 +72,8 @@ function viewEndur(sc){
   if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>'+(sc==='other'?'':formSoonCard(sc)));
   parts.push(thrProfile(sc));
+  const routes=routesEntry(sc); if(routes)parts.push(routes);      // real routes on a map (ui/screen-routes.js), off until Ivan has seen it
+  if(typeof exploredRow==='function')parts.push(exploredRow(sc));                                    // My map, a quiet extra under the rest (ui/screen-explored.js)
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),wxRow(sc),
     !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean)));
@@ -90,6 +92,7 @@ function sportPlan(sc,day){
       STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),"go('calEdit',{sport:'"+sc+"'})",'sport_build'):'',
       ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
       day?'':splanRow(sc),
+      storeRow(sc),   /* every ready programme of every sport, on this one first (ui/screen-store.js; Ivan, 29 Dec) */
       sc==='bike'?trnLink()?trnRow():uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
 }
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.

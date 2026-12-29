@@ -111,6 +111,8 @@ design      public/js/ui/drag-sort.js
 design      public/js/ui/charts.js
 
 sport       public/js/ui/screen-sport.js
+sport       public/js/ui/screen-store.js
+sport       public/js/data/strings/store.js
 sport       public/js/ui/screen-cal.js
 sport       public/js/ui/screen-gear.js
 sport       public/js/ui/cal-views.js
@@ -292,6 +294,24 @@ endurance   public/js/domain/gear.js
 endurance   public/js/domain/endur-stats.js
 endurance   public/js/domain/cardio-rest.js
 endurance   public/js/domain/sport-map.js
+endurance   public/js/domain/summits.js
+endurance   public/js/domain/routes.js
+endurance   public/js/domain/explored.js
+endurance   public/js/ui/route-map.js
+endurance   public/js/ui/map-*.js
+endurance   public/js/ui/ride-live.js
+endurance   public/js/data/strings/rlive.js
+endurance   public/js/ui/screen-routes.js
+endurance   public/js/ui/screen-explored.js
+endurance   public/js/data/map-store.js
+endurance   public/js/data/place-source.js
+endurance   public/js/data/strings/map.js
+endurance   public/js/data/strings/trails.js
+endurance   public/js/data/strings/explored.js
+endurance   public/js/vendor/maplibre-6.23.1/**
+endurance   public/js/vendor/pmtiles-4.5.0.js
+endurance   worker/map.js
+endurance   scripts/maps/**
 endurance   public/js/domain/activities.js
 endurance   public/js/domain/cardio.js
 endurance   public/js/domain/cardio-display.js
@@ -302,6 +322,7 @@ endurance   public/js/ui/swim-play.js
 endurance   public/js/data/strings/swplay.js
 endurance   public/js/domain/play-fields.js
 endurance   public/js/domain/gps-live.js
+endurance   public/js/domain/route-link.js
 endurance   public/js/ui/step-play.js
 endurance   public/js/domain/trainer.js
 endurance   public/js/data/trainer.js

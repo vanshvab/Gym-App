@@ -109,6 +109,30 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap(save);is(await nav(),['periods','periodPick'],'six days were taken');
     await pg.fill('#pp_to','2026-10-11');await tap(save);is(await nav(),['periods']);is(await pair(),['d:2026-10-05:2026-10-11','d:2025-10-05:2025-10-11']);
   });
+  await t('«там і там обрав весну», and it said winter: spring stands beside spring, a year apart, even with no records in it',async()=>{
+    await run("viewSet('periods.a','s:2026-09');viewSet('periods.b','');NAV=[{screen:'periods',params:{}}]");
+    await run("periodsPick('a');periodsSet('a','s:2026-03')");is(await pair(),['s:2026-03','s:2025-03']);
+    ok(/Spring 2025: no records\./.test(await ev(()=>document.querySelector('.pp-no').textContent)),'the page does not name the empty period');
+    /* spring on the second card first, then the same spring on the first */
+    await run("viewSet('periods.a','s:2026-09');viewSet('periods.b','s:2026-03');periodsPick('a');periodsSet('a','s:2026-03')");is(await pair(),['s:2026-03','s:2025-03']);
+  });
+  await t('«обрав 28-й, а воно поставило 21»: a week stands beside the same week a year earlier, and both say their days and year',async()=>{
+    await run("viewSet('periods.b','');periodsPick('a');periodsSet('a','w:2026-11-09')");is(await pair(),['w:2026-11-09','w:2025-11-10']);
+    is(await ev(()=>['a','b'].map(k=>[...document.querySelectorAll('#pp_'+k+' b,#pp_'+k+' small')].map(x=>x.textContent))),[['9–15 Nov','week, 2026'],['10–16 Nov','week, 2025']]);
+  });
+  await t('a year ago, previous and other say which period each of them is',async()=>{
+    await run("viewSet('periods.a','s:2026-03');viewSet('periods.b','')");const sub=()=>ev(()=>[...document.querySelectorAll('.pp-vs small')].map(x=>x.textContent));
+    is(await sub(),['Spring 2025','Winter 2025/26','choose']);await run("viewSet('periods.b','s:2026-09')");is(await sub(),['Spring 2025','Winter 2025/26','Autumn 2026']);
+  });
+  await t('the week chosen on the first card stays in the list of the second, named, and cannot be taken twice',async()=>{
+    await run("viewSet('periods.a','w:2026-11-09');viewSet('periods.b','');periodsPick('b')");
+    is(await ev(()=>[...document.querySelectorAll('.k-row')].filter(r=>/First period/.test(r.textContent)).map(r=>[r.tagName,r.querySelector('.k-sub').textContent])),[['DIV','9 Nov – 15 Nov · First period']]);
+  });
+  await t('«Automatically» still falls back to the period before when a year back is empty, and stays ticked',async()=>{
+    await run("viewSet('periods.a','m:2026-12');viewSet('periods.b','');periodsPick('b')");await tap('.k-row[onclick*="\'auto\'"]');is(await pair(),['m:2026-12','m:2026-11']);
+    await run("periodsPick('b')");is(await ev(()=>document.querySelector('.k-row[onclick*="\'auto\'"]').getAttribute('aria-current')),'true');
+    await run("viewSet('periods.a','d:2026-10-05:2026-10-11');viewSet('periods.b','');NAV=[{screen:'periods',params:{}}]");
+  });
   await t('dates being typed survive a reload of the drawing',async()=>{
     await tap('#pp_a');await pg.fill('#pp_from','2026-10-01');await ev(()=>{document.dispatchEvent(new Event('visibilitychange'));window.dispatchEvent(new Event('pagehide'));render()});await wait();
     is(await ev(()=>document.querySelector('#pp_from').value),'2026-10-01');await tap('.k-back');

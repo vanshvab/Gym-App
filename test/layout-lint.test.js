@@ -192,6 +192,7 @@ const SCREENS=[
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
   ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),
+  ...require('./sweep.js').TR_SCREENS.map(([id,go])=>({id,go})),
   {id:'gyms off',  go:require('./sweep.js').GY_OFF+"TAB='train';NAV=[{screen:'gyms'}]"},
   {id:'exList',    go:"NAV=[{screen:'exList'}]"},
   {id:'ex',        go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]"},
@@ -287,6 +288,8 @@ const SCREENS=[
   {id:'planView',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}}]"},
   {id:'mesoNew',   go:"NAV=[];openBuilder()"},
   {id:'lib',       go:"NAV=[{screen:'lib'}]"},
+  {id:'store',     go:"NAV=[{screen:'store'}]"},   // the programme library (ui/screen-store.js)
+  {id:'store-run', go:"viewSet('store.goal','all');NAV=[{screen:'store',params:{sc:'run'}}]"},
   {id:'planAsk',   go:"NAV=[{screen:'planAsk',params:{at:'goal'}}]"},
   {id:'planAskDays',go:"NAV=[{screen:'planAsk',params:{at:'days'}}]"},
   {id:'histImport',go:"NAV=[{screen:'histImport',params:{}}]"},

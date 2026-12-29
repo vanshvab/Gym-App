@@ -76,7 +76,9 @@ Short on purpose. Each line is a rule that has already been decided; do not reop
   dose bars in `--caffeine` (Ivan, 20 Dec, of variant C: «Мені подобається найбільший варіант… Оцей найбільше мені
   подобається візуально, дуже гарно»); and the due «Time to measure» card on Health
   carries a faint `--acc-health` tint on its surface while measurements are due (Ivan, 20 Dec, of variant A2: «Окей, A2,
-  тоді лишаємо A2»). In the comparison of two periods the first period is `--acc-stats` everywhere it stands — its bars, its
+  тоді лишаємо A2»). A ride, run or swim that stands still says so in one yellow `--pause` block over its figures (`.plt-pz`, `ui/play-tiles.js`):
+  «Автопауза» or «Пауза» and the time it has stood, with the figures in that yellow while it lasts (Ivan, 29 Dec: «Так, тепер
+  зрозуміло що це пауза. Топ»). In the comparison of two periods the first period is `--acc-stats` everywhere it stands — its bars, its
   line, its months and its button on the year map — and the second is grey (Ivan, 27 Dec, of the mock-up: «Виглядає гарно і
   професійно»); the colour says which period, never which is better. On that
   screen the first period always stands on the left and the second on the right, with the name and the change in the middle of

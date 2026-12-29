@@ -42,6 +42,8 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
       calls.push(q.method()+' '+p+' '+(q.postData()||''));
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
       if(FAIL===p)return J({error:'The server said no'},503);
+      /* Down until the person taps: whoever else asks before the tap is still refused (see the retry case below). */
+      if(FAIL==='tap:'+p&&!(await pg.evaluate(()=>!!window.__proTap).catch(()=>false)))return J({error:'The server said no'},503);
       if(p==='plan')return J({free:A.free.features,shown:true});
       if(p==='me')return J(ME);
       if(p==='withdraw'&&!(q.postDataJSON()||{}).confirm)return J({confirm:'w1',name:'Anna',contract:'OVERHUMAN Pro',plan:'month',ordered:new Date(NOW).getTime(),to:'anna@example.com',amount:8900,currency:'NOK',until:ME.withdrawUntil});
@@ -223,7 +225,17 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
       /* No question of before is still on its way: one answered after the server is switched would draw the plan by itself
          and take the button from under the tap, and the retry would be proved by an answer it never asked for (CI, 28 Dec). */
       await pg.waitForFunction(()=>!PRO.busy,null,{timeout:20000});
-      FAIL='';ME=A.paid;const asked=calls.length;await pg.click('.pro-top button');
+      /* The draw of More asks too (proNeed -> proAsk, a setTimeout of 0): the first answer can show the error while the
+         second question is still only scheduled, and it then reaches the server switched back and draws the plan under the
+         tap (CI, PR 758). A timer set now fires after every one scheduled before it, so after it each question is asked. */
+      await ev(()=>new Promise(r=>setTimeout(r,50)));await pg.waitForFunction(()=>!PRO.busy,null,{timeout:20000});
+      /* The server comes back only with the tap. Switched back before it, any question asked on the way to the tap (CI
+         29 Dec, main dc6b670 and PR 768: the button went and never came back, so the plan had arrived by itself) drew
+         the plan and took the button away, which is what the app should do for a person, and the tap timed out.
+         Now each such question is still refused, the error and its button stay, and the plan can come only from the retry. */
+      FAIL='tap:me';ME=A.paid;const asked=calls.length;
+      await ev(()=>{window.__proTap=false;document.addEventListener('pointerdown',function d(e){if(e.target.closest&&e.target.closest('.pro-top button')){window.__proTap=true;document.removeEventListener('pointerdown',d,true)}},true)});
+      try{await pg.click('.pro-top button')}finally{FAIL=''}
       await wait('#pro_now[data-state=paid]');ok(calls.slice(asked).some(c=>c==='GET me '),'the retry asked the server again')});
     await t(lang+': the cards are one size and swipe inside their own strip, the page does not move sideways; a sign in the table is also said in words, and the last card carries the own face and name',async()=>{
       await open(A.free,'free');
@@ -313,12 +325,15 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
     await t(lang+': the label beside the own name: 44 px to a real finger, opens the Pro screen and nothing else, Back returns; none without Pro or before the launch',async()=>{
       const me=async m=>{ME=m;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();"+proSet(m)+"NAV=[];TAB='me';render()")};
       await me(A.early);const r=await ev(()=>{const b=document.querySelector('.mehead .k-probtn').getBoundingClientRect();return[b.width,b.height,document.querySelector('.mehead .k-probtn').tagName,document.querySelector('.mehead .k-pro').textContent]});
-      ok(r[0]>=44&&r[1]>=44,'the tap: '+r);eq(r.slice(2),['BUTTON','Pro']);
+      ok(r[0]>=44&&r[1]>=44,'the tap: '+r);eq(r.slice(2),['BUTTON','Max'],'the free time at the launch is Max');
       await pg.tap('.mehead .k-probtn .k-pro');await wait('#pro_now');eq(await ev(()=>[NAV.map(x=>x.screen),!!SHEET]),[['pro'],false]);ok(await has('.pro-item'),'no benefits');
       await pg.tap(':is(#view,#pinhost) .k-back');eq(await ev(()=>[TAB,NAV.length]),['me',0]);
       for(const k of ['free','off','soon']){await me(A[k]);eq(await ev(()=>document.querySelectorAll('.mehead .k-pro').length),0,k)}});
     await t(lang+': the name of the plan carries the label in every state, and every "Pro" label is the one shape of the kit',async()=>{
-      for(const k of Object.keys(A)){await ev(js=>{(0,eval)(js);NAV=[];TAB='me';go('pro')},proSet(A[k]));eq(await ev(()=>document.querySelector('.pro-name').textContent+'|'+document.querySelectorAll('.pro-name .k-pro').length),'OVERHUMAN Pro|1',k)}});
+      for(const k of Object.keys(A)){await ev(js=>{(0,eval)(js);NAV=[];TAB='me';go('pro')},proSet(A[k]));eq(await ev(()=>document.querySelector('.pro-name').textContent+'|'+document.querySelectorAll('.pro-name .k-pro').length),
+        /* the plan the account holds names itself: Max on Max (Ivan, 29 Dec: «у мене повинен бути Max, а ще досі світиться Pro») */
+        'OVERHUMAN '+(A[k].launched&&A[k].pro&&A[k].tier!=='pro'?'Max':'Pro')+'|1',k)}
+      ok(Object.keys(A).some(k=>A[k].launched&&A[k].pro&&A[k].tier==='pro')&&Object.keys(A).some(k=>A[k].launched&&A[k].pro&&A[k].tier!=='pro'),'both plans among the states')});
     /* the Pro row at the AI places */
     /* AI is asked first: its waiting line turns until the answer, then the app's own answer stands */
     const rest=()=>pg.waitForFunction(()=>!document.querySelector('#view .k-spin,#view .k-wait,#scrim .k-wait,#scrim .k-spin,#scrim .k-skel'),null,{timeout:20000});

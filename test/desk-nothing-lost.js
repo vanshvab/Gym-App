@@ -36,6 +36,10 @@ module.exports=async function(WIDTHS){
   const P=await boot({lang:'uk',seed:'lifter',clock:'2026-12-21T17:30:00',page:{viewport:{width:390,height:844},colorScheme:'dark',reducedMotion:'reduce'}});
   if(!P){console.log('FAIL no browser\n\n0 passed, 1 failed');process.exit(1)}
   const p=P.page;
+  /* The body camera draws its shutter and flip only while the camera may answer; a refusal (no camera on the machine)
+     lands a moment after the drawing, at a different moment on each machine, and takes them away for good. So the
+     camera here never answers: both widths draw the same screen (CI, 29 Dec: the phone caught the shutter, 1440 not). */
+  await p.evaluate(()=>{if(navigator.mediaDevices)navigator.mediaDevices.getUserMedia=()=>new Promise(()=>{});if(typeof BPCAM_NO!=='undefined')BPCAM_NO=false});
   const draw=async js=>{await p.evaluate(new Function(js+';ST.planDraft=null;render();scrollTo(0,0)'));await p.waitForTimeout(260)};
   let drawn=0;
   for(const [name,js] of ALL){

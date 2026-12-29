@@ -98,6 +98,7 @@ function viewFor(cur,ob){
     if(cur.screen==='splanDays')return viewSplanDays(cur.params);
     if(cur.screen==='splanTune')return viewSplanTune(cur.params);      // the plan set up (ui/screen-start-set.js)
     if(cur.screen==='splanWeek')return viewSplanWeek(cur.params);
+    if(cur.screen==='rsDay')return viewRsDay(cur.params);             // one strength session of the run plan (ui/run-strength.js)
     if(cur.screen==='splanPro')return viewSplanPro(cur.params);
     if(cur.screen==='splanEvent')return viewSplanEvent(cur.params);
     if(cur.screen==='splanFeel')return viewSplanFeel(cur.params);
@@ -170,6 +171,7 @@ function viewFor(cur,ob){
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
+    if(cur.screen==='store')return viewStore(cur.params);       // the programme library, every sport (ui/screen-store.js)
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
     if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)
@@ -255,6 +257,16 @@ function viewFor(cur,ob){
     if(cur.screen==='bodyRoutine')return viewBodyRoutine();
     if(cur.screen==='doctor')return viewDoctor();              // when to see a doctor (ui/screen-doctor.js)
     /* my gyms (ui/screen-gyms.js) */
+    /* real routes on a real map (ui/screen-routes.js, ui/map-view.js) */
+    if(cur.screen==='routes')return viewRoutes();
+    if(cur.screen==='trail')return viewTrail(cur.params);
+    if(cur.screen==='trailsMine')return viewTrailsMine();
+    if(cur.screen==='trailGo')return viewTrailGo(cur.params);
+    if(cur.screen==='trailSafe')return viewTrailSafe(cur.params);
+    if(cur.screen==='explored')return viewExplored();
+    if(cur.screen==='exploredMap')return viewExploredMap();
+    if(cur.screen==='exploredAll')return viewExploredAll();
+    if(cur.screen==='mapBy')return viewMapBy();
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
     if(cur.screen==='gymName')return viewGymName(cur.params);
@@ -421,6 +433,7 @@ function render(){
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
+  try{pltFit()}catch(e){}            // a figure never leaves its tile (ui/play-tiles.js)
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
@@ -441,6 +454,7 @@ function render(){
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
   try{deskLogDraw()}catch(e){}       // the workout's side column on a computer (ui/desk-log.js)
   try{hydrateAvas()}catch(e){}
+  try{routesAfterRender(now)}catch(e){}        // the one map goes into its place; the position is asked only while a route is followed
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
   else if(popped&&now!=null&&now!==was&&UIYS[NAV.length]!=null){RESUME_Y=UIYS[NAV.length];resumeScroll()}

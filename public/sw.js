@@ -2,6 +2,10 @@
    Network-first for the page so a new deploy lands immediately;
    cache is the fallback when the gym has no signal. */
 const CACHE = 'overhuman-v492';
+/* The map's library (1.9 MB before compression, fetched the first time a map is opened) lives in a cache of its own that a
+   new version of the app does not empty: its files never change under one name (js/vendor/maplibre-<version>). A new
+   version of the library is a new name here too. */
+const MAPLIB = 'overhuman-maplib-6.23.1';
 const SHELL = [
   './',
   './index.html',
@@ -265,10 +269,11 @@ self.addEventListener('message', e => {
   if (to) to.postMessage({ version: CACHE });
 });
 
+const isMapLib = p => p.startsWith('/js/vendor/maplibre-') || p.startsWith('/js/vendor/pmtiles-');
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== PICS).map(k => caches.delete(k))))
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== MAPLIB && k !== PICS).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -297,10 +302,17 @@ self.addEventListener('fetch', e => {
      found none of its scripts and stayed a dark screen, and Claude never connected (Ivan, 27 Dec). */
   if (/^\/(mcp|oauth|\.well-known)(\/|$)/.test(url.pathname)) return;
 
+  if (isMapLib(url.pathname)) {
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(MAPLIB).then(store => store.put(req, copy)).catch(() => {}); }
+      return res;
+    })));
+    return;
+  }
   /* Equipment icons, the sports' and the gyms' pictures and the body figures never change
      under the same name: cache first, so a list of thirty thumbnails costs
      nothing after the first look. */
-  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/bring/') || url.pathname.startsWith('/img/chatbg/') || url.pathname.startsWith('/img/recipes/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/plans/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/') || url.pathname.startsWith('/img/today/') || url.pathname.startsWith('/img/import/') || url.pathname.startsWith('/img/pro/')) {
+  if (url.pathname.startsWith('/img/eq/') || url.pathname.startsWith('/img/gear/') || url.pathname.startsWith('/img/bring/') || url.pathname.startsWith('/img/chatbg/') || url.pathname.startsWith('/img/recipes/') || url.pathname.startsWith('/img/sport/') || url.pathname.startsWith('/img/sport-big/') || url.pathname.startsWith('/img/ava-big/') || url.pathname.startsWith('/img/body/') || url.pathname.startsWith('/img/gyms/') || url.pathname.startsWith('/img/places/') || url.pathname.startsWith('/img/plans/') || url.pathname.startsWith('/img/ava/') || url.pathname.startsWith('/img/more/') || url.pathname.startsWith('/img/today/') || url.pathname.startsWith('/img/import/') || url.pathname.startsWith('/img/pro/')) {
     e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(/^\/img\/(body|bring|chatbg|sport|eq\/cardio)\//.test(url.pathname) ? PICS : CACHE).then(store => store.put(req, copy)).catch(() => {}); }
       return res;

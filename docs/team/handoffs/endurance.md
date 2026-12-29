@@ -1,3 +1,33 @@
+My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off until the map storage exists: `EXPLORED_ON`, `ROUTES_ON`.
+Ivan, 23 Dec: clouds with a lantern; tracks on the phone only; off until the person switches it on. Open for Ivan: which places come next, whether a trail may count past the park's border.
+With tracks on, `account.askBody` and `account.done` ("Data on this phone stays") have to say that the tracks go. `explore/*.json` has to go to the bucket.
+
+# Endurance — handoff (22 Dec 2026, the real map of Routes)
+
+Plan and state: `docs/team/specs/run-hike-routes.md`, sections 10 and 12. Built behind `ROUTES_ON=false`
+(`ui/screen-routes.js`): map and list by sport, near me, filters, search, a route's page, own GPX, photos of one's own,
+offline, following. Tests: `trails`, `map-file`, `trails-ui`.
+
+Decisions waiting for Ivan: the pictures; the bucket (section 10); the privacy text; whether hearts and done marks travel
+with the account; the hike's orange `--route-line`, used on route screens only (the sport's own hue elsewhere is unchanged).
+Next: the whole of Norway as map tiles (the scripts take any bbox), weather, then section 11.
+Unconfirmed: Kartverket's importance codes; walking a route with a real phone.
+
+---
+
+# Endurance — handoff (22 Dec 2026, run, hikes and routes)
+
+Plan: `docs/team/specs/run-hike-routes.md`. In code, on no screen: `domain/summits.js` (mountains from a track),
+`domain/routes.js` (one route record, GPX), `ui/route-map.js` (drawn map and height profile), `data/summits-no.json`
+(GeoNames, CC BY 4.0, rebuilt by `docs/redesign/summits-data.py`). Tests: `summits.test.js`, `routes.test.js`.
+
+Next, in order: Ivan's answer on the four pictures; privacy text and consent; `lat`/`lon` in the readers of PR 415;
+then "My peaks" with storage (record kinds in the spec, section 4). Before a source is used, open its licence page:
+Kartverket, OSM and Garmin pages were closed to the machine this was written on.
+Not done: a GPX file opened on a real watch; hills and cliffs in the mountain list.
+
+---
+
 # Endurance — handoff (15 Dec 2026, wave 2 / health)
 
 Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 Dec: «Перевір всі правила
@@ -40,6 +70,12 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - The seconds: `TRNREC.s = [[sec, w, rpm, hr, kmh, step, m, alt, up]]`, −1 or null for no reading, never a position. They are saved as a file's ride is, `ext: 'file:<start>'`.
 - Tests: `trainer.test.js` (arithmetic), `trainer-walk.test.js` and `trainer-rides.test.js` (through the app, with `test/fake-trainer.js` under the real `phone-ble.js`).
 - Open: a real trainer (checklist in `docs/native.md`), the Bluetooth SIG's answer, a GPS source for the seconds, a gym set keeps no watts, treadmills only read.
+
+## 29 Dec: pedals and a trainer together (power match)
+- `TRN_MATCH` (S601), `trnMatchNew/Add/Of`, `trnMatched` in `domain/trainer.js`; joined in `trnBeat` (`TRNM.M`, one per pair of
+  trainer and meter). Nothing on screen changed. What waits for the native app: `docs/team/handoffs/store-app.md` § Sensors.
+- Tests: four in `trainer.test.js` (by hand: 220/200 → 1.1; 1 + 0.1 × (29/30)^30) and one ride in `trainer-walk.test.js`, where
+  `__fake.pmK = 1.1` makes the stand-in pedals read the trainer's watts / 1.1: 165 asked of the trainer, 150 on the pedals.
 
 ## 28 Dec: swimming in the plan (Ivan's yes, 05:13 UTC, to the picture swim-2026-12-28: «Все виглядає топ, публікуй»)
 - `STP_SPORTS` holds `'swim'`. Goals are `STP_SWIM` in km (750 m, 1.5, 1.9, 3.8; S473). A plan led by pace aims at the critical swim speed: `stpThr(sp)` gives the run's
@@ -137,6 +173,26 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Import: two fields the domain reads and nobody writes yet: `gearN`, the name of the bike or shoes in a file, and `down`, metres
   descended. The climb of a snow day is not shown as its descent.
 - No number is suggested for any reminder: none has a row in `docs/science/sources.md`. The field stays empty.
+- 29 Dec (Ivan: «щоб розуміти, коли його міняти … коли точити … професійно»): `GEAR_USUAL` + `gearUsual(x)` (S741) give the usual
+  range and the check that decides (chain stretch 0.5/0.75 %, pads 0.5 mm, tyre indicators, cleats, shoe cushioning, snow wax
+  every 3–6 days, a tune 1–2 a season, trainer calibration). The screens show it in grey (`.gr-usual`) and the reminder form has
+  «Use {lo}» (`grTake`); the field is still empty until tapped. New kind `trainer` (sports `spin`, counted in hours, care `calib`),
+  care `service` on skis and boards. Due parts stand first. `test/gear-usual.test.js`. GEAR_OPEN still off: the consent and
+  privacy text wait for Ivan's yes.
+- 29 Dec, second pass (Ivan on the call): chains in turn (`gearAddPart(…,{queue:true})` puts a part in the bike's queue for no
+  time; `gearQueue(g)`, `gearRotate(id,next,when)`; each chain keeps its own km; the bike's care `rotate` is done on a turn);
+  groupsets (`set` on a drivetrain part, `GEAR_SET_KINDS`; moving the groupset moves its parts; replacing it re-points them);
+  part `crank`. The chain's grey line follows the part's own rides (`gearCond`, `gearMix`, `gearUsualOn`): a gravel,
+  cyclocross or mountain ride (the watch's gtype) or a wet day (>= 1 mm in the phone's rain log, `wet` in
+  core/weather-place.js, kept from the forecasts already fetched, never sent) wears like mud; indoor is dry; no ride known
+  says both ranges. Ivan replaced the bike's «Дорога / Бруд і дощ» question with this on the call (29 Dec); the person's own
+  reminder number always stays theirs, ours is the faint note with «Use». Ranges moved off
+  the shop 3 000–5 000: dry road with drip lube 3 500–6 000 (Zero Friction Cycling's lab), mud and rain 300–1 000 (BIKE magazin,
+  riders' reports); snowboard boots 50–100 days (Burton). Gear list grouped by kind (`GR_GROUPS`); a row in More
+  (`gearMoreRow`, screen-profile.js); the sport row says how many workouts have no gear and opens the bulk choice.
+  `gearStartRow(type,slot)` is ready for the «before the start» screens (ui/cardio.js, ui/play-tiles.js, the recording
+  thread's files): it sets the kind's default, so the saved workout takes it. Not placed there yet.
+  Garmin's files and API carry no gear name; Strava's activities.csv has «Activity Gear», not parsed (no real fixture).
 - A workout with no time of day counts as the last of its day. One workout has one main thing and, beside it,
   footwear with its own default (Ivan's answer, 24 Dec); for running and hiking the shoes are the main thing, bindings are a part of the board.
 
@@ -244,3 +300,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 - On 40012546 and cef2507e a draft save between fixture reset and opening the next run restored 9:00 before invalid input. Leaving the old editor before reset keeps the new run at 4:15. The test now checks that starting value too. No product code changed.
 - Recovery goes first. Check CI on the fix and then on main before resuming #622 and #623. The trainer row in #621 remains a disabled announcement.
+- 29 Dec, gear OPENED (GEAR_OPEN=true) on Ivan's yes to opening and to the privacy paragraph (privacy.html en/uk/no: gear in
+  the account, gear photos + rain log on the phone, AI table row). A part from its photo: POST /api/ai/gear
+  (worker/gear-scan.js) takes {image, of} only (legal check of 29 Dec: Strava 5.3/5.10, nothing from a service to an AI), its
+  own consent ai.gear v1 (AI_ASKED), answers {parts:[{kind,brand,model,speeds,size,sure}], need:'label'|''}; several products
+  → the person picks; no model → asks for the label. Tested on a mocked reply only: a live run on the 33 shop photos of
+  29 Dec (project files) is still to do once a key is at hand. Things and parts carry `brand` beside `name`; bike part
+  `derailleur`. ground-rules AI 5 changed the same day.
+

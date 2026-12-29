@@ -27,6 +27,19 @@ const GY_SCREENS=[...['myBody','bodyAreas','bodyPlace','bodyRoutine'].map(k=>[k,
   ['gym missing',"NAV=[{screen:'gymMiss',params:{id:'main'}}]"],['gym category',"NAV=[{screen:'gymCat',params:{id:'main',cat:'bars'}}]"],
   ['gym grips',"NAV=[{screen:'gymCat',params:{id:'main',cat:'grips'}}]"],['gym household',"NAV=[{screen:'gymCat',params:{id:'main',cat:'home'}}]"]]
   .map(x=>[x[0],GY_SEED+x[1]]);
+/* Routes (ui/screen-routes.js), off in Sport until Ivan has seen it: a real route of the map file (test/fixtures/maps), put in
+   as if just fetched. There is no map server here, so the map says it is offline and draws the line alone. */
+const TR_ROW=Object.assign({by:'© OpenStreetMap contributors',c:'8_122'},JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures/maps/routes/osm/8_122.json'),'utf8')).rows[0]);
+const TR_SEED="(()=>{const r="+JSON.stringify(TR_ROW)+";RT_SEQ++;RT_ERR=false;RT_ROWS=[r];RT_AT={lat:61.494,lon:8.811,n:'Gjendesheim'};RT_CUR={id:r.id,row:r,r:routeUnpack(r,r.by),saved:null,ph:[]}})();TAB='train';";
+const TR_SCREENS=[['routes',"NAV=[{screen:'routes',params:{}}]"],['route one',"NAV=[{screen:'trail',params:{id:'osm:1417687',c:'8_122'}}]"],
+  ['route follow',"RT_GO={at:null,st:null};NAV=[{screen:'trailGo',params:{id:'osm:1417687',c:'8_122'}}]"],['route safety',"NAV=[{screen:'trailSafe',params:{id:'osm:1417687',c:'8_122'}}]"],['routes mine',"NAV=[{screen:'trailsMine',params:{}}]"],['map credits',"NAV=[{screen:'mapBy',params:{}}]"]]
+  .map(x=>[x[0],TR_SEED+x[1]]);
+/* My map: real streets of Torshov and trails round Besseggen, a real street walked and the ridge */
+const EX_D=id=>JSON.stringify(JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures/maps/explore',id+'.json'),'utf8')));
+const EX_SEED=id=>"(()=>{const d="+EX_D(id)+",r="+JSON.stringify(TR_ROW)+",P=explorePlace(d),K=exploreNew(P,d.v);exploreAdd(K,P,{id:'a',k:'run',at:'2026-05-01'},routeUnpack({p:d.s[0].slice(1)},'',true));exploreAdd(K,P,{id:'b',k:'hike',at:'2026-06-01'},d.kind==='hills'?routeUnpack(r,'',true):routeUnpack({p:d.s[1].slice(1)},'',true));viewSet('explored.place',d.id);EXP_M={id:d.id,list:[{id:'oslo',n:'Oslo',uk:'Осло'},{id:'jotunheimen',n:'Jotunheimen',uk:'Ютунгеймен'}],P:P,kind:d.kind,K:K,n:2,sum:{},unit:null}})();TAB='train';";
+TR_SCREENS.push(['my map city',EX_SEED('oslo')+"NAV=[{screen:'explored',params:{}}]"],['my map hills',EX_SEED('jotunheimen')+"NAV=[{screen:'explored',params:{}}]"],['my map full',EX_SEED('oslo')+"NAV=[{screen:'exploredMap',params:{}}]"],
+  ['my map all places',EX_SEED('oslo')+"EXP_ALL={wait:false,rows:[{id:'oslo',share:.011,m:14000,all:1241000}],km2:2.4};NAV=[{screen:'exploredAll',params:{}}]"]);
+const TR_SHEET=js=>'(()=>{'+TR_SEED+js+'})';
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SAY_SEED="TAB='food';SAY={t:LANGUAGE()==='uk'?'два яйця, сир і хачапурі':'two eggs, juice and khachapuri',ed:{},w:null,on:'',err:'',R:null};";
 /* the microphone on with an example under the bars, and the question before the first recording (28 Dec) */
@@ -37,6 +50,7 @@ const SAY_SCAN=SAY_ASK+"SAY.on='scan';SAY.note=LANGUAGE()==='uk'?'смажене
 const SAY_PHOTO=SAY_ASK+"SAY.on='';SAY.note=LANGUAGE()==='uk'?'смажене на олії, половину зʼїдено':'fried in oil, half eaten';SAY.ph=[{names:['Rice, brown, cooked'],g:180,sure:.9},{names:['chicken breast, grilled'],g:130,sure:.9},{names:['cottage cheese','cheddar cheese'],g:30,sure:.4}];";
 const SCREENS=[
   ...GY_SCREENS,
+  ...TR_SCREENS,
   ['pro',           "PROON=true;NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
   ['training one gym', GY_OFF+"TAB='train';NAV=[]"],
   ['training',   "TAB='train';NAV=[]"],
@@ -46,6 +60,8 @@ const SCREENS=[
   ['progress',   "TAB='prog';NAV=[]"],
   ['profile',    "TAB='me';NAV=[]"],
   ['library',    "NAV=[{screen:'lib',params:{}}]"],
+  ['program library', "NAV=[{screen:'store',params:{}}]"],
+  ['program library: running', "NAV=[{screen:'store',params:{sc:'run'}}]"],
   ['how',        "NAV=[{screen:'how',params:{}}]"],
   /* My programs: the list with a folder in it, and the folder's name screen. */
   ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans',params:{}}]"],
@@ -258,6 +274,11 @@ const SHEETS=[
   ['eating goal',    'mbGoalSheet'],
   ['plan half built',"(()=>{const k=ST.planDraft;ST.planDraft={mb:{name:'',days:[{slots:[{}]}]}};mbQuick();ST.planDraft=k})"],
   ['gym choice',     GY_SHEET],
+  ['routes filter',  TR_SHEET('rtFilters()')],
+  ['routes order',   TR_SHEET('rtOrder()')],
+  ['route worked out', TR_SHEET('rtHow()')],['route safety', TR_SHEET('rtSafeInfo()')],
+  ['my map counted', '(()=>{'+EX_SEED('oslo')+'exHow()})'],
+  ['my map delete', '(()=>{'+EX_SEED('oslo')+'exDrop()})'],
   ['workout open',   'planDraftFirst'],
   ['cycle day log',  'cycleLog'],
   ['cycle marks',    'cycleMarksSheet'],
@@ -368,9 +389,13 @@ const LANG_SHEETS=[
 /* Latin words that are the same in every language: brands, units, the names a
    lifter uses for an exercise. Shared by the Ukrainian sweeps. */
 const UK_ALLOWED=new Set([
+  /* Routes: the places of the one real route in the fixture, the standard its time comes from, a satellite programme */
+  'Gjendesheim','Besseggen','Memurubu','Gjendesheim-Besseggen-Memurubu','Veslfjellet','DIN','Copernicus','Sentinel',
+  'GPS','yr','no','varsom',   // the safety note before a route is followed names GPS and the Norwegian weather and avalanche sites yr.no and varsom.no
   'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Wahoo','Polar','Hammerhead','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'Salomon',  // the brand in the gear forms' example (strings/gear.js brandPh): a maker's name is not translated
   'http','localhost','prog',   // the address of a program's link on the test server
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
   'NHS','Couch','ITRA',   // the sources a plan names by their own names: NHS Couch to 5K, the ITRA effort (ui/screen-free.js)
@@ -765,4 +790,4 @@ const FR_SCREENS=[
   ['fr-done-auth',FR_APP("[{screen:'fsauth',params:{id:ST.sessions[ST.sessions.length-1].id}}]")],
 ];
 LANG_SCREENS.push(...FR_SCREENS);
-module.exports={SAY_SEED,SAY_HEAR,SAY_ASK,SAY_CAM,SAY_SCAN,SAY_PHOTO,SFC_SEED,SFC_REL,SFC_RELOFF,SFC_END,SHR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};
+module.exports={SAY_SEED,SAY_HEAR,SAY_ASK,SAY_CAM,SAY_SCAN,SAY_PHOTO,SFC_SEED,SFC_REL,SFC_RELOFF,SFC_END,SHR_SCREENS,TR_SCREENS,GY_SCREENS,GY_OFF,FR_SCREENS,PRIO_SEED,PK_SEED,PK_DONE,PK_HARD,SCREENS,SHEETS,LANG_SCREENS,LANG_SHEETS,UK_ALLOWED,UK_KNOWN_SET,ND_SCREENS};

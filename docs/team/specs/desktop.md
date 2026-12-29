@@ -119,4 +119,26 @@ Ivan, 28 Dec: «якість таблиці надто маштабовані, �
   settings/More as list and detail) are a 720 px strip today.
 - List and detail, first place: Settings (Ivan, 28 Dec, of the picture: «гарно робимо так»). `deskLd` in `ui/desktop.js`,
   places in `DESK_LD` (root screen, list, its sections, the row of each). From 1024 px; a row swaps the open section, so
-  Back is one step; `test/desk-list-detail.test.js`. Next in the same registry: More, History, Activities, Recipes, Chat.
+  Back is one step; `test/desk-list-detail.test.js`. Activities joined it the same day (acts → act).
+- Recipes (Ivan, 28 Dec, of the picture: «Попереднє питання так»): the Food tab's catalogue (or the `recipes` route) on the
+  left, its strips laid as cards up to three abreast, the recipe on the right at a phone's width with «Add to diary» under it.
+  A place can name its own `at()` when its root is a tab's mode and not a screen of the stack. Anything opened from a recipe
+  (swap search, own recipe) is the full page it always was. More and History stay as they are (each already has its own
+  computer layout).
+- Chats (Ivan, 28 Dec, of the picture: «Мені окей»): the list of chats on the left, the conversation as a column on the
+  right, the side bar kept. The list drawn beside a page goes through the render pass (`tr`), as every drawing does.
+- The bar between list and page (Ivan, 28 Dec: «розтягувати екрани… або згортати його повністю», «як у Claude App»): on
+  every list-and-detail place. Dragged it sets the list's width; its buttons hide the list or close the page (the list
+  then takes the window) and bring each back; a double click gives back the place's own widths. Kept per place as view
+  choices `desk.ld.<place>.w` / `.s`; `test/desk-list-detail.test.js` drags, hides and reloads.
+  Folded, the list never goes to nothing (Ivan: «стискай їх до якогось моменту, коли там щось видно… щоб іконки лишилися»):
+  it becomes a 64 px rail of each row's own picture (a section's icon, a friend's face with the unread count, a dish),
+  each opening its row; the narrowest list while dragging is 240 px and the narrowest page 340 px.
+  Reworked the same day (Ivan, of the video: «воно так не має працювати», then «треба плавніше», then «саме так воно має
+  працювати»): one fold button with the side-bar icon in the list's top-left corner, standing in the same place as the
+  rail's first button; nothing on the bar but the grip. The page beside the list has no Back at its first level (the
+  list's Back leaves the place, as on a phone); deeper, and where the list has none (Recipes, Chats), it keeps it.
+  Folding keeps the list's left edge and the page grows into the room (a recipe stays at 680 px). Rail names show on
+  hover after a moment, the fold button's under it. Inside one place nothing slides (`deskLdSame` in transition.js);
+  folding moves the columns over 240 ms with the rows or rail fading in, and a drag follows the pointer down to the
+  rail, then settles to the rail below half way or to 240 px above it.

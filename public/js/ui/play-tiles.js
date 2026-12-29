@@ -63,13 +63,13 @@ function pltTile(x,s,i,pick){
   const f=plfDef(x.id), head='<span class="plt-l">'+icon(pick==null?pltIc(f,s?s.k:'bike'):'plGrip',17)+'<span>'+esc(pltName(x.id))+'</span></span>', at='" data-plt="'+x.id+'" data-st="'+x.st;
   if(x.st==='ask'&&pick==null)return'<button type="button" class="plt plt-ask'+at+'" id="plt_ask" onclick="go(\'trn\')">'+'<span class="plt-l">'+icon(PLT_IC[f.g],26)+'</span><b>'+esc(t(f.from==='hr'?'ptile.connectHr':'ptile.connect'))+'</b>'+icon('fwd',20)+'</button>';
   const g=x.st==='on'&&s?pltFig(x.id,s):{n:'',u:'',sub:pltSaysOf(x.id),at:'',z:0}, lost=x.st==='lost';
-  const body=head+'<span class="plt-v'+pltLong(g.n)+'"><b class="num" id="plt_v'+i+'" style="min-width:'+(s&&s.sport==='snow'&&f.as==='kmh'?2:PLT_CH[f.as]||0)+'ch">'+esc(lost?'':g.n||(pick==null?'—':''))+'</b><small id="plt_u'+i+'">'+esc(g.u)+'</small></span>'+
+  const body='<span class="plt-hv">'+head+'<span class="plt-v'+pltLong(g.n)+'"><b class="num" id="plt_v'+i+'" style="min-width:'+(s&&s.sport==='snow'&&f.as==='kmh'?2:PLT_CH[f.as]||0)+'ch">'+esc(lost?'':g.n||(pick==null?'—':''))+'</b><small id="plt_u'+i+'">'+esc(g.u)+'</small></span></span>'+
     (lost?'<strong class="plt-no">'+esc(t('ptile.noSignal'))+'</strong>':'')+
     '<span class="plt-s"><span class="plt-m" id="plt_m'+i+'">'+(lost?'<i class="plt-red" aria-hidden="true"></i>':pltMark(g.at))+'</span><span id="plt_s'+i+'">'+esc(lost?pltAgain(f.from):g.sub)+'</span><span id="plt_z'+i+'" class="plt-zs">'+(g.z?pltPips(g.z):'')+'</span></span>';
   return pick==null?'<div class="plt'+at+'" id="plt_'+i+'" data-at="'+g.at+'">'+body+'</div>':
     '<button type="button" class="plt'+at+'" id="plt_'+i+'" data-n="'+i+'" aria-pressed="'+(pick===i)+'" onclick="pltPick('+i+')">'+body+'</button>';
 }
-const pltGrid=(l,s,pick,base)=>'<div class="plts'+(l.length>6?' many':'')+'">'+l.map((x,i)=>pltTile(x,s,i+(base||0),pick)).join('')+'</div>';
+const pltGrid=(l,s,pick,base)=>'<div class="plts'+(l.length>6?' many':'')+'" style="--rows:'+Math.max(1,Math.ceil(l.length/2))+'">'+l.map((x,i)=>pltTile(x,s,i+(base||0),pick)).join('')+'</div>';
 /* Which tiles, in words: when it changes the screen is drawn again, while it does not only digits change. */
 const pltKey=l=>l.map(x=>x.id+x.st).join()+(gpsState()==='denied'?'!':'');
 
@@ -81,10 +81,24 @@ let PLT_EXTRA=null;
 const pltExtraCan=k=>k==='ride'&&!!PLT_EXTRA&&(!PLT_EXTRA.can||PLT_EXTRA.can());
 const pltExtra=k=>pltExtraCan(k)&&viewOf('ride.extra','0')==='1';
 function pltExtraSet(v){viewSet('ride.extra',v);haptic('tap');render()}
+/* A route followed outdoors (ui/ride-route.js, the routes thread): the map with tiles is the first page, the map alone the second,
+   and the next turn stands over every page in place of the line on the sensors (Ivan, 29 Dec, of the picture: map and tiles «мені
+   подобається»). Without a route nothing of it is drawn; without that file nothing of it exists. */
+const pltRoute=r=>!!r&&!!r.c&&gpsOut(r.c.k)&&!snowOn(r)&&typeof routeForRide==='function'&&!!routeForRide();
+/* Without a route, the same two places show the map of where you are and the line ridden so far (ui/ride-live.js, Ivan, 29 Dec,
+   on the call: the phone remembers the way and shows it while riding). Only outdoors, never on snow or in the water, and only
+   once the first fix has come: before it the map would stand somewhere else. */
+const pltLiveOn=r=>!!r&&!!r.c&&gpsOut(r.c.k)&&!snowOn(r)&&!swimIs(r)&&typeof rideLive==='function'&&typeof RL!=='undefined'&&!!RL&&RL.key===r.t0&&!!RL.at;
+const pltMapOn=r=>pltRoute(r)||pltLiveOn(r);
+const pltMapHtml=(r,o)=>pltRoute(r)?rideMap(o):rideLive(o);
+let PLTTURN=null;
+const pltTurnKey=x=>x?x.dir+'|'+x.street+'|'+Math.round(x.m/10):'';
+const pltTurnBox=r=>pltRoute(r)&&typeof rideBanner==='function'?'<div id="plt_turn">'+(PLTTURN?rideBanner(PLTTURN):'')+'</div>':'';
 function pltPages(r,o,s){
   if(snowOn(r)&&snowGps())return['main','laps'].concat(plfHas('hr',s)&&plfZones(s)?['hr']:[],['big']);
-  if(!pltAny(s))return['main'].concat(o?[]:['laps'],pltExtra(r.c.k)?['extra']:[]);
-  return['main'].concat(o?[]:['laps'],plfHas('hr',s)&&plfZones(s)?['hr']:[],['big'],pltExtra(r.c.k)?['extra']:[]);
+  const m=!o&&pltMapOn(r)?['map']:[];
+  if(!pltAny(s))return['main'].concat(m,o?[]:['laps'],pltExtra(r.c.k)?['extra']:[]);
+  return['main'].concat(m,o?[]:['laps'],plfHas('hr',s)&&plfZones(s)?['hr']:[],['big'],pltExtra(r.c.k)?['extra']:[]);
 }
 const pltPageKey=r=>'ride.page.'+plfKey(r.c.k);
 const pltPage=(r,l)=>{const p=viewOf(pltPageKey(r),'main');return l.indexOf(p)>=0?p:'main'};
@@ -95,7 +109,7 @@ function pltHrPage(s,r,o){
   const h=hrOn(s.date), z=plfZones(s), top=Math.max(60,z.reduce((a,b)=>a+b,0)), v=plfVal('hr',s), lo=[0,.6,.7,.8,.9].map(p=>Math.ceil(h.max*p-1e-9)), now=v.v==null?0:v.z;
   const line=i=>'<div class="plt-zl" data-on="'+(now===i)+'"><b>'+i+'</b><span>'+esc(t(PLT_ZN[i]))+'</span><span class="num">'+esc(i===1?t('ptile.upTo',{n:lo[1]-1}):i===5?t('ptile.from',{n:lo[4]}):lo[i-1]+'–'+(lo[i]-1))+'</span><b class="num" id="plt_zt'+i+'">'+fmtClock(z[i-1])+'</b><i><em id="plt_zb'+i+'" style="width:'+(z[i-1]/top*100).toFixed(1)+'%"></em></i></div>';
   const small=(id,l)=>'<div><span>'+esc(l)+'</span><b class="num" id="plt_h_'+id+'">'+esc(pltFig(id,s).n||'—')+'</b></div>';
-  return'<b class="plt-huge hrb num" id="plt_h_hr">'+esc(v.v==null?'—':fmtNum(Math.round(v.v)))+'</b>'+
+  return'<div class="plt-fill"><b class="plt-huge hrb num" id="plt_h_hr">'+esc(v.v==null?'—':fmtNum(Math.round(v.v)))+'</b></div>'+
     '<div class="plt-hz"><b id="plt_h_z">'+esc(now?t('ptile.zoneName',{n:now,name:t(PLT_ZN[now])}):t('ptile.noSignal'))+'</b><span id="plt_h_p">'+esc(now?t('ptile.ofMax',{n:Math.round(v.v/h.max*100)}):t('ptile.again'))+'</span></div>'+
     '<div class="plt-zt">'+[5,4,3,2,1].map(line).join('')+'</div>'+
     '<div class="plt-3">'+small('hrAvg',t('ptile.avgS'))+small('hrMax',t('ptile.topS'))+(o&&!o.pos.end?'<div><span id="pl_name">'+esc(plrWords(o).pl_name)+'</span><b class="num" id="pl_big">'+esc(plrWords(o).pl_big)+'</b></div>':small('tAll',pltName('tAll')))+'</div>';
@@ -108,9 +122,9 @@ function pltLapsPage(s){
   const small=(id,l)=>'<div><span>'+esc(l)+'</span><b class="num"><span id="plt_l_'+id+'">'+esc(pltFig(id,s).n||'—')+'</span>'+(id==='distLap'?' '+esc(t('ptile.u_km')):'')+'</b></div>';
   const row=(a,l,b)=>'<tr'+(b?' class="best"':'')+'><th scope="row">'+esc(a)+'</th><td class="num">'+fmtClock(l.sec)+(b?' <em>'+esc(t('ptile.best'))+'</em>':'')+'</td><td class="num">'+esc(v(spd(l)))+'</td><td class="num">'+esc(hr(l))+'</td></tr>';
   return'<div class="plt-top"><span>'+esc(t('ptile.lapNow',{n:n}))+'</span>'+(best?'<span>'+esc(t('ptile.best2'))+' <b class="num">'+fmtClock(best)+'</b></span>':'')+'</div>'+
-    '<b class="plt-huge num'+pltHuge(fmtClock(cur.sec))+'" id="plt_l_lapT">'+fmtClock(cur.sec)+'</b><div class="plt-3">'+small('distLap',t('ptile.g.dist'))+small(pace?'paceLap':'spdLap',t(pace?'ptile.g.pace':'ptile.g.speed'))+small('hrLap',t('ptile.m.hr'))+'</div>'+
-    (done.length?'<table class="plt-laps"><thead><tr><th scope="col">'+esc(pltName('lapN'))+'</th><th scope="col">'+esc(t('ptile.g.time'))+'</th><th scope="col">'+esc(pltUnit(pace?'pace':'kmh',s))+'</th><th scope="col">'+esc(t('ptile.m.hr'))+'</th></tr></thead><tbody>'+
-      done.map((l,i)=>row(i+1,l,l.sec===best)).reverse().join('')+row(t('ptile.lapAll'),{at:0,sec:s.sec,m:s.live.m})+'</tbody></table>':'<p class="sm muted">'+esc(t('ptile.lapNone'))+'</p>');
+    '<div class="plt-fill"><b class="plt-huge num'+pltHuge(fmtClock(cur.sec))+'" id="plt_l_lapT">'+fmtClock(cur.sec)+'</b></div><div class="plt-3">'+small('distLap',t('ptile.g.dist'))+small(pace?'paceLap':'spdLap',t(pace?'ptile.g.pace':'ptile.g.speed'))+small('hrLap',t('ptile.m.hr'))+'</div>'+
+    (done.length?'<div class="plt-lapsw"><table class="plt-laps"><thead><tr><th scope="col">'+esc(pltName('lapN'))+'</th><th scope="col">'+esc(t('ptile.g.time'))+'</th><th scope="col">'+esc(pltUnit(pace?'pace':'kmh',s))+'</th><th scope="col">'+esc(t('ptile.m.hr'))+'</th></tr></thead><tbody>'+
+      done.map((l,i)=>row(i+1,l,l.sec===best)).reverse().join('')+row(t('ptile.lapAll'),{at:0,sec:s.sec,m:s.live.m})+'</tbody></table></div>':'<p class="sm muted">'+esc(t('ptile.lapNone'))+'</p>');
 }
 /* Three at most, as large as the screen is wide. A figure that says nothing now gives its place to the time. */
 function pltBigPage(r,o,s){
@@ -125,9 +139,14 @@ function pltBigPage(r,o,s){
 /* GPS refused: what is missing and how to allow it. Allowed on the website: what a locked phone does to the distance. Nothing
    measures the pulse and a watch is linked: when it comes. */
 function pltNotes(r){
+  return pltNoteGps(r)+pltNoteText(r);
+}
+/* GPS refused stays on the ride as a row to tap; the lines on what a locked phone does stand on the ride's settings, so the ride is
+   one screen high (Ivan, 29 Dec: «Це завжди повинна бути одна висота екрану»). */
+const pltNoteGps=r=>gpsState()==='denied'?uiList([uiRow({raw:true,pic:uiPic('locate'),label:esc(t('ptile.gpsNone')),sub:esc(t('ptile.gpsHow')),chev:true,onclick:'gpsHelp()',attr:'id="plt_gps"'})]):'';
+function pltNoteText(r){
   const g=gpsState(), src=smoSource(), p=x=>'<p class="tiny muted">'+esc(x)+'</p>';
-  return(g==='denied'?uiList([uiRow({raw:true,pic:uiPic('locate'),label:esc(t('ptile.gpsNone')),sub:esc(t('ptile.gpsHow')),chev:true,onclick:'gpsHelp()',attr:'id="plt_gps"'})]):'')+
-    (g&&g!=='denied'?storeApp()?'':p(t(snowOn(r)?'ptile.snLocked':'ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
+  return(g&&g!=='denied'?storeApp()?'':p(t(snowOn(r)?'ptile.snLocked':'ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
     (src&&!trnFrom(['hr'])?'<p class="tiny muted">'+smoTxt('ptile.hrLater',{},{src:src})+'</p>':'');
 }
 function gpsHelp(){
@@ -139,13 +158,97 @@ function gpsAgain(){closeSheet();if(GPSM.id!=null)navigator.geolocation.clearWat
 /* ---------- a ride without a plan ---------- */
 /* Beside the largest number stands its average, once there is one; else what the number says. */
 const pltBeside=(id,s,g)=>{if(id==='spd'&&s.sport==='snow')return'';if(id==='tAll')return t('smode.started')+' '+smoHM(s.s0); const a={spd:'spdAvg',pace:'paceAvg',hr:'hrAvg',w:'wAvg',w3:'wAvg'}[id], v=a&&g.n&&pltFig(a,s).n;return v?t(id==='spd'||id[0]==='w'?'ptile.avgVf':'ptile.avgS')+' '+v:g.sub};
+/* Standing still is said by one yellow block over the figures, the way Garmin's yellow does (Ivan, 29 Dec, of the picture: «Так, тепер
+   зрозуміло що це пауза. Топ»): auto-pause, or Pause pressed, and for how long. */
+const pltPzSec=r=>Math.max(0,Math.round((Date.now()-r.tp)/1000));
+const pltPause=r=>!r||!r.tp?'':'<div class="plt-pz" id="plt_pz" role="status"><span class="plt-pzi" aria-hidden="true">'+icon('pause',26)+'</span>'+
+  '<span class="plt-pzt"><b>'+esc(t(r.c.auto?'ptile.pzAuto':'ptile.pzMan'))+'</b><small>'+esc(t(r.c.auto?'ptile.pzAutoS':'ptile.pzManS'))+'</small></span>'+
+  '<b class="num plt-pzm" id="plt_pzm" role="timer" aria-live="off">'+fmtClock(pltPzSec(r))+'</b></div>';
+/* The moment it stops and the moment it goes on are heard and felt: two notes down, two up; a long buzz, a short one. Whoever
+   silenced the rest's sound hears neither. */
+function pltPauseSay(on){
+  haptic(on?'heavy':'ok');
+  try{if(sndChoice('rest')==='none')return;const a=sndCtx();if(!a||a.state!=='running')return;
+    const f=on?[880,587]:[587,880];sndTone(a,f[0],0.16,a.currentTime,null,0.2);sndTone(a,f[1],0.22,a.currentTime+0.18,null,0.2)}catch(e){}
+}
+/* ---------- the tiles changed on the ride itself, the way the iPhone's home screen is ---------- */
+/* Held for half a second, a tile starts to wiggle with the rest: each is dragged by any part of it to another place, and its ⋯ gives
+   the figures to put there instead, with what each says now, and the bin. «Готово» is the ride again (Ivan, 29 Dec: «почала дрижати,
+   як типу iPhone»; «з'явилися 3 кнопочки … замінити поле … обрати з списку»).
+   The recording goes on all the while. */
+let PLTWIG=false, PLTWM=null;
+const pltWigOn=r=>PLTWIG&&!!r&&!!r.c;
+function pltWig(on){PLTWIG=!!on;PLTWM=null;haptic(on?'heavy':'success');render()}
+function pltWigBody(r,s,k,d){
+  const L=plfLayout(k,'main'), ids=L.ids.slice(0,L.n), out=gpsOut(k), sets=pltSetsOf(k), cur=sets.find(x=>PLF_SETS[x].join()===ids.join());
+  const tile=(id,i)=>pltTile({id:id,st:'on'},s,i,null).replace('<div class="plt','<div data-n="'+i+'" class="plt').replace(/<\/div>$/,
+    '<button type="button" class="plt-more" id="plt_more'+i+'" aria-label="'+esc(t('ptile.moreA',{name:pltName(id)}))+'" onclick="pltWmenu('+i+')">'+icon('more',20)+'</button></div>');
+  return'<div class="hstrip plt-sets plt-wsets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltWset(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b></button>').join('')+pltOwnChip(cur)+'</div>'+
+    '<div class="plt-cnt plt-wcnt" role="group" aria-label="'+esc(t('ptile.count'))+'"><span>'+esc(t('ptile.count'))+'</span>'+[2,4,6,8,10].map(x=>'<button type="button" data-cn="'+x+'" aria-pressed="'+(x===L.n)+'" onclick="pltWn('+x+')">'+x+'</button>').join('')+'</div>'+
+    '<div class="plts plt-wig'+(ids.length>6?' many':'')+'" aria-label="'+esc(t('ptile.wigTip'))+'">'+ids.map(tile).join('')+'</div>';
+}
+function pltWset(x){if(plfUse(pltWk(),'main',x)){haptic('tap');render()}}
+function pltWn(n){if(plfSize(pltWk(),'main',+n)){haptic('tap');render()}}
+const pltWk=()=>{const r=smoRun();return r&&r.c?r.c.k:''};
+/* The ⋯ of a tile: the figures there are, by group, each with what it says now; the bin under them. One popup, no typing. */
+function pltWmenu(i,g){
+  const r=smoRun(); if(!r||!r.c)return; const k=r.c.k, L=plfLayout(k,'main'), id=L.ids[i]; if(!id)return;
+  const s=pltSrc(r,null), groups=pltGroups(k), favs=plfFavs(); g=g||(PLTWM&&PLTWM.i===i&&PLTWM.g)||(groups.indexOf(plfDef(id).g)>=0?plfDef(id).g:groups[0]); PLTWM={i:i,g:g};
+  const list=g==='fav'?favs:PLF_LIST.filter(f=>f.g===g&&pltHere(f,k)).map(f=>f.id);
+  sheet('<h3>'+esc(pltName(id))+'</h3><div class="hstrip plt-gs">'+uiChips((favs.length?[['fav',t('ptile.favs')]]:[]).concat(groups.map(x=>[x,pltT('ptile.g.'+x)])),g,'pltWg')+'</div>'+
+    '<div class="plt-rows plt-wrows">'+list.map(x=>pltRow(x,id,s,'pltWput',g==='fav')).join('')+'</div>'+
+    (L.n>1?'<div class="plt-rows">'+uiRow({raw:true,pic:uiPic('trash'),label:esc(t('ptile.remove')),onclick:'pltWdel('+i+')',attr:'id="plt_wdel"'})+'</div>':''));
+}
+function pltWg(g){if(PLTWM)pltWmenu(PLTWM.i,g)}
+function pltWput(id){const m=PLTWM;if(!m)return;closeSheet();if(plfPut(pltWk(),'main',m.i,id)){haptic('tap');render()}}
+/* Taken away, it goes to the end of the list, out of sight, and one tile fewer is shown. */
+function pltWdel(i){const k=pltWk(), L=plfLayout(k,'main');closeSheet();if(L.n<2)return;if(i!==L.n-1)plfMove(k,'main',i,L.n-1);if(plfSize(k,'main',L.n-1)){haptic('heavy');render()}}
+/* Held: half a second on a tile of the ride without moving more than a finger's width. Dragged in the wiggle: any part of a tile but
+   its ⋯, the tile under the finger following it frame by frame, the place it is dropped on taking it. */
+let PLTW=null;
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('pointerdown',function(e){
+    const w=e.target.closest&&e.target.closest('.plt-wig .plt[data-n]');
+    if(w&&!e.target.closest('.plt-more')){PLTW={drag:1,n:+w.dataset.n,el:w,x:e.clientX,y:e.clientY,id:e.pointerId,go:false};return}
+    const h=e.target.closest&&e.target.closest('.plr-free[data-page="main"] :is(.plt,.plt-hero)');
+    if(!h||PLTWIG||h.classList.contains('plt-ask'))return;
+    PLTW={hold:setTimeout(function(){PLTW=null;pltWig(true)},500),x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  document.addEventListener('pointermove',function(e){
+    const d=PLTW; if(!d||e.pointerId!==d.id)return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(d.hold){if(Math.abs(dx)+Math.abs(dy)>10){clearTimeout(d.hold);PLTW=null}return}
+    if(!d.go){if(Math.abs(dx)+Math.abs(dy)<6)return;d.go=true;d.el.classList.add('drag');haptic('tap')}
+    e.preventDefault(); d.dx=dx; d.dy=dy; d.cx=e.clientX; d.cy=e.clientY;
+    if(!d.raf)d.raf=requestAnimationFrame(function(){d.raf=0;d.el.style.transform='translate3d('+d.dx+'px,'+d.dy+'px,0) scale(1.04)';
+      const x=document.elementFromPoint(d.cx,d.cy), to=x&&x.closest('.plt-wig .plt[data-n]');
+      document.querySelectorAll('.plt-wig .plt.drop').forEach(y=>{if(y!==to)y.classList.remove('drop')}); if(to&&to!==d.el&&!to.classList.contains('drop')){to.classList.add('drop');haptic('tap')}});
+  },{passive:false});
+  const end=function(e){
+    const d=PLTW; if(!d||e.pointerId!==d.id)return; PLTW=null; if(d.hold){clearTimeout(d.hold);return}
+    if(d.raf)cancelAnimationFrame(d.raf); const to=e.type==='pointerup'&&d.go&&document.querySelector('.plt-wig .plt.drop');
+    d.el.style.transform='';d.el.classList.remove('drag');document.querySelectorAll('.plt-wig .plt.drop').forEach(y=>y.classList.remove('drop'));
+    if(to&&plfMove(pltWk(),'main',d.n,+to.dataset.n)){haptic('tap');render()}
+  };
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+  document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.plr-free :is(.plt,.plt-hero),.plt-wig'))e.preventDefault()});
+}
+/* A lap is heard and felt its own way, whether it was tapped or a kilometre ended it (Ivan, 29 Dec: «звук на колах … своя
+   вібрація»): three notes up, three short buzzes. */
+function pltLapSay(){
+  haptic('lap');
+  try{if(sndChoice('rest')==='none')return;const a=sndCtx();if(!a||a.state!=='running')return;
+    [784,988,1175].forEach((f,i)=>sndTone(a,f,0.14,a.currentTime+i*0.12,null,0.2))}catch(e){}
+}
 function viewFree(r){
   const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s), snow=snowOn(r);
+  const wig=page==='main'&&pltWigOn(r); if(!wig)PLTWIG=false;
   const h=l[0], g=h&&h.st==='on'?pltFig(h.id,s):{n:'',u:'',sub:t('ptile.noSignal'),at:''};
-  const main=h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNotes(r):'';
-  return uiScreen({compact:true,title:page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:pltState(r),right:pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
-    body:sportIn(d.fam,'<div class="k-stack plr plr-free" data-key="'+pltKey(l)+'" data-page="'+page+'">'+
-      (page==='main'&&snow?snowHead(s):'')+(page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+pltDots(pages,page)+'</div>')+
+  const rt=pltMapOn(r), mapMain=rt&&!snow?'<div class="plt-mapc">'+pltMapHtml(r,{compact:true})+'</div>'+pltGrid(l,s,null,0)+pltNoteGps(r):'';
+  const main=mapMain?mapMain:h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNoteGps(r):'';
+  return uiScreen({compact:true,title:wig?t('ptile.tiles'):page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:r.tp||wig?'':pltState(r),
+    right:wig?'<span'+sportAttr(d.fam)+'><button type="button" class="plt-hb go" id="plt_wdone" onclick="pltWig(false)">'+esc(t('ptile.done'))+'</button></span>':pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
+    body:sportIn(d.fam,'<div class="k-stack plr plr-free'+(r.tp?' plr-tp':'')+'" data-key="'+pltKey(l)+'" data-page="'+page+'">'+(wig?'':pltPause(r)+pltTurnBox(r))+
+      (page==='main'&&snow&&!wig?snowHead(s):'')+(wig?pltWigBody(r,s,d.k,d):page==='map'?'<div class="plt-mapp">'+pltMapHtml(r,{})+'</div>':page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+(wig?'':pltDots(pages,page))+'</div>')+
       (ST.draft?uiList([uiRow({raw:true,pic:sportPic('gym'),label:esc(t('cardio.toWorkout')),chev:true,onclick:'openLog()',attr:'id="cd_gym"'})]):''),
     bar:snow?snowBar(r,d):r.tp?cardioRunBar(r,d,true):pltBtn('plLap',uiBtn(t('ptile.lapGo'),'pltLap()','grow primary cd-go',sportAttr(d.fam)+' id="plt_lap"'))+pltBtn('pause',uiBtn(t('cardio.pause'),'cardioTurn()','grow',' id="cd_pause"'))});
 }
@@ -167,7 +270,7 @@ function pltState(r){
 function pltLap(at){
   const r=smoRun(); if(!r)return; const s=pltSrc(r,null), now=Date.now();
   if(!lapAdd(now,at>0?at:s.live.m))return;
-  PLTSEEN=now; haptic('success'); if(at>0)sndStep(true);
+  PLTSEEN=now; pltLapSay();
   if(document.querySelector('.plr-free'))at>0?renderBg():render();
 }
 
@@ -183,13 +286,32 @@ function pltPlay(r,o){
 /* ---------- between draws ---------- */
 function pltPut(id,v){const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v}
 /* The numbers of whatever page is on the screen. Tiles that changed what they are (a sensor lost or found) ask for a new drawing. */
+/* A figure never leaves its tile (Ivan, 29 Dec: «будь-який текст, будь-які цифри … не має виходити за межі своїх шейпів»): drawn
+   at its own size first, it steps down two pixels at a time until it fits; the unit follows it down. The big figures of the
+   main page keep their own rules. */
+function pltFit(root){
+  /* while the tiles wiggle a name makes room for ⋯ and becomes smaller rather than lose its end */
+  (root||document).querySelectorAll('.plt-wig .plt-l>span').forEach(function(n){n.style.fontSize='';let fs=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+.5&&fs>11){fs-=1;n.style.fontSize=fs+'px'}});
+  (root||document).querySelectorAll('.plt .plt-v,.plt .plt-no').forEach(function(v){
+    if(v.closest('.plr[data-page="main"]')&&!v.closest('.plts'))return;
+    const b=v.tagName==='B'||v.classList.contains('plt-no')?v:v.querySelector('b'), u=v.querySelector&&v.querySelector('small'); if(!b)return;
+    b.style.fontSize='';if(b.dataset.mw!=null){b.style.minWidth=b.dataset.mw;delete b.dataset.mw}if(u)u.style.fontSize='';
+    const over=()=>v.scrollWidth>v.clientWidth+.5; if(!v.clientWidth||!over())return;
+    if(b.style.minWidth){b.dataset.mw=b.style.minWidth;b.style.minWidth='0'}
+    let fs=parseFloat(getComputedStyle(b).fontSize), us=u?parseFloat(getComputedStyle(u).fontSize):0;
+    while(over()&&fs>12){fs-=2;b.style.fontSize=fs+'px';if(u&&us>11&&us>fs*.45){us=Math.max(11,Math.round(fs*.45));u.style.fontSize=us+'px'}}
+  });
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){try{pltFit()}catch(e){}});
 function pltDraw(){
   const box=document.querySelector('.plr[data-key],.ptiles[data-k]'), r=smoRun(); if(!box||!r||!r.c||r.t1)return;
   const o=plrNow(), s=pltSrc(r,o), pages=pltPages(r,o,s), dots=document.querySelectorAll('.plt-dots button').length, edit=box.classList.contains('ptiles');
+  if(r.tp)pltPut('plt_pzm',fmtClock(pltPzSec(r)));
   if(!edit&&(box.dataset.key!==pltKey(snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s))||(pages.length>1?pages.length:0)!==dots))return void renderBg();
   document.querySelectorAll('[data-plt][data-st="on"]').forEach(function(e){
     const i=e.id.slice(4), g=pltFig(e.dataset.plt,s), v=document.getElementById('plt_v'+i); if(!v)return;
-    pltPut('plt_v'+i,g.n||'—');pltPut('plt_u'+i,g.u);pltPut('plt_s'+i,g.sub); v.parentNode.className='plt-v'+pltLong(g.n);
+    const was=v.textContent+'|'+v.parentNode.className;pltPut('plt_v'+i,g.n||'—');pltPut('plt_u'+i,g.u);pltPut('plt_s'+i,g.sub); v.parentNode.className='plt-v'+pltLong(g.n);
+    if(was!==v.textContent+'|'+v.parentNode.className)pltFit(e);
     if(e.dataset.at!==g.at){e.dataset.at=g.at;document.getElementById('plt_m'+i).innerHTML=pltMark(g.at)}
     const z=document.getElementById('plt_z'+i); if(z.dataset.z!==String(g.z)){z.dataset.z=g.z;z.innerHTML=g.z?pltPips(g.z):''}
   });
@@ -218,17 +340,32 @@ function pltStatePut(st,r,x){
 const pltAutoOn=k=>pltMoves(k)&&viewOf('ride.auto.'+plfKey(k),k==='ride'?'1':'0')==='1';
 const pltLapKm=k=>pltMoves(k)?+viewOf('ride.lapkm.'+plfKey(k),0)||0:0;
 let PLTSEEN=0, PLTSTEP='', PLTLOCK=false;
+const pltEditing=()=>{const x=NAV.length&&NAV[NAV.length-1];return!!x&&(x.screen==='ptiles'||x.screen==='pset'||x.screen==='search'&&(x.params||{}).id==='ptile')};
 function pltBeat(){
-  const r=smoRun(), now=Date.now(); if(!r||!r.c||r.t1){PLTLOCK=false;pltDark(false);return}
+  const r=smoRun(), now=Date.now(); if(!r||!r.c||r.t1){PLTLOCK=false;pltDark(false);if(typeof rideLiveEnd==='function')rideLiveEnd();return}
+  pltLiveBeat(r);
   const o=plrNow(now), step=o?o.pos.i+(o.pos.end?'e':''):''; if(step!==PLTSTEP){PLTSTEP=step;PLTSEEN=now}
   if(pltAutoOn(r.c.k)&&!(swimIs(r)&&r.c.plan)){        // at the wall a planned swim rests by its own clock
     const live=gpsJoin(trnNowLive(),gpsLive(now)), x=gpsAuto(GPSM.S,r,live.kmh,now);
-    if(x==='pause'&&gpsAutoPause(GPSM.S.since)||x==='go'&&cardioGo(now)){PLTSEEN=now;haptic('tap');if(document.querySelector('.plr'))renderBg();return}
+    if(x==='pause'&&gpsAutoPause(GPSM.S.since)||x==='go'&&cardioGo(now)){PLTSEEN=now;pltPauseSay(x==='pause');if(document.querySelector('.plr'))renderBg();return}
+  }
+  if(pltRoute(r)&&typeof rideTurn==='function'){
+    const w=GPSM.G&&GPSM.G.win, f=w&&w[w.length-1], x=f?rideTurn({lat:f.lat,lon:f.lon,acc:f.acc}):null;
+    if(pltTurnKey(x)!==pltTurnKey(PLTTURN)){const had=!!PLTTURN;PLTTURN=x;const b=document.getElementById('plt_turn');
+      if(b)b.innerHTML=x?rideBanner(x):''}
   }
   if(snowOn(r))snowBeat(r,pltSrc(r,null));
   if(!o){const m=pltLapKm(r.c.k)&&lapDue(r,pltSrc(r,null).live.m,pltLapKm(r.c.k));if(m)pltLap(m)}
   pltDark(!!document.querySelector('.plr')&&plfScreenNow(r.c.k,PLTSEEN,now).dim);
   pltDraw();
+}
+/* Each fix of an outdoor ride goes to the live map's line; the first one brings the map onto the page, a new point turns it. */
+function pltLiveBeat(r){
+  if(typeof rideLiveFix!=='function'||!gpsOut(r.c.k)||snowOn(r)||swimIs(r))return;
+  const w=GPSM.G&&GPSM.G.win, f=w&&w[w.length-1]; if(!f)return;
+  const had=pltLiveOn(r), n=RL&&RL.key===r.t0?RL.n:0; rideLiveFix(r.t0,{lat:f.lat,lon:f.lon,acc:f.acc});
+  if(!had&&pltLiveOn(r)&&document.querySelector('.plr'))renderBg();
+  else if(RL&&RL.n!==n&&document.querySelector('.plr :is(.plt-mapc,.plt-mapp) .rlv-map'))try{rideLiveDraw()}catch(e){}
 }
 /* The page cannot turn the light of the phone down, so it covers itself in black, the time shining through faintly. The touch that
    wakes it does nothing else. */
@@ -243,6 +380,8 @@ function pltMount(){
   const old=document.querySelector('.plt-lockw'), on=PLTLOCK&&document.querySelector('.plr'); if(old)old.remove();
   if(on)document.body.insertAdjacentHTML('beforeend',pltLockHtml());
   if(!document.querySelector('.plr'))pltDark(false);
+  if(document.querySelector('.plr :is(.plt-mapc,.plt-mapp) .rlv-map'))try{rideLiveDraw()}catch(e){}
+  else if(document.querySelector('.plr :is(.plt-mapc,.plt-mapp)')&&typeof rideMapDraw==='function')try{rideMapDraw()}catch(e){}
   const on1=document.querySelector('#view .plt-gs .k-chip.on'), box=on1&&on1.closest('.plt-gs'); if(box)box.scrollLeft+=on1.getBoundingClientRect().left-box.getBoundingClientRect().left-24;   // the group chosen is in sight
 }
 if(typeof setInterval==='function')setInterval(function(){if(typeof document!=='undefined'&&!document.hidden)pltBeat()},500);
@@ -277,7 +416,9 @@ function pltGroup(g){pltTop().g=g;haptic('tap');render()}
 function pltChoose(id){plfPut(pltK(),pltPg(),pltTop().i||0,id);haptic('tap');render()}
 function pltN(n){if(plfSize(pltK(),pltPg(),+n)){const p=pltTop();if(p.i>=+n)p.i=0;haptic('tap');render()}}
 function pltMoveTo(i,to){const p=pltTop();if(plfMove(pltK(),pltPg(),i,to)){p.i=to;haptic('tap');render()}}
-function pltSet(set){if(plfUse(pltK(),'main',set)){haptic('success');render()}}
+/* A ready set chosen during a ride puts the ride in front again at once, to see it (Ivan, 29 Dec: «логічніше, щоб воно відразу викидало
+   мене на екран заїзду»): no Back after Back and no Done. */
+function pltSet(set){const k=pltK();if(plfUse(k,'main',set)){haptic('success');if(pltRunOf(k))while(pltEditing())back();render()}}
 function pltBack(){plfReset(pltK(),pltPg());pltTop().i=0;haptic('tap');render()}
 function pltFavTap(id){plfFav(id);haptic('tap');render()}
 function pltScr(v){plfScreenSet(pltK(),v);haptic('tap');render()}
@@ -319,7 +460,7 @@ function viewPtiles(){
 /* A tile dragged by its head to the place of another; from anywhere else the page scrolls. */
 let PLTDRAG=null, PLTGRAB=null;
 if(typeof document!=='undefined'&&document.addEventListener){
-  document.addEventListener('pointerdown',function(e){const h=e.target.closest&&e.target.closest('.ptiles .plt[data-n] .plt-l');PLTGRAB=h?{n:+h.parentNode.dataset.n,x:e.clientX,y:e.clientY,el:h.parentNode,id:e.pointerId}:null});
+  document.addEventListener('pointerdown',function(e){const h=e.target.closest&&e.target.closest('.ptiles .plt[data-n] .plt-l');PLTGRAB=h?{n:+h.closest('.plt[data-n]').dataset.n,x:e.clientX,y:e.clientY,el:h.closest('.plt[data-n]'),id:e.pointerId}:null});
   document.addEventListener('pointermove',function(e){
     const d=PLTGRAB; if(!d||e.pointerId!==d.id)return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
     if(!PLTDRAG){if(Math.abs(dx)+Math.abs(dy)<8)return;PLTDRAG=d;d.el.classList.add('drag');haptic('tap')}
@@ -335,20 +476,29 @@ if(typeof document!=='undefined'&&document.addEventListener){
 }
 
 /* ---------- the screen 'pset' ---------- */
+/* The ready sets of a kind: its own two or three first, then the others that suit it; snow has its own. */
+const PLT_ALL=['simple','speed','hills','steps','full'], PLT_FOOT=['easy','tempo','long'];
+function pltSetsOf(k){
+  const m=plfSport(k), own=PLF_OWN[plfKey(k)]||[], ok=x=>(x!=='hills'||gpsCan())&&(x!=='steps'||m==='bike')&&(m==='run'||PLT_FOOT.indexOf(x)<0);
+  if(m==='snow')return['snow','snowAll'];
+  return own.concat(PLT_ALL.filter(x=>own.indexOf(x)<0)).filter(ok);
+}
+/* No ready set is what stands now: it is the person's own, said so after the ready ones. */
+const pltOwnChip=cur=>cur?'':'<span class="plt-ownset" aria-current="true"><b>'+esc(t('ptile.ownSet'))+'</b></span>';
 const PLT_SCR={on:['ptile.scr_on','ptile.scr_onS'],dim:['ptile.scr_dim','ptile.scr_dimS'],off:['ptile.scr_off','ptile.scr_offWeb']};
 /* A small drawing of the set: on a ride without a plan the first figure is the large one. */
 const pltMini=(n,hero)=>'<span class="plt-mini" aria-hidden="true">'+(hero?'<i class="x w"></i>':'')+Array.from({length:Math.min(n,6)-(hero?1:0)},(v,i)=>'<i'+(!hero&&i<2?' class="x"':'')+'></i>').join('')+'</span>';
 function viewPset(){
-  const k=pltK(), d=cardioDef(k), run=pltRunOf(k), L=plfLayout(k), ids=L.ids.slice(0,L.n), scr=plfScreen(k), out=gpsOut(k), sets=Object.keys(PLF_SETS).filter(x=>/^snow/.test(x)!==(plfSport(k)==='snow')?false:(plfSport(k)==='bike'||x!=='steps')&&(x!=='hills'||gpsCan())), cur=sets.find(x=>PLF_SETS[x].join()===ids.join()), ready=!smoRun()&&NAV.some(x=>x.screen==='cready'), bike=d.mode==='bike';
+  const k=pltK(), d=cardioDef(k), run=pltRunOf(k), L=plfLayout(k), ids=L.ids.slice(0,L.n), scr=plfScreen(k), out=gpsOut(k), sets=pltSetsOf(k), cur=sets.find(x=>PLF_SETS[x].join()===ids.join()), ready=!smoRun()&&NAV.some(x=>x.screen==='cready'), bike=d.mode==='bike';
   const row=(l,sub,on,js,a)=>'<button type="button" class="plt-sc" '+a+' onclick="'+js+'"><span><b>'+esc(l)+'</b><small>'+esc(sub)+'</small></span>'+(on?icon('check',24):'')+'</button>';
   const said=x=>{const f=plfDef(x);return(pltWin(f)&&f.how!=='now'&&f.how!==PLF.NOW?pltName(x)+' ('+pltSaysOf(x)+')':pltName(x)).toLowerCase()};
   return uiScreen({compact:true,title:ready?t(bike?'ptile.beforeRide':'cardio.before'):t('ptile.screen'),body:sportIn(d.fam,'<div class="k-stack pset" data-k="'+k+'">'+
-      '<div class="k-group"><div class="k-sec">'+esc(t('ptile.sets'))+'</div><div class="hstrip plt-sets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltSet(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b><small>'+esc(t('ptile.fields',{n:PLF_SETS[x].length}))+'</small></button>').join('')+'</div>'+
+      (pltMoves(k)?uiList([switchRow(t('ptile.auto'),pltAutoOn(k),'pltAuto',{sub:t('ptile.autoSub')}),typeof voiceRow==='function'?voiceRow(k):'',gpsCan()?switchRow(t('ptile.gps'),gpsWanted(),'gpsSet',{sub:t('ptile.gpsSub')}):'',pltExtraCan(k)?switchRow(PLT_EXTRA.name(),pltExtra(k),'pltExtraSet',{sub:PLT_EXTRA.sub?PLT_EXTRA.sub():''}):''].filter(Boolean))+
+        '<div class="k-group"><div class="k-sec">'+esc(t('ptile.lapBy'))+'</div>'+uiSeg({id:'plt_lapkm',label:t('ptile.lapBy'),items:[0,1,5,10].map(n=>[String(n),n?t('ptile.lapKm',{n:n}):t('ptile.lapNo')]),cur:String(pltLapKm(k)),act:'pltLapBy({v})',fit:true})+'</div>':'')+
+      '<div class="k-group"><div class="k-sec">'+esc(t('ptile.sets'))+'</div><div class="hstrip plt-sets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltSet(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b><small>'+esc(t('ptile.fields',{n:PLF_SETS[x].length}))+'</small></button>').join('')+pltOwnChip(cur)+'</div>'+
         '<p class="sm muted">'+esc(pltCap(ids.map(said).join(', ')))+'</p></div>'+
       '<div class="k-group"><div class="k-sec">'+esc(t('ptile.screen'))+'</div><div class="plt-card" role="radiogroup" aria-label="'+esc(t('ptile.screen'))+'">'+PLF_SCR.map(x=>row(t(PLT_SCR[x][0]),t(x!=='off'?PLT_SCR[x][1]:gpsCan()?storeApp()?'ptile.scr_offApp':'ptile.scr_offWeb':storeApp()?'ptile.scr_offApp0':'ptile.scr_offWeb0'),x===scr,"pltScr('"+x+"')",'role="radio" aria-checked="'+(x===scr)+'" data-scr="'+x+'"')).join('')+'</div></div>'+
-      (pltMoves(k)?uiList([switchRow(t('ptile.auto'),pltAutoOn(k),'pltAuto',{sub:t('ptile.autoSub')}),gpsCan()?switchRow(t('ptile.gps'),gpsWanted(),'gpsSet',{sub:t('ptile.gpsSub')}):'',pltExtraCan(k)?switchRow(PLT_EXTRA.name(),pltExtra(k),'pltExtraSet',{sub:PLT_EXTRA.sub?PLT_EXTRA.sub():''}):''].filter(Boolean))+
-        '<div class="k-group"><div class="k-sec">'+esc(t('ptile.lapBy'))+'</div>'+uiSeg({id:'plt_lapkm',label:t('ptile.lapBy'),items:[0,1,5,10].map(n=>[String(n),n?t('ptile.lapKm',{n:n}):t('ptile.lapNo')]),cur:String(pltLapKm(k)),act:'pltLapBy({v})',fit:true})+'</div>':'')+
-      uiList([uiRow({raw:true,pic:uiPic('plSteps'),label:esc(t('ptile.open')),chev:true,onclick:"pltEdit('"+k+"')",attr:'id="plt_edit"'}),uiRow({raw:true,pic:uiPic('heart'),label:esc(t('ptile.sensors')),chev:true,onclick:"go('trn')",attr:'id="plt_trn"'})])+'</div>'),
+      uiList([uiRow({raw:true,pic:uiPic('plSteps'),label:esc(t('ptile.open')),chev:true,onclick:"pltEdit('"+k+"')",attr:'id="plt_edit"'}),uiRow({raw:true,pic:uiPic('heart'),label:esc(t('ptile.sensors')),chev:true,onclick:"go('trn')",attr:'id="plt_trn"'})])+(run&&/^(bike|run|swim)$/.test(d.mode)?pltNoteText(run):'')+'</div>'),
     bar:run?pltPauseBar(run):ready?cardioBtn(k,t(bike?'ptile.startRide':'cardio.begin'),'pltStart()','plt_start'):''});
 }
 /* Start from here is Start of the page before: that one is back on top, then its own start runs. */

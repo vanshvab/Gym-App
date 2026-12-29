@@ -92,6 +92,7 @@ function ntBegin(wasScreen,wasTab,depth,nowScreen){
   /* Somewhere else: a slide still running ends here, whoever moved. */
   ntFinish();
   if(typeof barUndock==='function')barUndock();
+  if(typeof deskLdSame==='function'&&deskLdSame())return null;   // a computer's list and page: the list stays, the page changes in place (ui/desktop.js)
   const v=V();
   if(!ntByHand()||!v||typeof v.animate!=='function')return null;
   if(ntCalm())return {kind:'fade',d:0,ghost:null,scope:!!k.scope};
@@ -194,9 +195,10 @@ function ntQuiet(g){
 }
 /* The layer that moves for the new page: the page itself, unless it is a
    full-screen layer of its own (the search, a chat) — a transform on the page
-   would pin those to the page's top instead of the screen's. */
+   would pin those to the page's top instead of the screen's. A map open on the whole screen (.rt-go, My map and
+   a route being followed, also inside a sport's frame) is one too: its panel stands on the screen's bottom. */
 function ntTarget(v){
-  return v.querySelector(':scope > .srch, :scope > .chatv, :scope > .rcs')||v;
+  return v.querySelector(':scope > .srch, :scope > .chatv, :scope > .rcs, :scope > .rt-go, :scope > .sportin > .rt-go')||v;
 }
 /* After render() has drawn the new page and put its scroll back. */
 function ntPlay(p){

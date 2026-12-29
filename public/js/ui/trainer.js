@@ -64,7 +64,9 @@ function trnWord(r,o,now){
   if(!T.erg)return t('trn.s.off');
   if(r.tp)return t('trn.s.pause');
   if(w==null)return t('trn.s.free');
-  if(T.sent&&T.sent.op==='power')return T.sent.w<Math.min(w,T.hi)?t('trn.s.rise',N):t(w>T.hi?'trn.s.max':'trn.s.hold',{n:fmtNum(T.sent.w)});
+  /* with power match the trainer is asked for its own figure (ask.to); the words say the watts the person rides by */
+  const to=TRNM.ask&&TRNM.ask.w===w&&TRNM.ask.to!=null?TRNM.ask.to:w;
+  if(T.sent&&T.sent.op==='power')return T.sent.w<Math.min(to,T.hi)?t('trn.s.rise',N):t(to>T.hi?'trn.s.max':'trn.s.hold',{n:fmtNum(to===w?T.sent.w:w)});
   const live=trnNow(TRNM.L,now||Date.now());
   return live.w===0||live.rpm===0||T.sent?t('trn.s.pedal',N):t('trn.s.ready');
 }
