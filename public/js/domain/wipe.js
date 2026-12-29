@@ -19,7 +19,7 @@ const WIPE_STATE={
   mesos:'plans',planDraft:'plans',impDraft:'plans',plans:'plans',stw:'plans',cal:'plans',calSent:'plans',prep:'plans',customEx:'plans',exOv:'plans',exAliases:'plans',
   trails:'rides',food:'food',phlog:'food',water:'water',supps:'supps',cycle:'cycle',daily:'watch',sleepFix:'watch',soreLog:'pain',injuries:'pain',gear:'gyms',
   profile:{bw:'body',ms:'body',bf:'body',bfAi:'body',goalW:'body',bp:'photos',inj:'pain',limb:'pain',injBack:'pain',events:'pain',marks:'pain',
-    gym:'gyms',gyms:'gyms',gymCur:'gyms',lm:'work',lmSet:'work',exNote:'work',swapRun:'work','*':'me'},
+    gym:'gyms',gyms:'gyms',gymCur:'gyms',swim:'gyms',lm:'work',lmSet:'work',exNote:'work',swapRun:'work','*':'me'},
   settings:'me',importMaps:'me',friends:'me',onboard:'me',invite:'me'
 };
 /* What stays when the settings go: how this phone looks, and where the reading of a connected service stopped. Without
