@@ -14,7 +14,7 @@ async function micStart(o){
   if(!micCan()){o.fail('say.errNone');return}
   const me={o:o,blocks:[],gate:null,ctx:null,stream:null,timer:0};MIC=me;
   try{
-    me.ctx=new AudioContext();const up=me.ctx.resume();
+    sndMic(true);me.ctx=new AudioContext();const up=me.ctx.resume();
     const s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     if(MIC!==me){s.getTracks().forEach(function(x){x.stop()});return}
     me.stream=s;await up;await me.ctx.audioWorklet.addModule('js/worklet/mic.js');
@@ -52,6 +52,7 @@ function micStop(){
   MIC=null;clearTimeout(me.timer);me.blocks=[];
   if(me.stream)me.stream.getTracks().forEach(function(x){x.onended=null;x.stop()});
   if(me.ctx)me.ctx.close().catch(function(){});
+  sndMic(false);
 }
 /* The recording → {text} or {off, …}; a failure on the way is {off:true, reason:'net' | 'down'}. */
 async function voiceSend(rec,lang,more){

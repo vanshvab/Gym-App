@@ -180,6 +180,16 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     S.net.fail=new Error('3036: daily free allocation');await run(()=>sayListen());await S.on('hear');await S.on('');const x=(await S.stat())[0];S.net.fail=null;
     ok(x.startsWith(await run(()=>t('ailimit.voiceall',{when:''}).split('.')[0])),x);ok(!/[$€]|нейрон|undefined/i.test(x),x);is(await run(()=>MIC),null);
   });
+  await t('«Мікрофон тут не працює» on an iPhone, after any sound of the app: the microphone comes on, a signal meanwhile does not end it, and signals are ambient again after',async()=>{
+    const type=()=>run(()=>navigator.audioSession.type);
+    await run(()=>Object.defineProperty(navigator,'audioSession',{value:{type:'auto'},configurable:true}));
+    await run(()=>{sndCtx()});is(await type(),'ambient','the app made a sound:');
+    await S.sound({talk:2});await run(()=>{sayClear();sayListen()});await S.on('hear');is(await type(),'play-and-record');
+    await run(()=>{sndCtx()});is(await type(),'play-and-record','a signal while listening:');
+    await run(()=>{sayHush()});is([await type(),await run(()=>MIC)],['ambient',null],'after it:');
+    await S.sound({deny:'NotAllowedError'});await run(()=>{sayClear();sayListen()});await S.on('');is(await type(),'ambient','refused:');
+    await run(()=>{delete navigator.audioSession});
+  });
   await t('leaving the screen or locking the phone turns the microphone off and drops the sound',async()=>{
     for(const leave of [()=>navBack(),()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));delete document.hidden}]){
       const n=S.heard.length;await run(()=>{formDraftDrop('say');SAY=null;window.__micLog=[]});await S.search();await S.sound({talk:3});await S.mic();await S.on('hear');await z(300);
