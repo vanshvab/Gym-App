@@ -1264,7 +1264,7 @@ async function uiBusy(btn,work){
 /* One haptic for the whole app. Android has navigator.vibrate. iOS Safari has
    not, but since iOS 18 toggling a native switch plays the system tick, so a
    detached switch is clicked once and dropped. Both only work inside a tap. */
-const HAPTIC_MS={tap:6,ok:14,heavy:40,bad:[18,60,18]};
+const HAPTIC_MS={tap:6,ok:14,heavy:40,bad:[18,60,18],lap:[30,50,30,50,30]};   // lap: three, its own (ui/play-tiles.js)
 /* The iPhone tick is a click on a hidden switch in <head> — and that click is
    a real event, dispatched while the tap that caused it is still being
    handled. Every document-level click handler saw it as a tap "outside":

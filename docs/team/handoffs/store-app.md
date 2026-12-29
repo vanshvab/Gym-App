@@ -62,6 +62,28 @@ The shell must bring, in this order:
 - Many straps and trainers hold 2–3 Bluetooth links (Wahoo TICKR 3, KICKR 3), older ones only one. The app lets every device go a
   minute after the last screen that needs it (`TRN_REST`), so a watch can take it. A device that one phone holds is not found by
   another: if the person asks, the words for that are a picture first.
+## Voice coach: speaking and GPS with the screen locked (Ivan, 29 Dec 2026)
+
+Ivan, 29 Dec, of the voice coach on runs and rides: «Постав його як план, і щоб не забулося і не загубилося.» Plan:
+`docs/team/specs/voice-coach.md`. The web version speaks only while the screen is on: a locked iPhone suspends the page, so the
+voice stops and so does GPS. Runna, Strava and Nike Run Club speak from a pocket; the store app must too.
+
+The shell must bring:
+- **`globalThis.OverhumanVoice`**, defined before the page's scripts: `speak(text, {lang, prio})` → a promise that ends when it is said,
+  `stop()`, `ready()`. iOS: `AVSpeechSynthesizer` with the language's system voice; Android: `TextToSpeech`. `ui/voice-say.js` uses it when it
+  is there, `speechSynthesis` otherwise; the queue and the priorities stay in the page.
+- **Music under the voice**: iOS `AVAudioSession` category `.playback`, options `.duckOthers` + `.interruptSpokenAudioAndMixWithOthers`
+  (a podcast pauses, music ducks), deactivated with `.notifyOthersOnDeactivation` after each sentence; Android audio focus
+  `AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK`, abandoned after each sentence.
+- **Working while locked**, only between Start and Finish (Ivan, 24 Dec: «GPS only from Start to Finish»): iOS background modes
+  `audio` and `location`, `CLLocationManager.allowsBackgroundLocationUpdates = true` with the blue indicator shown
+  (`showsBackgroundLocationIndicator`), stopped at Finish; Android a foreground service of type `location` with its notification
+  (the ride's time and distance), stopped at Finish. The page keeps running its beat; positions reach `data/gps.js` the same way.
+- **This needs Ivan's word before it is built**: today this file says «location only while the app is in use» (24 Dec). Recording a
+  workout with the screen locked is location in the background while a workout runs, which Apple's review accepts for fitness apps
+  when the store text and the permission text say so. The permission texts (`NSLocationWhenInUseUsageDescription`, and on Android the
+  foreground-service notice) in both languages, and the privacy policy line, go with it.
+- Not wanted: «Always» location, location outside a recording, speaking from a notification.
 
 ## Pro: nothing is for sale in the store apps
 
@@ -115,3 +137,25 @@ The shell must bring, before that is opened: `globalThis.OverhumanPush` with `st
 `token()` → `{kind:'apns'|'fcm', token}`, `onOpen(fn)` → the `?open=` target of a tapped notification, and `badge(n)`.
 The server must bring: a place for that token beside the Web Push subscriptions, sending through APNs (a .p8 key, key id, team id, bundle id) and FCM (a service account), and
 dropping tokens the services report as dead. Then `pushState`, `pushSubscribe` and `pushUnsubscribe` (`public/js/data/pulse.js`) are the only places to connect.
+
+## Workouts on the watch, and the finished workout back (Ivan, 29 Dec 2026: «годинник це must have»)
+
+Goal: a planned workout appears on the watch by itself with its steps and targets, and the finished activity comes back and is
+matched to the plan. Ivan tests on a Garmin Fenix 8 and an Epix Gen 2. State of 29 Dec:
+
+| Way | To the watch | Back to the app | State |
+|---|---|---|---|
+| Garmin, by cable | `.FIT` workout file (`domain/workout-file.js` `wofFit`), put in `GARMIN/NewFiles` | the person exports the activity `.FIT` from Garmin Connect and imports it | built; the file passed Garmin's own FIT SDK decoder (23 Dec), **never opened on a real watch** |
+| Garmin, Training API | `worker/garmin-plan.js`: queue, changes, removals built; `GW_API` empty, `GARMIN_TRAINING_ON` off | Activity API push (same Starter app) | waits for Starter approval (applied 24 Dec), the portal's Training API spec and the §6.6 30-day notice |
+| Apple Watch | WorkoutKit, `native/ios/App/App/Watch/WatchPlan.swift`, `ui/watch-send.js` (7 days ahead) | **not built** | sending built, not seen on a real watch |
+
+What the shell must still bring for Apple Watch:
+- Reading the finished workout back from HealthKit: `HKWorkout` of running, cycling, swimming (start, end, distance, energy),
+  its `HKWorkoutRoute` only if My map is on and only from start to finish (privacy text of 29 Dec), and heart-rate samples
+  for the zones. Read permission asked once, from a tap, with the reason in `NSHealthShareUsageDescription`. Each workout goes
+  through the same importer as a file (`importCommit`), so one run from Garmin and Apple at once is one run, never two.
+- Matching it to the plan: the calendar matches by day, sport and load (`domain/calendar.js`, `CAL.DONE` 80–120 %). A workout
+  started from our WorkoutKit plan carries the plan's id in its metadata; read it back so the match is certain, not guessed.
+- Nothing is said as "on the watch" until the phone has read it back (rule already in `ui/watch-send.js`).
+
+Not built anywhere yet: a step-by-step comparison of the finished laps with the planned steps (each interval: target vs done).

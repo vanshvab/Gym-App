@@ -223,6 +223,10 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
       /* No question of before is still on its way: one answered after the server is switched would draw the plan by itself
          and take the button from under the tap, and the retry would be proved by an answer it never asked for (CI, 28 Dec). */
       await pg.waitForFunction(()=>!PRO.busy,null,{timeout:20000});
+      /* The draw of More asks too (proNeed -> proAsk, a setTimeout of 0): the first answer can show the error while the
+         second question is still only scheduled, and it then reaches the server switched back and draws the plan under the
+         tap (CI, PR 758). A timer set now fires after every one scheduled before it, so after it each question is asked. */
+      await ev(()=>new Promise(r=>setTimeout(r,50)));await pg.waitForFunction(()=>!PRO.busy,null,{timeout:20000});
       FAIL='';ME=A.paid;const asked=calls.length;await pg.click('.pro-top button');
       await wait('#pro_now[data-state=paid]');ok(calls.slice(asked).some(c=>c==='GET me '),'the retry asked the server again')});
     await t(lang+': the cards are one size and swipe inside their own strip, the page does not move sideways; a sign in the table is also said in words, and the last card carries the own face and name',async()=>{

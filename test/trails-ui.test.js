@@ -120,5 +120,14 @@ const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
     await ev(()=>navBack()); is(await ev(()=>RT_GO),null,'the position is still being read');
   });
   await t('the app drew without errors',async()=>{const e=P.errors.filter(x=>!/ERR_INTERNET|Failed to load resource/.test(String(x)));is(e,[])});
+  /* The privacy policy: My map and its places stay on the phone. A done mark with its day and a route's name says where the
+     person went and when (coordinator's check, 29 Dec: the marks had been named in the account's copy). */
+  await t('a route\'s heart and done mark never go to the account, and the account\'s copy arriving keeps them here',async()=>{
+    const r=await ev(()=>{const was=ST.trails;trailSet('r1',{fav:true,done:'2026-12-01'},{n:'Besseggen',k:'hike',km:14,up:1100,c:'61_8'});
+      const out=JSON.stringify(syncSnapshot()), mine=JSON.parse(JSON.stringify(ST.trails));
+      const acc=JSON.parse(JSON.stringify(ST));delete acc.trails;syncApply(acc);const kept=JSON.stringify(ST.trails)===JSON.stringify(mine);
+      ST.trails=was;save();return{sent:/Besseggen|61_8|r1/.test(out)||'trails' in JSON.parse(out),kept:kept}});
+    is(r,{sent:false,kept:true});
+  });
   await P.close(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.message);console.log('\n0 passed, 1 failed');process.exit(1)});
