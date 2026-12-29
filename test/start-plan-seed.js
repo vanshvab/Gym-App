@@ -31,6 +31,9 @@ const SWIMDAY="{const p=stpOn('swim'),x=p&&calList().filter(x=>x.prep&&x.prep.id
 const BIKEDAY="{const p=stpOn('bike'),x=calList().find(x=>x.prep&&x.prep.id===p.id&&x.date>=today());if(x)calSet(x.id,{date:today()})};";
 const C25K="stfC25kMake([1,3,5]);", TRAIL="stpMake({sport:'run',km:21,up:800,date:addDays(weekStart(today()),111),days:[1,3,6],size:'easy',name:''});",
   BASE="stfBaseMake({sport:'run',days:[1,3,6],size:'mid',pain:false});";
+/* an Olympic triathlon 17 weeks ahead on five days, the swims of SWIMF beside the runs and rides of FILL */
+const TRI_Q="formDraftPut('msp:new',{mp_kind:'tri',mp_dist:'oly',mp_date:addDays(weekStart(today()),118),mp_days:'1,2,3,5,6',mp_pain:'no'});";
+const TRI="mspMake({kind:'tri',dist:'oly',date:addDays(weekStart(today()),118),days:[1,2,3,5,6],size:'mid',pain:false,name:''});";
 const at=(s,p)=>"NAV=[{screen:'"+s+"',params:"+JSON.stringify(p)+'}]';
 const set=(step,f,sc)=>FILL+';'+ZERO+"formDraftPut('splan:"+(sc||'run')+"',"+JSON.stringify(f||{}).replace(/"2027-03-28"/g,'addDays(weekStart(today()),111)')+');'+at('splanSet',{sc:sc||'run',step});
 const HALF={sp_km:'21.1',sp_date:'2027-03-28',sp_days:'1,3,6',sp_pain:'no'};
@@ -106,5 +109,12 @@ const SCREENS=[
   {id:'nd-sport-swim-day',go:FILL+';'+ZERO+SWIM+SWIMDAY+"NAV=[];TAB='train';viewSet('sport.scope','swim');"},
   {id:'splan swim',go:FILL+';'+ZERO+SWIM+at('splan',{sc:'swim'})},
   {id:'splan swim0',go:FILL+';'+ZERO+SWIMF+"stfC25kMake([1,3,5],'swim');"+at('splan',{sc:'swim'})},
+  /* one preparation for a triathlon (ui/screen-multi.js): the races, its questions, the sizes and the preparation made */
+  {id:'multi races',go:FILL+';'+ZERO+SWIMF+at('multi',{})},
+  {id:'multiSet date',go:FILL+';'+ZERO+SWIMF+"formDraftPut('msp:new',{mp_kind:'tri',mp_dist:'oly'});"+at('multiSet',{step:'date'})},
+  {id:'multiSet days',go:FILL+';'+ZERO+SWIMF+"formDraftPut('msp:new',{mp_kind:'tri',mp_dist:'oly',mp_date:addDays(weekStart(today()),118)});"+at('multiSet',{step:'days'})},
+  {id:'multiSet size',go:FILL+';'+ZERO+SWIMF+TRI_Q+at('multiSet',{step:'size'})},
+  {id:'multiSet closed',go:FILL+';'+ZERO+SWIMF+TRI_Q.replace("'oly'","'full'")+at('multiSet',{step:'size'})},
+  {id:'multi plan',go:FILL+';'+ZERO+SWIMF+TRI+at('multi',{})},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
