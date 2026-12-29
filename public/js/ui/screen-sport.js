@@ -88,13 +88,14 @@ function viewEndur(sc){
    own first, then the saved ones, the calendar, a plan to a start, the trainer. «All» opens the whole library of the sport.
    day: today's card is up and leads to the plan itself. */
 function sportPlan(sc,day){
-  const mine=stwList().filter(w=>w.sport===sc).length, keys=calTplKeys(sc), ready=keys.length;
+  /* the one today's card already offers when there is no plan (sportFree, ui/sport-day-card.js) goes last, so the strip opens on another */
+  const free=typeof spdFreeKey==='function'?spdFreeKey(sc):'', keys=calTplKeys(sc).sort((a,b)=>(a===free)-(b===free)), mine=stwList().filter(w=>w.sport===sc).length, ready=keys.length;
   const row=(ic,l,sub,go,id)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go,attr:id?'id="'+id+'"':''});
   const all="go('calAdd',{sport:'"+sc+"',only:'ready'})", build="go('calEdit',{sport:'"+sc+"'})";
   return'<div class="k-group" id="sportplan"><div class="spd-h"><h3>'+esc(t('nd.planT'))+'</h3>'+
       (ready?'<button type="button" class="linkbtn" id="sportplan_all" aria-label="'+uiAttr(t('cal.ready'))+'" onclick="'+uiAttr(all)+'">'+esc(t('nd.planAll'))+'</button>':'')+'</div>'+
     (ready?sportPlanStrip(sc,keys,STW_METRICS[sc]?build:''):'')+
-    uiList([STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),build,'sport_build'):'',
+    uiList([STW_METRICS[sc]?row('edit',t('build.own'),t('build.ownSub'),build,'sport_build'):'',
       mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',
       ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
       day?'':splanRow(sc),
@@ -105,7 +106,7 @@ function sportPlanStrip(sc,keys,build){
   const time=m=>m<60?t('spd.min',{n:m}):t('spd.hours',{v:Math.floor(m/60)+':'+String(m%60).padStart(2,'0')});
   const cards=keys.map(function(k){
     const w=calTplOnce(k,sc), name=calTplName(k,sc), x={src:'stw',sport:sc,date:today(),steps:w.steps,name:name}, min=Math.round(calGraphSecs(x).reduce((a,v)=>a+v,0)/60);
-    return'<button type="button" class="pa-c" onclick="'+uiAttr("sportPlanTpl('"+sc+"','"+k+"')")+'"><small>'+esc(t('nd.planReady'))+'</small><b>'+esc(name)+'</b><small>'+esc(min>0?time(min):'')+'</small>'+calGraph(x,34)+'</button>';
+    return'<button type="button" class="pa-c" onclick="'+uiAttr("sportPlanTpl('"+sc+"','"+k+"')")+'" aria-label="'+uiAttr(t('nd.planCard',{name:name,time:min>0?time(min):''}))+'"><b>'+esc(name)+'</b><small>'+esc(min>0?time(min):'')+'</small>'+calGraph(x,28)+'</button>';
   });
   if(build)cards.push('<button type="button" class="pa-c pa-add" onclick="'+uiAttr(build)+'"><i>'+icon('plus',22)+'</i><b>'+esc(t('build.own'))+'</b></button>');
   return'<div class="pa-strip"'+sportAttr(sc)+'>'+cards.join('')+'</div>';
