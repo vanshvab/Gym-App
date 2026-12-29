@@ -84,6 +84,8 @@ function viewFor(cur,ob){
     if(cur.screen==='swap')return viewSwap(cur.params);
     if(cur.screen==='hurt')return viewHurt(cur.params);
     if(cur.screen==='weekly')return viewWeekly(cur.params);
+    if(cur.screen==='advice')return viewAdvice();               // the lamp's page (ui/screen-advice.js)
+    if(cur.screen==='adviceArea')return viewAdviceArea(cur.params);
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
@@ -365,6 +367,7 @@ function render(){
   const onLog=!!(cur&&cur.screen==='log'&&ST.draft), row=$('#barRow');
   if(bar&&bar.classList)bar.classList.toggle('log',onLog);
   if(row)row.innerHTML=tr(onLog?logBarHtml(ST.draft):'');
+  if(typeof advLampSync==='function')advLampSync(showBar&&!cur);   // the lamp stands in the Sport header only
   /* Sticky bars inside a screen (the logger's totals) sit under the app bar
      by --abh, which index.html works out from the bar's fixed height — never
      measured here, where it went stale between redraws. */

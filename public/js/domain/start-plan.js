@@ -128,13 +128,19 @@ function stpPeak(sp,G,size,B){
 }
 
 /* ---------- the days of a week ---------- */
-/* Leg days of the program: the weekdays its days with leg work are likely to fall on, or stand on in the calendar. */
-function stpGym(){
+/* Does this movement load what the sport works with? A run and a ride work the legs: heavy leg work (the Load's own
+   "lower" kind). A swim works the back, shoulders, chest and triceps (domain/cardio-rest.js, S43): a multi-joint movement
+   for one of those. Until 29 Dec 2026 a swim plan kept away from leg days, which a swim does not load. */
+const stpHeavy=(ex,sport)=>!!ex&&(sport==='swim'?ex.t==='compound'&&(ex.pri||[]).some(k=>CARDIO_REST.UPPER.indexOf(k)>=0):loadKindOf(ex)===LOAD.KIND.lower);
+/* The days of the program a plan of this sport keeps its hard work away from: the weekdays its days with leg work (for a
+   swim, with heavy upper-body work) are likely to fall on, or stand on in the calendar. The field keeps its name, `legs`:
+   it is stored in every plan (p.gym.legs). */
+function stpGym(sport){
   const legs={}, all={}, T=today(), to=addDays(T,13);
   calItems(T,to,'gym').forEach(function(i){
     const x=i.plan; if(!x||x.skip||!x.meso)return;
     const m=(ST.mesos||[]).find(y=>y&&y.id===x.meso.id), d=m&&m.days&&m.days[x.meso.d], w=wdOf(x.date); if(!d)return;
-    all[w]=1;if((d.slots||[]).some(s=>loadKindOf(exById(s.exId))===LOAD.KIND.lower))legs[w]=1;
+    all[w]=1;if((d.slots||[]).some(s=>stpHeavy(exById(s.exId),sport)))legs[w]=1;
   });
   const l=o=>Object.keys(o).map(Number).sort();
   return{days:l(all),legs:l(legs)};
@@ -381,7 +387,7 @@ const stpRaces=(sp,date,not)=>calList().filter(x=>x.kind==='race'&&!x.skip&&x.sp
 /* Everything a build needs, from what was asked: {sport, km, date, days, pain, race}. */
 function stpAll(q){
   const from=stpFrom();
-  return Object.assign({base:stpBase(q.sport),from:from,gym:stpGym(),by:stpBy(q.sport,today()),races:stpRaces(q.sport,q.date,q.race)},wkoFor(q.sport,from,stpLast(),(stpOn(q.sport)||{}).id),q);
+  return Object.assign({base:stpBase(q.sport),from:from,gym:stpGym(q.sport),by:stpBy(q.sport,today()),races:stpRaces(q.sport,q.date,q.race)},wkoFor(q.sport,from,stpLast(),(stpOn(q.sport)||{}).id),q);
 }
 const stpWeeksTo=(from,date)=>Math.round(dayGap(from,weekStart(date))/7)+1;
 /* Why a goal is closed whatever the size, or null. */
@@ -504,7 +510,7 @@ function stpAgain(p,change,x){
   if(!G||!(B.week>0)||!B.acts.length||!(B.kmh>0))return null;
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T,c.own.aim), race=String(p.race||'').slice(2), done=begun?stpDone(sp,mon,T):0;
   const day=begun?(stpActs(sp,T,T).length?addDays(T,1):T):from, last=f=>[].concat(...p.weeks.map(w=>(w.slots||[]).filter(f).map(s=>addDays(w.from,s.d)))).filter(d=>d<day).pop()||'';
-  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:stpBusySwap(wkoBusy(sp,addDays(from,-1),c.date),x),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
+  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(sp),busy:stpBusySwap(wkoBusy(sp,addDays(from,-1),c.date),x),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
   if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}
