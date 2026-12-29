@@ -123,7 +123,7 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
         const x = gearAdd({ kind: 'bike', name: 'Gravel' }); gearAdd({ kind: 'bike', name: 'Idle' }); gearAssign(['e:file:1', 'e:garmin:2'], x); return x; });
       const ask = async () => { await open([svc('wahoo', 'Wahoo', { on: true })]); await ev(() => linkOffAsk('wahoo')); await pg.waitForSelector('#scrim h3'); return ev(() => { const s = document.querySelector('#scrim').innerText; closeSheet(); return s; }); };
       const SAY = lang === 'en' ? /Your gear loses what it gathered on them: Gravel 34\.5.km\./ : /Спорядження втратить те, що набрало на них: Gravel 34,5.км\./;
-      const shut = await ask(); ok(!/Gravel/.test(shut), shut); await ev(() => { GEAR_OPEN = true; });
+      await ev(() => { GEAR_OPEN = false; }); const shut = await ask(); ok(!/Gravel/.test(shut), shut); await ev(() => { GEAR_OPEN = true; });
       const q = await ask(); ok(SAY.test(q) && !/Idle/.test(q), q);
       const s = await open([svc('wahoo', 'Wahoo', { lost: true, lostAt: day(6) })]); ok(SAY.test(s), s);
       ok(await ev(() => JSON.stringify(ST.gear).includes('file:1')), 'ASSUMPTION BROKEN: no choice to take out'); is(await ev(() => linkPurge('wahoo')), 1);

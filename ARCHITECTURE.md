@@ -360,6 +360,7 @@ public/
 | `worker/food-fix.js` | Server side of `domain/food-crowd.js`: takes a correction with an opaque token (no account id stored), applies it for everyone once 3 agree, serves `GET food/fix`, owner rollback, daily sweep of old tokens |
 | `worker/retention.js` | The periods `privacy.html` states, kept by the cron for every table that has one: cached AI answers, expired sign-ins and codes, the under-18 note, old planned weeks |
 | `worker/meal.js` | Які продукти на фото чи в реченні й приблизно скільки грамів: Claude повертає лише назви й грами, калорії завжди з бази застосунку; фото не зберігається й не кешується |
+| `worker/gear-scan.js` | Яка частина спорядження на фото: вид, бренд, модель, швидкості, позначений розмір; іде лише фото й вид речі, без імені, пробігу й тренувань; фото не зберігається й не кешується |
 | `worker/voice.js` | Короткий запис мовлення → текст: Whisper на Cloudflare (`env.AI`), запасний Azure без ключа; згода, вік, довжина, місце в `ai_calls`, прибирання вигаданих речень; нічого не зберігає |
 | `worker/supp-lookup.js` | Етикетка добавки з фото: лише в Claude, кеш за картинкою; упаковку ліків не читає |
 | `worker/gym-find.js` | «Знайти на карті» зал: лише слова пошуку йдуть в OpenStreetMap (Nominatim), лише на «Пошук», не частіше раз на секунду, кеш 30 днів |

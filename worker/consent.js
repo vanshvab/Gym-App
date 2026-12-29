@@ -70,10 +70,10 @@ import { profileTables } from './profile.js';
 
 export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear', 'safety'];
 /* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
-export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'meal', 'voice', 'import'];
+export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'meal', 'voice', 'import', 'gear'];
 /* Off until the person has said yes to it, not on until a no: asked by its own question at its first use.
    Its number is the wording a yes has to be for (public/js/data/ai-feat.js AI_ASKED_V): an older yes named other recipients. */
-const AI_ASKED_V = { meal: 2, voice: 2 };
+const AI_ASKED_V = { meal: 2, voice: 2, gear: 1 };
 const AI_FEAT_KINDS = AI_FEATS.map(k => 'ai.' + k);
 const knownKind = k => CONSENT_KINDS.indexOf(k) >= 0 || AI_FEAT_KINDS.indexOf(k) >= 0;
 
