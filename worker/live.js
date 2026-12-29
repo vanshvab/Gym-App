@@ -128,6 +128,35 @@ const SPORT_WORD = {
   en: { run: 'a run', ride: 'a ride', walk: 'a walk', hike: 'a hike', ski: 'a ski day' },
   uk: { run: 'пробіжка', ride: 'їзда', walk: 'прогулянка', hike: 'похід', ski: 'день на лижах' },
 };
+/* The notice to the family members picked, one line per kind and how it ended (Ivan, 29 Dec: «Унікальне ж має бути… про
+   там хайк чи біг, чи там велосипед»). The name stands in the title; the line never says he or she, and never the place. */
+const LIVE_PUSH = {
+  go:   { run: ['Out for a run', 'Пробіжка почалася'], ride: ['Out for a ride', 'Велопоїздка почалася'], walk: ['Out for a walk', 'Прогулянка почалася'],
+          hike: ['Out on a hike', 'Похід почався'], ski: ['Out on the slopes', 'День на лижах почався'] },
+  done: { run: ['Finished the run', 'Пробіжку завершено'], ride: ['Finished the ride', 'Велопоїздку завершено'], walk: ['Finished the walk', 'Прогулянку завершено'],
+          hike: ['Finished the hike', 'Похід завершено'], ski: ['Finished the ski day', 'День на лижах завершено'] },
+  stopped: ['Stopped sharing their place', 'Показ місця зупинено'],
+};
+export function livePushLine(kind, sport) {
+  const x = kind === 'stopped' ? LIVE_PUSH.stopped : (LIVE_PUSH[kind] || {})[sport];
+  return x ? { en: x[0], uk: x[1] } : null;
+}
+/* To the family members picked, still in the family: at Start, at Finish or Stop. Never throws. */
+async function pushOut(env, me, dep, r, kind, origin) {
+  if (!dep || !dep.notify || !r) return 0;
+  const body = livePushLine(kind, r.sport); if (!body) return 0;
+  let n = 0;
+  try {
+    const { results } = await env.DB.prepare(
+      `SELECT m.user_id FROM family_members m WHERE m.family_id = ?1 AND m.user_id != ?2 AND m.user_id IN (SELECT value FROM json_each(?3))`
+    ).bind(r.family_id, me.id, r.to_ids).all();
+    for (const x of results || []) {
+      await dep.notify(env, x.user_id, { kind: 'live', title: me.name || me.handle, body, tag: 'live-' + me.handle, url: '/?open=family' }, origin);
+      n++;
+    }
+  } catch (e) { console.log('live push failed', e && e.message); }
+  return n;
+}
 const LIVE_MAIL = {
   en: {
     subjAsk: n => `${n} would like to show you where they are during a workout`,
@@ -333,6 +362,7 @@ export async function liveRoute(env, me, p, method, body, url, dep) {
     ]);
     const r = await own();
     const res = await mailOut(env, me, dep, lang, contacts || [], 'go', r, now, origin);
+    await pushOut(env, me, dep, r, 'go', origin);
     return json(Object.assign({ live: mineOf(r) }, res));
   }
 
@@ -391,6 +421,7 @@ export async function liveRoute(env, me, p, method, body, url, dep) {
       /* the places go at once; a stub says how it ended */
       await env.DB.prepare(`UPDATE family_live SET pts = '[]', state = ?2, ended_at = ?3 WHERE user_id = ?1`).bind(me.id, kind, now).run();
       await mailOut(env, me, dep, lang, results || [], kind, r, now, origin, typeof body.tz === 'string' ? body.tz : '');
+      await pushOut(env, me, dep, r, kind, origin);
     }
     return json({ live: null });
   }
