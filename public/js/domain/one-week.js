@@ -209,7 +209,7 @@ const wkoHardCut=()=>{const p=wkoNow().phase, ph=typeof phaseNow==='function'?ph
    weekend day not among the chosen ones when the longest went to a working day. null when nothing was moved. */
 function wkoLongAt(sport,days,date){
   if(!WKO_ON.ask||!days||!days.length||!calDay(date))return null;
-  const legs=stpGym().legs, B=stpBusyDays(wkoBusy(sport,stpFrom(),date)), was=stpLongDay(days,legs,null), on=stpLongDay(days,legs,B);
+  const legs=stpGym(sport).legs, B=stpBusyDays(wkoBusy(sport,stpFrom(),date)), was=stpLongDay(days,legs,null), on=stpLongDay(days,legs,B);
   const hit=B.long.indexOf(was)>=0?'long':B.hard.indexOf(was)>=0?'hard':'';
   if(!hit)return null;
   const held=d=>B.long.indexOf(d)>=0||B.hard.indexOf(d)>=0, add=on>4?null:[5,6].find(d=>days.indexOf(d)<0&&!held(d));
@@ -339,7 +339,7 @@ function wkoGym(p){
   if(!p||!prepLive(p)||stfIs(p,'c25k'))return null;
   /* only a program started or changed after the plan was last decided: the forecast of its days drifting is no news */
   const m=(ST.mesos||[]).find(x=>x&&x.active), mAt=m?Math.max((m.run||{}).at||0,m.at||0):0; if(!m||mAt<=stpDecided(p))return null;
-  const now=stpGym().legs, was=(p.gym||{}).legs||[]; if(!now.length||now.join()===was.join())return null;
+  const now=stpGym(p.sports[0]).legs, was=(p.gym||{}).legs||[]; if(!now.length||now.join()===was.join())return null;
   const key='wko:gym:'+p.id+':'+now.join(''); if(wkoSaid(key))return null;
   const T=today(), to=addDays(T,WKO.AHEAD-1), bad=weeks=>weeks.reduce((n,w)=>n+(w.slots||[]).filter(s=>(s.k!=='easy'||s.hard>0)&&stpLeg(s.d,now)&&addDays(w.from,s.d)>=T&&addDays(w.from,s.d)<=to).length,0);
   const n=bad(p.weeks); if(!n)return null;

@@ -125,7 +125,7 @@ const wxLong=x=>calHard(x)==='long'||x.kind==='long'||calPlan(x).min>=FUEL.END_H
 /* May x stand on this day by the plan's own rules: {swap} or null. Hard and long days apart, not on leg day or the day
    after it, not on a day marked as rest, nothing around a race. */
 function wxMayMove(x,date){
-  if(planMark(date)===false||stpLeg(wdOf(date),stpGym().legs))return null;
+  if(planMark(date)===false||stpLeg(wdOf(date),stpGym(x.sport).legs))return null;
   const all=calItems(addDays(date,-1),addDays(date,1)).filter(i=>i.st!=='skipped'&&!(i.plan&&i.plan.id===x.id)), hard=i=>i.plan?!!(i.plan.kind==='race'||i.plan.sport!=='gym'&&calHard(i.plan)!=='easy'):calFactSize(i.fact).min>=FUEL.END_HARD;
   const here=all.filter(i=>i.date===date), same=here.filter(i=>i.plan&&i.plan.sport===x.sport);
   if(here.some(i=>i.fact))return null;

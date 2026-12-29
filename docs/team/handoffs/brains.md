@@ -5,6 +5,16 @@ Zone files (docs/team/owners.md): `domain/learn*.js`, `domain/muscle-rest.js` (a
 `ui/screen-learn.js`, `ui/sore-checkin.js`, `ui/ready-hint.js`.
 
 
+## 29 Dec: shared load rules for every sport (branch `claude/project-thread-0unzxp`, not merged)
+
+- Ivan, 29 Dec: how sports affect each other must be one ecosystem, nothing in conflict, injuries kept as unlikely as
+  possible, no promise. Draft of the shared rules, the map of what exists, 12 live conflicts, 16 people to test against:
+  `docs/team/specs/load-rules.md`. A proposal: nothing in it is decided until Ivan's yes; the `WKO_ON` switches stay off.
+- Fixed here (a plain fault, with a test): a swim plan kept away from gym leg days; now from heavy upper-body days
+  (`stpHeavy`, `stpGym(sport)`, `staGym(d, sport)`), `test/swim-gym-days.test.js`. `test/start-adapt.test.js` quotes the
+  changed lines, so its three defect strings were updated.
+- Open: `wko.gym` wording for a swim (off); every rule marked NEW in the spec; the sources listed there as not verified.
+
 ## 28 Dec: one week of one person (branch `pr/one-week-1228`, LOCAL ONLY — not pushed, Ivan sees it first)
 - Ivan: «Чи не виникає конфліктів за планами по залу, з планами вело, з планами по бігу, якщо людина всім займається одночасно? … Чи все воно комунікує між собою?»
 - Spec: `docs/team/specs/one-week.md`. The one reading: `domain/one-week.js` (`wkoWeek`, `wkoReady`, `wkoDay`, `wkoNow`, `wkoBusy`, `wkoCalm`,

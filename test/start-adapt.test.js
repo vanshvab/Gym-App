@@ -200,9 +200,9 @@ const without=(name,from,to,f)=>t('put back: '+name+' is caught',()=>{
   const keep=X;let hit=0;X=boot(NAMES,(file,src)=>{if(src.indexOf(from)<0)return src;hit++;return src.replace(from,to)});
   try{ok(hit===1,'ASSUMPTION BROKEN: the line is in '+hit+' files');const f0=L.find(l=>l[0].indexOf(f)===0);let red=null;const log=console.log;console.log=()=>{};try{f0[1]()}catch(e){red=e}finally{console.log=log}ok(red&&!/ASSUMPTION/.test(red.message),'it still passes: '+(red&&red.message))}finally{X=keep}});
 without('hard beside hard','if(heavy&&[-1,1].some(n=>staHard(addDays(d,n),not))||','if(','every week');
-without('a strength day called free',"staGym(d)?'gym':",'','Tuesday\'s intervals');
-without('a hard one on a leg day',"||staGym(d)==='legs'",'','Tuesday\'s intervals');
-without('legs of yesterday not seen',"staGym(addDays(d,-1))==='legs'",'false','legs yesterday');
+without('a strength day called free',"staGym(d,sport)?'gym':",'','Tuesday\'s intervals');
+without('a hard one on a leg day',"||staGym(d,sp)==='legs'",'','Tuesday\'s intervals');
+without('legs of yesterday not seen',"staGym(addDays(d,-1),sport)==='legs'",'false','legs yesterday');
 without('what is run on another day asked for again','extra+r.q.km<=all','r.q.km<=all','run on another day');
 without('a second move in the week',"w.slots.some(s=>s.mv)",'false','two missed');
 without('a hard one on a tired day',"!(d===T&&tired&&rank(r)<2)&&",'','the first one');
