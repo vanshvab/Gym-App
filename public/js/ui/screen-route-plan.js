@@ -13,6 +13,8 @@
    Off with the rest of routes: ROUTES_ON (ui/screen-routes.js). */
 let RP=null;      // {a:{lat,lon,n,me}, b, r: laid route, busy, err, pick: 'a'|'b'|''}
 const RP_KINDS=['bike','run','hike'];
+/* where the planning map opens with no place chosen yet (Oslo), and what a search is nearer to until the map has gone there */
+const RP_AT={lat:59.91,lon:10.75,z:11};
 const rpKind=()=>{const v=viewOf('routes.plan','bike');return RP_KINDS.indexOf(v)>=0?v:'bike'};
 const rpProfile=k=>k==='bike'?'bike':'run';
 function rpOpen(k){
@@ -68,7 +70,7 @@ function viewRoutePlan(){
   const P=RP, k=rpKind(), ends=[P.a,P.b].filter(x=>x&&x.lat!=null);
   mapWant({key:'plan/'+(P.r?P.r.km:'')+'/'+ends.map(x=>x.lat+','+x.lon).join('/')+'/'+P.pick,sport:rtSport(k),
     routes:P.r?[{id:'plan',pts:P.r.pts}]:[],on:'plan',ends:!!P.r,
-    box:P.r?mapBoxOf(P.r.pts):ends.length>1?mapBoxOf(ends):null,at:ends.length===1?{lat:ends[0].lat,lon:ends[0].lon,z:13}:{lat:59.91,lon:10.75,z:11},
+    box:P.r?mapBoxOf(P.r.pts):ends.length>1?mapBoxOf(ends):null,at:ends.length===1?{lat:ends[0].lat,lon:ends[0].lon,z:13}:RP_AT,
     pick:P.pick?rpPicked:null});
   const ready=!!(P.r&&!P.busy);
   return sportIn(rtSport(k),'<div class="rt rt-plan">'+uiScreen({title:t('rplan.title'),compact:true,
@@ -134,8 +136,8 @@ searchDef('routeTo',{
     if(ix===undefined){rtfStreets().then(d=>{rtfStreets.r=d||null;if(SEARCH_ID==='routeTo')searchTyped()},()=>{rtfStreets.r=null;if(SEARCH_ID==='routeTo')searchTyped()});rtfStreets.r=false}
     if(!LOC_CITIES&&!LOC_LOADING&&!LOC_LOADERR)Promise.resolve(locLoad()).then(()=>{if(SEARCH_ID==='routeTo')searchTyped()});
     if(rtfStreets.r===false)return uiWaitIn(t('rplan.finding'));
-    /* nearer first: to the start, or else to what the map shows (never the phone's position: that waits for Start) */
-    const c=MAPV&&MAPV.map.getCenter(), near=RP&&RP.a&&RP.a.lat!=null?[RP.a.lat,RP.a.lon]:c?[c.lat,c.lng]:null, st=ix?routeFind(ix,s,near):[]; rpStreet.rows=st;
+    /* nearer first: to the start, or else to what the planning map shows, the place it opens on until it is there (never the phone's position: that waits for Start) */
+    const c=MAPV&&MAPV.map&&String(MAPV.key||'').startsWith('plan/')?MAPV.map.getCenter():{lat:RP_AT.lat,lng:RP_AT.lon}, near=RP&&RP.a&&RP.a.lat!=null?[RP.a.lat,RP.a.lon]:c?[c.lat,c.lng]:null, st=ix?routeFind(ix,s,near):[]; rpStreet.rows=st;
     const towns=LOC_CITIES?locFind(LOC_CITIES,s.split(',')[0],'',3):[];
     const rows=st.map((x,i)=>uiRow({pic:uiPic('pin'),raw:true,label:'<span translate="no">'+esc(x.name+(x.nr?' '+x.nr:''))+'</span>',sub:'<span translate="no">'+esc(x.town+(x.muni&&x.muni!==x.town?', '+x.muni:''))+'</span>',onclick:'rpStreet('+i+')',chev:true}));
     const tw=towns.map(c=>uiRow({pic:uiPic('pin'),raw:true,label:'<span translate="no">'+esc(locRowName(c))+'</span>',sub:esc(locCountryName(c[4])),onclick:'rpTown('+(+c[0])+')',chev:true}));
