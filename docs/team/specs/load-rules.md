@@ -59,6 +59,16 @@ The STRUCTURE is the professionals' and is the same at every level; only the DOS
 - Dose never copied from a professional: weekly volume, the count of fast workouts and the longest session come from the person's own last twelve weeks (S400-S406). A professional's week on an amateur's body is the commonest way to get hurt, so the app says "built the way professionals build it, sized for you".
 - Wording on screen may say "as elite runners structure it" only where a row in sources.md backs that structure.
 
+### 0b. Every person is met where they are (Ivan, 29 Dec: «у людей різний досвід … під кожного треба щоб програма могла підлаштуватися»)
+Experience is read per sport, and what carries over from other sports is counted, not ignored. Two readings, never one word "level":
+- **The engine** (heart, lungs, general fitness) carries across sports. A rider or a swimmer who starts running has it already. Read from Fitness in all sports together (train-load.js) and the other sports' twelve weeks.
+- **The legs for this sport** (tendons, bones, joints used to the impact) do not carry over. They are read only from this sport's own history. Today `stpBase` reads only this and calls a strong rider who starts running a plain beginner.
+- What each decides: the DOSE limits (the week's growth, the 10 % line, the longest, how much impact) follow the legs for this sport. The CONTENT (targets by pace or power instead of minutes, how much is explained, how complex a workout is) follows the engine and the person's own correction of their level.
+- The case to guard most: a big engine on new legs (a rider, a lifter, a footballer who starts running). They can run further and faster than their legs are ready for, so the plan keeps the beginner's growth and says why in one line, and fast running comes only after weeks of easy running. Tissue adapts slower than fitness: accepted physiology, C; the number of weeks is ours, D.
+- Six people the rules must fit: first-timer in everything; returning after years; lifter who starts running; rider or swimmer who starts running; regular amateur; professional (only the person says so: every number by hand, the app advises and never limits beyond health and the 10 % line being said).
+- Nothing is "for the experienced only". Every kind of work has a form for each level: jumps for a beginner are low hops in a small dose, for the experienced box jumps; strength for a beginner is lighter and simpler, never absent. What changes with the stage is the form, the dose and the moment it is offered.
+- The right moment: an offer comes when its stage is reached (base before speed; strength at the start of a plan, not in its last weeks; a harder size only after weeks held), and is not repeated after a No until something changes.
+
 ### A. Health first (exists; make it one stop)
 A1. Illness, a marked sore place, pregnancy, under 18: one record stops or limits every sport the same way. C/D.
 A2. Back after illness or 7+ days off: the first session of EVERY sport is easier; never catching up. One number for "a break": 7 days. D.
