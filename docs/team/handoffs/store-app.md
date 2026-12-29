@@ -39,7 +39,7 @@ voice stops and so does GPS. Runna, Strava and Nike Run Club speak from a pocket
 
 The shell must bring:
 - **`globalThis.OverhumanVoice`**, defined before the page's scripts: `speak(text, {lang, prio})` → a promise that ends when it is said,
-  `stop()`, `ready()`. iOS: `AVSpeechSynthesizer` with the language's system voice; Android: `TextToSpeech`. `ui/say.js` uses it when it
+  `stop()`, `ready()`. iOS: `AVSpeechSynthesizer` with the language's system voice; Android: `TextToSpeech`. `ui/voice-say.js` uses it when it
   is there, `speechSynthesis` otherwise; the queue and the priorities stay in the page.
 - **Music under the voice**: iOS `AVAudioSession` category `.playback`, options `.duckOthers` + `.interruptSpokenAudioAndMixWithOthers`
   (a podcast pauses, music ducks), deactivated with `.notifyOthersOnDeactivation` after each sentence; Android audio focus
