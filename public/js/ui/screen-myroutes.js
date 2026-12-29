@@ -12,6 +12,12 @@ let MYR=null;                                         // {wait, err, rows, pts: 
 const myrPer=()=>viewOf('myroutes.period','m')==='y'?'y':'m';
 const myrSport=k=>t(EX_SPORT_W[k]||'explored.hike');
 const myrDate=at=>at?fmtDate(new Date(String(at).slice(0,10)+'T12:00:00'),{day:'numeric',month:'short'}):'';
+const MYR_NEAR=10;                                    // km: a route whose middle is further from its town is "near" it (a trail between towns)
+/* The town of a point: the biggest within MYR_NEAR km (Kyiv, not the district the run went through), else the nearest. */
+function myrTownAt(rows,lat,lon){
+  let big=null;for(const c of rows){if(Math.abs(c[2]-lat)>.2||locKm(lat,lon,c[2],c[3])>MYR_NEAR)continue;if(!big||c[6]>big[6])big=c}
+  return big||locNearest(rows,lat,lon);
+}
 const myrOpen=()=>rtTop('myRoutes')||rtTop('myRoute')||rtTop('myRoutesAll');
 async function myrLoad(){
   const M=MYR={wait:true};
@@ -20,16 +26,31 @@ async function myrLoad(){
     const tracks=[], own=photoOwner();
     for(const id of await trackIds()){const r=await mapKv(trackKey(id));if(r)tracks.push({id:id,k:r.k,at:r.at||'',pts:routeUnpack({p:r.p},'',true)||[]})}
     if(own!==photoOwner()||MYR!==M)return;
-    /* the place most of them went through, as My map opens it; without one the routes are still routes */
-    let gain={},place=null;
+    /* the place most of them went through, as My map opens it; every other town of My map they went through, with its
+       share; without one the routes are still routes */
+    let gain={},place=null;const towns={},newN={};
     try{
-      const ix=await exploreIndex(), list=(ix&&ix.explore)||[], one=tracks.length&&list.length?await exPick(list,viewOf('explored.place','')):null;
-      if(one){const d=await exploreJson(one.id+'.json'),P=explorePlace(d),K=await exploredCount(P,d.v),S=exploreSum(P,exploreSee(K,'').passed);
-        gain=K.gain||{};if(S.m>0)place={id:one.id,name:exNameOf(one),share:S.share,m:S.m,all:S.all}}
+      const ix=await exploreIndex(), list=(ix&&ix.explore)||[], one=tracks.length&&list.length?await exPick(list,viewOf('explored.place','')):null, boxes=await trackBoxes();
+      for(const x of list){
+        if(!Object.keys(boxes).some(id=>boxMeet(boxes[id].b,x.box)))continue;
+        const d=await exploreJson(x.id+'.json'),P=explorePlace(d),K=await exploredCount(P,d.v),S=exploreSum(P,exploreSee(K,'').passed);
+        if(MYR!==M)return;
+        towns[x.id]={id:x.id,name:exNameOf(x),share:S.share,box:x.box};
+        Object.keys(K.gain||{}).forEach(id=>{newN[id]=(newN[id]||0)+(K.gain[id].n||0)});
+        if(one&&x.id===one.id){gain=K.gain||{};if(S.m>0)place={id:one.id,name:exNameOf(one),share:S.share,m:S.m,all:S.all}}
+      }
     }catch(e){}
+    /* the town each route is in: the nearest of public/data/cities.json to its middle, on the phone (ui/screen-location.js) */
+    let cities=null;try{cities=await locLoad()}catch(e){}
     if(MYR!==M)return;
-    const pts={};tracks.forEach(x=>{pts[x.id]=x.pts});
-    Object.assign(M,{wait:false,rows:myrRows(tracks,acts(),gain).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0),pts:pts,place:place});
+    const pts={},near={};tracks.forEach(x=>{pts[x.id]=x.pts;const c=x.pts.length&&cities?x.pts[x.pts.length>>1]:null, n=c&&myrTownAt(cities,c.lat,c.lon);
+      if(n)near[x.id]={id:n[0],name:locRowName(n),cc:n[4],lat:n[2],lon:n[3],far:locKm(c.lat,c.lon,n[2],n[3])>MYR_NEAR}});
+    const rows=myrRows(tracks,acts(),gain).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
+    const inBox=(T,b)=>T&&b&&T.lon>=b[0]&&T.lat>=b[1]&&T.lon<=b[2]&&T.lat<=b[3];
+    /* mapped: the route is in a town My map has, so its new streets are counted; elsewhere there is nothing to count yet */
+    rows.forEach(r=>{if(newN[r.id]!=null)r.newN=newN[r.id];r.town=near[r.id]||null;
+      r.mapped=r.newN>0||Object.keys(towns).some(k=>inBox(r.town,towns[k].box));r.inPlace=!!place&&(r.newM>0||inBox(r.town,towns[place.id]&&towns[place.id].box))});
+    Object.assign(M,{wait:false,rows:rows,pts:pts,place:place,towns:towns});
   }catch(e){if(MYR!==M)return;M.wait=false;M.err=true}
   if(myrOpen())renderBg();
 }
@@ -39,9 +60,11 @@ function myrThumb(id){
   return'<svg class="myr-th" viewBox="0 0 40 40" aria-hidden="true">'+(d?'<path d="'+d+'"/>':'')+'</svg>';
 }
 const myrKm=m=>exKm(m);
+const myrTown=r=>r.town?(r.town.far?t('myroutes.near',{town:r.town.name}):r.town.name):'';
 function myrRow(r,label,value){
-  return uiRow({pic:myrThumb(r.id),raw:true,label:esc(label||t('myroutes.rowS',{sport:myrSport(r.k),date:myrDate(r.at)})),
-    sub:label?esc(t('myroutes.rowS',{sport:myrSport(r.k),date:myrDate(r.at)})):'',value:value,onclick:"go('myRoute',{id:'"+uiAttr(String(r.id).replace(/'/g,''))+"'})",chev:true});
+  const line=t('myroutes.rowS',{sport:myrSport(r.k),date:myrDate(r.at)}), town=myrTown(r);
+  return uiRow({pic:myrThumb(r.id),raw:true,label:esc(label||line),
+    sub:(label?esc(line)+(town?' · ':''):'')+(town?'<span translate="no">'+esc(town)+'</span>':''),value:value,onclick:"go('myRoute',{id:'"+uiAttr(String(r.id).replace(/'/g,''))+"'})",chev:true});
 }
 function myrPlaceCard(P){
   const p=P.share*100, next=MYR_MARKS.find(x=>x>p+1e-9), left=next?Math.max(0,next/100*P.all-P.m):0;
@@ -68,7 +91,20 @@ function viewMyRoutes(){
     best.length?uiList(best,t('myroutes.best')):'',
     marks.length?'<div class="k-stack"><h3 class="sectitle" translate="no">'+esc(t('myroutes.marks',{place:P.name}))+'</h3><div class="myr-marks">'+
       marks.map(x=>'<div class="myr-mark'+(x.at?' on':'')+'" role="img" aria-label="'+uiAttr(x.at?t('myroutes.markOn',{pct:exPct(x.p/100),date:myrDate(x.at)}):t('myroutes.markOff',{pct:exPct(x.p/100)}))+'"><b>'+esc(exPct(x.p/100))+'</b><span>'+esc(x.at?myrDate(x.at):t('myroutes.ahead'))+'</span></div>').join('')+'</div></div>':'',
+    myrPlaces(M),
     uiList([uiRow({pic:uiPic('plRoad'),raw:true,label:esc(t('myroutes.all')),sub:esc(t('myroutes.allS',{n:M.rows.length})),onclick:"go('myRoutesAll')",chev:true})])));
+}
+/* Every town the routes were in, most routes first: how many and how far, and where My map has the town, its share of the
+   streets. A trail between towns stands under the town it is nearest to, as "near …". */
+function myrPlaces(M){
+  const by={};
+  M.rows.forEach(r=>{const k=r.town?r.town.id:'?';const g=by[k]||(by[k]={town:r.town,n:0,m:0,far:true});g.n++;g.m+=r.m;if(r.town&&!r.town.far)g.far=false});
+  const list=Object.keys(by).map(k=>by[k]).filter(g=>g.town).sort((a,b)=>b.n-a.n||b.m-a.m);
+  if(!list.length)return'';
+  const mine=Object.keys(M.towns||{}).map(k=>M.towns[k]), multi=new Set(list.map(g=>g.town.cc)).size>1;
+  return uiList(list.map(g=>{const T=g.town, x=mine.find(w=>w.box&&T.lon>=w.box[0]&&T.lat>=w.box[1]&&T.lon<=w.box[2]&&T.lat<=w.box[3]);
+    return uiRow({raw:true,pic:uiPic('pin'),label:'<span translate="no">'+esc(g.far?t('myroutes.near',{town:g.town.name}):g.town.name)+'</span>',
+      sub:esc(t('myroutes.placeS',{n:g.n,km:myrKm(g.m)})+(x?' · '+t('myroutes.placePct',{pct:exPct(x.share)}):'')),value:multi?locCountryName(g.town.cc):''})}),t('myroutes.places'));
 }
 function myrPerSet(v){viewSet('myroutes.period',v==='y'?'y':'m');render()}
 /* Every route, newest first, under the month it was done. */
@@ -90,9 +126,10 @@ function viewMyRoute(p){
   const cut=myrCut(pts), hid=cut.length?[pts.slice(0,myrIdx(pts,cut[0])+1).concat([cut[0]]),[cut[cut.length-1]].concat(pts.slice(myrIdx(pts,cut[cut.length-1],true)))]:[pts];
   const box=pts.length>1, all=myrFrame(pts,W,H,22);
   const line=l=>l.length>1?'<path d="'+all(l)+'"/>':'';
-  const tiles=[{label:t('myroutes.kmLabel'),value:t('myroutes.km',{n:myrKm(r.m)})},{label:t('myroutes.newSt',{n:r.newN}),value:fmtNum(r.newN)}];
-  if(P)tiles.push({label:t('myroutes.ofCity',{place:P.name}),value:exPct(P.all?r.newM/P.all:0)});
-  else if(r.up)tiles.push({label:t('myroutes.climb'),value:t('myroutes.m',{n:fmtNum(Math.round(r.up))})});
+  const tiles=[{label:t('myroutes.kmLabel'),value:t('myroutes.km',{n:myrKm(r.m)})}];
+  if(r.mapped)tiles.push({label:t('myroutes.newSt',{n:r.newN}),value:fmtNum(r.newN)});
+  if(P&&r.inPlace)tiles.push({label:t('myroutes.ofCity',{place:P.name}),value:exPct(P.all?r.newM/P.all:0)});
+  if(r.up&&tiles.length<3)tiles.push({label:t('myroutes.climb'),value:t('myroutes.m',{n:fmtNum(Math.round(r.up))})});
   return uiScreen({title:t('myroutes.head',{sport:myrSport(r.k),date:myrDate(r.at)}),right:more,body:uiStack(
     '<div class="myr-map" role="img" aria-label="'+uiAttr(t('myroutes.pic'))+'"><svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'+(box?'<g class="myr-hid">'+hid.map(line).join('')+'</g><g class="myr-on">'+line(cut)+'</g>':'')+'</svg>'+
       (cut.length?'<span class="myr-cap">'+esc(t('myroutes.homeOff'))+'</span>':'')+'</div>',
