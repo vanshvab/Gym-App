@@ -12,7 +12,7 @@ Where each one stands (24 Dec 2026):
 | Company | State |
 |---|---|
 | Garmin | **Applied 24 Dec** for Starter: Activity, Health, Training and Courses. No answer yet |
-| Wahoo | **Letter sent 24 Dec** with the three questions, no answer yet. The application itself is not filed |
+| Wahoo | **Letter sent 24 Dec** with the three questions, no answer yet. No application for now (Ivan, 29 Dec): trainers connect directly over Bluetooth |
 | MyWhoosh | **Letter sent 24 Dec**, no answer yet |
 | Intervals.icu | **Applied 24 Dec, looks approved** (the Pending mark is gone). New API terms from 31 December: read them again then |
 | Suunto | **Applied 24 Dec**, the agreement is signed by Ivan; an answer is promised in two weeks. Asked for: workouts, sleep, sending planned workouts. Code starts after they approve |
@@ -28,7 +28,7 @@ Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/t
 | Company | When | What it gives |
 |---|---|---|
 | Garmin | Applied 24 Dec | Тренування, сон, HRV і стрес із годинника приходять самі. Планові тренування йдуть на годинник через Training API. Маршрути відкладено. |
-| Wahoo | Letter sent 24 Dec | Заїзди з ELEMNT і заплановані тренування на нього. Розглядають люди, строк не названо. |
+| Wahoo | Letter sent 24 Dec, no application for now | Заїзди з ELEMNT і заплановані тренування на нього. Заявку поки не подаємо (Іван, 29 грудня): тренажери підключаємо напряму по Bluetooth. |
 | Suunto | Applied 24 Dec | Тренування, сон і відновлення з годинника; планові тренування через SuuntoPlus Guides. Обіцяють відповідь за два тижні. |
 | Polar | Later: clause 2.2 | Тренування, сон і HRV, лише нові після підключення. Планові тренування надіслати не можна. Без розгляду: ключ створюєш сам. |
 | Hammerhead Karoo | Later: clause 3(f) | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
@@ -40,7 +40,7 @@ Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/t
 | Withings | Платне, відкладено | Вага з розумних вагів. З 13 жовтня 2026 передача даних стороннім застосункам потребує платного Withings+, з винятками, зокрема для давніх акаунтів. Вага вводиться вручну. |
 | Google Health (Fitbit) | Платне, відкладено | Сон, пульс, тренування з Fitbit і Pixel Watch. Для понад 100 людей щороку потрібен аудит на 500–4500 доларів. |
 | MyWhoosh | Letter sent 24 Dec | Відкритої програми немає, є лише домовленість напряму. Доти працює файл .ZWO. |
-| ROUVY | Later | Відкритої програми немає, є лише домовленість напряму. Доти працює файл .ZWO. |
+| ROUVY | Letter sent 29 Dec | Відкритої програми немає, є лише домовленість напряму. Лист надіслано 29 грудня на support@rouvy.com. Доти працює файл .ZWO. |
 | Apple Health і Health Connect | With the native apps | Apple Watch, Samsung, Amazfit та інші. Окремої заявки немає: доступ дають разом із застосунком для телефона. |
 
 Strava is not on the list: its policy forbids any AI use, shows data only to that person and limits a cache to seven days.
@@ -124,6 +124,8 @@ Applied 24 Dec 2026 · https://www.garmin.com/en-US/forms/StarterGarminConnectDe
 ## Wahoo
 
 Letter sent 24 Dec 2026, waiting for the answers · https://developers.wahooligan.com
+
+No application for now (Ivan, 29 Dec 2026): trainers connect directly over Bluetooth (FTMS, `docs/team/queue.md` › «Bluetooth trainers»).
 
 **Send first: to wahooapi@wahoofitness.com**
 
@@ -465,7 +467,7 @@ Letter sent 24 Dec 2026 · https://mywhoosh.com/docs/partner-connections/
 
 ## ROUVY
 
-Later · https://rouvy.com/contact-us
+Letter sent 29 Dec 2026 to support@rouvy.com, waiting for the answer · https://rouvy.com/contact-us
 
 **Partnership letter**
 
