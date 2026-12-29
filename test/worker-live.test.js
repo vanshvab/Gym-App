@@ -7,7 +7,10 @@
      4. places closer than 10 s apart add nothing; a place from before Start or from the future is refused;
      5. Stop deletes the row at once; 24 h after Start it is gone even if the phone never spoke again;
      6. someone who leaves the family sees nothing any more;
-     7. erasing the account deletes the row.
+     7. erasing the account deletes the row;
+     8. relatives without the app: up to five addresses; a letter at Start with a link only that address has, which reads
+        the map until Finish and nothing after; a letter at Finish without a link; one tap in a letter stops every letter
+        from that person to that address; the letters name the sport, never a place.
 
      node test/worker-live.test.js                                            */
 const H=require('./worker-harness.js');
@@ -17,7 +20,9 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 (async function(){
-  const W=await H.boot();
+  const box=[];
+  const net=async(url,init)=>{if(String(url)==='https://api.resend.com/emails'){box.push(JSON.parse(init.body));return new Response(JSON.stringify({id:'4ef9a417-02e9-4d39-ad75-9611e0fcc33c'}),{status:200,headers:{'content-type':'application/json'}})}throw new Error('network unavailable in tests')};
+  const W=await H.boot({env:{RESEND_API_KEY:'re_test',MAIL_FROM:'OVERHUMAN <no-reply@overhuman.app>'},net:net});
   const {eraseUser}=await import(require('path').join(H.ROOT,'worker','account.js'));
   const ivan=W.user('ivan','Ivan'), olia=W.user('olia','Olia'), max=W.user('max','Max'), pal=W.user('pal','Pal'), stranger=W.user('stranger','Stranger');
   const friends=async(a,b)=>{await W.call('POST','friends/request',{handle:b.handle},a);await W.call('POST','friends/respond',{handle:a.handle,accept:true},b)};
@@ -98,9 +103,61 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
     is((await see(olia)).data.them.length,1);
   });
 
+  const pub=(path)=>W.fetchRaw(new Request('https://overhuman.app/api/'+path,{method:path.indexOf('live/out')===0?'POST':'GET'})).then(async r=>({status:r.status,data:await r.json()}));
+  const linkOf=m=>{const x=(m.html.match(/live\.html#k=([0-9a-f]{48})/)||[])[1];return x};
+  const outOf=m=>(m.html.match(/live\.html#out=([0-9a-f]{48})/)||[])[1];
+  let ids;
+  await t('addresses: a bad one, a sixth and the same one twice are refused',async()=>{
+    await W.call('POST','live/stop',{},ivan);
+    is((await W.call('POST','live/contacts',{email:'not an address'},ivan)).data.error,'live.mail');
+    for(const e of ['mama@example.no','tato@example.no','sis@example.no','bro@example.no','gran@example.no'])
+      is((await W.call('POST','live/contacts',{email:e},ivan)).status,200);
+    is((await W.call('POST','live/contacts',{email:'six@example.no'},ivan)).data.error,'live.full');
+    is((await W.call('POST','live/contacts',{email:'MAMA@example.no'},ivan)).data.error,'live.have');
+    ids=(await W.call('GET','live/contacts',undefined,ivan)).data.contacts.map(c=>c.id);
+    is(ids.length,5);
+    is((await W.call('POST','live/start',{sport:'ride',mail:['nope']},ivan)).data.error,'live.to');
+    is((await W.call('POST','live/start',{sport:'ride',mail:[ids[0]]},olia)).data.error,'live.to','someone else\'s address');
+  });
+
+  let k1,k2,out1;
+  await t('Start: one letter per picked address, its own link, sport named, no place',async()=>{
+    box.length=0;
+    const r=await W.call('POST','live/start',{sport:'ride',to:['olia'],mail:[ids[0],ids[1]],lang:'en'},ivan);
+    is(r.data.sent,2); is(box.map(m=>m.to[0]).sort(),['mama@example.no','tato@example.no']);
+    ok(/started a ride/.test(box[0].subject),box[0].subject);
+    const mama=box.find(m=>m.to[0]==='mama@example.no'), tato=box.find(m=>m.to[0]==='tato@example.no');
+    k1=linkOf(mama); k2=linkOf(tato); out1=outOf(mama); ok(k1&&k2&&k1!==k2,'two different links'); ok(out1,'a stop key');
+    ok(!/59\.9|10\.7/.test(box[0].html),'a place in the letter');
+    const n=await W.DB.prepare('SELECT COUNT(*) AS n FROM live_links WHERE token_hash = ?1').bind(k1).first(); is(n.n,0,'the link itself is kept');
+  });
+
+  await t('the link shows the map while it runs; a made-up one shows nothing',async()=>{
+    await W.call('POST','live/at',{pts:[{t:Date.now(),lat:60.1,lon:10.2}],km:1,s:60},ivan);
+    const o=await pub('live/open?k='+k1); is(o.data.sport,'ride'); is(o.data.pts.map(p=>[p[0],p[1]]),[[60.1,10.2]]);
+    is((await pub('live/open?k='+'0'.repeat(48))).data,{done:true});
+    is((await pub('live/open?k=xyz')).status,410);
+  });
+
+  await t('Finish: a letter without a link to each, and the links read nothing after',async()=>{
+    box.length=0;
+    await W.call('POST','live/stop',{done:true,lang:'en'},ivan);
+    is(box.length,2); ok(/finished a ride/.test(box[0].subject)); ok(!linkOf(box[0]),'a map link at Finish');
+    is((await pub('live/open?k='+k1)).data,{done:true});
+  });
+
+  await t('one tap stops every letter from Ivan to that address; the others still get theirs',async()=>{
+    is((await pub('live/out?k='+out1)).data.out,true);
+    box.length=0;
+    const r=await W.call('POST','live/start',{sport:'walk',mail:[ids[0],ids[1]],lang:'uk'},ivan);
+    is(r.data.sent,1); is(box.map(m=>m.to[0]),['tato@example.no']);
+    await W.call('POST','live/stop',{},ivan);
+  });
+
   await t('erasing the account deletes the row',async()=>{
     await eraseUser(W.env,{id:ivan.id,email:'ivan@example.no'});
     is((await W.DB.prepare('SELECT COUNT(*) AS n FROM family_live').first()).n,0);
+    for(const tb of ['live_contacts','live_links','live_optout'])is((await W.DB.prepare('SELECT COUNT(*) AS n FROM '+tb).first()).n,0,tb);
     is((await see(olia)).data.them,[]);
   });
 
