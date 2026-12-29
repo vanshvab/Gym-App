@@ -5,7 +5,7 @@ strings('fsp',{
   spT:     ['What do you train?','Що ти тренуєш?'],
   spS:     ['Swipe and pick one or several.','Гортай і обирай одне чи кілька.'],
   main:    ['Main sport','Головний спорт'],
-  mainT:   ['Which one is your main sport?','Що для тебе головне?'],
+  mainT:   ['Which one is your main sport?','Який спорт для тебе головний?'],
   mainS:   ['The app opens on it, and the rest follow in this order.','Застосунок відкриватиметься на ньому, а решта йтимуть за ним.'],
   spA:     ['Sports','Види спорту'],
   spGo:    ['Next','Далі'],
