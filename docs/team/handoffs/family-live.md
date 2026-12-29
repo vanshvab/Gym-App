@@ -21,7 +21,9 @@ in `schema.sql`, erased with the account (`worker/account.js`), rate buckets `li
 Owner step before it goes on: Resend open and click tracking must be off for the sending domain.
 
 Open, after the yes:
-- `public/live.html`: the relative's map page (reads `live/open#k`, posts `live/out#out`), noindex, no outside scripts;
+- `public/live.html` BUILT (test/live-page.test.js): states live / quiet / done / stopped / gone, the way drawn as SVG on plain
+  ground with the last place as coordinates to copy, yes and stop as POST buttons. No map tiles yet: they come from our own
+  server once the R2 bucket MAPS exists (the same owner step as region downloads); never from an outside tile host;
 - the phone: a row «Показувати рідним» before Start (`ui/play-*`), sends `data/gps.js` fixes every ~15 s while the
   recording runs, `live/stop` at Finish; the viewer's map in the Family page; a push at Start and Finish (sport only);
 - consent kind `live` with version and date (`worker/consent.js`), privacy page lines in EN/UK/NO from the doc, the
