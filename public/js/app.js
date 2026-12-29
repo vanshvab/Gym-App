@@ -186,6 +186,7 @@ function viewFor(cur,ob){
     if(cur.screen==='recPat')return viewRecPatterns();
     if(cur.screen==='recHow')return viewRecImprove();
     if(cur.screen==='endurHist')return viewEndurHist(cur.params);
+    if(cur.screen==='sportSet')return viewSportSet(cur.params);   // a sport's profile and settings (ui/screen-sport.js)
     /* the training calendar (ui/screen-cal.js) */
     if(cur.screen==='cal')return viewCal(cur.params);
     if(cur.screen==='calItem')return viewCalItem(cur.params);

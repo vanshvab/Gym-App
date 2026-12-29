@@ -533,6 +533,7 @@ const ND_SCREENS=[
   ['nd-stats-other',   nd(ndMode('stats.scope','other')+"NAV=[];TAB='prog'")],
   ['nd-more',          nd("NAV=[];TAB='me'")],
   ['nd-history-bike',  nd("NAV=[{screen:'endurHist',params:{sc:'bike'}}]")],
+  ['nd-sportset-bike', nd("NAV=[{screen:'sportSet',params:{sc:'bike'}}]")],
   /* the training calendar (ui/screen-cal.js): all sports, one sport, a workout, a gym day, adding; the last one empties it */
   ['nd-cal',           nd(CAL_SEED+ndMode('cal.scope','all')+"NAV=[{screen:'cal',params:{}}]")],
   ['nd-cal-bike',      nd(CAL_SEED+ndMode('cal.scope','bike')+"NAV=[{screen:'cal',params:{ws:addDays(weekStart(today()),7)}}]")],

@@ -84,12 +84,27 @@ function viewEndur(sc){
   /* the places of the workouts stand beside the workouts themselves, above the settings of the sport */
   const routes=routesEntry(sc); if(routes)parts.push(routes);      // real routes on a map (ui/screen-routes.js), off until Ivan has seen it
   if(typeof exploredRow==='function')parts.push(exploredRow(sc));                                    // My map (ui/screen-explored.js)
-  parts.push(thrProfile(sc));
+  /* The sport's profile and its settings sit behind one row (CLAUDE.md: «Settings and secondary information sit behind a tap»):
+     thresholds, gear, weather, Garmin. An offer to update a threshold is a decision, so it stays on the page. */
+  if(THR_MAIN[sc]){const offer=thrOfferCard(sc);if(offer)parts.push(offer)}
+  parts.push(sportSetRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),wxRow(sc),
-    !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean)));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
+}
+/* The thresholds in figures for the row's line: «220 W · ≈ 164 bpm»; a threshold not known yet is left out. */
+function thrBrief(sc){return[THR_MAIN[sc],'hr'].map(k=>{const n=thrNow(k,sc);return n.v?(n.est?'≈ ':'')+thrSay(k,n.v):''}).filter(Boolean).join(' · ')}
+/* The row that opens the sport's profile and settings: what is behind it said in its line, the thresholds' figures first. */
+function sportSetRow(sc){
+  const sub=[THR_MAIN[sc]?thrBrief(sc)||t('nd.setThr'):'',GEAR_OPEN?t('nd.setGear'):'',wxRow(sc)?t('nd.setWx'):'',garminOffered()?GARMIN_NAME:''].filter(Boolean).join(' · ');
+  return uiList([uiRow({pic:uiPic('sliders'),raw:true,label:esc(t('nd.setRow',{s:smoName(sc)})),sub:esc(sub),chev:true,onclick:"go('sportSet',{sc:'"+sc+"'})",attr:'id="sportset_row"'})]);
+}
+/* The sport's profile and settings, a screen of its own: the thresholds with their offer and the coming race, then what is managed. */
+function viewSportSet(p){
+  const sc=p&&ENDUR_SPORTS.indexOf(p.sc)>=0?p.sc:'other';
+  const man=uiList([gearRow(sc),sc==='other'?'':wxRow(sc),
+    !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean));
+  return uiScreen({title:t('nd.setRow',{s:smoName(sc)}),body:sportIn(sc,uiBlocks([thrProfile(sc),'<div class="k-group"><div class="sectitle">'+esc(t('nd.manage'))+'</div>'+man+'</div>']))});
 }
 /* The programmes right on the page while no plan is in force (Ivan, 29 Dec: «Одразу погоджую»): the same tabs and tiles as the
    programmes screen (ui/screen-start-set.js), so the first step to a plan is in sight, not behind a row. A tap that would begin a plan
@@ -99,6 +114,9 @@ function sportProgs(sc){
   const tab=splProgTab(), own="sportProgOwn('"+sc+"')";
   let h=tab==='free'?splFree(sc):tab==='mine'?splMine(sc):splProgs(sc,splDraft(sc));
   h=h.replace(/onclick="(?:splOwnGo|stfOwnGo)\(\)"/g,'onclick="'+own+'"').replace(/onclick="([^"]*)"/g,(m,js)=>/^(sportProgOwn|splanOpen)/.test(js)?m:'onclick="sportRoom(\''+sc+'\')&amp;&amp;('+js+')"');
+  /* On the page the programmes are one strip to swipe, the best fit first and «Own» last (Ivan, 29 Dec: «складно… перевантажено»;
+     «слайдером якимось плитками»): one card high instead of a second page under the first. «All» opens the same ones as a grid. */
+  if(tab!=='mine'){const cut=h.indexOf('<div class="card spl-own">');const own=cut<0?'':h.slice(cut);h='<div class="sp-strip">'+(cut<0?h:h.slice(0,cut))+'</div>'+own}
   return'<div class="k-group" id="sportprogs"><div class="spd-h"><h3>'+esc(t('spd.progs'))+'</h3><button type="button" class="linkbtn" id="sportprogs_all" onclick="splNew(\''+sc+'\')">'+esc(t('spd.progsAll'))+'</button></div>'+
     '<div class="spl k-stack"'+sportAttr(sc)+'>'+splProgTabs()+h+'</div></div>';
 }
@@ -121,7 +139,7 @@ function sportPlan(sc,day){
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
 function sportGo(sc,day){
-  /* under today's card, which has its own Start, it is a quiet line with no surface: the card stays the one thing to do (29 Dec) */
+  /* under today's card, which has its own Start, it is a quiet row: the card stays the one thing to do (29 Dec) */
   const own=day&&day.start||sportInCard(sc,day);
   return'<div class="k-stack" id="sportgo">'+(own?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc,own)+'</div>';
 }
@@ -147,7 +165,10 @@ function sportStartBtn(sc,x){
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
    what is done, so it is the quiet button under Start. */
 function sportLogRow(sc,quiet){
-  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",quiet?'ghost':'')+'</div>';
+  const go="actSheet('"+SPORT_FIRST[sc]+"')";
+  /* under today's card it is a row on a surface, not a second big button nor a loose line of text */
+  if(quiet)return'<div id="sportlog">'+uiList([uiRow({pic:uiPic('plus'),raw:true,label:esc(t('nd.logAct')),sub:esc(t('nd.logSub')),chev:true,onclick:go})])+'</div>';
+  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),go,'')+'</div>';
 }
 /* This week of the sport: workouts, time, distance, climb; time against last week.
    A week with nothing in it says so and when the last one was; it does not compare nothing with nothing. */
