@@ -35,7 +35,7 @@
                        on Mountjoy 2023, low energy availability around competition)
    Returns codes and numbers only; the words live in the screens' keys.                                        */
 
-const RFUEL={  // @source S730
+const RFUEL={  // @source S733
   LOAD_LONG:90,           // minutes from which a start gets 36–48 h of loading
   LOAD_GKG:[10,12],       // g/kg a day, the 2 days before a start over 90 min
   LOAD_SHORT:60,          // minutes from which the day before is fed up
@@ -60,7 +60,7 @@ const RFUEL={  // @source S730
      LONG_MIN     a session of the calendar this long or longer is reminded from FIRST_RACE; a planned one shorter
                   than SHORT_MIN never
      OPEN_G       g an hour on a session of unknown length: the floor of the 1–2.5 h band, with sips, no ml figure  */
-const RFGUT={LOW_DAYS:6,FIBRE_DAYS:2,TEST_BY:7,EVERY:20,FIRST_RACE:20,FIRST_LONG:75,LONG_MIN:90,SHORT_MIN:75,OPEN_G:30};  // @source S731
+const RFGUT={LOW_DAYS:6,FIBRE_DAYS:2,TEST_BY:7,EVERY:20,FIRST_RACE:20,FIRST_LONG:75,LONG_MIN:90,SHORT_MIN:75,OPEN_G:30};  // @source S734
 
 const rfState=()=>{const f=ST.food;return f&&f.race&&typeof f.race==='object'?f.race:null};
 const rfOn=()=>{const r=rfState();return!!(r&&r.on)};
