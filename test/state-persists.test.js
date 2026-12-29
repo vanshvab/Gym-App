@@ -45,6 +45,8 @@ const CONTROLS=[
    do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",
    read:"(GPS_OPEN=true,{l:plfLayout('ride').ids,own:plfLayout('ride').own,scr:plfScreen('ride'),gps:gpsWanted(),auto:pltAutoOn('ride'),km:pltLapKm('ride')})",
    also:x=>{is([x.l[0],x.own,x.scr,x.gps,x.auto,x.km],['hr',true,'dim',false,false,5])}},
+  /* the pool kit (ui/swim-drills.js), two switches turned on their sheet */
+  {name:'fins and a pull buoy in the pool kit',do:"swdKitSheet();document.querySelector('#swk_fins').click();document.querySelector('#swk_buoy').click()",read:"swdKit()",also:x=>is(x,['buoy','fins'])},
   /* the length of the pool (ui/swim-play.js), tapped before a swim */
   {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
   /* a trainer and the sensors (ui/trainer.js): three devices known, the choices tapped on their own screen */

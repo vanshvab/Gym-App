@@ -109,7 +109,7 @@ function stfC25k(from,days,first,sp){
   const d=stfThree(days), w0=first||1;
   if(sp==='swim')return STF_SWIM0.WEEKS.slice(w0-1).map(function(r,k){
     const w=w0+k, x=stfSwim(r);
-    return{w:w,from:addDays(from,7*k),phase:w<=4?'base':w<=7?'build':'peak',light:false,slots:d.map(day=>({s:day,d:day,sp:'swim',k:'easy',f:'learn',min:0,km:x.km,zone:null,st:x.st,hard:0,top:x.top}))};
+    return{w:w,from:addDays(from,7*k),phase:w<=4?'base':w<=7?'build':'peak',light:false,slots:d.map((day,i)=>{const y=swdFirst(x,w,i);return{s:day,d:day,sp:'swim',k:'easy',f:'learn',min:0,km:y.km,zone:null,st:y.st,hard:0,top:y.top}})};
   });
   return STF_C25K.WEEKS.slice(w0-1).map(function(runs,k){
     const w=w0+k;

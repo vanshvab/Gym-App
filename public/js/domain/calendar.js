@@ -125,6 +125,11 @@ function calPlan(x){
   return stMemoOf('calPlan',x,function(){
     if(x.src==='stw'){
       const q=stwTotals({sport:x.sport,steps:x.steps},x.date), min=q.unknown?null:q.sec/60;
+      /* a swim's drills, kick and pull are swum by feel, so their time is the plan's own (domain/swim-drills.js): the minutes
+         of the plan, and what is not aimed at a pace counts as the easy swim of zone 2, as a swim with no steps always did. A
+         hard swim by feel stays unknown, and one with a rest at the wall has no load, as before it had drills. */
+      if(q.unknown&&x.dur>0&&x.sport==='swim'&&swdIn(x.steps)&&(x.kind==='easy'||q.sec>q.openSec)){const aimed=q.sec-q.openSec, g=stwZoneTgt('css',2);
+        return{min:x.dur,load:q.load==null||x.kind!=='easy'&&q.open?null:q.load+Math.max(0,x.dur*60-aimed)/3600*Math.pow(stwF(g),3)*100,dist:q.m>0?q.m/1000:null}}
       return{min:min,load:q.open||q.unknown?null:q.load,dist:q.m>0&&!q.laps?q.m/1000:null,from:q.laps&&q.sec>0?q.sec/60:null};   // from: what is known of a workout with a step until Lap
     }
     if(x.src==='meso')return{min:null,load:loadOfPlanDay((ST.mesos||[]).find(m=>m&&m.id===x.meso.id),x.meso.w,x.meso.d),dist:null};

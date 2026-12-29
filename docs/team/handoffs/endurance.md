@@ -1,3 +1,18 @@
+# Endurance — handoff (29 Dec 2026, swim drills and the pool kit)
+
+Built, in every swim plan: `domain/swim-drills.js` (S595), `ui/swim-drills.js`, strings `swdrill`. A race plan's easy swim is
+warm-up → drill set (50 m, half drill, half swim) → kick or pull set (one easy swim a week each) → main → cool-down; a hard
+swim gets 2–4 drill pieces out of its warm-up; long swims stay continuous; sighting in every second hard swim of the last
+six weeks. The swim from nothing starts each session with 2–4 × 25 m of a drill. The kit (`profile.swim.eq`, a SYNC_PICKS
+list: kickboard, pull buoy, fins, paddles) is read when a step is shown or sent, never written into the plan. Paddles only
+in the pull set, never in a plan of level `new` or after pain. FIT/Garmin: stroke target 11 (drill 4, freestyle 0) and
+`equipment` (field 9), S596; the worker passes `equipment` on.
+Checked with Fable (search snippets; swimsmooth.com and support.trainerroad.com are closed to this machine). Not done: a
+YouTube clip per drill (none verified yet: add only real links, exercise-media rules), snorkel, 50 m pool pieces for the
+beginner plan, drills in the builder. Tests: `swim-drills`, `swim-drills-screen`, `start-swim`, `start-adapt`.
+
+---
+
 My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off until the map storage exists: `EXPLORED_ON`, `ROUTES_ON`.
 Ivan, 23 Dec: clouds with a lantern; tracks on the phone only; off until the person switches it on. Open for Ivan: which places come next, whether a trail may count past the park's border.
 With tracks on, `account.askBody` and `account.done` ("Data on this phone stays") have to say that the tracks go. `explore/*.json` has to go to the bucket.

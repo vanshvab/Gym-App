@@ -371,6 +371,7 @@ function stpBuild(o){
     const sum=stpSum(slots.map(s=>s.km))+(k?0:o.done||0)+(other?other.km:0);
     if(!tap&&!light&&!(k===0&&(T>from||o.lastLong)&&!hasL)){if(!other)full=sum;topW=Math.max(topW,sum);topL=Math.max(topL,L);big=L/v>STP_DAY.SECOND[sp]}
   }
+  if(sp==='swim')swdWeeks(out,{level:B.level});                       // drills, kick and pull (domain/swim-drills.js)
   const ok=topW>=P.week*STP_NEED.FIT&&topL>=P.long*STP_NEED.FIT;
   return{weeks:out,ok:ok,why:ok?null:tight&&topL>=P.long*STP_NEED.FIT?'days':'time',top:{week:stpR(topW),long:stpR(topL)},peak:P,n:n};
 }

@@ -132,6 +132,7 @@ function viewSplanTune(q){
       row(sc,t('splan.fastT'),fast?t('splan.fastN',{n:fast})+'. '+kinds:t('splan.fast0'),"splProGo('"+sc+"','fast')"),
       row('target',t('spown.leadT'),splAimNow(p,own)==='pace'&&spdPlace()==='treadmill'?t('spown.paceOnTr'):t(SPL_AIMN[splAimNow(p,own)]),"splProGo('"+sc+"','fast')"),
       sc!=='run'?'':row('pin',t('splan.whereT'),t(spdPlace()==='treadmill'?'spd.tread':'spd.out'),'spdPlaceSheet()'),
+      sc!=='swim'?'':row('swim',t('swdrill.kitRow'),swdKit().length?swdKit().map(swdKitName).join(', '):t('swdrill.kitNone'),'swdKitSheet()'),
       row('sliders',t('spown.pro'),t('spown.proSub'),"splProGo('"+sc+"','len')")].filter(Boolean)))+
     splGroup(t('splan.race'),uiList([uiRow({raw:true,cls:'wk-wrap',label:esc(t('splan.distT')),sub:esc(t('splan.distSub')),end:'<span class="k-value">'+esc(splPlanName(p))+'</span>',chev:true,onclick:"splNew('"+sc+"')"}),
       x?field('splan.date','<input type="date" id="st_date" oninput="uiDirty(this)" onchange="uiDirty(this)" min="'+addDays(today(),1)+'" max="'+stpLast()+'" value="'+esc(W.st_date)+'">'):'',
