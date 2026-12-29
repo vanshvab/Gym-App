@@ -47,10 +47,11 @@ const SCREEN_OF={
   'tab-train':'viewTrain','tab-food':'viewFood','tab-prog':'viewProg','tab-me':'viewMe','shell':'tabbar',
   exEdit:'newExSheet',newEx:'newExSheet',pick:'search',foodSearch:'search',foodBasics:'search','portion-full':'portion','say found':'say','say hear':'say','say ask':'say','say cam':'say','say scan':'say','say photo':'say','sheet:said food: how':'say','sheet:said food: change':'say','sheet:said food: which meal':'say','sheet:said food: language':'say','sheet:said food: ask AI':'say','sheet:said food: ask voice':'say',
   bpCmpSlide:'bpCmp',bfAiOff:'bfAi',bfAiOn:'bfAi',bfAiLimit:'bfAi',weeklyFocus:'weekly',weeklyApplied:'weekly',
-  'splan asks':'splan','splanTune bike':'splanTune','splanPro len':'splanPro','splanPro fast':'splanPro','splanPro events':'splanPro','splanEvent race':'splanEvent','splanEvent away':'splanEvent','splanSet mine':'splanSet','splan bike':'splan','splan none':'splan','splan few':'splan','splanSet dist':'splanSet','splanSet date':'splanSet','splanSet days':'splanSet','splanSet pain':'splanSet','splanSet size':'splanSet','splanSet closed':'splanSet',
+  'splan asks':'splan','splanTune bike':'splanTune','splanPro len':'splanPro','splanPro fast':'splanPro','splanPro events':'splanPro','splanEvent race':'splanEvent','splanEvent away':'splanEvent','splanSet mine':'splanSet','splan bike':'splan','splan none':'splan','racePace bike':'racePace','racePace none':'racePace','splan few':'splan','splanSet dist':'splanSet','splanSet date':'splanSet','splanSet days':'splanSet','splanSet pain':'splanSet','splanSet size':'splanSet','splanSet closed':'splanSet',
   'splanSet free':'splanSet','splanSet trail':'splanSet','splanSet c25k':'splanSet','splanSet solo':'splanSet','splanSet base':'splanSet','splan c25k':'splan','splan trail':'splan','splan base':'splan','nd-sport-run-c25k':'viewTrain','splanSet bike':'splanSet','splanSet bike free':'splanSet','nd-sport-bike-day':'viewTrain','splanSet swim':'splanSet','splanSet swim free':'splanSet','nd-sport-swim-day':'viewTrain','splan swim':'splan','splan swim0':'splan',
   'sheet:plan to a start: menu':'splMore','sheet:plan to a start: the long day':'splanWeek','sheet:plan to a start: fast workouts':'splanPro','sheet:plan to a start: its size':'splanTune',   // their choices stand on these screens since 27 Dec
   'sheet:plan to a start: a day of the week':'splWeekTap','sheet:plan to a start: the long one by hand':'splWeekTap','sheet:plan to a start: a free day':'splWeekTap','sheet:plan to a start: how it is counted':'splHow','sheet:plan to a start: counted again':'splAgain',
+  'racefuel none':'racefuel','racefuel off':'racefuel','racefuel plan':'racefuel',   // food for a start (Ivan, 29 Dec)
   'weather ice':'weather','weather day':'weather','weather swim':'weather','weather first':'weather','weather off':'weather','nd-sport-bike-weather':'viewTrain',   // ui/weather.js
   /* today of a plan on Sport › Run (Ivan, 27 Dec; ui/sport-day-card.js) */
   'nd-sport-run-day':'viewTrain','nd-sport-run-off':'viewTrain','nd-sport-run-done':'viewTrain','sheet:plan today: another way':'spdChange','sheet:plan today: swap':'spdSwapSheet','sheet:plan today: where':'spdPlaceSheet',
@@ -85,7 +86,7 @@ const SCREEN_OF={
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   /* routes on the real map (ui/screen-routes.js); off until Ivan's word */
   'route one':'trail','route follow':'trailGo','route safety':'trailSafe','routes mine':'trailsMine','map credits':'mapBy',
-  'my map city':'explored','my map hills':'explored','my map full':'exploredMap','my map all places':'exploredAll','sheet:my map counted':'explored','sheet:my map delete':'explored',
+  'my map city':'explored','my map hills':'explored','my map full':'exploredMap','my map all places':'exploredAll','sheet:my map counted':'explored','sheet:my map delete':'explored','my routes':'myRoutes','my routes all':'myRoutesAll','my route':'myRoute',
   'sheet:route worked out':'trail','sheet:route safety':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','friend full':'friend','friend stranger':'friend','friend program':'friendProg','friend workouts':'friendWork',
@@ -188,7 +189,7 @@ const SCREEN_OF={
   weekAnFew:'weekAn', strategyWeek:'strategy',
   /* the first run (Ivan, 22 Dec, A2; ui/screen-onboard-start.js): its steps are one view, the empty workout is the
      logger, and after the first saved workout two routes */
-  'fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
+  'fr-sports':'viewOnboard','fr-main':'viewOnboard','fr-from':'viewOnboard','fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
   'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard','fr-exact':'viewOnboard',
   /* before the first run, signed out: the language of the first visit (Ivan, 24 Dec) and the sign-in */
   'lang-first':'viewLang',signin:'viewSignin','signin-wide':'viewSignin','signin-code':'viewSignin','signin-code-error':'viewSignin',

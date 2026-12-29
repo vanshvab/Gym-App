@@ -1,3 +1,32 @@
+# Endurance — handoff (29 Dec 2026, swim drills and the pool kit)
+
+Built, in every swim plan: `domain/swim-drills.js` (S595), `ui/swim-drills.js`, strings `swdrill`. A race plan's easy swim is
+warm-up → drill set (50 m, half drill, half swim) → kick or pull set (one easy swim a week each) → main → cool-down; a hard
+swim gets 2–4 drill pieces out of its warm-up; long swims stay continuous; sighting in every second hard swim of the last
+six weeks. The swim from nothing starts each session with 2–4 × 25 m of a drill. The kit (`profile.swim.eq`, a SYNC_PICKS
+list: kickboard, pull buoy, fins, paddles) is read when a step is shown or sent, never written into the plan. Paddles only
+in the pull set, never in a plan of level `new` or after pain. FIT/Garmin: stroke target 11 (drill 4, freestyle 0) and
+`equipment` (field 9), S596; the worker passes `equipment` on.
+Checked with Fable (search snippets; swimsmooth.com and support.trainerroad.com are closed to this machine). Not done: a
+YouTube clip per drill (none verified yet: add only real links, exercise-media rules), snorkel, 50 m pool pieces for the
+beginner plan, drills in the builder. Tests: `swim-drills`, `swim-drills-screen`, `start-swim`, `start-adapt`.
+# Endurance — handoff (29 Dec 2026, ultra and multi-day starts)
+Asked by Ivan 29 Dec (voice): prepare for 18 h rides, 100 km runs, 3-day events: build-up, the event, recovery; an ultra is a
+temporary theme on top of the base goal, never a second system. Rules and the Fable check: project files
+`ultra-2026-12-29/rules-draft.md`, `fable-check.md`. Sources S960-S973 (`docs/science/sources.md`), rows of S404/S405.
+- Calendar: a race may carry `stages:[{date,t,dur,dist}]`; `calStages(x)`, `calRaceEnd(x)` (t null = 08:00, `CAL_T0`).
+- `domain/ultra.js`: `ultraOf` (tier 0/1/2), `ultraGate` (stepping stone: 100 km needs 50 km or 6 h, 161 km needs 80 km or
+  12 h), `ultraWeeks`, `ultraLongH` (long capped by hours; multi-day up to one stage), `ultraDay` (stops, sleep, night,
+  drive home), `ultraTail` (rest/calm/back days; new +50 %, 50+ +25 %, +1 per extra stage), `ultraHold(date)`, `ultraMarks`.
+- `stpBuild`: back-to-back long days (S967) in build/peak only, never for a beginner or a light/firm week; night longs
+  (2, within 10 weeks); the `cut` flag fix lets the long grow past 2/3 of the goal. `stpShut` code `ultra` and `near`+ultra.
+- Screen `ultraDay` (`ui/screen-ultra.js`), row «Race day and recovery» on the plan page; days and hours asked on the date step.
+- Agreed, not here: race food reads `calStages`/`ultraDay` (PR 769 thread); season's `seaRest` hands over to `ultraTail`
+  beyond marathon / 8 h (its PR); the gym reads `ultraHold` in `one-week.js` (load-rules thread, after this is on main).
+- Not built: a 3-day block only for 3+ stages; heat, altitude and pack are text only; climbing per km is not planned.
+
+---
+
 My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off until the map storage exists: `EXPLORED_ON`, `ROUTES_ON`.
 Ivan, 23 Dec: clouds with a lantern; tracks on the phone only; off until the person switches it on. Open for Ivan: which places come next, whether a trail may count past the park's border.
 With tracks on, `account.askBody` and `account.done` ("Data on this phone stays") have to say that the tracks go. `explore/*.json` has to go to the bucket.
@@ -300,6 +329,30 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 - On 40012546 and cef2507e a draft save between fixture reset and opening the next run restored 9:00 before invalid input. Leaving the old editor before reset keeps the new run at 4:15. The test now checks that starting value too. No product code changed.
 - Recovery goes first. Check CI on the fix and then on main before resuming #622 and #623. The trainer row in #621 remains a disabled announcement.
+
+## Season with several starts (29 Dec 2026, Ivan: «Роби все одночасно»)
+- Every calendar start (`kind:'race'`) may carry `prio`: `main` | `second` (for a result) | `train` (as a workout); none = the
+  plan's own is main, any other is `second` (the old behaviour of every start on the way). `calEntry` keeps it; `seaSet` changes it.
+- `domain/season.js` holds the rules (S930–S936): days off and calm days after a start by distance (run) or hours (bike), the
+  mini-taper before one for a result, a workout start that is one of the week's hard runs, a start too close to the main one run as
+  a workout, two main starts' spacing (21 / 56 / 84 days). `stpBuild` reads them through `seaMarks` and `seaAs`; swim keeps the
+  old day-before/of/after rule.
+- `stpAsk` → `{k:'race'}` when a start was put inside the weeks after they were decided (`stpNewRace`); the card offers Count again.
+- Screens: `splanSeason` (row on the plan page), `seaAdd`, the sheet `seaPick`; the start-on-the-way form asks how it is run.
+- Open: the plan to the next main start is made by the person after the first one (button «План до наступного старту» once the
+  plan in force is behind); no automatic chaining of two plans; swim has no table of its own.
+## 29 Dec 2026 — the pace of a race over its climbs (user: «Роби все одночасно»)
+- A race on the calendar (run or bike) takes the organiser's course file, GPX or TCX: `rpCourseRead` keeps only the height
+  every 100 m (`ST.cal[id].course = {name, km, step, alt, up, down}`), never a position. The choices are `ST.cal[id].pace =
+  {sec, split:'even'|'neg', pos:'hoods'|'drops'}`; both go through `calSet`, so they are stamped with the entry.
+- Run: even effort by Strava's 2017 grade curve (S940) on every 100 m piece, never on a km's net grade; walk where Brill &
+  Kram's switch says so (S942). Bike: Martin's physics (S943), +5 % on climbs (+10 % under 1 km), less going down, nothing
+  where it rolls 50 km/h by itself, never over 60 (S944); with no goal, the share of FTP its length allows (S945).
+- Goal: own on the race › the plan's goal › (run) the time the recent flat runs give, carried over the course › (bike) FTP.
+- Screens `racePace`, `racePaceKm` (`ui/screen-race-pace.js`), a row on the race's own page (`rpcRow`, `ui/screen-cal.js`).
+  Sweeps: four ids in `test/start-plan-seed.js`. Test: `test/race-pace.test.js`, on real tracks of `test/fixtures/summits`.
+- Open: the plan to the watch (Garmin's own course pacing) and to the voice coach; a course from a planned route once those
+  are live; wind and heat are not counted (heat is said in "How it is counted").
 - 29 Dec, gear OPENED (GEAR_OPEN=true) on Ivan's yes to opening and to the privacy paragraph (privacy.html en/uk/no: gear in
   the account, gear photos + rain log on the phone, AI table row). A part from its photo: POST /api/ai/gear
   (worker/gear-scan.js) takes {image, of} only (legal check of 29 Dec: Strava 5.3/5.10, nothing from a service to an AI), its
@@ -307,4 +360,3 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   → the person picks; no model → asks for the label. Tested on a mocked reply only: a live run on the 33 shop photos of
   29 Dec (project files) is still to do once a key is at hand. Things and parts carry `brand` beside `name`; bike part
   `derailleur`. ground-rules AI 5 changed the same day.
-

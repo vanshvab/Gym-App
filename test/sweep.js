@@ -39,6 +39,10 @@ const EX_D=id=>JSON.stringify(JSON.parse(require('fs').readFileSync(require('pat
 const EX_SEED=id=>"(()=>{const d="+EX_D(id)+",r="+JSON.stringify(TR_ROW)+",P=explorePlace(d),K=exploreNew(P,d.v);exploreAdd(K,P,{id:'a',k:'run',at:'2026-05-01'},routeUnpack({p:d.s[0].slice(1)},'',true));exploreAdd(K,P,{id:'b',k:'hike',at:'2026-06-01'},d.kind==='hills'?routeUnpack(r,'',true):routeUnpack({p:d.s[1].slice(1)},'',true));viewSet('explored.place',d.id);EXP_M={id:d.id,list:[{id:'oslo',n:'Oslo',uk:'Осло'},{id:'jotunheimen',n:'Jotunheimen',uk:'Ютунгеймен'}],P:P,kind:d.kind,K:K,n:2,sum:{},unit:null}})();TAB='train';";
 TR_SCREENS.push(['my map city',EX_SEED('oslo')+"NAV=[{screen:'explored',params:{}}]"],['my map hills',EX_SEED('jotunheimen')+"NAV=[{screen:'explored',params:{}}]"],['my map full',EX_SEED('oslo')+"NAV=[{screen:'exploredMap',params:{}}]"],
   ['my map all places',EX_SEED('oslo')+"EXP_ALL={wait:false,rows:[{id:'oslo',share:.011,m:14000,all:1241000}],km2:2.4};NAV=[{screen:'exploredAll',params:{}}]"]);
+/* My routes: the two streets of the seed above as two routes, the second with a climb, and Torshov's share opened */
+const MYR_SEED=EX_SEED('oslo')+"(()=>{const d="+EX_D('oslo')+",T=[{id:'a',k:'run',at:'2026-12-01T08:00:00Z',pts:routeUnpack({p:d.s[0].slice(1)},'',true)},{id:'b',k:'bike',at:'2026-12-03T08:00:00Z',pts:routeUnpack({p:d.s[1].slice(1)},'',true)}],pts={};T.forEach(x=>{pts[x.id]=x.pts});"+
+  "MYR={wait:false,rows:myrRows(T,[{date:'2026-12-03',elev:85,ext:'b'}],EXP_M.K.gain||{}).reverse(),pts:pts,place:{id:'oslo',name:exNameOf(EXP_M.list[0]),share:.011,m:14000,all:1241000}}})();";
+TR_SCREENS.push(['my routes',MYR_SEED+"NAV=[{screen:'myRoutes',params:{}}]"],['my routes all',MYR_SEED+"NAV=[{screen:'myRoutesAll',params:{}}]"],['my route',MYR_SEED+"NAV=[{screen:'myRoute',params:{id:'a'}}]"]);
 const TR_SHEET=js=>'(()=>{'+TR_SEED+js+'})';
 /* Every screen the app can draw, reached the way the app reaches it. */
 const SAY_SEED="TAB='food';SAY={t:LANGUAGE()==='uk'?'два яйця, сир і хачапурі':'two eggs, juice and khachapuri',ed:{},w:null,on:'',err:'',R:null};";
@@ -324,6 +328,7 @@ const LANG_SCREENS=[
   ...require('./year-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the year plan (Ivan, 25 Dec)
   ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
   ...require('./start-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the plan to a start (Ivan, 25 Dec)
+  ...require('./race-fuel-seed.js').SCREENS.map(s=>[s.id,s.go]),   // food for a start (Ivan, 29 Dec)
   ...require('./weather-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the weather for a workout outside (Ivan, 28 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
@@ -414,7 +419,7 @@ const UK_ALLOWED=new Set([
   'Slopes',                 // the ski app a day's runs are read from, by its own name (ui/snow.js)   // the seeded trainer and strap (nd-trn-*): devices are named as their maker names them
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
-  'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
+  'Android','Whoop','Polar','Coros','COROS','Suunto','Oura','FIT','GPX','TCX','API',
   'TrainingPeaks','ZWO','ERG','MRC',   // a file from another app: whose it is and the formats of a planned workout
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
@@ -772,6 +777,9 @@ const SHR_SHEETS=[['send program',SHR_SHEET('psDraw()')],['send link',SHR_SHEET(
   ['send link off',SHR_SHEET("psOffAsk('k1')")],['send ask',SHR_SHEET("PSEND.mine=false;ST.mesos[0].orig='file';psAsk(0);ST.mesos[0].orig='own'")]];
 SCREENS.push(...SHR_SCREENS);SHEETS.push(...SHR_SHEETS);
 const FR_SCREENS=[
+  ['fr-sports',   FR('sports',"viewSet('start.sports','gym,run');","viewSet('start.sports','');")],
+  ['fr-main',     FR('main',"viewSet('start.sports','run,gym,bike');","viewSet('start.sports','');")],
+  ['fr-from',     FR('from')],
   ['fr-start',    FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','fb3');viewSet('start.min',75);")],
   ['fr-start-low',FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','ppl6');viewSet('start.per_ppl6',4);viewSet('start.min',90);")],
   ['fr-start-home',FR('welcome',"viewSet('start.place','home');","viewSet('start.place','gym');")],

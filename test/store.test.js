@@ -28,12 +28,12 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
 
   await t('each sport lists all of its programmes, counted from the programmes themselves',async()=>{
     await run(FILL);
-    for(const [sc,n] of [['gym',9],['run',13],['bike',12],['swim',10]]){await open(sc);const l=await all();is(l.length,n,sc);is(new Set(l).size,n,sc+' twice')}
+    for(const [sc,n] of [['gym',9],['run',16],['bike',15],['swim',10]]){await open(sc);const l=await all();is(l.length,n,sc);is(new Set(l).size,n,sc+' twice')}
   });
   await t('under All each sport shows three, and its "All n" opens that sport',async()=>{
     await open();const l=await cards();
     for(const sc of ['gym','run','bike','swim'])is(l.filter(id=>id.indexOf('st_'+sc)===0).length,3,sc);
-    await tap('#st_more_bike');is(await ev(()=>storeSport(NAV[NAV.length-1].params)),'bike');is((await cards()).length,12);
+    await tap('#st_more_bike');is(await ev(()=>storeSport(NAV[NAV.length-1].params)),'bike');is((await cards()).length,15);
   });
   await t('a goal narrows one sport: the gym at home is the four home programmes',async()=>{
     await open('gym');await tap('#st_filt [onclick*="\'home\'"]');is(await cards(),['st_gym_yard3','st_gym_yard4','st_gym_db4','st_gym_bw3']);

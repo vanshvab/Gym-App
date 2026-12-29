@@ -20,6 +20,7 @@ function gpsFix(p){
   const now=Date.now(), t=Math.abs(p.timestamp-now)<864e5?p.timestamp:now; GPSM.st='on';
   const used=gpsAdd(GPSM.G,{t:t,lat:c.latitude,lon:c.longitude,acc:c.accuracy,alt:c.altitude,altAcc:c.altitudeAccuracy,spd:c.speed},!!r.tp);
   if(used!==false)gpsTrackAdd(c.latitude,c.longitude);
+  if(used!==false&&typeof liveFix==='function')liveFix({t:t,lat:c.latitude,lon:c.longitude},GPSM.G.m/1000,Math.round((now-r.t0)/1000));   // to the people picked, in memory only (data/live.js)
 }
 /* ---------- the way, for My map (Ivan, 29 Dec: keep where I walked and rode) ----------
    The fixes the distance believed, in memory only while the workout runs, reset at the start of each. Only while My map is

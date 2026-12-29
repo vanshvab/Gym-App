@@ -201,7 +201,11 @@ function ridePlan(view,parcel,o){
       const f=actFill(tw.a,a), src=Object.assign({ext:a.ext,app:a.dev||''},a.via?{via:a.via}:{});
       by[a.ext]=tw.a;
       if(tw.a.id&&out.fill.some(x=>x.id===tw.a.id)){out.fill.push({id:tw.a.id,f:f,src:src});out.n.twice++}      // a table and a file about one workout already here
-      else if(tw.a.id){out.fill.push({id:tw.a.id,f:f,src:src});if(Object.keys(f).length)out.n.filled++;else out.n.same++}
+      else if(tw.a.id){
+        /* the phone's GPS gives way to the device made for it (domain/act-merge.js actTake) */
+        const tk=actTake(tw.a,a), e=Object.assign({id:tw.a.id,f:f,src:src},tk?{take:tk.f,was:tk.was}:{});
+        out.fill.push(e);if(Object.keys(f).length||tk)out.n.filled++;else out.n.same++;
+      }
       else{Object.assign(tw.a,f);tw.a.srcs=(tw.a.srcs||[]).concat(src);out.n.twice++}      // a twin from this same pick, not written yet
       return;
     }

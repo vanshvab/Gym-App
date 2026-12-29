@@ -331,7 +331,8 @@ function garminPlan(view,parcel,want,taken){
       return}
     const tw=actTwin(files.filter(x=>x.t||!out.fill.some(f=>f.src&&f.ext===x.ext)),a);
     if(tw&&tw.how==='same'){
-      out.n.actsSame++; out.fill.push({ext:tw.a.ext,f:actFill(tw.a,a),src:a.ext}); out.n.filled++; return;
+      const tk=actTake(tw.a,a);      // the watch's way in place of the phone's (domain/act-merge.js)
+      out.n.actsSame++; out.fill.push(Object.assign({ext:tw.a.ext,f:actFill(tw.a,a),src:a.ext},tk?{take:tk.f,was:tk.was}:{})); out.n.filled++; return;
     }
     out.acts.push(a); out.n.acts++; if(a.fit)out.n.sets++;
   });

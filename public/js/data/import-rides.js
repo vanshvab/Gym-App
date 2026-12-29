@@ -139,9 +139,12 @@ function rideWrite(pf,batch){
       const x=acts().find(a=>a.id===f.id); if(!x)return;
       const keys=Object.keys(f.f).filter(k=>x[k]===undefined||x[k]===null||x[k]==='');
       keys.forEach(k=>{x[k]=f.f[k]});
+      /* The way of a watch in place of the phone's (domain/act-merge.js actTake): `was` keeps the phone's, for undo and for a service let go. */
+      const was={}; Object.keys(f.take||{}).forEach(k=>{if(x[k]===f.was[k]){was[k]=x[k];x[k]=f.take[k];keys.push(k)}});
+      const back=Object.keys(was).length?{was:was}:{};
       /* `keys`: what a connected service filled in, so exactly that can be taken out again (data/links.js linkPurge). */
-      if(actExts(x).indexOf(f.src.ext)<0)x.srcs=(x.srcs||[]).concat(f.src.via?Object.assign({},f.src,{keys:keys}):f.src);
-      (batch.filled=batch.filled||[]).push({id:x.id,keys:keys,src:f.src.ext});
+      if(actExts(x).indexOf(f.src.ext)<0)x.srcs=(x.srcs||[]).concat(f.src.via?Object.assign({},f.src,{keys:keys},back):f.src);
+      (batch.filled=batch.filled||[]).push(Object.assign({id:x.id,keys:keys,src:f.src.ext},back));
     });
     (pf.link||[]).forEach(f=>{
       const x=acts().find(a=>a.id===f.id); if(!x)return;

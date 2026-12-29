@@ -243,7 +243,7 @@ function trnInto(a,r,f){
   if(snowIs(a)){SNOW_KEYS.forEach(k=>{if(x[k]!=null)a[k]=x[k]});if(a.prof&&r.t0-(r.c.s0||r.t0)>6e4)a.prof=Object.assign({},a.prof,{x:1})}
   else ['dist','elev'].forEach(k=>{if(!(f&&f[k]>0)&&x[k])a[k]=x[k]});
   if(!(f&&f.hr>0)&&x.hr)a.hr=x.hr; else if(f&&f.hr!==x.hr){delete a.zones;delete a.hrCov;if(a.hrMax<f.hr)delete a.hrMax}
-  a.source='file'; a.ext=x.ext; a.dev=TRNREC.dev||'Bluetooth';             // one of the recorded ones from here on: its chart, its bests, the same ride of a watch
+  a.source='file'; a.ext=x.ext; a.dev=TRNREC.dev||'Bluetooth'; a.phone=1;             // one of the recorded ones from here on: its chart, its bests, the same ride of a watch
   return a;
 }
 /* The watch has this ride already: its record stays, and what it lacks is filled from the trainer and the sensors. */

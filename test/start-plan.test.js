@@ -141,7 +141,7 @@ t('the same run from two services is counted once; an electric bike is not the l
 const code=q=>{const S=X.stpSizes(ask(q));return S.stop?S.stop.code:S.list.map(r=>r.shut?r.shut.code:'open').join(' ')};
 t('too little history, too little time, too far, too long a start: each closed with its own reason',()=>{
   X.fresh(T);is(code(),'few');past([[6,5]],2);is(code({km:5}),'few');
-  X.fresh(T);past(RUN40,14);is(code({date:day(20)}),'near');is(code({date:day(300)}),'early');is(code({km:60}),'far');
+  X.fresh(T);past(RUN40,14);is(code({date:day(20)}),'near');is(code({date:day(300)}),'early');is(code({km:60}),'ultra');is(code({km:200}),'far');
   X.fresh(T);past([[1,4],[5,5]],12);is(code(),'least');is(X.stpSizes(ask()).nearer,10);
   X.fresh(T);past([[1,8],[3,8],[6,10]],12);const S=X.stpSizes(ask({date:day(69)}));ok(S.list.every(r=>r.shut),'a marathon in ten weeks is open');is(S.pick,null);is(S.list[0].shut.code,'time')});
 t('the date a closed size names does open it, and a week less does not',()=>{
