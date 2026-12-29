@@ -35,7 +35,13 @@ async function wire(page,W){
   });
 }
 const PHONE={viewport:{width:390,height:844},isMobile:true,hasTouch:true};
-const fresh=(lang,o)=>boot(Object.assign({lang,seed:'none',onboarded:false,page:PHONE},o));
+/* A first run now opens on the sports and the history (ui/screen-onboard-sports.js, 29 Dec); the phones below that are
+   about the gym's own first screen stand past both, on 'welcome'. The walk goes through them by tapping. */
+const GYM_FIRST="ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});";
+const fresh=(lang,o)=>boot(Object.assign({lang,seed:'none',onboarded:false,page:PHONE,state:GYM_FIRST},o));
+/* the first two screens as a person passes them: the gym picked, Next, then "I'm new here" */
+async function fspPast(p){await p.waitForSelector('.fsp-card[data-k="gym"]');await tap(p,'.fsp-card[data-k="gym"]');await tap(p,'#fsp_go');
+  await p.waitForSelector('#fsp_on');await tap(p,'#fsp_on');await p.waitForSelector('.fs-card[data-on="true"]')}
 /* A phone nobody has signed in on: the email and the code come first (Ivan, 22 Dec), through the real Worker. */
 const OUT=W=>({session:false,wire:pg=>wire(pg,W)});
 const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
@@ -65,7 +71,7 @@ async function signIn(p,mail,known){
 (async function(){
   const W=await H.boot({net,env:{RESEND_API_KEY:'re_test',MAIL_FROM:'OVERHUMAN <no-reply@overhuman.app>'}});
   COPIES=()=>W.DB.db.prepare('SELECT COUNT(*) AS n FROM user_state').get().n;
-  const A=await fresh('en',OUT(W));
+  const A=await fresh('en',Object.assign(OUT(W),{state:''}));
   if(!A){console.log('SKIP: playwright is not installed here');process.exit(0)}
   const a=A.page;
 
@@ -107,6 +113,13 @@ async function signIn(p,mail,known){
   t('a new phone asks for the account first, the first run is behind it',()=>is(gate,{g:true,fs:false}));
   const early=await signIn(a,'first.run@example.no');
   t('nothing leaves the phone before the yes to a copy on the account; after it the copy is there',()=>is([early,COPIES()],[0,1]));
+  const sp=await a.evaluate(()=>({cards:[...document.querySelectorAll('.fsp-card')].map(x=>x.dataset.k),go:document.querySelector('#fsp_go').getAttribute('aria-disabled'),
+    links:[...document.querySelectorAll('.fs-legal a')].map(x=>x.getAttribute('href'))}));
+  t('then the first screen: every sport to swipe, the gym first, nothing picked yet, terms and privacy',()=>{
+    is([sp.cards[0],sp.cards.length>=20,sp.go],['gym',true,'true']);is(sp.links,['/terms.html','/privacy.html'])});
+  await fspPast(a);
+  const picked=await a.evaluate(()=>({sports:ST.profile.sports,picked:onboard().picked}));
+  t('the gym picked is the profile\'s sport, and the gym\'s own first screen follows the history',()=>is(picked,{sports:['strength'],picked:true}));
   const home=await a.evaluate(()=>({on:document.querySelector('.fs-card[data-on="true"]').dataset.p,cards:document.querySelectorAll('.fs-card[data-p]').length,
     links:[...document.querySelectorAll('.fs-legal a')].map(x=>x.getAttribute('href')),sign:!!document.querySelector('.fs-sign')}));
   t('then the first screen: four programs, the first one chosen, terms and privacy, and no second sign-in',()=>

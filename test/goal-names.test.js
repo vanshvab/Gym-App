@@ -25,7 +25,7 @@ const low=(o)=>KINDS.map(k=>o[k].toLowerCase());
 
     /* ---------- the first run, and the phase it starts ---------- */
     for(const kind of KINDS){
-      const F=await boot({lang,seed:'none',onboarded:false,page:PHONE});
+      const F=await boot({lang,seed:'none',onboarded:false,state:"ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});",page:PHONE});
       if(!F){console.log('SKIP: playwright is not installed here');process.exit(0)}
       const p=F.page;
       await p.evaluate(()=>{ST.profile.sex='m';onboard().sexAns=true;save();render()});
