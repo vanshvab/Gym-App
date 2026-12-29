@@ -159,3 +159,18 @@ function rsPlan(p,i){
 /* The plan of one session as a day the logger can start off plan (ui/screen-train.js beginDay): never stored, never a
    programme of its own, so the person's own programme stays on. */
 const rsMeso=(name,slots)=>newMeso({name:name,plain:true,startRIR:RS_RIR,days:[{name:name,slots:slots.map(s=>Object.assign({},s))}]});
+/* The strength sessions still ahead, as rows of the week's count (domain/one-week.js wkoRows): planned leg work, so the
+   gym's look ahead and every other reader of the week see them. One done is a session already, counted by the calendar. */
+function rsWkoRows(from,to){
+  const T=today(), out=[];
+  prepList().filter(p=>prepLive(p)&&rsOn(p)&&Array.isArray(p.weeks)).forEach(p=>p.weeks.forEach(function(w,i){
+    if(!w||!w.from||addDays(w.from,6)<from||w.from>to)return;
+    rsPlan(p,i).forEach(function(s){
+      if(s.done||s.date<T||s.date<from||s.date>to)return;
+      out.push({date:s.date,sport:'gym',st:'plan',kind:'gym',min:rsMinutes(s.slots),km:null,
+        load:s.slots.reduce((a,x)=>a+x.sets*loadSet(RS_RIR,loadKindOf(exById(x.exId))),0),est:false,
+        legs:staLegs(s.slots),mus:wkoGymMus(s.slots),plan:p.id,id:'rs:'+p.id+':'+s.date,rs:s.kind});
+    });
+  }));
+  return out;
+}
