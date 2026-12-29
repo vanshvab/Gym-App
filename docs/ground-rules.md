@@ -16,7 +16,8 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | Endurance reaches the level of TrainingPeaks, easier to use and better made: its functions, not its look or its names. Gym and endurance count in one load | 24 Dec |
 | We treat it as an app for the App Store and Google Play. The web app stays | 24 Dec |
 | New people need an account: no diary without one. Those who already use the app without one are not locked out; at 16–17 without a parent's permission the data stays on the phone | 24 Dec |
-| OVERHUMAN Pro is shown again. Nothing is limited or sold until payments are connected; until then there is no button to buy, and the screen says so. It was hidden on 24 Dec (#521) | 25 Dec |
+| OVERHUMAN Pro is shown again. Nothing is sold until payments are connected; until then there is no button to buy, and the screen says so. It was hidden on 24 Dec (#521) | 25 Dec |
+| What belongs to Pro or Max is seen by everybody and used only with the plan, also before payments are connected: a tap opens one short window, «Перейди на Pro або Max». The free months (testers, early accounts, 14 days) count as the plan. Food by voice and photo is open to everybody with Pro or Max | 29 Dec |
 | The free plan holds 5 own exercises, 5 own recipes, 5 own interval workouts, 2 gyms and one running mesocycle. What a person has is never taken, hidden or cut: only one more is refused. Myo-reps, a folder's own photo and Strategy stay free | 25 Dec |
 | A person with Pro has the Pro label by the name, and no frame round the picture (Ivan: «Рамку прибрати всім»). Friends and accepted followers see it, as a yes or no and nothing else | 25 Dec |
 | The owner's account always has everything of Pro and AI, whatever the switches, dates and payments say. The server decides it by the secret `OWNER_USER_ID` alone | 24 Dec |

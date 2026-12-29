@@ -471,6 +471,7 @@ const PRO_SCREENS=[
   {id:'pro-why', go:PRO_SIGN('free')+"PROUI.why='stats';"+PRO_AT},
   {id:'pro-conn', go:PRO_SIGN('free')+"CSTAT={url:'https://overhuman.app/mcp',services:['a','b'],grants:[]};CONNS=['a','b'];PROUI.why='integrations';"+PRO_AT},
   {id:'pro-prog', go:PRO_SIGN('free')+"window.__room=window.__room||planRoom;planRoom=function(){return false};setTimeout(function(){planRoom=window.__room},0);PROUI.why='programs';"+PRO_AT},
+  {id:'pro-pop',     go:PRO_SIGN('free')+"NAV=[];TAB='food';render();proOpen('stats')"},
   {id:'pro-stats',   go:PRO_SIGN('free')+"NAV=[{screen:'stats'}]"},
   {id:'pro-weekly',  go:PRO_SIGN('free')+"NAV=[{screen:'weekly'}]"},
   {id:'pro-swap',    go:PRO_SIGN('free')+"NAV=[];ST.draft=null;var m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},

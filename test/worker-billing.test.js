@@ -682,7 +682,7 @@ async function stand(env, o) {
   const bare = async over => stand(Object.assign({ STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '' }, DAY1(), over));
   await t('as set but for the date, with no payments: an account from before has Pro for 3 months from the start, a new one for 14 days, then the free plan', async () => {
     const W = await bare(), at = Z(DAY1().PRO_LAUNCH + 'T00:00:00Z'), a = W.user('anna'), b = W.user('ben'); W.born(a, at - DAY); W.born(b, at + DAY);
-    is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2027-01-01', '0']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-04-01T00:00:00Z')]);
+    is([DAY1().PRO_LAUNCH, DAY1().PRO_SPLIT], ['2027-01-01', '1']); let e = await ent(W, a, at + DAY); is([e.pro, e.source, e.until], [true, 'early', Z('2027-04-01T00:00:00Z')]);
     e = await ent(W, b, at + 2 * DAY); is([e.pro, e.source, e.until], [true, 'trial', Z('2027-01-16T00:00:00Z')]);
     e = await ent(W, b, Z('2027-01-16T00:00:00Z')); is([e.pro, e.features], [false, { tier: null, aiX: 1, maxOnly: ['workouts', 'year', 'start', 'startWeeks'], ai: false, api: false, coach: false, coachSeats: 0, cycling: true, open: AIS(false), mesocycles: 1, programmes: 5, workouts: 5, exercises: 5, gyms: 2, recipes: 5, statsMonths: 3, startWeeks: 4, integrations: null }]);
   });
@@ -707,10 +707,10 @@ async function stand(env, o) {
     is([W.rows('SELECT * FROM billing_subs').length, W.log.mail.length], [0, 0]);
     is(B.enforced(W.env), true); is(await B.planRefuses(W.env, a, 'import'), false, 'importing'); is(await B.planRefuses(W.env, a, 'photo_mod'), false, 'moderation');
   });
-  await t('as set but for the date: when the free days are over and Pro still cannot be bought, the account keeps the AI, and nothing is limited on its page', async () => {
+  await t('as set but for the date: when the free days are over, what Pro holds is closed though Pro cannot be bought yet (Ivan, 29 Dec: «буде показуватися, але її не можна буде використати»)', async () => {
     const W = await bare({ PRO_LAUNCH: LONG_AGO }), a = W.user('anna'); W.born(a, Date.now() - 100 * DAY);
-    const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop], [false, false, false, false]); is(await B.planRefuses(W.env, a, 'explain'), false);
-    is((await W.call('POST', 'ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }, a)).data.reason === 'plan', false);
+    const m = await W.me(a); is([m.pro, m.enforced, m.canBuy, m.shop], [false, true, false, false]); is(await B.planRefuses(W.env, a, 'explain'), true); is(await B.aiTimes(W.env, a.id), 1);
+    is((await W.call('POST', 'ai/explain', { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' }, a)).data.reason === 'plan', true);
   });
   await t('the days the page names are the server\'s: how long a failed payment keeps Pro, when the letter before a yearly renewal goes', async () => {
     const js = fs.readFileSync(path.join(ROOT, 'public/js/ui/screen-pro.js'), 'utf8'), srv = fs.readFileSync(path.join(ROOT, 'worker/billing.js'), 'utf8'), n = (s, re) => +(re.exec(s) || [])[1];

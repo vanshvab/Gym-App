@@ -161,8 +161,19 @@ function proNeed(){if(signedIn()&&!proState()&&!proError())proAsk()}
 function proAsk(){
   setTimeout(function(){proLoad().then(function(ch){if(ch)renderBg()})},0);
 }
+/* A thing the plan does not hold stays in sight, and a tap on it opens this short window, the same for all of them
+   (Ivan, 29 Dec: «вона буде показуватися, але її не можна буде використати. Буде попап: перейдіть на Pro або Max», «для
+   будь-якої функції»). From it, the page with the plans. */
 function proOpen(why){
   if(storeApp()&&!proHeld()){proNone(why);return}
+  const x=typeof why==='string'&&why?proWhySay(why):null; if(!x){proPage(why);return}
+  const max=proMaxItem(why), v=proNow();
+  sheet('<div class="pro-pop"><p class="tags">'+(max?'':uiPro({in:true,big:true}))+uiPro({in:true,big:true,max:true})+'</p><h3>'+esc(t(max?'pro.popMax':'pro.popT'))+'</h3>'+
+    '<p class="now">'+esc(x[0])+'</p><p class="sub">'+esc(x[1])+'</p>'+(v&&!v.buy&&(v.soon||v.k==='open')?'<p class="sub">'+esc(t('pro.popSoon'))+'</p>':'')+
+    uiStack(uiBtn(t('pro.popGo'),"proPage('"+why+"')",'primary block',' id="pro_popgo"'),uiBtn(t('pro.popNo'),'closeSheet()','block'))+'</div>');
+}
+function proPage(why){
+  if(SHEET)closeSheet();
   PROUI={ok:false,need:false,back:'',run:PROUI.run+1,why:typeof why==='string'?why:''};go('pro');proAsk()}
 /* The label itself was tapped. */
 function proTap(){if(SHEET)closeSheet();proOpen()}
@@ -179,15 +190,28 @@ function proDoor(why,id){
 /* What was tapped and why it led here; gone as soon as it no longer holds. */
 function proWhyNow(){
   const w=PROUI.back?'':PROUI.why;
-  return(PRO_DOORS[w]?!PRO_DOORS[w]():w==='stats'?statsSince():w==='integrations'?!connRoom():w==='periods'?!proHas('periods'):w==='year'?yearShut():w==='strength'?!proHas('strength'):w==='start'?!proHas('start'):w==='api'?!proHas('api'):false)?w:'';
+  return(PRO_DOORS[w]?!PRO_DOORS[w]():w==='stats'?statsSince():w==='integrations'?!connRoom():w==='periods'?!proHas('periods'):w==='year'?yearShut():w==='strength'?!proHas('strength'):w==='start'?!proHas('start'):w==='api'?!proHas('api'):w==='voice'||w==='meal'||w==='bodyfat'?proShut(w):false)?w:'';
 }
 const PRO_WHY={exercises:'pro.whyExSub',recipes:'pro.whyRecSub',workouts:'pro.whyStwSub',gyms:'pro.whyGymSub'};
+/* Why it is closed, in two sentences: [what, what stays]. null: a word that names no door. */
+function proWhySay(w){
+  const n=(k,sub)=>{const l=proLimit(k);return l==null?null:[t('pro.popRoom',{n:l}),t(sub)]};
+  if(w==='programs')return n('programmes','pro.whyProgSub');
+  if(PRO_WHY[w])return n(w,PRO_WHY[w]);
+  if(w==='integrations')return n('integrations','pro.whyConnSub');
+  if(w==='stats'){const l=proLimit('statsMonths');return l==null?null:[t('pro.whyStats',{n:l}),t('pro.whyStatsSub')]}
+  if(w==='meso'){const h=mesoHolder();return h?[t('pro.whyMeso',{name:h.name}),t('pro.whyMesoSub')]:null}
+  const K=PRO_SAY[w]; return K?[t(K[0]),t(K[1])]:null;
+}
+const PRO_SAY={year:['pro.whyYear','pro.whyYearSub'],api:['pro.whyApi','pro.whyApiSub'],start:['pro.whyStart','pro.whyStartSub'],strength:['pro.whyStr','pro.whyStrSub'],
+  periods:['pro.whyPer','pro.whyPerSub'],voice:['pro.whyVoice','pro.whyVoiceSub'],meal:['pro.whyMeal','pro.whyVoiceSub'],bodyfat:['pro.whyFat','pro.whyFatSub']};
 function proWhyBlock(){
   const w=proWhyNow(); if(!w)return'';
   const big=(n,k,sub)=>'<p class="pro-num">'+esc(t('pro.whyCount',{n:Math.max(n,k),k:k}))+'</p>'+proP(sub);
   const say=(k,p,sub)=>'<p class="pro-now"><b>'+esc(t(k,p))+'</b></p>'+proP(sub);
   return'<div class="pro-why" id="pro_why" data-why="'+w+'">'+(w==='programs'?big(planOwnCount(),proLimit('programmes'),'pro.whyProgSub'):
     w==='integrations'?big(connHeld().length,proLimit('integrations'),'pro.whyConnSub'):
+    w==='voice'||w==='meal'||w==='bodyfat'?say(PRO_SAY[w][0],{},PRO_SAY[w][1]):
     w==='year'?say('pro.whyYear',{},'pro.whyYearSub'):
     w==='api'?say('pro.whyApi',{},'pro.whyApiSub'):
     w==='start'?say('pro.whyStart',{},'pro.whyStartSub'):

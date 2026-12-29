@@ -22,18 +22,18 @@ const DAY=864e5, LAUNCH=Date.parse('2026-12-25T00:00:00Z');
   const ids=[];for(let i=1;i<=31;i++){const u=W.user('u'+i);W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(LAUNCH-(100-i)*DAY,u.id);ids.push(u)}
   let later=null;
   const me=(u,ms)=>at(ms,async()=>(await W.call('GET','billing/me',undefined,u)).data);
-  await t('both deploys carry the same day, 25 December 2026, and limits wait for the shop',()=>{
-    eq([vals('PRO_LAUNCH'),vals('PRO_SPLIT')],[['2026-12-25','2026-12-25'],['0','0']])});
+  await t('both deploys carry the same day, 25 December 2026, and what needs Pro is closed without it before the shop opens too',()=>{
+    eq([vals('PRO_LAUNCH'),vals('PRO_SPLIT')],[['2026-12-25','2026-12-25'],['1','1']])});
   await t('Pro is shown and cannot be bought; the first 30 have a year, the next one three months',async()=>{
     const a=await me(ids[0],LAUNCH+DAY), b=await me(ids[30],LAUNCH+DAY);
-    for(const m of [a,b])eq([m.shown,m.launched,m.shop,m.canBuy,m.enforced,m.pro],[true,true,false,false,false,true]);
+    for(const m of [a,b])eq([m.shown,m.launched,m.shop,m.canBuy,m.enforced,m.pro],[true,true,false,false,true,true]);
     eq([a.source,new Date(a.until).toISOString().slice(0,10),b.source,new Date(b.until).toISOString().slice(0,10)],['tester','2027-12-25','early','2027-03-25']);
     eq((await at(LAUNCH+DAY,()=>W.call('POST','billing/checkout',{plan:'month',now:true,lang:'en'},ids[30]))).data.error,'billing.off')});
-  await t('two years on, with the free months over and still no payments, nothing is limited for anybody',async()=>{
+  await t('two years on, with the free months over and still no payments, what Pro holds is closed and nothing can be bought',async()=>{
     W.DB.db.prepare('UPDATE sessions SET expires_at = ?, created_at = ?').run(LAUNCH+800*DAY,LAUNCH+729*DAY);
     for(const u of [ids[0],ids[30]]){const m=await me(u,LAUNCH+730*DAY);
-      eq([m.shown,m.canBuy,m.enforced],[true,false,false]);later=m;
-      eq(await at(LAUNCH+730*DAY,async()=>[await B.planRefuses(W.env,u,'explain'),await B.integrationsFull(W.env,u.id,99)]),[false,false])}});
+      eq([m.shown,m.canBuy,m.enforced,m.pro],[true,false,true,false]);later=m;
+      eq(await at(LAUNCH+730*DAY,async()=>[await B.planRefuses(W.env,u,'explain'),await B.planRefuses(W.env,u,'voice'),await B.planRefuses(W.env,u,'meal'),await B.planRefuses(W.env,u,'import'),await B.integrationsFull(W.env,u.id,99)]),[true,true,true,false,false])}});
   const first={me:await me(ids[0],LAUNCH+DAY),plan:await at(LAUNCH+DAY,async()=>(await W.call('GET','billing/plan',undefined,null)).data)};
   const answer={};
   for(const lang of ['en','uk']){
@@ -48,9 +48,9 @@ const DAY=864e5, LAUNCH=Date.parse('2026-12-25T00:00:00Z');
       await pg.evaluate(()=>proOpen());await pg.waitForTimeout(300);
       const r=await pg.evaluate(()=>({s:NAV.map(x=>x.screen),x:document.querySelector('#view').innerText,order:document.querySelectorAll('#view [onclick*="proorder"],#view [onclick*="proBuy"],#view .k-btn.primary').length}));
       eq([r.s,r.order],[['pro'],0]);ok(lang==='uk'?/Купити Pro ще не можна/.test(r.x):/cannot be bought yet|can’t be bought yet|can’t buy Pro yet|not on sale/i.test(r.x),r.x.slice(-160))});
-    await t(lang+': the page, told that the free months are over, still opens everything: programs, periods, services, AI',async()=>{
+    await t(lang+': the page, told that the free months are over: the free plan holds, voice is closed, connections are not limited yet',async()=>{
       answer.me=later;await pg.evaluate(()=>proLoad(true));
-      eq(await pg.evaluate(()=>[planRoom(),statsSince(),statsOpen(null),proLimit('integrations'),proMarked('explain')]),[true,null,true,null,false])});
+      eq(await pg.evaluate(()=>[planRoom(),statsSince(),statsOpen(null),proLimit('integrations'),proShut('voice'),proShut('meal')].map((x,i)=>i===1?!!x:x)),[true,true,false,null,true,true])});
     await P.close();
   }
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

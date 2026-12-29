@@ -42,11 +42,13 @@ if(typeof uiFormDef==='function')uiFormDef('say',{get title(){return t('say.titl
 /* ---------- the way in ---------- */
 /* The one card at the top of Add food (ui/screen-food.js). */
 function sayCard(){
-  return'<div class="fsay"><button type="button" class="fsayt" onclick="sayOpen()"><b>'+esc(t('say.cardT'))+'</b><span>'+esc(t('say.cardB'))+'</span></button>'+
+  return'<div class="fsay"><button type="button" class="fsayt" onclick="sayOpen()"><b>'+esc(t('say.cardT'))+(proShut('voice')||proShut('meal')?' '+uiPro({in:true}):'')+'</b><span>'+esc(t('say.cardB'))+'</span></button>'+
     '<button type="button" class="fsayb" aria-label="'+esc(t('say.open'))+'" onclick="sayOpen(\'mic\')">'+icon('mic',26)+'</button>'+
     '<button type="button" class="fsayb" aria-label="'+esc(t('say.photo'))+'" onclick="sayOpen(\'cam\')">'+icon('camera',26)+'</button></div>';
 }
 function sayOpen(how){
+  const shut=how==='mic'?'voice':how==='cam'?'meal':'';
+  if(shut&&proShut(shut)){proOpen(shut);return}
   const i=$('#sq'); if(i)i.blur();
   SAY=null; SAY=sayNow();
   foodMoreLoad();
@@ -82,7 +84,7 @@ function sayListen(){
   const no=sayStop1(); if(no){s.err=no;s.on=back;sayPaint();return}
   /* speech into words belongs to Pro and Max (Ivan, 29 Dec: «розпізнання по фото чи розпізнання по голосу… входить в Pro
      та Max»); typing stays open to everybody */
-  if(proMarked('voice')){s.on=back;sayPaint();proOpen();return}
+  if(proShut('voice')){s.on=back;sayPaint();proOpen('voice');return}
   if(!aiFeatOn('voice')){s.on=back;sayPaint();sayAsk('voice',sayListen);return}
   const me=SAYR={lang:sayLang(),back:back}, mine=function(fn){return function(a,b){if(SAYR===me)fn(a,b)}};
   s.on='wait';sayPaint();
@@ -178,7 +180,7 @@ async function sayLook(){
   const f=$('#sy_n'); if(f)f.blur();
   s.err='';
   const no=sayStop1(); if(no){s.err=no;sayPaint();return}
-  if(proMarked('meal')){proOpen();return}
+  if(proShut('meal')){proOpen('meal');return}
   if(!aiFeatOn('meal')){sayAsk('meal',sayLook);return}
   const me=SAYR={}, note=s.note.trim();
   s.on='scan';sayPaint();
@@ -206,10 +208,10 @@ async function sayMeal(body){
   try{const r=await api('ai/meal',{method:'POST',body:body});return r&&(r.off||Array.isArray(r.foods))?r:{off:true,reason:'down'}}
   catch(e){return{off:true,reason:/^(offline|unreachable|timeout)$/.test(e&&e.code)?'net':'down'}}
 }
-const sayWhy=r=>r.reason==='limit'?aiLimitText(r):t(r.reason==='net'?'say.errNet':r.reason==='consent'?(aiAllOff()?'say.aiConsent':'say.errAsk'):r.reason==='age'?'say.errAge':'say.aiDown');
+const sayWhy=r=>r.reason==='limit'?aiLimitText(r):t(r.reason==='plan'?'pro.whyVoice':r.reason==='net'?'say.errNet':r.reason==='consent'?(aiAllOff()?'say.aiConsent':'say.errAsk'):r.reason==='age'?'say.errAge':'say.aiDown');
 /* The lines of the sentence that are not settled: not found, more than one food, or no amount said. */
 const sayLoose=()=>sayRows(sayEdit()).filter(function(l){return!l.mine&&!l.ai&&(l.state!=='ok'||l.guess&&!l.last)}).slice(0,12);
-const sayAiMay=()=>signedIn()&&!aiAllOff()&&!proMarked('meal')&&navigator.onLine!==false;
+const sayAiMay=()=>signedIn()&&!aiAllOff()&&!proShut('meal')&&navigator.onLine!==false;
 const sayFlat=s=>String(s.t||'').trim().replace(/\s+/g,' ');
 /* Anything not settled, and the whole sentence goes, not its pieces. Ivan, 29 Dec: «якщо людина скаже там велике речення
    і дуже багато слів, які не зв'язні, не відповідають їжі, воно повинно із того всього наговореного виділити тільки їжу».
@@ -249,7 +251,7 @@ function sayFromAi(f,L){
 /* By hand, from the list: the button under an unknown word. */
 async function sayAiNow(){
   const s=sayEdit(), no=sayStop1(); if(no){toast(no);return}
-  if(proMarked('meal')){proOpen();return}
+  if(proShut('meal')){proOpen('meal');return}
   if(!aiFeatOn('meal')){sayAsk('meal',sayAiNow);return}
   const me=SAYR={}; s.on='pick';sayPaint();
   const r=await sayAiLines(me); if(SAYR!==me)return;

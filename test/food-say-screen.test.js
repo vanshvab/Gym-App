@@ -347,6 +347,23 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     await z(500);ok(!(await p.$('.fsay')),'the card is there');ok(await p.$('.fways'));is(await run(()=>accFeats().filter(k=>AI_ASKED.includes(k))),[]);
     await run(()=>{NAV=[];TAB='more';render();go('adminVoice')});await z(300);ok(!(await p.$('[onclick="sayOpen()"]')),'Admin opened for another account');
   });
+  await t('switched on, an account without Pro sees the card with its label; a tap opens the window with Pro and Max, and nothing is heard or sent',async()=>{
+    const u=S.W.user('hanna','Hanna'), h0=S.heard.length, s0=S.sent.length, m0=(await S.log()).length;S.W.env.VOICE_ON='1';S.W.env.PRO_SPLIT='1';   // as wrangler.toml has them
+    S.W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(Date.now()-100*864e5,u.id);
+    for(let i=0;i<31;i++){const x=S.W.user('early'+i,'E');S.W.DB.db.prepare('UPDATE users SET created_at = ? WHERE id = ?').run(Date.now()-(300-i)*864e5,x.id)}   // the testers' places are taken
+    for(const k of ['ai.voice','ai.meal'])await S.W.call('POST','consents',{kind:k,granted:true,v:'2'},u);
+    is((await S.W.call('GET','pulse',undefined,u)).data.voice,1);
+    const wav=JSON.parse(S.bodies.filter(x=>/voice/.test(x[0])).at(-1)[1]).wav;is((await S.W.call('POST','ai/voice',{wav,lang:'uk'},u)).data.reason,'plan');
+    is((await S.W.call('POST','ai/meal',{text:'хачапурі',items:['хачапурі'],lang:'uk'},u)).data.reason,'plan');
+    await run(async x=>{CL().token=x.token;CL().user={id:x.id,handle:x.handle,name:x.handle};PRO={tok:null};await proLoad(true);seenSet('voice',1);SAY=null;NAV=[];TAB='food';render();addFoodSheet()},{token:u.token,id:u.id,handle:u.handle});
+    await z(500);ok(await p.$('.fsay .k-pro'),'no label');
+    for(const [k,w] of [['mic','pro.whyVoice'],['cam','pro.whyMeal']]){
+      await p.tap('.fsayb[onclick*="'+k+'"]');await p.waitForSelector('.pro-pop');await z(400);
+      is(await run(()=>[document.querySelector('.pro-pop h3').textContent,document.querySelector('.pro-pop .now').textContent]),await run(w=>[t('pro.popT'),t(w)],w));
+      await p.tap('.pro-pop .k-btn:not(.primary)');await z(500);ok(!(await p.$('.pro-pop')),'still open');ok(await p.$('.fsay'),'not back at Add food')}
+    is([S.heard.length,S.sent.length,(await S.log()).length],[h0,s0,m0]);
+    await p.tap('.fsayb[onclick*="mic"]');await p.waitForSelector('#pro_popgo');await z(400);await p.tap('#pro_popgo');await z(400);is(await run(()=>NAV[NAV.length-1].screen),'pro');
+  });
   await t('nothing broke on the page',()=>is(S.P.errors,[]));
   await S.P.close();
 

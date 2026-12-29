@@ -22,6 +22,7 @@
      proAdds(k)    whether item k is part of Pro, as the owner's list has it (admin/pro/items)
      proMarked(f)  whether an AI place carries the Pro label: the rule is enforced,
                    there is no Pro, and the person has not switched that AI off
+     proShut(k)    whether item k is closed for this account now, whatever its AI switch says
      proView(...)  which of the screen's states an answer is; pure, no globals
 
    Layer rule: core/ never touches the DOM and calls no screen. */
@@ -75,6 +76,9 @@ function proLimit(k){
   const m=proState(), n=m&&m.enforced&&!(m.pro&&m.tier!=='pro')&&m.features?m.features[k]:null;
   return typeof n==='number'&&n>=0?n:null;
 }
+/* Whether item k (proHas) is closed for this account now, whatever was said to its AI: asked before any question about
+   consent, so nobody says yes to something they cannot use. */
+function proShut(k){const m=proState();return!!(m&&m.enforced&&!proHas(k))}
 /* feat: the feature's name in data/ai-feat.js, so a feature turned off by hand is never advertised. */
 function proMarked(feat){
   const m=proState();

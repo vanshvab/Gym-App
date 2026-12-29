@@ -27,7 +27,8 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
   const as=async me=>{ME=me;await ev(js=>{(0,eval)(js)},"if(SHEET)closeSheet();ST.draft=null;NAV=[];TAB='train';"+(me?proSet(me):"PRO={tok:null};")+"render()")};
   /* n unfinished programs, copied from the person's own one */
   const own=n=>ev(n=>{const m=ST.mesos.find(x=>x.active)||ST.mesos[0];ST.mesos=[m];while(ST.mesos.length<n){const c=newMeso({name:'P'+ST.mesos.length,days:weekOneDays(m),plain:true});c.active=false;ST.mesos.push(c)}save();return planOwnCount()},n);
-  const at=()=>ev(()=>({scr:NAV.length?NAV[NAV.length-1].screen:null,why:PROUI.why,n:ST.mesos.length}));
+  /* a closed door says so in the one short window (Ivan, 29 Dec: «буде попап: перейдіть на Pro або Max»), and its button leads on */
+  const at=()=>ev(()=>{const b=document.querySelector('#pro_popgo');if(b)b.click();return{scr:NAV.length?NAV[NAV.length-1].screen:null,why:PROUI.why,n:ST.mesos.length}});
 
   await t('nothing is limited before the launch, before payments are open, with Pro, and while the answer is not known',async()=>{
     await own(9);
@@ -82,7 +83,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
   await t('weeks back: the week that holds the first open day is drawn, the one before leads to Pro',async()=>{
     /* 20 September 2026 is a Sunday: its week is 14–20 September */
     await as(A.free);await ev(()=>{STATS_UI.ws='2026-09-21';go('stats');statsWeek(-1)});eq(await ev(()=>[STATS_UI.ws,NAV[NAV.length-1].screen]),['2026-09-14','stats']);
-    await ev(()=>statsWeek(-1));eq(await ev(()=>[STATS_UI.ws,NAV[NAV.length-1].screen]),['2026-09-14','pro']);await ev(()=>{STATS_UI.ws=null})});
+    await ev(()=>{statsWeek(-1);const b=document.querySelector('#pro_popgo');if(b)b.click();});eq(await ev(()=>[STATS_UI.ws,NAV[NAV.length-1].screen]),['2026-09-14','pro']);await ev(()=>{STATS_UI.ws=null})});
   await t('the trend and the zones: 12 weeks and the block are open, 6 months and a year lead to Pro',async()=>{
     await as(A.free);
     for(const [js,open] of [["progRange('12w')",1],["progRange('6m')",0],["progRange('1y')",0],["dzSetPer('block')",1],["dzSetPer('year')",0]]){
@@ -96,7 +97,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
   await pg.route('**/api/claude/**',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({url:'https://overhuman.app/mcp',services:HELD,grants:HELD.map((n,i)=>({id:'g'+i,name:n,since:1797937200000,used:null}))})}));
   let HELD=[];
   /* Connect tapped on the Claude screen: what opened, or the Pro screen */
-  const conn=async held=>{HELD=held;return ev(async()=>{CSTAT=null;await claudeLoad();NAV=[];go('claude');const o=window.open;let u=null;window.open=x=>{u=x;return null};claudeConnect();window.open=o;return u?'opened':NAV[NAV.length-1].screen+':'+PROUI.why})};
+  const conn=async held=>{HELD=held;return ev(async()=>{CSTAT=null;await claudeLoad();NAV=[];go('claude');const o=window.open;let u=null;window.open=x=>{u=x;return null};claudeConnect();window.open=o;const b=document.querySelector('#pro_popgo');if(b)b.click();return u?'opened':NAV[NAV.length-1].screen+':'+PROUI.why})};
   await t('connected services: 2 are free, a further one leads to the Pro screen that says 2 of 2, and one already connected is not a further one',async()=>{
     await as(A.free);
     eq(await conn([]),'opened');eq(await conn(['one app']),'opened');eq(await conn(['claude','one app']),'opened','Claude again');
@@ -109,7 +110,7 @@ const NOW='2026-12-22T12:00:00+01:00', A=proAnswers(NOW);
       return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(/status/.test(u)?{services:HELD,links:LINKS}:{url:'javascript:void 0'})})});
     const tap=async(held,lost,p)=>{p=p||'hammerhead';HELD=held;LINKS=[{id:p,name:p,ready:true,on:false,lost:!!lost,free:p==='wahoo'}];asked=[];
       await ev(async p=>{NAV=[];LINKSTAT=null;await linksFetch();linkOpen(p);render()},p);await pg.click('#view .k-btn.primary, #view button.primary');await pg.waitForTimeout(250);
-      return(asked.indexOf('links/'+p+'/connect')>=0?'asked':'not asked')+':'+await ev(()=>NAV[NAV.length-1].screen)};
+      return(asked.indexOf('links/'+p+'/connect')>=0?'asked':'not asked')+':'+await ev(()=>{const b=document.querySelector('#pro_popgo');if(b)b.click();return NAV[NAV.length-1].screen})};
     await as(A.free);
     eq(await tap(['claude']),'asked:link');eq(await tap(['claude','polar']),'not asked:pro');ok(/^2 of 2/.test(await ev(()=>document.querySelector('#pro_why').innerText)));
     eq(await tap(['claude','polar'],true),'asked:link','dropped before');eq(await tap(['claude','polar'],false,'wahoo'),'asked:link','Wahoo with a full plan');await pg.unroute('**/api/links/**')});

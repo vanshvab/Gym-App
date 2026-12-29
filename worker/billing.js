@@ -389,11 +389,11 @@ export async function integrationsFull(env, userId, held) {
   return n != null && held >= n;
 }
 /* How many times the usual AI month this account has (worker/ai-guard.js aiSeat): BILL.maxAi for Max and the owner, 1
-   otherwise. While no limits hold, everybody keeps the usual month: what Max is for is not given away before it is sold. */
+   otherwise. Until the shop is open, everybody keeps the usual month, the limits of the free plan or not: a free Max is not three times the money. */
 export async function aiTimes(env, userId) {
   if (!userId) return 1;
   if (roleOf(env, { id: userId }) === 'owner') return BILL.maxAi;
-  if (!enforced(env)) return 1;
+  if (!shopLive(env)) return 1;
   return (await entitlement(env, userId)).features.aiX || 1;
 }
 /* What the free plan holds, for the Pro screen: the same map, for anyone, signed in or not. */

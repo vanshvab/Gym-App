@@ -398,7 +398,7 @@ say the bar is on every screen (`docs/redesign/decisions.md`, Q5). It was never 
   Off = free for everybody: the AI gate, the limits, `billing/me` and the tiles (`proAdds(k)`, `core/pro.js`) read the same answer.
   A new Pro feature is a line in `PRO_ITEMS`, its words `admin.it*` and, if it has one, its tile. Never list what is not built.
 - The split without payments (Ivan, 23 Dec: «Уже розподілення повинно бути»): `PRO_SPLIT` in `wrangler.toml`: `"1"` keeps the free plan's
-  limits from `PRO_LAUNCH` on while nothing can be bought; shipped `"0"`: limits start with the shop, nobody loses the AI with no way to buy. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
+  limits from `PRO_LAUNCH` on while nothing can be bought; shipped `"1"` since 29 Dec (Ivan), so the limits hold before the shop opens; `"0"`: they start with the shop. `billing/me` says `shop:false`, `proView()` says `soon`: no price, no button,
   no question about age. `PRO_LAUNCH` must be the day it goes live: accounts made before it have 3 months, later ones 14 days.
   The first 30 accounts are the testers (Ivan, 23 Dec): a year free, the owner's not counted; `BILL.testerSeats` / `testerMonths`, source `tester`,
   own place in `billing/me` as `seat:{n,of}`. Shown on More as a card (`proTesterCard()`), only while that year runs.

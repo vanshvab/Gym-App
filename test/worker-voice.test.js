@@ -109,8 +109,8 @@ async function stand(env,o){
     const d=JSON.parse(init.body.get('definition'));is(d.locales,['uk-UA']);ok(d.phraseList.phrases.includes('гречка'));is(Buffer.from(await init.body.get('audio').arrayBuffer()).toString('base64'),wav(3));
     is(T.rows().map(x=>x.vendor).sort(),['azure','cloudflare','cloudflare']);
   });
-  await t('the settings that ship: the switch is off in both environments, and speech has its ceilings',()=>{
-    const s=fs.readFileSync(path.join(H.ROOT,'wrangler.toml'),'utf8');is(s.match(/^VOICE_ON\s*=.*$/gm),['VOICE_ON       = "0"','VOICE_ON       = "0"']);is((s.match(/^VOICE_NEURONS_DAY\s*= "8000"$/gm)||[]).length,2);
+  await t('the settings that ship: the switch is on in both environments (Ivan, 29 Dec: «всім відкривати, у кого про чи Макс»), and speech has its ceilings',()=>{
+    const s=fs.readFileSync(path.join(H.ROOT,'wrangler.toml'),'utf8');is(s.match(/^VOICE_ON\s*=.*$/gm),['VOICE_ON       = "1"','VOICE_ON       = "1"']);is((s.match(/^VOICE_NEURONS_DAY\s*= "8000"$/gm)||[]).length,2);
   });
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();
