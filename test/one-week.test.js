@@ -748,7 +748,7 @@ console.log('as shipped: what the owner has not seen is off');
    of the week's questions is asked and no line about the longest day is given; a coming day is fed as before, by what
    was trained and by habit, never by the plan, and an illness changes no food day. */
 function shipped(Z){
-  eq(Object.keys(Z.WKO_ON).filter(k=>Z.WKO_ON[k]!==false),['why','ahead'],'switches on:');
+  eq(Object.keys(Z.WKO_ON).filter(k=>Z.WKO_ON[k]!==false),['why','ahead','verdict'],'switches on:');
   eq(sunday(Z),[],'both longest on a Sunday:');raceRest(Z);
   const {b}=old(Z);eq([Z.wkoAsk(b,['clash','total','cut','gym','pull','turns']),(Z.stpAsk(b)||{}).k==='clash',Z.wkoLongAt('run',[1,3,6],b.to)],[null,false,null],'asked:');
   person(Z,{phase:'maintain'});ok(RUN(Z,[1,3,6]),'ASSUMPTION BROKEN: no plan');const tue=Z.addDays(T,1);

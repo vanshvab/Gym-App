@@ -44,8 +44,9 @@
               holds the opposite today: a workout changed by hand stays)
    Tests switch all of them on (test/one-week.test.js) and hold the off state in a check of its own. */
 /* On since 29 Dec (Ivan's yes to the picture of the gym day card, after the rule was checked against the studies and
-   against coaches' practice, docs/team/specs/load-rules.md): ahead, why. */
-const WKO_ON={ask:false,why:true,ahead:true,verdict:false,food:false,need:false,ill:false,diet:false,stop:false,cal:false};
+   against coaches' practice, docs/team/specs/load-rules.md): ahead, why. And verdict: one reading of the morning for the recovery
+   card, the gym and the plans (Ivan, 29 Dec, of readiness: «Так, роби… і за згодою»). */
+const WKO_ON={ask:false,why:true,ahead:true,verdict:true,food:false,need:false,ill:false,diet:false,stop:false,cal:false};
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
    that mean must be at least this much Load; how many days ahead a clash is looked for. @source S600 */
 const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2,LAST:8,DRY:3};
