@@ -21,6 +21,7 @@ Collected on 24 December 2026 from the reviews, the legal research and Ivan's de
 | A person with Pro has the Pro label by the name, and no frame round the picture (Ivan: «Рамку прибрати всім»). Friends and accepted followers see it, as a yes or no and nothing else | 25 Dec |
 | The owner's account always has everything of Pro and AI, whatever the switches, dates and payments say. The server decides it by the secret `OWNER_USER_ID` alone | 24 Dec |
 | Routes and GPS guidance wait. "My map" for running and walking stays: fog and the share explored. The track stays on the phone; the name of a city and its percentage reach the server only when the person shows them to friends | 24 Dec |
+| One exception to "the track stays on the phone": showing the people you pick where you are during a recorded run, ride, walk, hike or ski day. Only family members picked in the app or relatives' addresses that said yes; only Start to Finish; deleted at Finish or Stop, without either 72 h after the last signal; never in the state, a log or an AI. Off by default, a consent of its own (`live`). Wording checked by Fable three times (Ivan: «Якщо Фейбл погодив, публікуй»), then «Ну, вмикай відразу її» | 29 Dec |
 | Coaches and nutritionists get their own accounts. Not before the points in 6.4 | 24 Dec |
 | Gear with wear and an odometer for every sport, parts included | 24 Dec |
 | Files a person exports from TrainingPeaks can be imported. We do not apply for its API | 24 Dec |
@@ -79,7 +80,10 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    або Whisper», «підключаю під цей мікрофон Whisper»): a short recording of speech is turned into words by Whisper on Cloudflare, where
    the app already runs. It has its own question, is kept nowhere, and nothing else goes there (`worker/voice.js`).
 5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout. A person's gear
-   and the distances added up for it go neither to an AI nor to a coach (Ivan, 24 Dec).
+   and the distances added up for it go to no coach, and to an AI only as one photo of a part the person asks to recognise,
+   with its own yes, the kind of thing beside it and nothing else: no name, email, distance, workout or anything already on the
+   record (Ivan, 24 Dec; changed by Ivan, 29 Dec, «Воно ж може йти спорядження до ШІ», after the legal check of that day; the
+   Strava API Policy 5.3 and 5.10 forbids its data and anything derived from it in any AI; worker/gear-scan.js).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
 7. One person's AI costs at most $1 a calendar month at each provider and $2 in all, every feature and import together (Ivan,
    24 Dec: «якщо 2 моделі, це $2, це максимум, тотал по моделях»). Past it the app works on its rules: `worker/ai-guard.js`.

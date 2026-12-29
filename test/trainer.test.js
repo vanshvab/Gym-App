@@ -171,4 +171,33 @@ t('the word for a device: linked is not enough, only readings are',()=>{
   is([['on',true,true,true],['on',false,true,true],['away',false,false,true],['busy',false,false,true],['away',false,true,true],['away',false,true,false],['odd',false,false,true]].map(x=>A.trnStOf(...x)),
     ['on','mute','seek','seek','lost','away','odd']);
 });
+/* Power match. The ratio learnt is the trainer's watts over the pedals', averaged with weight 1/n up to n = 30, then 1/30. */
+t('power match: 30 seconds of trainer 220 W on pedals 200 W teach 1.1; 250 W on the pedals is 275 asked of the trainer',()=>{
+  const M=A.trnMatchNew('K|P'); for(let s=0;s<30;s++)A.trnMatchAdd(M,220,200,s);
+  is([Math.round(M.k*1e6)/1e6,M.n,A.trnMatched(M,250)],[1.1,30,275]);
+});
+t('power match: under 10 seconds learnt the target goes as it is; no target stays none',()=>{
+  const M=A.trnMatchNew('K|P'); for(let s=0;s<9;s++)A.trnMatchAdd(M,220,200,s);
+  is([A.trnMatched(M,250),A.trnMatched(M,null),A.trnMatched(null,250)],[250,null,250]);
+  A.trnMatchAdd(M,220,200,9); is(A.trnMatched(M,250),275);
+});
+t('power match: a second counts once; coasting under 50 W and a ratio past 0.8–1.25 (a meter gone wrong) teach nothing',()=>{
+  const M=A.trnMatchNew('K|P');
+  A.trnMatchAdd(M,220,200,1); A.trnMatchAdd(M,220,200,1); is(M.n,1,'the same second');
+  A.trnMatchAdd(M,40,30,2); A.trnMatchAdd(M,300,200,3); A.trnMatchAdd(M,150,200,4); is([M.n,Math.round(M.k*1e6)/1e6],[1,1.1]);
+});
+t('power match: when the meters come to agree, the old ratio is forgotten at 1/30 a second',()=>{
+  /* 30 s at 1.1, then 30 s at 1.0: k = 1 + 0.1 × (29/30)^30 = 1 + 0.1 × 0.36166 = 1.036166 */
+  const M=A.trnMatchNew('K|P'); for(let s=0;s<30;s++)A.trnMatchAdd(M,220,200,s); for(let s=30;s<60;s++)A.trnMatchAdd(M,200,200,s);
+  if(Math.abs(M.k-(1+0.1*Math.pow(29/30,30)))>1e-9)throw new Error('k '+M.k);
+  if(Math.abs(M.k-1.036166)>1e-5)throw new Error('k by hand '+M.k);
+});
+t('power match: only when the watts shown are a power meter\'s and the trainer speaks for itself now',()=>{
+  const now=T0, L={w:{power:{v:200,at:now,dev:'P'},ftms:{v:220,at:now,dev:'K'}}};
+  is(A.trnMatchOf(L,'K',now,{}),{tw:220,pw:200,pair:'K|P'});
+  is(A.trnMatchOf(L,'K',now,{w:'ftms'}),null,'the trainer chosen for the watts');
+  is(A.trnMatchOf(L,'',now,{}),null,'no trainer');
+  is(A.trnMatchOf({w:{ftms:L.w.ftms}},'K',now,{}),null,'no pedals');
+  is(A.trnMatchOf({w:{power:L.w.power,ftms:{v:220,at:now-4000,dev:'K'}}},'K',now,{}),null,'the trainer silent for 4 s');
+});
 console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);

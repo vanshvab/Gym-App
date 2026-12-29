@@ -14,7 +14,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
 
 (async()=>{
-  const P=await boot({lang:'en',seed:'none',onboarded:false,page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}}), p=P.page;
+  const P=await boot({lang:'en',seed:'none',onboarded:false,state:"ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});",page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}}), p=P.page;
   await tap(p,'#fsgo');await tap(p,'.fs-sw + .fs-sw [role=switch]');
   const sw=await p.evaluate(()=>[...document.querySelectorAll('.fs-sw [role=switch]')].map(b=>b.getAttribute('aria-checked')));
   await tap(p,'#fsnext');await tap(p,'#fslater');

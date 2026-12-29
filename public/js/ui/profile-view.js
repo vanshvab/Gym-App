@@ -44,7 +44,7 @@ function pvHero(p){
   const city=p.city?(p.city.city?t('location.place',{city:locCityLabel(p.city),country:locCountryName(p.city.country)}):locCountryName(p.city.country)):'';
   const name='<b class="cl-pname">'+usr(clName(p))+'</b>';
   return'<div class="cl-phero pv-hero">'+avaFor(p.handle,clName(p),p.ava!=null?p.ava:p.known?clAvaV(p.handle):0,'cl-ava cl-pava')+
-    '<div class="pv-who">'+(p.pro?'<span class="k-named">'+name+uiPro({in:true})+'</span>':proName(p.handle,name))+
+    '<div class="pv-who">'+(p.pro?'<span class="k-named">'+name+uiPro({in:true,max:p.max===true})+'</span>':proName(p.handle,name))+
       '<span class="cl-h">@'+usr(p.handle)+'</span>'+
       (p.pron||city?'<span class="pv-tags">'+(p.pron?'<span class="pv-pron">'+usr(pvPronText(p.pron))+'</span>':'')+(city?'<span class="pv-city" translate="no">'+icon('pin',14)+esc(city)+'</span>':'')+'</span>':'')+
       (on?'<span class="cl-pstat"><span class="cl-pdot" aria-hidden="true"></span>'+esc(t('crewlook.online'))+'</span>':'')+(since?'<span class="cl-pstat">'+esc(since)+'</span>':'')+

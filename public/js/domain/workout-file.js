@@ -83,7 +83,7 @@ const WOF_ENUM=[1,0x00,0xff], WOF_U16=[2,0x84,0xffff], WOF_U32=[4,0x86,0xfffffff
 const WOF_STEP={messageIndex:[254,WOF_U16],intensity:[7,WOF_ENUM],durationType:[1,WOF_ENUM],durationValue:[2,WOF_U32],
   targetType:[3,WOF_ENUM],targetValue:[4,WOF_U32],customTargetValueLow:[5,WOF_U32],customTargetValueHigh:[6,WOF_U32],
   secondaryTargetType:[19,WOF_ENUM],secondaryTargetValue:[20,WOF_U32],
-  secondaryCustomTargetValueLow:[21,WOF_U32],secondaryCustomTargetValueHigh:[22,WOF_U32]};
+  secondaryCustomTargetValueLow:[21,WOF_U32],secondaryCustomTargetValueHigh:[22,WOF_U32],equipment:[9,WOF_ENUM]};
 /* @source S278 */
 const WOF_FILE={type:[0,WOF_ENUM],manufacturer:[1,WOF_U16],product:[2,WOF_U16],serialNumber:[3,WOF_U32Z],timeCreated:[4,WOF_U32]};
 /* @source S278 */

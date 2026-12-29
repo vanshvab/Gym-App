@@ -29,6 +29,7 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
     const pg=P.page;
     await pg.evaluate(([r,goals])=>{ST.food.goals=goals?{kcal:2500,p:160,c:300,f:80}:{kcal:0,p:0,c:0,f:0};ST.food.log=[];save();NAV=[];setTab('food');render();
       openPortion(Object.assign(offFood(r),{code:'7622202249785'}))},[RAW,goals]);
+    await pg.waitForSelector('#kpad [data-k="2"]',{timeout:15000});   // the pad is up before anything is measured: under a loaded CI machine 500 ms was not always enough
     await pg.waitForTimeout(500);
     const where=()=>pg.evaluate(()=>{
       const y=window.scrollY, sc=[...document.querySelectorAll('.k-screen,.k-body')].map(e=>e.scrollTop);

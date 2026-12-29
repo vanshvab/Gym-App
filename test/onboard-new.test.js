@@ -82,7 +82,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await p.close();
 
   /* The flag off — the default — draws the first screen of programs. */
-  const q=await boot({lang:'en',onboarded:false,state:"ST.onboard={done:false,auth:false,imp:false};"});
+  const q=await boot({lang:'en',onboarded:false,state:"ST.onboard={done:false,auth:false,imp:false,at:'welcome'};"});
   const old=await q.page.evaluate(()=>({newOne:typeof obnOn==='function'&&obnOn()||!document.querySelector('.fs-home'),flag:ST.settings.obNew}));
   t('with the flag off the first run is the program cards (22 Dec), not this one',()=>{is(old.newOne,false);is(old.flag===true,false)});
   await q.close();

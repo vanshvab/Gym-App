@@ -48,6 +48,7 @@ const ARRAYS={
   'profile.gym.lack':'pick',
   'profile.gym.own':'pick',
   'profile.sports':'pick',
+  'profile.swim.eq':'pick',        // what is taken to the pool (domain/swim-drills.js)
   'profile.week.free':'pick',
   'profile.focus':'pick',
   'profile.mobility':'pick',

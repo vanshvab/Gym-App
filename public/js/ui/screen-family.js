@@ -189,7 +189,7 @@ function viewFamily(){
 function famShared(){
   const lines=famLines().filter(function(x){return x.on}), bag=lines.filter(function(x){return x.got});
   return uiList([uiRow({raw:true,cls:'fam-shop',pic:uiPic('bag'),label:esc(t('family.shopRow')),
-    sub:esc(lines.length?t('family.inBag',{got:bag.length,all:lines.length}):t('family.shopEmpty')),onclick:'famShopGo()',chev:true,attr:'id="fam_shop"'})],t('family.sharedT'));
+    sub:esc(lines.length?t('family.inBag',{got:bag.length,all:lines.length}):t('family.shopEmpty')),onclick:'famShopGo()',chev:true,attr:'id="fam_shop"'})].concat(typeof liveFamRows==='function'?liveFamRows():[]),t('family.sharedT'));  // where you are, while LIVE_UI (ui/live-share.js)
 }
 /* To the list: Back when the family page was opened from it, otherwise Food › Shopping as its own tab. */
 function famShopGo(){

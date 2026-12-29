@@ -76,23 +76,21 @@ The words in the table show the shape; the numbers are filled in by the domain. 
 is ready, and goes live with Norwegian in the app (a languages-zone decision, not this plan's). Open for Ivan: a separate
 «voice language» before then (Norwegian voice in an English app). Not asked yet: one question at a time.
 
-### The switches
+### The switches (built 29 Dec, `ui/voice-coach.js`)
 
-One row «Voice coach» in the ride's settings (`pset`, before the start, and in the ⋯ menu on the way, which never pauses),
-opening one sheet (a popup: no typing):
+One row «Voice coach · Every 1 km» in «Перед стартом» (`pset`), right after auto-pause; the sliders button on the ride opens
+the same screen mid-ride, so the row is there too. It opens one sheet (a popup: no typing), one screen high on an iPhone 13:
 
-- **Voice coach** on/off (`ride.voice` already exists for turns: it becomes the master switch, so off means silence everywhere).
-- **How often**: distance chips (run ½ · 1 · 2 · 5 km; ride 1 · 5 · 10 km) or time (5 · 10 · 15 min). Kept per kind
-  (`voice.every.<kind>`), like the lap distance.
-- **What it says** (each a switch): split pace/speed (on), time (on), average (off), heart rate (on when a sensor is linked),
-  power (bike, on when a meter is linked).
-- **Workout steps** on/off; **Target alerts** on/off.
-- **Start, pause, finish** on/off.
-- A **Listen** button that says a sample sentence at once, so the volume and the voice can be tried before the start.
+- **Voice** on/off: `ride.voice`, also the switch of the route's turns, so off is silence everywhere. Its line says the truth
+  of the web version: it speaks while the screen is on.
+- **How often**: on foot ½ · 1 · 2 · 5 km (1 km first, as Runna and Strava), on a bike 1 · 5 · 10 km (5 km first: a ride covers
+  a kilometre in two minutes, and a voice every two minutes is noise). Kept per sport (`voice.every.<sport>`).
+- **What it says**, one list: pace (on foot) or speed (bike) for the split, time, heart rate, power (bike only), what now and
+  what next, «a bit fast / slow», start, pause, finish. All on by default, as in Runna; each one `voice.<what>`.
+- **Hear an example**: says the first split as it would sound with the switches as they stand.
 
-Every choice through `viewOf` / `viewSet` (survives iOS stopping the app) with rows in `test/state-persists.test.js`. Strings in
-`public/js/data/strings/voice.js`, English first. No setting for which voice: the system's voice for the language (iOS: Settings ›
-Accessibility › Spoken Content decides its quality; the sheet can say so in an (i)).
+Left out, to keep the sheet one screen high and because none of the four apps' users miss it: the average pace, and a split by
+time. The domain already handles both (`say.avg`, `every.s`); a switch can come later.
 
 ## How it is built
 
@@ -125,8 +123,8 @@ in `test/state-persists.test.js`.
 ## Order
 
 1. Logic and tests (`voice-cues.js`, `voice-say.js`, `strings/voice.js`), nothing on screen. May merge: it changes nothing visible.
-2. One picture for Ivan: the «Voice coach» sheet, with one sample sentence to hear. One question. Then build the sheet and the hook.
-3. Turn and ski voices onto `voiceSay()` (with the route and recording threads, in their PRs).
+2. The «Voice coach» sheet and the beat (built 29 Dec), shown to Ivan as finished screens for one approval before it merges.
+3. Turn and ski voices onto `voiceSay()`: ski in the same PR as the sheet, turns in the route thread's PR 757.
 4. The store app's part (store-app.md): locked screen, background GPS, ducking music.
 5. Later, each its own yes: half-way and last-km words in a race, a summary at the finish with the plan's numbers, the watch.
 

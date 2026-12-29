@@ -66,10 +66,10 @@ const only = (o, keys, what) => {
 };
 
 const D = { type: 'string', description: 'YYYY-MM-DD, in the person\'s own calendar' };
-const EX = { type: 'string', description: 'id from find_exercises' };
+const EX = { type: 'string', description: 'id of an exercise in the OVERHUMAN catalogue or among the person\'s own exercises' };
 export const WRITE_TOOLS = [
   { name: 'create_program', kind: 'program', title: 'Create a training program',
-    description: 'Adds a new training program to the person\'s list. It is added switched off: the current program stays on until the person starts the new one in the app. Show the program in the chat and get the person\'s go-ahead before calling. Exercise ids come from find_exercises.',
+    description: 'Adds a new training program to the person\'s list. It is added switched off: the current program stays on until the person starts the new one in the app.',
     schema: { type: 'object', additionalProperties: false, required: ['name', 'days'], properties: {
       name: { type: 'string', maxLength: 60 }, weeks: { type: 'integer', minimum: 1, maximum: 12, description: 'Length of the block; default 4' },
       start_rir: { type: 'integer', minimum: 0, maximum: 4, description: 'Reps in reserve in week 1' }, end_rir: { type: 'integer', minimum: 0, maximum: 4, description: 'Reps in reserve in the last week' },
@@ -92,7 +92,7 @@ export const WRITE_TOOLS = [
       return { p: pack.programs[0] };
     } },
   { name: 'log_food', kind: 'food', title: 'Log food',
-    description: 'Adds one food or dish to the food diary for a day. kcal, protein_g, carbs_g and fat_g are for the whole amount eaten, not per 100 g. Leave a macro out when it is not known; do not send zero for unknown. If the numbers are your estimate, tell the person.',
+    description: 'Adds one food or dish to the food diary for a day. kcal, protein_g, carbs_g and fat_g are for the whole amount eaten, not per 100 g. A macro that is left out is stored as not known.',
     schema: { type: 'object', additionalProperties: false, required: ['date', 'name', 'grams', 'kcal'], properties: { date: D, time: { type: 'string', description: 'HH:MM, 24-hour, when it was eaten' },
       name: { type: 'string', maxLength: 120 }, grams: { type: 'number', minimum: 1, maximum: 5000 }, kcal: { type: 'number', minimum: 0, maximum: 20000 },
       protein_g: { type: 'number', minimum: 0 }, carbs_g: { type: 'number', minimum: 0 }, fat_g: { type: 'number', minimum: 0 } } },
@@ -115,7 +115,7 @@ export const WRITE_TOOLS = [
     schema: { type: 'object', additionalProperties: false, required: ['date', 'kg'], properties: { date: D, kg: { type: 'number', minimum: 25, maximum: 350 } } },
     check: (st, a) => ({ date: day(a.date), kg: Math.round(num(a.kg, 25, 350, 'kg') * 10) / 10 }) },
   { name: 'log_workout', kind: 'workout', title: 'Log a finished strength workout',
-    description: 'Adds a strength workout that has already been done, with its sets. For dumbbells and kettlebells kg is the weight of one. Only log sets the person told you about; never fill in missing numbers. Exercise ids come from find_exercises.',
+    description: 'Adds a strength workout that has already been done, with its sets. For dumbbells and kettlebells kg is the weight of one.',
     schema: { type: 'object', additionalProperties: false, required: ['date', 'name', 'exercises'], properties: { date: D, time: { type: 'string', description: 'HH:MM, 24-hour, when it started' }, name: { type: 'string', maxLength: 60 }, duration_min: { type: 'integer', minimum: 1, maximum: 600 },
       exercises: { type: 'array', minItems: 1, maxItems: 40, items: { type: 'object', additionalProperties: false, required: ['exercise_id', 'sets'], properties: { exercise_id: EX,
         sets: { type: 'array', minItems: 1, maxItems: 30, items: { type: 'object', additionalProperties: false, required: ['reps'], properties: {

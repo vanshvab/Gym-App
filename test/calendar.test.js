@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/endur-stats.js',
-  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/calendar.js'];
+  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/swim-drills.js','domain/calendar.js'];
 let NOW=new Date(2026,11,10,9,0,0).getTime();
 class FakeDate extends Date{constructor(...a){if(a.length)super(...a);else super(NOW)}static now(){return NOW}}
 const mem={}, ctx={console,Math,Date:FakeDate,JSON,Object,Array,String,Number,Intl,navigator:{languages:['en-US']},
@@ -32,7 +32,7 @@ const put=(p,w)=>at(new Date(p.date+'T00:30:00').getTime()-864e5*30,()=>A.calPut
 
 t('an entry carries every field, is stamped, and lives in the saved state',()=>{
   fresh();const x=A.calPut({date:day(3),sport:'bike',kind:'tempo',dur:45,zone:3,name:'Tempo'});
-  is(Object.keys(x).sort(),['at','by','date','dist','dur','fact','id','kind','meso','name','note','off','prep','ser','skip','sport','src','stw','steps','sub','t','zone'].sort());
+  is(Object.keys(x).sort(),['at','by','date','dist','dur','fact','id','kind','meso','name','note','off','prep','ser','skip','sport','src','stages','stw','steps','sub','t','zone'].sort());
   is(Object.values(x).includes(undefined),false);is(JSON.parse(mem['overhuman.v1']).cal[x.id],x);if(!(x.at>0))throw new Error('no stamp')});
 t('a day behind, a day that does not exist and a sport nobody knows are not plans',()=>{
   fresh();is([A.calPut({date:day(-1),sport:'bike'}),A.calPut({date:'2026-02-30',sport:'bike'}),A.calPut({date:day(1),sport:'chess'}),A.calPut({date:day(1),sport:'bike',kind:'x'})],[null,null,null,null]);

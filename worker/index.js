@@ -15,6 +15,7 @@ import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLabelRoute } from './supp-lookup.js';
 import { mealRoute, MEAL } from './meal.js';
+import { gscanRoute, GSCAN } from './gear-scan.js';
 import { voiceRoute, voiceSeen, VOICE } from './voice.js';
 import { gymFindRoute } from './gym-find.js';
 import { weatherRoute } from './weather.js';
@@ -37,6 +38,7 @@ import { reactRoute, reactionsFor } from './reactions.js';
 import { replyTarget, editText, msgEdit, msgDelete, msgExtra } from './messages.js';
 import { competeRoute } from './compete.js';
 import { familyRoute } from './family.js';
+import { liveRoute, liveOpen, liveSweep } from './live.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
@@ -164,7 +166,7 @@ async function sendEraseEmail(env, email, code, lang) {
   return sendLetter(env, email, t.subj(code), letter({ lang, heading: t.h, lead: t.lead, block: code, foot: t.foot }));
 }
 
-async function sendLetter(env, email, subject, html, replyTo) {
+async function sendLetter(env, email, subject, html, replyTo, extraHeaders) {
   const key = env.RESEND_API_KEY;
   const from = env.MAIL_FROM || 'OVERHUMAN <onboarding@resend.dev>';
   /* Returns whether the letter actually left. The caller must not tell
@@ -189,7 +191,7 @@ async function sendLetter(env, email, subject, html, replyTo) {
        read off the notification. The header is the one Gmail honours for
        "do not thread this". */
     body: JSON.stringify({ from, to: [email], subject, html, reply_to: replyTo,
-      headers: { 'X-Entity-Ref-ID': randomHex(12) } }),
+      headers: Object.assign({ 'X-Entity-Ref-ID': randomHex(12) }, extraHeaders || {}) }),
   }); } catch (e) { console.log('resend unreachable', e && e.name); return false; }
   /* The status and Resend's error name (a fixed code), never its message:
      a provider's text has no place in a log. */
@@ -298,6 +300,8 @@ const RATE = {
   claude:   { max: 3000, win: 60 * 1000 },
   admin:    { max: 120, win: 60 * 1000 },                // the owner's admin panel, counted after the owner gate (worker/admin.js)
   share:    { max: 60, win: 15 * 60 * 1000 },             // a program behind a link, before an account (worker/shares.js)
+  live:     { max: 400, win: 15 * 60 * 1000 },
+  liveme:   { max: 240, win: 15 * 60 * 1000 },            // the phone sharing where it is: a batch of places every ~15 s, Start, Stop, addresses (worker/live.js)            // a relative's map from a letter, polled every ~15 s, a few people behind one network (worker/live.js)
   invite:   { max: 30, win: 15 * 60 * 1000 },             // who is behind an invite link, before an account (worker/invite.js)                // Claude's sign-in calls: every Claude user comes from Anthropic's few addresses
 };
 /* The network an address stands for. An IPv6 address is counted by its /64:
@@ -1047,6 +1051,8 @@ const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
 const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile), consentGranted, consentNote };
 /* A meal from a photo or a sentence (worker/meal.js). */
 const MEAL_DEP = { aiAsk, aiAskImage, aiImageParts, json, bad, ageOf: (env, id) => accountAge(env, id, stateProfile) };
+/* A part of the person's gear from its photo (worker/gear-scan.js). */
+const GSCAN_DEP = { aiAskImage, aiImageParts, json, bad, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* Speech (worker/voice.js) runs on Cloudflare, not on Anthropic, but in the same ledger. */
 const VOICE_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* SHA-256 of whatever is being asked about, for the cache key. */
@@ -1418,7 +1424,7 @@ function postRow(r, me, chat, whole, pro) {
     /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
     id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
     ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
-    pro: !!pro && pro.has(r.user_id),
+    pro: !!pro && pro.has(r.user_id), max: !!pro && !!pro.max && pro.max.has(r.user_id),
     date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
     duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
     likes: r.likes, liked: !!r.liked, comments: r.comments,
@@ -1459,6 +1465,7 @@ const PROFILE_DEP = { areFriends, canSee, posts: profPosts, proAmong, chatState:
 const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(env, to, { kind: 'msg', title: me.name || me.handle, body: line.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin)) });
 /* A family's notices: someone asked in, someone joined (worker/family.js). */
 const FAMILY_DEP = { notify, L };
+const LIVE_DEP = { send: (env, to, subj, html, h) => sendLetter(env, to, subj, html, undefined, h), letter, notify };
 const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };
@@ -1725,6 +1732,17 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'family/cancel', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/remove', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/leave', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  /* where you are now, for the family you pick, Start to Finish only (worker/live.js; off until Ivan's yes) */
+  { method: 'GET', path: 'live', auth: 'user', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/start', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/at', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: ['GET', 'POST'], path: 'live/contacts', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/picks', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/contacts/drop', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'GET', path: 'live/open', auth: 'public', rate: 'live', handler: async ({ env, url, req }) => liveOpen(env, url, 'GET', req) },
+  { method: 'POST', path: 'live/out', auth: 'public', rate: 'live', handler: async ({ env, url, req }) => liveOpen(env, url, 'POST', req) },
+  { method: 'POST', path: 'live/yes', auth: 'public', rate: 'live', handler: async ({ env, url, req }) => liveOpen(env, url, 'POST', req) },
+  { method: 'POST', path: 'live/stop', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
   { method: 'GET', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   /* the profile as others see it, and what its owner shows (worker/profile.js, Ivan 27 Dec) */
@@ -1840,6 +1858,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'ai/supp-lookup', auth: 'user', handler: async ({ env }) => json({ off: true, reason: 'gone' }) },
   /* which foods are on a photo or in a sentence, and about how many grams: names and grams only (worker/meal.js) */
   { method: 'POST', path: 'ai/meal', auth: 'user', max: MEAL.bodyMax, handler: async ({ env, body, me }) => mealRoute(env, me, body, MEAL_DEP) },
+  /* which part of the person's gear is on a photo: words only, the photo alone goes (worker/gear-scan.js) */
+  { method: 'POST', path: 'ai/gear', auth: 'user', max: GSCAN.bodyMax, handler: async ({ env, body, me }) => gscanRoute(env, me, body, GSCAN_DEP) },
   /* a short recording → its words; nothing of it is kept (worker/voice.js) */
   { method: 'POST', path: 'ai/voice', auth: 'user', max: VOICE.bodyMax, handler: async ({ env, body, me }) => voiceRoute(env, me, body, VOICE_DEP) },
   /* a supplement's label from a photo, Claude only (worker/supp-lookup.js) */
@@ -2195,7 +2215,7 @@ const ROUTES = checkRoutes([
         // since when you are friends (a friend's profile); a request has no such date
         since: r.status === 'accepted' ? r.created_at : null,
         // the frame and the label beside a friend's name: yes or no and nothing more; a request says nothing
-        pro: r.status === 'accepted' ? pro.has(r.friend_id) : null,
+        pro: r.status === 'accepted' ? pro.has(r.friend_id) : null, max: r.status === 'accepted' ? pro.max.has(r.friend_id) : null,
       })),
     });
   } },
@@ -2308,7 +2328,7 @@ const ROUTES = checkRoutes([
       const sees = new Set(((await env.DB.prepare(`SELECT friend_id AS id FROM friends WHERE user_id = ?1 AND status = 'accepted'
         UNION SELECT followee_id FROM follows WHERE follower_id = ?1 AND status = 'accepted'`).bind(me.id).all()).results || []).map(r => r.id));
       const pro = await proAmong(env, (results || []).map(r => r.id).filter(id => sees.has(id)));
-      return json({ threads: (results || []).map(({ id, ...r }) => ({ ...r, pro: pro.has(id) })).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
+      return json({ threads: (results || []).map(({ id, ...r }) => ({ ...r, pro: pro.has(id), max: pro.max.has(id) })).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
     }
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
@@ -2337,7 +2357,8 @@ const ROUTES = checkRoutes([
     const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
       with: { handle: other.handle, name: other.name || other.handle,
-        pro: await canSee(env, me.id, other.id) && (await proAmong(env, [other.id])).has(other.id) },
+        ...await (async () => { const p = await canSee(env, me.id, other.id) && await proAmong(env, [other.id]);
+          return { pro: !!p && p.has(other.id), max: !!p && p.max.has(other.id) }; })() },
       can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at }, msgExtra(m, me.id),
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),
@@ -2525,6 +2546,8 @@ export default {
       runInviteSoon(env, origin).catch(e => console.log('invsoon', e && e.message)),
       runWeekly(env, origin, { notify, L }).catch(e => console.log('weekly', e && e.message)),
       oauthSweep(env).catch(() => {}),
+      /* where someone was, for the people they picked: gone on time even if nobody calls (worker/live.js) */
+      liveSweep(env, now()).catch(e => console.log('live', e && e.message)),
       appleSweep(env).catch(e => console.log('apple', e && e.message)),
       linksSweep(env).catch(e => console.log('links', e && e.message)),
       garminCron(env, origin).catch(e => console.log('garmin', e && e.message)),

@@ -47,12 +47,16 @@ function viewFor(cur,ob){
     if(cur.screen==='faminvite')return viewFamInvite();
     if(cur.screen==='famlog')return viewFamLog();
     if(cur.screen==='famitem')return viewFamItem();
+    if(LIVE_UI&&cur.screen==='liveSet')return viewLiveSet();   // who sees where you are during a workout (ui/live-share.js)
+    if(LIVE_UI&&cur.screen==='liveAdd')return viewLiveAdd();
+    if(LIVE_UI&&cur.screen==='liveSee')return viewLiveSee(cur.params);   // one of my family out now: the way and the last place
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
     if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)
     if(cur.screen==='checkin')return viewCheckin(cur.params);   // weight, tape, photos (ui/screen-checkin.js)
     if(cur.screen==='cafmore')return viewCafMore();   // every caffeine source (ui/screen-supps.js, Ivan 20 Dec)
     if(cur.screen==='phase')return viewPhase();
+    if(cur.screen==='racefuel')return viewRaceFuel();   // food for a start (ui/screen-racefuel.js)
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='learnMuscle')return lrnMuscle(cur.params.k);
     if(cur.screen==='learnJournal')return lrnJournal(cur.params.k);
@@ -98,10 +102,18 @@ function viewFor(cur,ob){
     if(cur.screen==='splanDays')return viewSplanDays(cur.params);
     if(cur.screen==='splanTune')return viewSplanTune(cur.params);      // the plan set up (ui/screen-start-set.js)
     if(cur.screen==='splanWeek')return viewSplanWeek(cur.params);
+    if(cur.screen==='rsDay')return viewRsDay(cur.params);             // one strength session of the run plan (ui/run-strength.js)
     if(cur.screen==='splanPro')return viewSplanPro(cur.params);
     if(cur.screen==='splanEvent')return viewSplanEvent(cur.params);
+    if(cur.screen==='splanSeason')return viewSplanSeason(cur.params);  // the season with several starts (ui/screen-season.js)
+    if(cur.screen==='ultraDay')return viewUltraDay(cur.params);  // race day and recovery of an ultra (ui/screen-ultra.js)
+    if(cur.screen==='seaAdd')return viewSeaAdd(cur.params);
     if(cur.screen==='splanFeel')return viewSplanFeel(cur.params);
     if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
+    if(cur.screen==='multi')return viewMulti(cur.params);              // one preparation for a triathlon (ui/screen-multi.js)
+    if(cur.screen==='multiSet')return viewMultiSet(cur.params);
+    if(cur.screen==='racePace')return viewRacePace(cur.params);        // the pace of a race over its climbs (ui/screen-race-pace.js)
+    if(cur.screen==='racePaceKm')return viewRacePaceKm(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
     if(cur.screen==='recap')return viewRecap(cur.params);
     if(cur.screen==='recapList')return viewRecapList();
@@ -170,6 +182,7 @@ function viewFor(cur,ob){
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
+    if(cur.screen==='store')return viewStore(cur.params);       // the programme library, every sport (ui/screen-store.js)
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
     if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)
@@ -264,6 +277,9 @@ function viewFor(cur,ob){
     if(cur.screen==='explored')return viewExplored();
     if(cur.screen==='exploredMap')return viewExploredMap();
     if(cur.screen==='exploredAll')return viewExploredAll();
+    if(cur.screen==='myRoutes')return viewMyRoutes();              // My routes (ui/screen-myroutes.js)
+    if(cur.screen==='myRoutesAll')return viewMyRoutesAll();
+    if(cur.screen==='myRoute')return viewMyRoute(cur.params);
     if(cur.screen==='mapBy')return viewMapBy();
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
@@ -436,6 +452,7 @@ function render(){
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
+  try{liveAfterRender(now)}catch(e){}   // a relative's address keeps what is typed (ui/live-share.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{yearAfterRender(now)}catch(e){}   // a period of the year plan keeps what is typed (ui/screen-year.js)
   try{ownApiAfterRender(now)}catch(e){} // the name of a new key, the key itself once its screen is left (ui/screen-own-api.js)
@@ -443,6 +460,7 @@ function render(){
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
   try{profVisAfterRender(now)}catch(e){}   // the description and the pronouns keep what is typed (ui/screen-profvis.js)
   try{splanAfterRender(now)}catch(e){}   // a new plan keeps what is answered (ui/screen-start.js)
+  try{mspAfterRender(now)}catch(e){}     // a new triathlon preparation keeps what is answered (ui/screen-multi.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}

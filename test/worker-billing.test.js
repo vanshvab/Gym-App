@@ -39,8 +39,8 @@ async function stand(env, o) {
   /* the 30 testers' places (BILL.testerSeats) are taken by accounts from long before, so that everybody here has the
      ordinary plan; {seats:true} leaves them free */
   if (!(o && o.seats)) for (let i = 1; i <= 30; i++) W.DB.db.prepare('INSERT INTO users (id, email, handle, created_at) VALUES (?,?,?,?)').run('seat' + i, 'seat' + i + '@example.no', 'seat' + i, 0);
-  /* the words of a said meal have a yes of their own (worker/consent.js AI_ASKED): here everybody has given it */
-  const user = W.user; W.user = (...x) => { const u = user(...x); W.DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(u.id, 'ai.meal', '2'); return u };
+  /* the words of a said meal and a photo of gear have a yes of their own (worker/consent.js AI_ASKED): here everybody has given it */
+  const user = W.user; W.user = (...x) => { const u = user(...x); W.DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(u.id, 'ai.meal', '2'); W.DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run(u.id, 'ai.gear', '1'); return u };
   const hook = (raw, sig) => W.call('POST', 'billing/webhook/stripe', raw, null, { 'stripe-signature': sig == null ? S.sign(WH, raw) : sig });
   const send = (type, obj, over) => hook(S.event(type, obj, over));
   const rows = (sql, ...a) => W.DB.db.prepare(sql).all(...a);
@@ -473,6 +473,7 @@ async function stand(env, o) {
     ['ai/draft', { lang: 'en', goal: null, days: 4, min: 60, level: null, prio: [], pool: { chest: { ex: ['bench'], mev: 6, mrv: 20, mav: 14, opt: false } } }],
     ['ai/bodyfat-photo', { consent: true, sex: 'm', born: 1990, height: 181, pose: 'front', now: JPG.split(',')[1] }],
     ['food/label', { image: JPG, step: 1 }],
+    ['ai/gear', { image: JPG, of: 'bike' }],
   ];
   { const src = fs.readFileSync(path.join(ROOT, 'worker/ai-coach.js'), 'utf8'), d = AI.find(x => x[0] === 'ai/draft')[1];
     d.goal = src.match(/DRAFT_GOALS = \['(\w+)'/)[1]; d.level = src.match(/DRAFT_LEVELS = \['(\w+)'/)[1]; }
