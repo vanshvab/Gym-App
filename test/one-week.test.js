@@ -115,7 +115,7 @@ t('sixty people: seeing the other plan moves days, never the size of a week — 
 const race=Y=>{const day=person(Y,{});const x=Y.calPut({date:day(34),sport:'bike',kind:'race',dist:80,name:'r'});ok(x&&Y.wdOf(x.date)===6,'ASSUMPTION BROKEN: the ride\'s start is not on a Sunday');
   const p=RUN(Y,[1,3,5,6]), H=heavy(Y,p);ok(H[day(27)]==='long'&&H[day(41)]==='long','ASSUMPTION BROKEN: the long run is not on Sundays');eq([day(33),day(34)].filter(d=>H[d]),[],'the day before and the day of another sport\'s start')};
 t('a start of another sport: nothing long or hard on its day or the day before',()=>race(X));
-t('…proved: with the start not looked at, the long run stands on its day',()=>broken('another start is not looked at','start-plan.js',"hasL=!race&&!other&&!raced&&","hasL=!race&&!other&&",race));
+t('…proved: with the start not looked at, the long run stands on its day',()=>broken('another start is not looked at','start-plan.js',"hasL=!race&&!instead&&!raced&&","hasL=!race&&!instead&&",race));
 const lite=Y=>{person(Y,{});const a=RUN(Y,[1,3,6]);Y.at(Y.addDays(T,14));
   /* the two weeks between were ridden as usual */
   [[2,25],[3,30],[5,60],[9,25],[10,30],[12,60]].forEach(([d,k])=>Y.ST.activities.unshift({id:'n'+d,type:'bike',date:Y.addDays(T,d),dist:k,dur:k*2.3,hr:140,source:'manual'}));Y.ST.activities.sort((x,y)=>x.date<y.date?1:-1);Y.save();
@@ -462,7 +462,7 @@ function capNew(Y){
   fastOf(Y,r).forEach(d=>{if(ride[Y.weekStart(d)])throw new Error('a fast run on '+d+' in a week that already holds the fast ride: two for a beginner')});
 }
 t('two beginner plans: the fast ride is the week\'s one fast workout, no fast run is added on the free Tuesday',()=>capNew(X));
-t('…proved: counted per plan, the beginner gets a fast run on Tuesday beside the fast ride',()=>broken('fast workouts counted per plan','start-plan.js',"nh=Math.min(fastLeft,","nh=Math.min(9,",capNew));
+t('…proved: counted per plan, the beginner gets a fast run on Tuesday beside the fast ride',()=>broken('fast workouts counted per plan','start-plan.js',"nh0=Math.min(fastLeft,","nh0=Math.min(9,",capNew));
 
 /* The two beginners again: the ride plan has its longest on Sundays. A run plan counted from a Monday is told about the
    Sunday before it too, so that nothing fast lands on the Monday after. T is a Monday; the plan's second week begins T+7. */

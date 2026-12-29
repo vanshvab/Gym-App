@@ -109,9 +109,13 @@ const typeCode=async(p,mail)=>{await p.fill('#au_mail',mail);await p.click('#au_
     await t('signed in with '+n+', the app opens as always',async()=>{answer=h;await open(B);
       await b.evaluate(()=>api('me').catch(()=>{}));await b.waitForTimeout(150);ok(await inApp(),'the sign-in screen')});
   await t('a key Hevy refuses and a mistyped code do not sign anyone out',async()=>{
-    answer=r=>r.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Hevy did not take this key'})});
+    /* CI, 29 Dec (PR 788, a busy shard): only the two paths say no. When every path answered this 401, the app's own sync or
+       friends call landing in the same moment got it too — our server's real word that the session ended — and signed out, as it must. */
+    const before=answer,said=[];
+    answer=r=>/\/api\/(import\/hevy|auth\/verify)$/.test(r.request().url())?(said.push(r.request().url().replace(/.*\/api\//,'')),r.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:'Hevy did not take this key'})})):before(r);
     await b.evaluate(()=>api('import/hevy',{method:'POST',body:{key:'x'}}).catch(()=>{}));await b.evaluate(()=>api('auth/verify',{method:'POST',body:{}}).catch(()=>{}));
-    ok(await inApp(),'signed out');
+    is(said,['import/hevy','auth/verify']);
+    ok(await inApp(),'signed out');answer=before;
   });
 
   /* CI, 23 Dec (test/more-friends): on a slow connection the answer to the last session came after the next sign-in and threw the person out of it. */
@@ -130,6 +134,8 @@ const typeCode=async(p,mail)=>{await p.fill('#au_mail',mail);await p.click('#au_
   await t('a session the server ended: the sign-in screen at once, and the workout and the records untouched',async()=>{
     await b.evaluate(()=>{NAV=[];beginDay(ST.mesos.find(x=>x.active),0,1);ST.draft.entries[0].sets[0].w=72.5;save()});
     const was=await mine(B), nav=await b.evaluate(()=>JSON.stringify(NAV));ok(/"log"/.test(nav),nav);
+    /* Its own answer: our server's word that the session ended (it used to lean on the one the Hevy case left behind). */
+    answer=r=>r.fulfill({status:401,contentType:'application/json',body:'{"error":"auth"}'});
     await b.evaluate(()=>api('pulse').catch(()=>{}));await b.waitForTimeout(400);
     is(await only(B),ALONE);is(await mine(B),was,'the state');is(await b.evaluate(()=>JSON.stringify(NAV)),nav);
     ok(new RegExp('@'+SESSION.user.handle).test(await b.evaluate(()=>document.querySelector('.signin-lead').textContent)),'it does not say whose sign-in ended');

@@ -101,6 +101,7 @@ strings('crewlook',{
   'bg.dusk':   ['Dusk', 'Сутінки'],
   bgDone:      ['Done', 'Готово'],
   noChats:     ['No chats yet', 'Чатів ще немає'],
+  pick:             ['Choose a chat', 'Обери чат'],   // a computer: the right side of Chats while none is open (ui/desktop.js)
   noChatsHow:  ['Invite a friend, or add someone by nickname, and your chats appear here.', 'Запроси друга або додай когось за нікнеймом — і чати зʼявляться тут.'],
   invite:      ['Invite a friend', 'Запросити друга'],
   searchPh:    ['Search friends', 'Пошук друзів'],

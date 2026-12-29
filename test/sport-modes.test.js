@@ -152,5 +152,26 @@ t('table tennis lands in Table tennis, not in Tennis (Garmin names it table_tenn
   is(A.smoActs('tennis').map(a=>a.date),['2026-12-19']);
 });
 
+/* The main sport first, then the others in the person's order (Ivan, 29 Dec: «виносити першим не зал тоді, а от primary sport,
+   а потім все інше за послідовністю чи за ієрархією, яку людина обере»). The lists below are written out by hand. */
+t('the first run puts the main sport first and the gym where it was picked',()=>{
+  fresh([]);A.smoOrder(['run','gym','snow']);
+  is(A.smoShown(),['run','gym','snow','swim','bike']);is(A.smoMain(),'run');
+  is(A.ST.settings.sportModes,'run,gym,snow,swim,bike','stored');
+});
+t('a gym not picked stands after the picks; the gym picked first stays first',()=>{
+  fresh([]);A.smoOrder(['bike','swim']);is(A.smoShown(),['bike','swim','gym','run']);
+  fresh([]);A.smoOrder(['gym','run']);is(A.smoShown(),['gym','run','swim','bike']);is(A.ST.settings.sportModes,'run,swim,bike','no mark when the gym is first');
+});
+t('someone who never chose keeps the gym first, and Other stays last',()=>{
+  fresh(REAL.acts);is(A.smoShown()[0],'gym');is(A.smoShown().slice(-1)[0],'other');
+  fresh([]);A.ST.settings.sportModes='run,other,gym,padel';is(A.smoShown(),['run','gym','padel','other'],'one mode before the gym: Other does not count');
+});
+t('the gym keeps its place when modes are added, moved or hidden later',()=>{
+  fresh([]);A.smoOrder(['run','gym']);A.smoAdd('yoga');is(A.smoShown(),['run','gym','swim','bike','yoga']);
+  A.smoFlip('run');is(A.smoShown(),['gym','swim','bike','yoga'],'main hidden: the gym is next');
+  A.smoFlip('run');A.smoMove(0,2);is(A.smoShown(),['swim','gym','bike','run','yoga'],'the gym stays after one mode');
+});
+
 console.log('\n'+pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

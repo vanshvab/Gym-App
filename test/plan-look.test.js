@@ -159,7 +159,7 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
   await A.close();
 
   /* ---------- the first run ---------- */
-  const B=await open({onboarded:false}), b=B.page;
+  const B=await open({onboarded:false,state:"ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});"}), b=B.page;
   await t('the history after a Hevy export says the 202 workouts that are in it and their first and last day',async()=>{
     await b.evaluate(()=>{NAV=[];obnGo('import')});await b.setInputFiles('#imp_f',HEVY);
     await b.waitForSelector('#scrim button[onclick="importGo()"]',{timeout:20000});await b.click('#scrim button[onclick="importGo()"]');
@@ -167,7 +167,7 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
     await b.evaluate(()=>{closeSheet();NAV=[];render()});
     const r=await b.evaluate(()=>[document.querySelector('.lk-n').textContent,onboard().at,document.querySelector('.lk-hero').textContent]);is(r.slice(0,2),['202','import']);
     ok(/14 квіт\. 25\s*–\s*26 квіт\. 26/.test(r[2]),r[2])});
-  const C=await open({onboarded:false}), c=C.page;
+  const C=await open({onboarded:false,state:"ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});"}), c=C.page;
   await t('the first run, «Ще точніше» answered: the same plan as the old form, opened in the editor and started',async()=>{
     await c.evaluate(()=>[...document.querySelectorAll('.fs-quiet button')].find(x=>/'goal'/.test(x.getAttribute('onclick'))).click());
     await c.click('.fs-goal.g-muscle');await c.waitForTimeout(250);
@@ -179,7 +179,7 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
     await C.tap('draftMake()');is(await C.res(),FORM['bulk 4 60 mid biceps']);
     await C.tap('draftOpen()');is(await C.top(),'mesoNew');await C.tap('mbNext()');is(await C.top(),'run');await c.click('#rungo');await c.waitForTimeout(400);
     is(await c.evaluate(()=>{const m=ST.mesos.find(x=>x.active);return[!!onboardStep(),m.days.map(d=>d.slots.map(s=>[s.exId,(s.ws||[s.sets])[0],s.repLow,s.repHigh].join(' ')).join('|'))]}),[false,FORM['bulk 4 60 mid biceps']])});
-  const D=await open({onboarded:false}), d=D.page;
+  const D=await open({onboarded:false,state:"ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});"}), d=D.page;
   await t('the goal asked from «Усі програми» goes back to it, where it was left',async()=>{
     await d.evaluate(()=>{NAV=[];go('lib');window.scrollTo(0,30)});await D.tap('lkPlan()');is(await d.evaluate(()=>[NAV.length,onboard().at]),[0,'goal']);
     await d.click('.fs-back');await d.waitForTimeout(250);is(await d.evaluate(()=>[NAV.length&&NAV[NAV.length-1].screen,onboard().at,window.scrollY]),['lib','welcome',30]);

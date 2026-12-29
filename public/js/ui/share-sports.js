@@ -170,7 +170,17 @@ function shspFarArt(f,kind,was){
   /* The period before showed this same picture: the place's own one instead, where it has one. */
   return was&&FAR_ART[f.id]&&shspFarArt(was,kind)===a?FAR_ART[f.id]:a;
 }
-function shspFarSrc(f,kind,was){const a=shspFarArt(f,kind,was);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
+/* The recap's screens take turns among several pictures per sport (Ivan, 28 Dec: «по кілька заготовок, типу різних, щоб не
+   повторювалося те саме»): the period's number picks one, so two periods side by side never show the same one. '' is the
+   place's own picture. A ride: the giraffe on its bike, the tortoise carrying its motorbike, the place; a swim: the place,
+   the hippo in its lane; a run as long as a race: the elephant, the race's own picture; any other run: the place. */
+const FAR_TURN={bike:['giraffebike','tortoisebike',''],swim:['','hippopool'],race:[FAR_RACE_ART,'']};
+function shspFarTurn(f,kind,turn){
+  const L=FAR_TURN[kind==='run'&&f.g==='race'?'race':kind];
+  if(!L)return shspFarArt(f,kind);
+  return L[Math.abs(Math.round(turn))%L.length]||FAR_ART[f.id]||L.find(Boolean);
+}
+function shspFarSrc(f,kind,was,turn){const a=turn!=null?shspFarTurn(f,kind,turn):shspFarArt(f,kind,was);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
 function shspFarSpec(X){
   const F=X.far;
   return{kind:'sportsfar',fmt:shspFmt(),title:'my-distance',head:X.title,km:fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)),

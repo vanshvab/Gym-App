@@ -6,7 +6,8 @@
    brings it back. */
 const traceKey=ext=>'ride:'+ext;
 const TRACEHAVE={};                        // ext -> true, once seen in the store or written
-const traceExts=a=>actExts(a).filter(x=>/^file:/.test(x));
+/* The phone's own line goes last outdoors: a watch or a bike computer joined to it draws the way (domain/act-merge.js actTake). */
+const traceExts=a=>{const x=actExts(a).filter(x=>/^file:/.test(x));return x.length>1&&actPhone(a)&&a.place==='out'&&x[0]===a.ext?x.slice(1).concat(x[0]):x};
 async function traceGet(a){
   for(const x of traceExts(a)){const tr=await photoGet(traceKey(x));if(tr&&tr.v===1){TRACEHAVE[x]=true;return tr}}
   return null;

@@ -26,9 +26,9 @@ const OTHERS_OK={
 };
 /* where a service may be named: import, export, connections, their pages, and the parsers that label a file's source */
 const SERVICES_OK=new Set(['public/js/data/hevy.js','public/js/data/import-rides.js','public/js/data/program-import.js',
-  'public/js/data/strings/imp.js','public/js/data/strings/look.js','public/js/data/strings/nd.js','public/js/data/strings/onboard.js','public/js/data/strings/plans.js',
+  'public/js/data/strings/imp.js','public/js/data/strings/look.js','public/js/data/strings/nd.js','public/js/data/strings/onboard.js','public/js/data/strings/fsp.js','public/js/data/strings/plans.js',
   'public/js/domain/export-tables.js','public/js/domain/fit.js','public/js/domain/import-formats.js','public/js/domain/import-tracks.js','public/js/domain/imports.js',
-  'public/js/ui/screen-act.js','public/js/ui/screen-activities.js','public/js/ui/screen-import.js','public/js/ui/screen-onboard.js','public/js/ui/screen-plan-look.js',
+  'public/js/ui/screen-act.js','public/js/ui/screen-activities.js','public/js/ui/screen-import.js','public/js/ui/screen-onboard.js','public/js/ui/screen-onboard-sports.js','public/js/ui/screen-plan-look.js',
   'public/js/ui/screen-profile.js','public/js/ui/screen-progimport.js','public/js/ui/screen-strategy.js',
   'public/js/data/i18n.js','public/site/en.js','public/site/nb.js','public/site/uk.js','worker/index.js','worker/schema-sql.js',
   'public/about.html','public/uk/about.html','public/no/about.html','public/privacy.html','public/uk/privacy.html','public/no/privacy.html',
@@ -81,7 +81,7 @@ test('naming a file or a service to bring data from is not a finding, a study an
 });
 test('it reads the app, the server and the pages',()=>{
   const r=FILES.map(rel);
-  ['public/js/data/i18n.js','public/js/data/strings/learn.js','public/js/domain/diet.js','public/js/ui/screen-onboard.js','public/index.html','public/uk/about.html','public/no/index.html','public/site/uk.js','public/manifest.webmanifest','worker/ai-coach.js']
+  ['public/js/data/i18n.js','public/js/data/strings/learn.js','public/js/domain/diet.js','public/js/ui/screen-onboard.js','public/js/ui/screen-onboard-sports.js','public/index.html','public/uk/about.html','public/no/index.html','public/site/uk.js','public/manifest.webmanifest','worker/ai-coach.js']
     .forEach(f=>eq(r.includes(f),true,f));
 });
 test('no text names another app, a brand or a coach as the source of what the app says',()=>{

@@ -391,8 +391,9 @@ function uiBackRow(js){return'<div class="k-pin k-pinr">'+uiBack(js)+'</div>'}
 let BACKHTML='', BACKPIN=null, BACKRO=null;
 function backDock(){
   const h=document.getElementById('pinhost'), v=document.getElementById('view'); if(!h||!v)return;
-  /* a list a wide screen draws beside the open section has a Back that is not the screen's (ui/desktop.js) */
-  const pin=[].find.call(v.querySelectorAll('.k-pin'),function(p){return!p.closest('.dkld-l.own')})||null, b=pin&&pin.firstElementChild;
+  /* a list a wide screen draws beside the open section has a Back that is not the screen's (ui/desktop.js); it is
+     pinned (.dkld-pin, the fold button and the Back that leaves the place) only where the page beside has none */
+  const pin=[].find.call(v.querySelectorAll('.k-pin'),function(p){return!p.closest('.dkld-l.own')})||v.querySelector('.dkld-l.own .k-pin.dkld-pin'), b=pin&&pin.firstElementChild;
   if(BACKRO&&BACKPIN!==pin){BACKRO.disconnect();if(pin)BACKRO.observe(pin)}
   BACKPIN=pin;
   if(!pin){if(h.firstChild)h.textContent='';h.classList.remove('solid');return}

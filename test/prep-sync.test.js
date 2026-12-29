@@ -8,7 +8,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/activities.js','domain/endur-stats.js',
-  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/calendar.js','domain/prep.js','data/api.js','data/sync.js'];
+  'domain/thresholds.js','domain/train-load.js','domain/fuel.js','domain/workout-build.js','domain/swim-drills.js','domain/calendar.js','domain/prep.js','data/api.js','data/sync.js'];
 const SRC=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
 const T0=new Date(2026,11,10,9,0,0).getTime(), T='2026-12-10';      // a Thursday
 let NOW=T0;

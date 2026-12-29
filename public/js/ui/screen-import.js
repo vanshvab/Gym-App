@@ -53,7 +53,7 @@ function importFilesSheet(){
   IMP=null; IMPDONE=null;
   if(SHEET)closeSheet();
   const top=NAV[NAV.length-1];
-  if(onboardStep()&&!(top&&top.screen==='histImport')){if(!NAV.length&&obnAt()==='import')render();else fsHist();return}
+  if(onboardStep()&&!(top&&top.screen==='histImport')){if(!NAV.length&&(obnAt()==='import'||obnAt()==='from'))render();else fsHist();return}
   if(top&&top.screen==='histImport'){render();return}
   go('histImport');window.scrollTo(0,0);
 }

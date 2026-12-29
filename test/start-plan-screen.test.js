@@ -61,8 +61,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   });
   await t('the list of programs says what each distance asks for beside what the person has',async()=>{
     await show('splanSet dist');/* the usual week is 20.25 km, the marathon asks for 22 */
-    const said=await ev(()=>[...document.querySelectorAll('#view [onclick*="splDist("]')].map(e=>e.innerText.replace(/\s+/g,' ')));is(said.length,4,said.join('|'));
-    ok(/^Fits you now Half marathon/.test(said[0]),said[0]);ok(/^5 km From 6 km a week Ready/.test(said[1]),said[1]);ok(/^10 km From 8 km a week Ready/.test(said[2]),said[2]);ok(/^Marathon From 22 km a week 1.8 km a week more/.test(said[3]),said[3]);
+    const said=await ev(()=>[...document.querySelectorAll('#view [onclick*="splDist("]')].map(e=>e.innerText.replace(/\s+/g,' ')));is(said.length,7,said.join('|'));
+    ok(/^Fits you now Half marathon/.test(said[0]),said[0]);ok(/^5 km From 6 km a week Ready/.test(said[1]),said[1]);ok(/^10 km From 8 km a week Ready/.test(said[2]),said[2]);ok(/^Marathon From 22 km a week 1.8 km a week more/.test(said[3]),said[3]);ok(/^50 km From 30 km a week 9.8 km a week more/.test(said[4]),said[4]);ok(/^161 km From 55 km a week/.test(said[6]),said[6]);
     await tap('#seg-splprog button:nth-of-type(2)');is(await ev(()=>document.querySelectorAll('#view [onclick*="splDist("]').length),0);await ev(()=>viewSet('splan.prog','race'));
   });
   await t('set up: a choice is a draft, Save shows the weeks first, and only its button changes the plan',async()=>{

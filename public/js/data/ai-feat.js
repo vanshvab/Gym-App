@@ -27,13 +27,13 @@
    aiImportSet). The Access screen's row reads and writes that same value through
    aiFeatRec / aiFeatWrite, so the two switches cannot disagree (coordinator's
    decision, 21 Dec: «one decision, two places»). */
-const AI_FEATS=['explain','weekly','swap','draft','label','meal','voice','import'];
+const AI_FEATS=['explain','weekly','swap','draft','label','meal','voice','import','gear'];
 /* Asked by its own question before its first use: off until the person said yes to this wording of it or a later one. A question
    that names a new recipient or a new kind of data gets the next number here and in worker/consent.js, and an older yes stops counting. */
-const AI_ASKED_V={meal:2,voice:2}, AI_ASKED=Object.keys(AI_ASKED_V);
+const AI_ASKED_V={meal:2,voice:2,gear:1}, AI_ASKED=Object.keys(AI_ASKED_V);
 /* The routes each feature is asked through (worker/index.js routes). */
 const AI_FEAT_PATH=[[/^ai\/explain\b/,'explain'],[/^ai\/weekly$/,'weekly'],[/^ai\/swap\b/,'swap'],[/^ai\/draft\b/,'draft'],
-  [/^food\/label\b/,'label'],[/^ai\/meal\b/,'meal'],[/^ai\/voice\b/,'voice'],[/^import\/(structure|suggest|vision)\b/,'import']];
+  [/^food\/label\b/,'label'],[/^ai\/meal\b/,'meal'],[/^ai\/gear\b/,'gear'],[/^ai\/voice\b/,'voice'],[/^import\/(structure|suggest|vision)\b/,'import']];
 /* The record, or null while never answered. A read only. */
 function aiFeatRec(k){
   if(k==='import'){

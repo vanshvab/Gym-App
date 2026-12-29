@@ -49,10 +49,13 @@ function fsFig(w,side,sx,how,near){
 
 /* ---------- which screen ---------- */
 function viewStart(){
-  let at=obnAt();
+  let at=(ST.onboard&&ST.onboard.at)||'sports';   // a first run begins with the sports (ui/screen-onboard-sports.js)
   /* signed in from here, or an account that arrived: back to the first screen, not to the form */
   if(at==='auth'&&signedIn())at='welcome';
   if(at==='auth')return fsWrap(uiBackRow("obnGo('welcome',-1)")+obAuth(true));
+  if(at==='sports')return fspSports();
+  if(at==='main')return fspMainPick();
+  if(at==='from')return fspFrom();
   if(at==='import')return lkHist();
   if(at==='tune')return fsTune();
   if(at==='exact')return lkExact();
@@ -67,8 +70,9 @@ const fsWrap=h=>'<div class="obn fs">'+h+'</div>';
 function fsHome(){
   const id=fsCur();
   setTimeout(fsSnap,0);
-  return'<div class="fs-top"><img src="icon-180.png" width="32" height="32" alt=""><b class="fs-mark">OVERHUMAN</b>'+
-      (signedIn()?'':'<button type="button" class="k-btn ghost fs-sign" onclick="obnGo(\'auth\')">'+esc(t('start.signin'))+'</button>')+'</div>'+
+  const sign=signedIn()?'':'<button type="button" class="k-btn ghost fs-sign" onclick="obnGo(\'auth\')">'+esc(t('start.signin'))+'</button>';
+  /* reached from the sports and the history (ui/screen-onboard-sports.js): Back goes there; the wordmark stood on the first screen */
+  return(onboard().picked?lkHead("obnGo('from',-1)",sign):'<div class="fs-top"><img src="icon-180.png" width="32" height="32" alt=""><b class="fs-mark">OVERHUMAN</b>'+sign+'</div>')+
     '<div class="fs-h"><h1 class="fs-h1">'+esc(t('start.title'))+'</h1><div class="fs-sex" role="group" aria-label="'+esc(t('start.fig'))+'">'+
       [['f','start.fig_f'],['m','start.fig_m']].map(x=>'<button type="button" aria-label="'+esc(obnT(x[1]))+'" aria-pressed="'+(SEX()===x[0])+'" onclick="fsSex(\''+x[0]+'\')">'+fsFig({},'f',x[0])+'</button>').join('')+'</div></div>'+
     '<div class="fs-set"><button type="button" class="fs-place" id="fsplace" onclick="fsPlaceAsk()" aria-label="'+esc(t('start.placeA',{p:obnT('start.pl_'+fsPlace())}))+'">'+esc(obnT('start.pl_'+fsPlace()))+icon('down',16)+'</button>'+

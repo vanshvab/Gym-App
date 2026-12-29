@@ -306,6 +306,22 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
       const r=await R();is(r.far&&r.far.kind,'bike');await show('far');
       is(await ev(async()=>{const e=document.querySelector('.rc-art');await e.decode().catch(()=>{});return[e.getAttribute('src'),e.naturalWidth>0]}),['img/far/giraffebike.webp',true],'a ride\'s picture')});
   });
+  /* Ivan, 28 Dec: «по кілька заготовок, типу різних, щоб не повторювалося те саме». Worked out by hand: a month's number is
+     year × 12 + month, so December 2025 is 24,312, January 2026 24,313, February 24,314; a ride takes picture 24,312 mod 3 = 0
+     (the giraffe), then 1 (the tortoise), then 2 (the place); a swim in November 2026 (24,323, odd) the hippo, in December
+     (24,324, even) the pool. Side by side, never the same picture, and across the new year too. */
+  await t('the recap takes turns among several pictures per sport, so two months side by side never show the same one',async()=>{
+    const pic=ym=>ev(async ym=>{viewSet('recap.at',ym+':far');NAV=[{screen:'recap',params:{ym}}];render();const e=document.querySelector('.rc-art');await e.decode().catch(()=>{});return[e.getAttribute('src'),e.naturalWidth>0]},ym);
+    await with_(BARE+"ST.activities=[{id:'b1',date:'2025-12-06',type:'bike',dist:440,dur:900},{id:'b2',date:'2026-01-06',type:'bike',dist:440,dur:900},{id:'b3',date:'2026-02-06',type:'bike',dist:440,dur:900}]",async()=>{
+      is(await pic('2025-12'),['img/far/giraffebike.webp',true],'December 2025');
+      is(await pic('2026-01'),['img/far/tortoisebike.webp',true],'January 2026');
+      const p=await pic('2026-02');ok(/^img\/(far|things)\/\w+\.webp$/.test(p[0])&&!/giraffebike|tortoisebike/.test(p[0])&&p[1],'February 2026, the place: '+p[0]);
+    });
+    await with_(BARE+"ST.activities=[{id:'s1',date:'2026-11-06',type:'swim',dist:1,dur:30},{id:'s2',date:'2026-12-06',type:'swim',dist:1,dur:30}]",async()=>{
+      is(await pic('2026-11'),['img/things/hippopool.webp',true],'November');
+      is(await pic('2026-12'),['img/far/pool.webp',true],'December');
+    });
+  });
   await t('with reduce-motion the screens change and nothing moves; without it the same 31 tiles travel',async()=>{
     const run=async()=>{await open();await pg.waitForTimeout(500);return ev(()=>{recapStep(1);return[...document.querySelectorAll('.rcs .rc-t')].filter(e=>e.getAnimations().some(a=>a instanceof Animation&&!(a instanceof CSSTransition))).length})};
     is(await run(),31);

@@ -48,6 +48,17 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (d) Store app: locked screen, background GPS between Start and Finish, music ducks (`docs/team/handoffs/store-app.md` › «Voice coach»). Needs Ivan's word on background location.
 - (e) Open: Norwegian voice before the app has Norwegian.
 
+## Bluetooth trainers: everything that connects (Ivan, 29 Dec 2026)
+«Підключення тренажерів по Bluetooth: підготувати код для всього, що можна підключити.» Extend what exists (`domain/ble.js`, `domain/trainer.js`, `data/trainer.js`: bike trainers, power, cadence, heart rate), never redo it. One PR per item; tick it here when merged. Endurance zone, sensors thread. If the weekly limit runs out, stop at a finished item.
+- Not for people until the Bluetooth SIG question is answered (`docs/partner-applications.md` › «Bluetooth SIG», `docs/native.md`). The question was drafted 24 Dec for their web form; no sign that it was sent (29 Dec). On iPhone it works only in the store app (Safari has no Bluetooth).
+- [ ] (1) FTMS 0x1826 reading: treadmill (0x2ACD), rower (0x2AD1), cross trainer (0x2ACE), step climber (0x2ACF), stair climber (0x2AD0). `data/trainer.js` drops a treadmill and a rower today: fix it. Figures as the machine sends them: speed, incline, distance, pace, strokes, power, calories, heart rate, time.
+- [ ] (2) Concept2 PM5 (RowErg, SkiErg, BikeErg) over its own open Bluetooth protocol (concept2.com/support/software-development). Read Concept2's terms first.
+- [ ] (3) A session from these machines is recorded under the right sport, with no duplicate of the watch's record: builds on the rule of PR 805 (the dedicated device wins).
+- [ ] (4) Treadmill control (speed, incline): NOT built, read only. A safety question; Ivan decides.
+- [ ] (5) Closed systems (Peloton, iFit / NordicTrack, part of Technogym): official access only, nothing worked around. To check: whether each has a public developer programme or a partner route, and whether its machines also send standard FTMS.
+- [ ] (6) Tests on bytes taken from the specifications, plus the emulator (`test/fake-trainer.js`), since no real machine is at hand; and a list of what Ivan checks on real machines (`docs/native.md` › Bluetooth).
+- Ivan, 29 Dec: no Wahoo application for now, trainers connect directly over Bluetooth. ROUVY letter sent 29 Dec to support@rouvy.com (`docs/partner-applications.md`).
+
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
 - Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right.

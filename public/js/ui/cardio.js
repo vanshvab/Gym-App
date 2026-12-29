@@ -183,7 +183,7 @@ function viewCardioReady(p){
         cardioHead(k,t(link.draft?'cardio.into':CARDIO_WHERE[cardioWhere(k,p.mode)])))+
       (many&&!x?uiList([uiRow({raw:true,pic:uiPic(smoIc(p.mode)),label:esc(t('cardio.kind')),value:cardioName(k),chev:true,attr:'id="cd_kind"',
         onclick:"cardioKindSheet('"+p.mode+"',1)"})]):'')+
-      cardioGearRows(d)+
+      cardioGearRows(d)+(typeof liveRow==='function'?liveRow(d):'')+
       (k==='pool'?'<div class="k-group"><div class="k-sec">'+esc(t('swplay.len'))+'</div>'+swimPoolSeg()+'</div>':'')+
       (p.draft?'':plrOffer(p.mode||d.mode,k,x))+
       uiList([src?uiRow({raw:true,pic:uiPic('watch'),label:'<span translate="no">'+esc(src)+'</span>',sub:esc(garminRowSub()),value:t('cardio.afterSync'),onclick:"go('garmin')"}):
@@ -239,6 +239,7 @@ function cardioBegin(k,over,bare){
   if(!smoRun()&&!(over?cardioAfter:cardioStart)(k,Object.assign({at:cardioWhere(k,p.mode),plan:p.plan},cardioLink(Object.assign({},p,{k:k})))))return;
   if(p.plan)sndCtx();                                  // inside the tap: iOS lets the steps' beeps begin only here
   haptic('success'); while(NAV.length&&/^c(start|ready)$/.test(NAV[NAV.length-1].screen))NAV.pop();
+  if(typeof liveGo==='function')liveGo(k);            // where you are, to the people picked, if switched on (data/live.js)
   openRun();                                           // Back from the session is the page it was started from
 }
 

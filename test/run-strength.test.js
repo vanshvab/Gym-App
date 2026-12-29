@@ -7,7 +7,7 @@
      node test/run-strength.test.js                                                                                 */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,today,stpMake,stpOn,newMeso,activateMeso,MUS,exById,exCountsVolume,'+
-  'rsNeed,rsBack,rsJump,rsSlots,rsSets,rsDays,rsWeek,rsMinutes,RS,rsSet,rsPlan,wkoWeek,prepList';
+  'rsNeed,rsBack,rsJump,rsSlots,rsSets,rsDays,rsWeek,rsMinutes,RS,RS_JUMP,rsSet,rsPlan,wkoWeek,prepList';
 const T='2026-12-14';                                        // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -154,11 +154,47 @@ t('every week of a real half-marathon plan keeps every rule',()=>{
   });
 });
 
+/* ---------- the bike (Rønnestad 2010, 2011; Rønnestad & Mujika 2014) ----------
+   A rider: three rides a week for 14 weeks (40, 40 and 90 km at 25 km/h), a 100 km event 20 weeks ahead on Tue, Thu, Sun. */
+function rider(Y,P){
+  Y.fresh(T);const S=Y.ST, day=n=>Y.addDays(T,n);
+  S.profile.sex='f';S.profile.height=168;S.profile.bw=[{date:day(-1),kg:62}];
+  for(let w=1;w<=14;w++)[[1,40],[3,40],[6,90]].forEach(([d,km],i)=>S.activities.push({id:'b'+w+i,type:'bike',date:day(-7*w+d),dist:km,dur:km*2.4,hr:135,source:'manual'}));
+  S.activities.sort((a,b)=>a.date<b.date?1:-1);
+  if(P&&P.lifted)S.sessions.push({id:'g1',date:day(-10),dayName:'x',durationMin:50,entries:[{exId:'s_back_squat',sets:[0,1,2].map(()=>({done:true,w:60,reps:6,rir:2}))}]});
+  Y.stpMake({sport:'bike',km:100,date:day(139),days:[1,3,6],size:'mid',name:''});
+  return Y.stpOn('bike');
+}
+t('a rider with no gym, three rides a week: strength is offered',()=>{const p=rider(X);ok(p,'plan');const n=X.rsNeed(p);eq(n.k,'add');eq(n.runs,3)});
+t('the bike has no jumps at any level; its two sessions reach MEV exactly (heavy 3 + 3 quads, 2 + 2 hams, 3 + 3 calves)',()=>{
+  [true,false].forEach(lift=>{const o={sport:'bike',lift:lift,level:'adv',weeks:40},h=X.rsSlots('heavy',o),l=X.rsSlots('light',Object.assign({},o,{heavy:h})),all=h.concat(l);
+    ok(!all.some(x=>X.RS_JUMP.indexOf(x.exId)>0),'a jump');eq(X.rsJump(o),0);
+    const st=X.rsSets(all);['quads','hams','calves'].forEach(k=>eq(st[k],MEV[k],k+(lift?' lifted':' new')));
+    [h,l].forEach(x=>{ok(x.length<=4,'movements');ok(x.reduce((a,y)=>a+y.sets,0)<=12,'sets');ok(X.rsMinutes(x)<=45,X.rsMinutes(x)+' min');x.forEach(y=>ok(X.exById(y.exId),y.exId))})});
+});
+t('Rønnestad 2011 movements: squat (leg press when new to lifting), one-leg leg press, hip flexion, calf raise',()=>{
+  const ids=o=>{const h=X.rsSlots('heavy',o);return h.concat(X.rsSlots('light',Object.assign({},o,{heavy:h}))).map(x=>x.exId)};
+  const a=ids({sport:'bike',lift:true}),b=ids({sport:'bike',lift:false});
+  ['s_back_squat','s_single_leg_press','s_hanging_knee_raise','s_standing_calf_raise'].forEach(x=>ok(a.indexOf(x)>=0,x));
+  ok(b.indexOf('s_leg_press')>=0&&b.indexOf('s_back_squat')<0,'new to lifting: '+b);
+});
+t('the bike builds for 12 weeks at 2 a week, then holds with 1 at MV; none in the last 5 days',()=>{
+  const p=rider(X);ok(p.weeks.length>14,'weeks '+p.weeks.length);
+  p.weeks.forEach((w,i)=>{const s=X.rsWeek(p,i,{lift:true,weeks:i}), race=p.to>=w.from&&p.to<=X.addDays(w.from,6);
+    const want=i<12&&w.phase!=='peak'&&w.phase!=='taper'?2:1;
+    ok(s.length<=want,'week '+w.w+' '+w.phase+': '+s.length);
+    if(i<12&&w.phase==='base')eq(s.length,2,'week '+w.w);
+    if(want===1&&s.length){eq(s[0].kind,'one');const st=X.rsSets(s[0].slots);['quads','hams','calves'].forEach(k=>eq(st[k],MV[k],'week '+w.w+' '+k))}
+    if(race)s.forEach(x=>ok(X.addDays(w.from,x.d)<X.addDays(p.to,-5),'in the last 5 days'));
+  });
+});
+t('defect: the bike never moving to holding strength is caught',()=>broken('no hold',"q.sport==='bike'&&(i>=RS.BIKE_BUILD","false&&(i>=RS.BIKE_BUILD",Y=>{const p=rider(Y);eq(Y.rsWeek(p,13,{lift:true}).length,1)}));
+
 /* ---------- each rule proved by putting the defect back ---------- */
 t('defect: the 48 h gap shortened to one day is caught',()=>broken('gap 1',"[1,2].slice(0,RS.GAP)","[1,2].slice(0,1)",Y=>eq(Y.rsDays(W3,2,{}),[1,3])||(()=>{eq(Y.rsDays(W2,2,{}),[2])})()));
 t('defect: the light session not capped at MEV is caught',()=>broken('no cap',"Math.min(3,rsMev(k)-(had[k]||0))","3",Y=>{const h=Y.rsSlots('heavy',{lift:true,jump:3}),s=Y.rsSets(h.concat(Y.rsSlots('light',{lift:true,heavy:h})));ok(s.quads<=6,'quads '+s.quads)}));
 t('defect: legs already trained ignored is caught',()=>broken('own ignored',"return{k:'own'","return{k:'add'",Y=>{const p=person(Y,{runs:3,legs:2});eq(Y.rsNeed(p).k,'own')}));
-t('defect: jumps after pain is caught',()=>broken('pain',"if(o.pain)return 0;","",Y=>eq(Y.rsJump({pain:true,level:'adv',lift:true}),0)));
+t('defect: jumps after pain is caught',()=>broken('pain',"if(o.pain||o.sport==='bike')return 0;","if(o.sport==='bike')return 0;",Y=>eq(Y.rsJump({pain:true,level:'adv',lift:true}),0)));
 t('defect: a lifter new to running started high is caught',()=>broken('engine',"o.level==='new'?1:","",Y=>eq(Y.rsJump({level:'new',lift:true,weeks:0}),1)));
 
 console.log('\n'+pass+' passed, '+fail+' failed');

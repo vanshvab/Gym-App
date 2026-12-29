@@ -274,11 +274,11 @@ function smoSaveRun(){
   const o={date:iso(r.t0),t:smoHM(r.t0),dur:mins,note:note};
   if(r.k==='meditate')mindAdd(Object.assign(o,{src:'timer'},r.br?{pat:r.br.k}:{}));
   else{o.rpe=+(($('#sr_rpe')||{}).value||0);addAct(smoRecord(r.k,o))}
-  uiFormDone('srun:'+r.t0); smoRunClear(); toast(t('smode.saved'),{kind:'ok'}); navBack();
+  uiFormDone('srun:'+r.t0); smoRunClear(); if(typeof liveEnd==='function')liveEnd(true); toast(t('smode.saved'),{kind:'ok'}); navBack();
 }
 function smoKeepWatch(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();navBack()}
 function smoDiscard(){
-  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();navBack()});
+  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();if(typeof liveEnd==='function')liveEnd(false);navBack()});
 }
 
 /* ---------- a past session, by hand ---------- */
