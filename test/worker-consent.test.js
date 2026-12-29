@@ -45,38 +45,6 @@ t('no copy is kept without the sync consent; with it, it is; withdrawn, it is de
   is([c.sync.granted,c.ai],[false,null]);
 });
 
-/* The journal. Expected from GDPR Art. 7(1), not read off the code: a yes, its withdrawal and a second yes under new
-   wording are three answers, each still there with its own time and version; a stranger's are not shown; an answer
-   written inside a feature's request is one line, however often the feature runs; all of it goes with the account. */
-t('every answer stays in the journal: a yes, its withdrawal and a new yes are three lines, the person’s own only',async()=>{
-  const W=await boot(), a=W.user('anna','Anna',{consent:false}), b=W.user('bo','Bo',{consent:false});
-  const g1=(await W.call('POST','consents',{kind:'ai',granted:true,v:'1'},a)).data;
-  const g2=(await W.call('POST','consents',{kind:'ai',granted:false,v:'1'},a)).data;
-  const g3=(await W.call('POST','consents',{kind:'ai',granted:true,v:'2'},a)).data;
-  await W.call('POST','consents',{kind:'sync',granted:true,v:'4'},b);
-  const r=await W.call('GET','consents?log=1',undefined,a);
-  is(r.status,200);
-  is(r.data.log.map(x=>[x.kind,x.granted,x.v]),[['ai',true,'1'],['ai',false,'1'],['ai',true,'2']]);
-  is(r.data.log.map(x=>x.at),[g1.at,g2.at,g3.at],'the journal’s times are not the answers’ own');
-  is((await W.call('GET','consents',undefined,a)).data.ai,{granted:true,at:g3.at,v:'2'},'the record no longer holds the latest answer');
-  is((await W.call('GET','consents?log=1',undefined,b)).data.log.map(x=>x.kind),['sync'],'another person’s answers were shown');
-  is((await W.call('GET','consents?log=1')).status,401);
-  is((await W.call('POST','consents',{kind:'nope',granted:true},a)).status,400);
-  is(W.DB.db.prepare('SELECT COUNT(*) n FROM consent_log WHERE user_id=?').get(a.id).n,3,'a refused answer was written down');
-});
-
-t('a consent given inside a feature’s own request is written down once, and not over an answer on record',async()=>{
-  const W=await boot(), a=W.user('anna','Anna',{consent:false});
-  const {consentNote}=await import('../worker/consent.js');
-  await consentNote(W.env,a.id,'bodyai','1');
-  await consentNote(W.env,a.id,'bodyai','1');
-  const rows=()=>W.DB.db.prepare("SELECT granted,v FROM consent_log WHERE user_id=? AND kind='bodyai' ORDER BY rowid").all(a.id);
-  is(rows(),[{granted:1,v:'1'}]);
-  await W.call('POST','consents',{kind:'bodyai',granted:false,v:'1'},a);
-  await consentNote(W.env,a.id,'bodyai','1');
-  is(rows(),[{granted:1,v:'1'},{granted:0,v:'1'}],'a note was written over a withdrawal');
-});
-
 const gz=text=>require('zlib').gzipSync(Buffer.from(text)).toString('base64');
 const CYC={sessions:[{id:'s1',date:'2026-12-08'}],cycle:{has:{has:true,at:1},ask:null,periods:[{id:'2026-11-20',date:'2026-11-20',at:1}],days:[{id:'2026-11-21',date:'2026-11-21',flow:2,at:1}]},
   gone:{'cyc:2026-10-01':1,'ses:x':1}};

@@ -1932,7 +1932,7 @@ const ROUTES = checkRoutes([
     return r; } },
   /* The account's date of birth (worker/age.js). */
   { method: ['GET', 'POST'], path: 'age', auth: 'user', ageOpen: true, handler: async ({ env, method, body, me }) => ageRoute(env, me, method, body, stateProfile) },
-  { method: ['GET', 'POST'], path: 'consents', auth: 'user', ageOpen: true, handler: async ({ env, url, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body, { log: url.searchParams.get('log') === '1' }); } },
+  { method: ['GET', 'POST'], path: 'consents', auth: 'user', ageOpen: true, handler: async ({ env, p, method, body, me }) => { await stateTables(env); return consentRoute(env, me, p, method, body); } },
 
   { method: 'POST', path: 'me', auth: 'user', handler: async ({ env, body, me }) => {
     /* A name taken off is '', an answer no sign-in fills again (worker/oauth.js nameFill); one never given stays NULL. */

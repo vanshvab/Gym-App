@@ -407,19 +407,6 @@ CREATE TABLE IF NOT EXISTS consents (
   PRIMARY KEY (user_id, kind)
 );
 
--- Every answer to a consent, in the order given (worker/consent.js): `consents`
--- keeps only the latest, and Art. 7(1) GDPR asks to be able to show an earlier
--- one. Written in the same batch as the answer, never changed, erased with the
--- account. Created by the Worker if missing.
-CREATE TABLE IF NOT EXISTS consent_log (
-  user_id  TEXT NOT NULL,
-  kind     TEXT NOT NULL,
-  granted  INTEGER NOT NULL,
-  at       INTEGER NOT NULL,
-  v        TEXT NOT NULL
-);
-CREATE INDEX IF NOT EXISTS idx_consent_log_user ON consent_log(user_id, kind, at);
-
 -- The account's age (worker/age.js; the app is 18+). `decl` is the answer of
 -- before 28 Dec 2026: 1 = "I am 16 or over", 0 = "I am under 16"; the date of birth decides.
 -- A date under 18 is never moved older by the client. Created by the Worker.

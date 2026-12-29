@@ -26,8 +26,11 @@ GDPR, the store rules and the laws of Norway and the EU, not limited to what he 
 ## Not repeated here
 Gear photos to AI (memory `gear-ai-legal.md`, PR 765) and live position for family (project files `family-live-2026-12-29/`).
 
-## Consent journal (29 Dec 2026, built)
-`consents` kept only the latest answer, so an earlier yes could not be shown (GDPR Art. 7(1)). `worker/consent.js` now writes
+## Consent journal (29 Dec 2026, built, NOT in main: waits for Ivan's yes)
+It keeps something new about people, so it ships only together with its sentence on the privacy page, after Ivan's yes. The
+finished change with its tests is a patch in the project files, `legal-review-2026-12-29/consent-journal.patch` (`git am`). What it does:
+
+`consents` kept only the latest answer, so an earlier yes could not be shown (GDPR Art. 7(1)). `worker/consent.js` then writes
 every answer to `consent_log` as well, in the same batch: kind, yes or no, when, the wording's version. Never changed, read only
 by the person (`GET /api/consents?log=1`), erased with the account. No migration: the Worker creates the table on first use.
 Answers given before this ships are not in it. The privacy page already says the answer, its time and its wording version are

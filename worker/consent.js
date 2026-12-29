@@ -62,7 +62,6 @@
 
    Routes (session required):
      GET  /api/consents                          → {sync:{granted,at,v}|null, ai:…}
-     GET  /api/consents?log=1                    → {log:[{kind,granted,at,v}…]} every answer since 29 Dec 2026, oldest first
      POST /api/consents {kind, granted, v}       → {kind, granted, at, v}
    Errors are codes: consent.kind, consent.granted, consent.sync (state refused), consent.state (a state that cannot be read). */
 import { json, fail } from './lib/http.js';
@@ -192,25 +191,10 @@ export async function consentSettle(env, userId, had) {
 }
 
 export async function consentTables(env) {
-  return once(env, 'consent', e => e.DB.batch([
-    e.DB.prepare(`CREATE TABLE IF NOT EXISTS consents (
+  return once(env, 'consent', e => e.DB.prepare(`CREATE TABLE IF NOT EXISTS consents (
     user_id TEXT NOT NULL, kind TEXT NOT NULL, granted INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL,
-    PRIMARY KEY (user_id, kind))`),
-    e.DB.prepare(`CREATE TABLE IF NOT EXISTS consent_log (
-    user_id TEXT NOT NULL, kind TEXT NOT NULL, granted INTEGER NOT NULL, at INTEGER NOT NULL, v TEXT NOT NULL)`),
-    e.DB.prepare('CREATE INDEX IF NOT EXISTS idx_consent_log_user ON consent_log(user_id, kind, at)'),
-  ]));
+    PRIMARY KEY (user_id, kind))`).run());
 }
-
-/* The journal (GDPR Art. 7(1): able to show that a consent stood on a given
-   day). `consents` holds only the latest answer, so a yes that was later
-   withdrawn, or given again under new wording, left no trace. Every answer is
-   also written here, in the same batch as the answer itself, and nothing ever
-   changes a row: the same four facts as the record, nothing more. Read by
-   nobody but the person (GET /api/consents?log=1) and erased with the account
-   (worker/account.js ERASE). Answers given before 29 Dec 2026 are not in it. */
-const logStmt = (env, userId, kind, granted, at, v) =>
-  env.DB.prepare('INSERT INTO consent_log (user_id, kind, granted, at, v) VALUES (?1, ?2, ?3, ?4, ?5)').bind(userId, kind, granted ? 1 : 0, at, v);
 
 /* True only for a consent given and not withdrawn. */
 export async function consentGranted(env, userId, kind) {
@@ -240,23 +224,13 @@ export async function aiFeatOff(env, userId, kind) {
 export async function consentNote(env, userId, kind, v) {
   if (!userId || CONSENT_KINDS.indexOf(kind) < 0) return;
   await consentTables(env);
-  const at = Date.now(), ver = String(v || '1').slice(0, 20);
-  /* the journal line first, and only when there is no answer yet: the same condition the record itself is written on */
-  await env.DB.batch([
-    env.DB.prepare(`INSERT INTO consent_log (user_id, kind, granted, at, v) SELECT ?1, ?2, 1, ?3, ?4
-      WHERE NOT EXISTS (SELECT 1 FROM consents WHERE user_id = ?1 AND kind = ?2)`).bind(userId, kind, at, ver),
-    env.DB.prepare('INSERT INTO consents (user_id, kind, granted, at, v) VALUES (?1, ?2, 1, ?3, ?4) ON CONFLICT(user_id, kind) DO NOTHING')
-      .bind(userId, kind, at, ver),
-  ]);
+  await env.DB.prepare('INSERT INTO consents (user_id, kind, granted, at, v) VALUES (?1, ?2, 1, ?3, ?4) ON CONFLICT(user_id, kind) DO NOTHING')
+    .bind(userId, kind, Date.now(), String(v || '1').slice(0, 20)).run();
 }
 
-export async function consentRoute(env, me, p, method, body, q) {
+export async function consentRoute(env, me, p, method, body) {
   if (p !== 'consents') return null;
   await consentTables(env);
-  if (method === 'GET' && q && q.log) {
-    const { results } = await env.DB.prepare('SELECT kind, granted, at, v FROM consent_log WHERE user_id = ?1 ORDER BY at, rowid').bind(me.id).all();
-    return json({ log: (results || []).map(r => ({ kind: r.kind, granted: !!r.granted, at: r.at, v: r.v })) });
-  }
   if (method === 'GET') {
     const { results } = await env.DB.prepare('SELECT kind, granted, at, v FROM consents WHERE user_id = ?1').bind(me.id).all();
     const out = {};
@@ -272,7 +246,7 @@ export async function consentRoute(env, me, p, method, body, q) {
   const stmts = [env.DB.prepare(
     `INSERT INTO consents (user_id, kind, granted, at, v) VALUES (?1, ?2, ?3, ?4, ?5)
      ON CONFLICT(user_id, kind) DO UPDATE SET granted = excluded.granted, at = excluded.at, v = excluded.v`
-  ).bind(me.id, kind, body.granted ? 1 : 0, at, v), logStmt(env, me.id, kind, body.granted, at, v)];
+  ).bind(me.id, kind, body.granted ? 1 : 0, at, v)];
   /* Withdrawing the sync consent takes the account's copy with it, at once:
      a consent withdrawn while the data stays would be a word, not a choice. */
   if (kind === 'sync' && !body.granted) {

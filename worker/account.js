@@ -56,7 +56,6 @@ export const ERASE = [
   ['program_shares',   'DELETE FROM program_shares WHERE user_id = ?1 OR message_id IN (SELECT id FROM messages WHERE from_id = ?1 OR to_id = ?1)'],
   ['messages',         'DELETE FROM messages WHERE from_id = ?1 OR to_id = ?1'],
   ['consents',         'DELETE FROM consents WHERE user_id = ?1'],
-  ['consent_log',      'DELETE FROM consent_log WHERE user_id = ?1'],
   ['account_age',      'DELETE FROM account_age WHERE user_id = ?1'],
   ['ai_minor_log',     'DELETE FROM ai_minor_log WHERE user_id = ?1'],
   ['blocks',           'DELETE FROM blocks WHERE user_id = ?1 OR blocked_id = ?1'],
