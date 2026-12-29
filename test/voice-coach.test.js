@@ -13,10 +13,12 @@ let pass=0,fail=0; const LANG=process.env.VC_LANG||'en';
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,4).join(' '));fail++}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
 const gps=fix=>{
-  const G=window.__gps={on:false,fix:fix,at:0}; let cb=null, n=0;
-  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){cb=null;G.on=false},
-    watchPosition(ok){G.on=true;cb=ok;G.at=Date.now();n=0;return 1}}});
-  setInterval(()=>{if(!cb)return;const t=Date.now()-G.at;while(n<fix.length&&fix[n][0]-fix[0][0]<=t){const f=fix[n++];cb({timestamp:G.at+f[0]-fix[0][0],coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:null}})}},500);
+  /* as the browser's: each watch has its id and clearWatch(id) stops that one only (the start screen's wait for a fix and the
+     workout's own watch can stand together, ui/cardio.js cardioGpsWarm) */
+  const G=window.__gps={on:false,fix:fix,at:0}; let cb=null,W={},WI=0, n=0;
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(i){delete W[i];if(!Object.keys(W).length){cb=null;G.on=false}},
+    watchPosition(ok){G.on=true;W[++WI]=ok;cb=x=>Object.values(W).forEach(f=>f(x));G.at=Date.now();n=0;return WI}}});
+  setInterval(()=>{if(!cb)return;const t=Date.now()-G.at;while(n<fix.length&&fix[n][0]-fix[0][0]<=t){const f=fix[n++];cb&&cb({timestamp:G.at+f[0]-fix[0][0],coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:null}})}},500);
   /* the browser's speech: one sentence at a time; what was said, with the page's clock and the metres the app had then */
   const S=window.__said=[]; let cur=null;
   window.SpeechSynthesisUtterance=function(x){this.text=x};
