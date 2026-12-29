@@ -29,14 +29,9 @@ Coordinator 08:05: do the analysis and the rule locally, **do not ship until wok
 - **Idempotent:** a yes moves only the gap to its target, so applying it twice adds nothing.
 - **Reconcile:** `normalizeStartOffer()` runs where state arrives.
 
-## On Ivan's real history (full Hevy export, his RP block MESO1, 13 Oct – 15 Nov 2025, 17 sessions)
-- **As it happened:** he stopped in week 3 (4 of 6 days) and restarted W1, so the block never reached its end. **Nothing is offered.**
-- **Had it reached its end:** the offer list equals an independent count from the raw CSV.
-  - Rose, +2: quads, triceps, side delts, traps, calves, forearms.
-  - Held, +1: chest, hamstrings, front delts.
-  - Always within the cap (min(MAV, MRV − 4)).
-  - **Back** (3 of 5 lifts down, e.g. single-arm row −10 %) and **biceps** (hammer curl −24 %) went down: **never offered**.
-  - Abductors, adductors, neck and abs: too little RIR logged, so no evidence.
+## On a whole training year
+- A block stopped before its end offers nothing.
+- One that reached its end: the offer list equals an independent count from the raw CSV, always within the cap (min(MAV, MRV − 4)); a muscle whose lifts went down is never offered, and one with too little RIR logged is not evidence.
 
 ## Next (when woken)
 1. Rebase `a1-bulk-start` on main and check `git log` on index.html, app.js and sync.js.

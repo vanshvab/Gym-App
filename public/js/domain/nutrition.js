@@ -32,9 +32,9 @@ const TREND_WARM = 180;       // days the trend is run in before the stretch tha
    fourth day. When the rhythm changed inside the window the two ends lagged
    by different amounts, and the difference read as weight change: on a
    steady 0.7 kg a week, simulated, measured expenditure came out −160 kcal a
-   day (daily, then every fourth day) to +480 (weekly, then daily) — and on
-   the owner's real weigh-ins the trend sat at 84.8 kg while the last three
-   were 85.4, 84.4 and 82.6 (audit A4, 11 Dec). Interpolated, every rhythm
+   day (daily, then every fourth day) to +480 (weekly, then daily) — and with
+   uneven weigh-ins the trend could sit above every one of the last three
+   (audit A4, 11 Dec). Interpolated, every rhythm
    is within ±10 kcal; a daily weigher's trend is exactly what it was.
    NUTRITION.md has the consequences. */
 function trendSeries(days){
@@ -691,7 +691,7 @@ function cutFloor(ph,w){
 /* The floor a single day is held to on a cut. The plan's own figure when one
    has been written; until then (the starting estimate, the manual style) the
    same floor worked out from today's trend weight — a day used to run free
-   there, and Ivan's rest day landed at 2 094 kcal under a floor of 2 154.
+   there, and a rest day could land under the floor.
    Reads only: nothing is written while targets are drawn. */
 function dayFloor(){
   /* The phase is the decision; profile.goal is a second copy of it that can
@@ -732,7 +732,7 @@ function checkIn(){
   if(!(cor.tdee>0))return null;                                  // no expenditure, no targets
   const x=targetsFor(cor.tdee,ph,w,lean), t=x.t, m=x.m;
   m.why.kcal={calc:Math.round(cor.tdee)+' '+(t.delta<0?'−':'+')+' '+Math.abs(t.delta)+' = '+t.asked+' → '+m.kcal+' ккал',
-    text:['Витрати з плану плюс енергія обраного темпу: '+fmtFix(Math.abs(t.perWeek),2)+' кг на тиждень по 7700 ккал за кілограм. Ту саму цифру беру в обидва боки, як MacroFactor: якою б не була справжня енергетична ціна кілограма, петля сходиться на тому самому темпі.'],
+    text:[nutT('food.whyKcal',{kg:fmtFix(Math.abs(t.perWeek),2)})],
     src:['mfV3']};
   if(t.stop)m.why.kcal.text.push(t.stop.ex
     ?nutT('food.kcalFloorByEx',{perKg:t.stop.perKg,ex:Math.round(t.stop.ex)})
@@ -1583,8 +1583,11 @@ function trainedOn(d){
 }
 function trainDaysPerWeek(){
   const h=weekHistory(4).filter(w=>w.n>0);
-  if(!h.length)return 4;
-  return clamp(Math.round(avg(h.map(w=>w.n))),1,6);
+  /* nothing trained yet: the days of the program in force, and only without one a guess of four (check 4 of 28 Dec:
+     a two-day and a six-day program were both counted as four). Seven days a week are seven. */
+  const need=(typeof WKO_ON==='object'&&WKO_ON.need);
+  if(!h.length){const m=need&&(ST.mesos||[]).find(x=>x&&x.active&&(x.days||[]).length);return m?clamp(m.days.length,1,7):4}
+  return clamp(Math.round(avg(h.map(w=>w.n))),1,need?7:6);
 }
 /* ---------- which days of a week are training days ----------
    Carbohydrate follows training, so the plan has to know the training days
@@ -1629,7 +1632,9 @@ let WTP_K=null,WTP_V=null;
 function weekTrainPlan(ws){
   /* Asked many times per screen; the answer only moves when sessions, marks,
      the day or the draft do. */
-  const k=ws+'|'+today()+'|'+ST.sessions.length+'|'+(ST.sessions[0]&&ST.sessions[0].date)+'|'+JSON.stringify(planMarks())+'|'+(ST.draft&&ST.draft.date||'');
+  const k=ws+'|'+today()+'|'+ST.sessions.length+'|'+(ST.sessions[0]&&ST.sessions[0].date)+'|'+JSON.stringify(planMarks())+'|'+(ST.draft&&ST.draft.date||'')+
+    /* and when the weekdays named in My day or the program do (check 2: other weekdays did not reach food until the next workout) */
+    '|'+JSON.stringify((ST.profile&&ST.profile.day)||0)+'|'+(ST.mesos||[]).filter(function(m){return m&&m.active}).map(function(m){return m.id+':'+(m.days||[]).length}).join(',');
   if(k===WTP_K)return WTP_V;
   WTP_K=k; WTP_V=weekTrainPlanRaw(ws); return WTP_V;
 }
@@ -1727,7 +1732,11 @@ function dayTargets(d,cycle){
      trained yet would move food around for nothing. */
   const ws0=weekStart(d), from=addDays(ws0,-28), marks=planMarks();
   const known=ST.sessions.some(function(x){return x.date>=from})||!!(ST.draft&&ST.draft.date)||
-    Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)&&planMark(k)!==null});
+    /* a run, ride or swim of the last four weeks is training too (check 2 of 28 Dec: a rider with no gym got the same every day) */
+    ((typeof WKO_ON==='object'&&WKO_ON.food)&&(ST.activities||[]).some(function(a){return a&&a.date>=from&&FUEL_ENDUR[actSport(a.type)]}))||
+    Object.keys(marks).some(function(k){return k>=ws0&&k<addDays(ws0,7)&&planMark(k)!==null})||
+    /* a run, ride or swim that stands in the plan for this week is a schedule too (domain/one-week.js) */
+    ((typeof WKO_ON==='object'&&WKO_ON.food)&&typeof wkoWeek==='function'&&wkoWeek(ws0).days.some(function(x){return x.missed.length||x.rows.some(function(r){return r.st==='plan'})}));
   if(!known)return Object.assign({},g,{kind:'flat'});
   const kinds=fuelWeekKinds(ws0), days=Object.keys(kinds).sort();
 
@@ -1744,7 +1753,9 @@ function dayTargets(d,cycle){
   if(!split)return Object.assign({},g,{kind:'flat'});
   const k=kinds[d]||'rest', t=k!=='rest';
   let c=split[days.indexOf(d)];
-  if(deload&&!(fl&&g.kcal+(Math.round(c*DELOAD_CARB)-g.c)*4<fl))c=Math.round(c*DELOAD_CARB);   // less work, less fuel
+  /* a lighter week in the gym takes nothing off the day of a long run or ride (check 6 of 28 Dec) */
+  const endur=(typeof WKO_ON==='object'&&WKO_ON.food)&&typeof fuelDayWhy==='function'&&(fuelDayWhy(d)||{}).min>=FUEL.END_HARD;
+  if(deload&&!endur&&!(fl&&g.kcal+(Math.round(c*DELOAD_CARB)-g.c)*4<fl))c=Math.round(c*DELOAD_CARB);   // less work, less fuel
   const kcal=g.kcal+(c-g.c)*4;
   return {kcal,p:g.p,f:g.f,c,fib:g.fib,kind:deload?'deload':(t?(k==='train'?'train':'hard'):'rest')};
 }

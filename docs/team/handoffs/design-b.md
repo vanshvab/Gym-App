@@ -9,7 +9,7 @@ Health is as Ivan wants it. It keeps the Today strip, the Garmin slider and char
   - Dividers are inset. The picked row is marked by a bar at its edge and a bold name. Every row and number is kept, and a tap still picks the card above.
   - When there are too few days to compare, the row says "Too few days yet" (`nd.recFewDays`). The old sentence wrapped and made that row taller.
   - Code: `ui/screen-activities.js` (`recRow`, `recRowLine`), the `.recrow` block in `index.html`.
-  - Tests: `test/recovery-rows.test.js`, 70 checks on the owner's real Garmin export. Every average, "was" value and % is worked out from the raw days. It also checks the verdict colours, that the line covers the period, equal row heights, the tap, and a metric with a single reading. Mutation-checked.
+  - Tests: `test/recovery-rows.test.js`, 70 checks on the made watch file. Every average, "was" value and % is worked out from the raw days. It also checks the verdict colours, that the line covers the period, equal row heights, the tap, and a metric with a single reading. Mutation-checked.
   - The `recoverySection` reference in `test/fixtures/blocks/` was recaptured, because the look changed as Ivan chose.
   - Live: `overhuman.app/js/ui/screen-activities.js` serves `recRowLine`.
 

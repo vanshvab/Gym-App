@@ -41,7 +41,7 @@ strings('claude',{
   cycle:      ['Let it see my cycle', 'Дозволити бачити мій цикл'],
   cycleFoot:  ['Period days, flow, ovulation tests and temperature go to Claude, made by Anthropic, when you ask about them. These dates can show a pregnancy or the loss of one. Turned off, Claude reads no more; what it has read stays in your Claude chats.',
                'Дні місячних, рясність, тести на овуляцію й температура йдуть до Claude компанії Anthropic, коли ти про них питаєш. З цих дат можна побачити вагітність або її втрату. Якщо вимкнути, Claude більше їх не читатиме, а вже прочитане лишиться у твоїх чатах Claude.'],
-  cyclePhone: ['Your cycle is kept only on this phone, so Claude cannot see it. To allow it, first keep it in the account: Settings → Private.', 'Цикл зберігається лише на цьому телефоні, тому Claude його не бачить. Щоб дозволити, спершу збережи його в акаунті: Налаштування → Приватне.'],
+  cyclePhone: ['Your cycle is kept only on this phone, so Claude cannot see it. To allow it, first keep it in the account: Settings → Access and privacy.', 'Цикл зберігається лише на цьому телефоні, тому Claude його не бачить. Щоб дозволити, спершу збережи його в акаунті: Налаштування → Доступи і приватність.'],
   canT:       ['It can change', 'Зможе змінювати'],
   write:      ['Allow changes', 'Дозволити зміни'],
   canFoot:    ['Create programs and log food, water, weight and workouts. Only what you can do in the app yourself. Every change can be undone.',

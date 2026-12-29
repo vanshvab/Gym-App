@@ -121,6 +121,9 @@ const CYR=/[Ѐ-ӿ]/;
   await p.evaluate(()=>{
     ST.onboard={done:true,auth:true,imp:true,you:true};
     ST.settings.lang='en';
+    /* This test boots its own page, so it answers the safety screen itself, as test/probe.js does: a scene that starts a
+       workout is about the workout. The screen itself is held by test/safety-first.test.js. */
+    ST.settings.safety={v:SAFETY_V,at:1};
     save();
     seedDemo();                                     // something on every screen
   });
@@ -132,6 +135,8 @@ const CYR=/[Ѐ-ӿ]/;
     const out=[],w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
     let n;while(n=w.nextNode()){
       const t=n.nodeValue.trim();
+      /* one text only: a language called by its own name in a list of languages, marked as Ukrainian and not to be translated */
+      if(t==='Українська'&&n.parentElement.closest('[lang="uk"][translate="no"]'))continue;
       if(t&&/[Ѐ-ӿ]/.test(t)&&out.indexOf(t)<0)out.push(t);
       if(t&&/(^|[\s(·:\/])-\d/.test(t)&&out.indexOf(t)<0)out.push('hyphen for a minus: '+t);
     }

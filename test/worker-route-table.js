@@ -15,7 +15,7 @@ function routeTable(src) {
   if (a < 0) throw new Error('the route table is not in worker/index.js');
   const b = src.indexOf('\n]);', a);
   const block = src.slice(a, b);
-  const head = /^ (?:method: ([^\n]+?), path: ([^\n]+?), auth: '(\w+)'(?:, rate: '(\w+)')?(?:, raw: true)?, handler: async \(\{ ([^}]*) \}\) =>)/;
+  const head = /^ (?:method: ([^\n]+?), path: ([^\n]+?), auth: '(\w+)'(?:, ageOpen: (true|\['DELETE'\]))?(?:, rate: '(\w+)')?(?:, raw: true)?(?:, max: [\w.]+)?, handler: async \(\{ ([^}]*) \}\) =>)/;
   const parts = block.split('\n  { method:').slice(1);
   const out = parts.map(e => {
     const m = head.exec(' method: ' + e);
@@ -24,8 +24,8 @@ function routeTable(src) {
     const pth = Function('return ' + m[2])();
     return {
       methods: method === '*' ? ['*'] : [].concat(method),
-      path: pth, auth: m[3], rate: m[4] || null,
-      uses: m[5].split(',').map(s => s.trim()).filter(Boolean),
+      path: pth, auth: m[3], ageOpen: !m[4] ? null : m[4] === 'true' ? true : ['DELETE'], rate: m[5] || null,
+      uses: m[6].split(',').map(s => s.trim()).filter(Boolean),
       src: e,
     };
   });

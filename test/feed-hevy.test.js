@@ -62,7 +62,7 @@ function cards(){
 }
 
 (async function(){
-  const W=await H.boot();
+  const W=await H.boot({gate:false});      // the limits under the 18+ door (test/adults-only.test.js), by themselves
   const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha Kovalenko-Sydorenko');
   await W.call('POST','friends/request',{handle:'masha'},ivan);
   await W.call('POST','friends/respond',{handle:'ivan',accept:true},masha);
@@ -183,9 +183,10 @@ function cards(){
   /* 5. Under 18 (Ivan, 15 Dec, «Це ок», as on Instagram): one more answer, shown only
      to an under-18 — whether to appear among Active athletes, off until turned on. */
   {
+    /* An account under 18 is stopped (adults-only.test.js); here the calmer rules under that screen are seen to hold by themselves. */
     const teen=W.user('teen','Teen Lifter',{born:2009});
     const calls=[];
-    const P=await boot({lang:'uk',seed:'none',state:SIGNIN(teen)+"ST.profile.born=2009;ST.settings.feedVis={v:'all',at:1,teen:false};",wire:page=>wire(page,W,calls)});
+    const P=await boot({lang:'uk',seed:'none',state:SIGNIN(teen)+"window.ageBlocked=()=>false;ST.profile.born=2009;ST.settings.feedVis={v:'all',at:1,teen:false};",wire:page=>wire(page,W,calls)});
     const adultSees=await P.value("(function(){const b=ST.profile.born;ST.profile.born=1990;visSheet(false);const n=document.querySelectorAll('#scrim .visteen').length;closeSheet();ST.profile.born=b;return n})()");
     await P.page.evaluate("setSheet();go('access')");await P.page.waitForSelector('#view [onclick="visSheet(false)"]');
     await P.page.click('#view [onclick="visSheet(false)"]');await P.page.waitForSelector('#vissh');

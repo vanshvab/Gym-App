@@ -10,7 +10,7 @@ function t(n,f){try{f();pass++;console.log('PASS '+n)}catch(e){fail++;console.lo
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 function near(a,b,d,m){if(!(Math.abs(a-b)<=d))throw new Error((m||'')+' got '+a+' want '+b+' ± '+d)}
 const ctx={console}; vm.createContext(ctx);
-vm.runInContext(['core/dates.js','domain/activities.js','domain/act-merge.js','domain/sport-map.js','domain/ble-session.js','domain/fit.js','domain/garmin.js','domain/imports.js','domain/import-tracks.js','domain/import-rides.js','domain/ride-trace.js','domain/geo.js','domain/explored.js']
+vm.runInContext(['core/dates.js','domain/activities.js','domain/act-merge.js','domain/sport-map.js','domain/ble-session.js','domain/fit.js','domain/garmin.js','domain/imports.js','domain/import-tracks.js','domain/import-rides.js','domain/ride-trace.js','domain/snow-runs.js','domain/geo.js','domain/explored.js']
   .map(f=>fs.readFileSync(path.join(JS,f),'utf8')).join('\n;\n')+
   '\n;globalThis.X={explorePlace,explorePass,exploreTops,exploreSum,exploreLines,exploreOpen,exploreSteps,exploreNew,exploreAdd,exploreSee,exploreUnit,exploreKeep,exploreOff,fitActivity,tcxActivity,gpxActivity,rideParcel,locKm}',ctx);
 const X=ctx.X, read=f=>JSON.parse(fs.readFileSync(path.join(FX,f),'utf8'));

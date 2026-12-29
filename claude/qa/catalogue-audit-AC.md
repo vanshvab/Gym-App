@@ -25,7 +25,7 @@
   - Back Extension: erectors primary; RP files the 45° raise under hamstrings.
   - Cable Twist Up to Down and Cable Woodchop are the same movement under two names.
   - Lunges with/without hams, Curtsy Lunge glutes-primary with no quads: harmonise across ranges.
-- **Garmin:** core/russianTwist was not given to Bodyweight Russian Twist: Ivan's real watch history has 14 such rows and they may be weighted. Band Dorsiflexion stays without a code (explicit earlier decision).
+- **Garmin:** core/russianTwist was not given to Bodyweight Russian Twist: a watch history has such rows and they may be weighted. Band Dorsiflexion stays without a code (explicit earlier decision).
 
 ## Table
 

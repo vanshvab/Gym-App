@@ -218,12 +218,12 @@ function viewSplanWeek(q){
   const rows=[0,1,2,3,4,5,6].map(d=>{
     const s=(w.slots||[]).find(y=>y.d===d), k=kinds[d], o=other[d]||[]; n+=(k?1:0)+o.length;
     const more=l=>l.length?t('spown.andAlso',{what:l.map(y=>y.name.toLowerCase()).join(', ')}):'', tap='onclick="splWeekTap(\''+sc+"',"+d+')"';
-    const box=k?'<button type="button" class="spw-b" '+tap+'><span class="ic">'+icon(sc,22)+'</span><span><b>'+esc(s?splSlotName(s,sc):splName(k,sc))+'</b><small>'+esc([s?splKm(s.km):'',more(o)].filter(Boolean).join(', '))+'</small></span>'+(s?'<em>'+esc(splMinTx(s.min))+'</em>':'')+icon('drag',18)+'</button>':
-      o.length?'<button type="button" class="spw-b"'+sportAttr(o[0].sport)+' '+tap+'><span class="ic">'+icon(o[0].ic,22)+'</span><span><b>'+esc(o[0].name)+'</b><small>'+esc([o[0].sub,more(o.slice(1))].filter(Boolean).join(', '))+'</small></span>'+(o[0].min>0?'<em>'+esc(splMinTx(Math.round(o[0].min)))+'</em>':'')+'</button>':
-      '<button type="button" class="spw-b no" '+tap+'><span>'+esc(t('spown.rest'))+'</span>'+icon('plus',18)+'</button>';
+    const box=k?'<button type="button" class="spw-b" data-sortbox '+tap+'><span class="ic">'+icon(sc,22)+'</span><span><b>'+esc(s?splSlotName(s,sc):splName(k,sc))+'</b><small>'+esc([s?splKm(s.km):'',more(o)].filter(Boolean).join(', '))+'</small></span>'+(s?'<em>'+esc(splMinTx(s.min))+'</em>':'')+icon('drag',18)+'</button>':
+      o.length?'<button type="button" class="spw-b" data-sortbox'+sportAttr(o[0].sport)+' '+tap+'><span class="ic">'+icon(o[0].ic,22)+'</span><span><b>'+esc(o[0].name)+'</b><small>'+esc([o[0].sub,more(o.slice(1))].filter(Boolean).join(', '))+'</small></span>'+(o[0].min>0?'<em>'+esc(splMinTx(Math.round(o[0].min)))+'</em>':'')+'</button>':
+      '<button type="button" class="spw-b no" data-sortbox '+tap+'><span>'+esc(t('spown.rest'))+'</span>'+icon('plus',18)+'</button>';
     return'<div data-sortrow'+(k?'':' data-fixed')+'><span class="d">'+esc(splWdN(d))+'</span>'+box+'</div>'}).join('');
   const K=STP_SCALE.WK, E=STP_SCALE.WE, slide=(id,h,S,v,fmt,key)=>splSlider({id,label:t(h),lo:S[0],hi:S[1],step:S[2],v:v||S[1],fmt,sub:t(v?'spown.timeSub':'spown.timeOff'),put:"splTimePut('"+sc+"','"+key+"',+this.value)"});
-  return splWrap(sc,{title:t('spown.yourWeek'),body:'<div class="spw"><div class="k-group"><div class="spw-l"><span>'+esc(t('spown.drag'))+'</span><span>'+esc(t('spown.wktN',{n}))+'</span></div><div class="spw-w" data-sort="splWeekDrop" data-sortarg="'+sc+'">'+rows+'</div></div>'+
+  return splWrap(sc,{title:t('spown.yourWeek'),body:'<div class="spw"><div class="k-group"><div class="spw-l"><span>'+esc(t('spown.drag'))+'</span><span>'+esc(t('spown.wktN',{n}))+'</span></div><div class="spw-w" data-sort="splWeekDrop" data-sortswap data-sortarg="'+sc+'">'+rows+'</div></div>'+
     slide('spw_wk','spown.timeWk',K,own.tWk,'splMinWk','tWk')+slide('spw_we','spown.timeWe',E,own.tWe,'splMinWe','tWe')+((own.tWk||own.tWe)&&T.a&&!T.a.b.ok?'<p class="spl-p">'+esc(t('spown.timeShort'))+'</p>':'')+'</div>',
     bar:uiBtn(t('spown.ready2'),'navBack()','primary grow')});
 }

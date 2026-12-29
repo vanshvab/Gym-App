@@ -53,7 +53,7 @@ const r1=x=>Math.round(x*10)/10;
     const w=await week();
     eq({dur:r1(w.dur-base.dur),dist:r1(w.dist-base.dist)},{dur:49,dist:8.2},'28 + 21 min, 5.2 + 3 km');
   });
-  await t('Walking Lunge measured in metres (the real Hevy export) is not cardio',async function(){
+  await t('Walking Lunge measured in metres (the Hevy export) is not cardio',async function(){
     const n=await pg.evaluate(function(){
       const ex={id:'c_wl',name:'Walking Lunge (Dumbbell)',custom:true};
       return exTrack(ex)});

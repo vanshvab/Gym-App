@@ -7,6 +7,8 @@ strings('ailimit',{
   breaker:  ['AI is paused for now — everything else works on its rules. Back {when}.','AI зараз на паузі — решта працює за правилами. Знову {when}.'],
   month:    ['You’ve used this month’s AI. It renews {when}. Everything else works without it.','AI на цей місяць використано. Оновиться {when}. Усе інше працює й без нього.'],
   monthLeft:['{n}% of this month’s AI is left, and this needs more. It renews {when}. Everything else works without it.','Цього місяця лишилося {n}% AI, а тут потрібно більше. Оновиться {when}. Усе інше працює й без нього.'],
+  voice:    ['You’ve used today’s voice entries. More {when}. Typing works as before.','Голосові записи на сьогодні використано. Знову можна {when}. Текстом можна й далі.'],
+  voiceall: ['Voice is resting for today. Back {when}. Typing works as before.','Голос на сьогодні вичерпано. Знову запрацює {when}. Текстом можна й далі.'],
   inMin:    {en:{one:'in {n} minute',other:'in {n} minutes'},uk:{one:'через {n} хвилину',few:'через {n} хвилини',many:'через {n} хвилин',other:'через {n} хвилини'}},
   at:       ['at {time}','о {time}'],
   tomorrow: ['tomorrow at {time}','завтра о {time}'],

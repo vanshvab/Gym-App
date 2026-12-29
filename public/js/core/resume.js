@@ -31,7 +31,7 @@ const RESUME_COLD_TAB='train';
    the check of an import, deleting the account, Claude's request for access,
    following a route (GPS starts from "Start" only, Ivan, 24 Dec).
    The stack is cut at the first of them — the person lands on its parent. */
-const NOT_RESUMABLE=['bpCam','chat','progImport','progReview','erase','eraseStart','claude','trailGo'];
+const NOT_RESUMABLE=['bpCam','chat','progImport','progReview','erase','eraseStart','wipe','claude','trailGo'];
 
 /* The stored text -> a record, or null when there is none or it cannot be
    read. A v:1 record is the logger's place with no time: it can never be

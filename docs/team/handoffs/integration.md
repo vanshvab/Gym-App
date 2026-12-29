@@ -17,7 +17,7 @@ Session stopped on 14 Dec 2026, 19:10 (Ivan: all work moves to Claude Code). Not
 - "Weekly sets vs MEV/MRV": A1's d1f295a / 2615056 is the one rule; my copy was withdrawn as a duplicate.
 - "Is a lift rising": A4's `liftTrend` is the one rule.
 - Rep records are "heaviest weight for at least N reps" (doing 9 reps is also doing 8), dated the first day it was done; equalling a record is not a new one.
-- Short night: it is an offer, never automatic; shown only after the lifter's own history proves it (8+ sessions after a flagged night, drop > 2 SE of their usual spread). On Ivan's real data: 54 of 876 nights flagged (~1 in 16), only 5 of the 8 sessions needed — he sees nothing yet, by design.
+- Short night: it is an offer, never automatic; shown only after the lifter's own history proves it (8+ sessions after a flagged night, drop > 2 SE of their usual spread). With fewer than 8 such sessions nothing is shown, by design.
 
 ## Open
 - 🧠 Sessions after a flagged night carry `night` (the choice, sleep, HRV, resting HR, the proven drop). The MEV/MRV learner and the e1RM trend should weight them as low-readiness days, not as regression — not done.

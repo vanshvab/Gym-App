@@ -26,5 +26,5 @@ Branch `wip/catalogue-audit-ac` is NOT for main: it only carries the files (also
 - Conditioning rows counting as hypertrophy sets (Burpee, Box Jump, Ball Slam, Battle Ropes; same as D–K's item 2).
 - Back Squat / Anderson Squat hams secondary (a swap test is built on it); Barbell Shrug compound by default (S–Z made Trap Bar / Wide Grip Shrug isolation — align Barbell / Behind the Back / Dumbbell Shrug the same way).
 - Back Extension erectors vs hams; Cable Twist Up to Down = Cable Woodchop (duplicate); lunge muscles across ranges.
-- Garmin core/russianTwist not given to Bodyweight Russian Twist (Ivan's 14 watch rows may be weighted).
+- Garmin core/russianTwist not given to Bodyweight Russian Twist (a watch's rows under it may be weighted).
 - The `cyr-ok` question is moot: text goes in as keys under `data/strings/` (outside the literal lint).

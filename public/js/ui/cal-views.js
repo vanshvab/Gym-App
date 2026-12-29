@@ -41,6 +41,9 @@ function calSlide(by){
   if(e&&e.animate&&!ntCalm())e.animate([{transform:'translateX('+by*18+'px)',opacity:.3},{transform:'none',opacity:1}],{duration:180,easing:'ease-out'});
 }
 /* A finger drawn sideways turns the page, as the arrows do; the strip of sports and the edge of the screen keep theirs. */
+const SWIPE_MIN=60;      // px across before it is a swipe at all
+const SWIPE_EDGE=28;     // px at either edge that belong to the browser
+const SWIPE_SLOPE=1.7;   // how much more horizontal than vertical it must be
 let CAL_SW=null, CAL_SWT=0;
 function calGestures(){
   document.addEventListener('touchstart',function(e){
@@ -148,13 +151,13 @@ function calDayLoad(items){
   return{a:F.reduce((s,v)=>s+(v||0),0),q:F.some(v=>v==null),p:items.reduce((s,i)=>s+(i.plan&&calPlan(i.plan).load||0),0)};
 }
 function calBlockDay(d,items,other,max,any,sc){
-  const L=calDayLoad(items), T=today(), ahead=d>=T, miss=items.some(i=>i.st==='missed'), done=!miss&&items.some(i=>i.st==='done'||i.st==='more')&&items.every(i=>!i.plan||i.fact||i.st==='done'||i.st==='more'),   /* a done day carries a tick, as TrainingPeaks, Runna and TrainerRoad mark theirs (store screens, 28 Dec) */ n=v=>fmtNum(Math.round(v)), h=v=>Math.max(3,v/max*44).toFixed(0), bare=items.length&&!L.a&&!L.p;
+  const L=calDayLoad(items), T=today(), ahead=d>=T, miss=items.some(i=>i.st==='missed'), done=!miss&&items.some(i=>i.st==='done'||i.st==='more')&&items.every(i=>!i.plan||i.fact||i.st==='done'||i.st==='more'),   /* a done day carries a tick, as TrainingPeaks, Runna and TrainerRoad mark theirs (store screens, 28 Dec) */ n=v=>fmtNum(Math.round(v)), h=v=>{const y=Math.round(Math.max(3,v/max*44));return y+'px'+(y<18?';border-radius:'+Math.floor(y/3)+'px':'')},   /* a low bar keeps the shape of a bar, not of a pill */ bare=items.length&&!L.a&&!L.p;
   const load=L.q&&!L.a?t('form.unk'):L.a||L.p?t('cal.load',{v:n(L.a||L.p)}):'', kinds=other.map(calModeOf).filter((k,i,l)=>l.indexOf(k)===i);
   const say=calLong(d)+': '+(items.map(i=>(i.plan?calName(i.plan):calFactName(i.fact))+', '+t(CAL_ST[i.st])).join('; ')||t('cal.dayFree'))+(load?'; '+load:'')+
     (kinds.length?'; '+t('cal.also',{list:kinds.map(k=>SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)).join(', ')}):'')+(!items.length&&ahead&&sc!=='meditate'?'. '+t(STW_METRICS[sc]?'build.title':'cal.add'):'');
   const go=items.length>1?"calDaySheet('"+d+"','"+sc+"')":items.length?calSee(items[0]):ahead&&sc!=='meditate'?calNew(sc,d):'', tag=go?'button type="button" onclick="'+go+'"':'div role="img"';
   return'<'+tag+' class="calb-c'+(d===T?' now':'')+(done?' done':'')+(items.length?'':' none')+'" data-d="'+d+'"'+(d===T?' aria-current="date"':'')+' aria-label="'+esc(say)+'"><small>'+esc(calWd(d))+'</small><b>'+(+d.slice(8))+'</b>'+
-    (max?'<span class="fm-bar">'+(L.p?'<i class="ou" style="height:'+h(L.p)+'px"></i>':'')+(L.a?'<i class="dn" style="height:'+h(L.a)+'px"></i>':'')+(bare?'<span class="cal-ic">'+icon(smoIc(sc),18)+'</span>':items.length?'':'<i class="no"></i>')+'</span>':
+    (max?'<span class="fm-bar">'+(L.p?'<i class="ou" style="height:'+h(L.p)+'"></i>':'')+(L.a?'<i class="dn" style="height:'+h(L.a)+'"></i>':'')+(bare?'<span class="cal-ic">'+icon(smoIc(sc),18)+'</span>':items.length?'':'<i class="no"></i>')+'</span>':
       items.length?'<span class="cal-ic">'+icon(smoIc(sc),18)+'</span>':'')+
     (max?'<span class="calb-n'+(miss?' miss':'')+'">'+(L.q&&!L.a?'?':L.a||L.p?n(L.a||L.p):'–')+(items.length>1?'<i>×'+items.length+'</i>':'')+'</span>':'')+
     (any?'<span class="calb-o">'+kinds.slice(0,2).map(k=>'<span class="cal-ic"'+sportAttr(k)+'>'+icon(smoIc(k),13)+'</span>').join('')+'</span>':'')+'</'+(go?'button':'div')+'>';

@@ -16,7 +16,7 @@ const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const P=await boot({lang:'en',clock:'2026-12-09T12:00:00',state:DAY+"TAB='me';NAV=[{screen:'settings',params:{}},{screen:'day',params:{}}]"});
   if(!P){console.log('SKIP no browser\n\n0 passed, 0 failed');process.exit(0)}
   const p=P.page, ev=(f,a)=>p.evaluate(f,a), wait=()=>p.waitForTimeout(350);
-  p.setDefaultTimeout(5000);
+  p.setDefaultTimeout(5000);p.setDefaultNavigationTimeout(30000);
   const names=()=>ev(()=>[...document.querySelectorAll('.dayml .dtbtn')].map(b=>b.querySelector('.grow').textContent+' '+b.querySelector('b').textContent));
   const day=async()=>{await ev(()=>{TAB='me';NAV=[{screen:'settings',params:{}},{screen:'day',params:{}}];render()});await wait()};
   const rename=async(i,name)=>{await p.locator('.dayml').nth(i).locator('.k-icon').first().click();await p.waitForSelector('#me_n');

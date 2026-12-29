@@ -1,9 +1,9 @@
-<!-- Copied from the claude.ai project doc `claude/tasks/cycle-tracking-spec.md` (version of 13 Dec 18:25) on 13 Dec 2026. From the move to Claude Code on, this file in the repo is the source of truth. Area: 🌸 Cycle tracking (docs/team/areas.md). The fixture doc it names is docs/team/specs/period-calendar-fixture.md; the file is test/fixtures/real/period-calendar-deidentified.pc. -->
+<!-- Copied from the claude.ai project doc `claude/tasks/cycle-tracking-spec.md` (version of 13 Dec 18:25) on 13 Dec 2026. From the move to Claude Code on, this file in the repo is the source of truth. Area: 🌸 Cycle tracking (docs/team/areas.md). The fixture doc it names is docs/team/specs/period-calendar-fixture.md; the file is test/fixtures/made/period-calendar.pc. -->
 
 # Cycle tracking — full feature (Ivan, 13 Dec 18:08; import 18:20; ecosystem + sources 18:25)
 
 Ivan: "По менструації має бути потужний функціонал та дизайн. Цей — кривий. Має прогнозуватись овуляція та наступний цикл. Все має позначатись певними кольорами в календарі. Дані мають доповнювати екосистему, мають враховуватись. Має бути синхронізація чи експорт даних з my flow чи p.c."
-18:15: "Це приклад. Люди можуть скидати це будь яким форматом. Ти маєш бути готовий." (a real Period Calendar backup was shared in the coordinator chat; private health data — the original is NOT stored anywhere; a de-identified copy with the owner's consent is in claude/fixtures/period-calendar-deidentified.md).
+18:15: "Це приклад. Люди можуть скидати це будь яким форматом. Ти маєш бути готовий." (a Period Calendar backup; the tests use a made-up one in the same format, `test/fixtures/made/period-calendar.pc`).
 18:25: data must come from Google, Apple Health, Fitbit, Garmin, Flo, Period Calendar, "or a photo, or text — whatever is dropped, you must be able to process it, enter it, and make predictions and advice from it. All of it synced with training, nutrition, weight, measurements, everything in the app. All data a person adds is ONE shared ecosystem that complements and influences itself."
 Reading of the apps: "my flow" = Flo (Flo Health); "p.c." = Period Calendar (confirmed by the .pc file).
 
@@ -28,11 +28,11 @@ New: a full screen (not a sheet), built from kit primitives:
 - History: list of cycles with length, period length, average and variability.
 
 ## 2. Predictions (code, not AI; rule 3)
-- Next period = last start + personal mean cycle length (weighted recent cycles; default 28 until 2 cycles; show ±range from the person's own variability). Gaps that are clearly missing logs (e.g. a "cycle" of 794 days in imported data) are excluded from the mean, not averaged in.
+- Next period = last start + personal mean cycle length (weighted recent cycles; default 28 until 2 cycles; show ±range from the person's own variability). Gaps that are clearly missing logs (e.g. a "cycle" of 300 days in imported data) are excluded from the mean, not averaged in.
 - Ovulation estimate = predicted next start − 14 days (luteal ≈ 14 ± 2); fertile window = ovulation −5 … +1 (6 days). Refined by a positive ovulation test, a BBT shift, or wrist-temperature data when a source provides it.
 - Always shown as an estimate with its range; clearly "not for contraception or diagnosis".
 - Irregularity flags only from data (e.g. cycles <21 or >35 days, variability >7 days, bleeding >7 days): neutral "talk to a doctor if…" note, no diagnosis.
-- Tests: property tests vs an independent calendar-method implementation; real exported cycles (de-identified) as fixtures.
+- Tests: property tests vs an independent calendar-method implementation; a made-up export in the app's own format as the fixture.
 
 ## 3. Ecosystem links (only where evidence and her own data support it; rule 7)
 - Weight trend: mark late-luteal/period days on the weight chart; the check-in and pace explain water retention instead of reacting to a premenstrual jump (no target change from one high weigh-in).
@@ -64,7 +64,7 @@ One import entry: drop/pick any file (or several), paste text, or take a photo. 
 - Readers produce one normalized shape: `{date, flow: none|spotting|light|medium|heavy|null, periodStart?, ovulationTest?, bbt?, mucus?, symptoms[], mood?, energy?, note?}` + `source` + `confidence`. Non-cycle data found in the same file (weight, waist, hip, sleep, workouts) is routed to its own domain through the same pipeline.
 - Unknown fields are ignored, never fatal; a file that matches no reader gets a clear message and the generic table mapper.
 - Preview before saving: cycles found, date range, how many days, conflicts with what is already there (keep newer / keep both), nothing written until "Import". Re-import never duplicates (key = date + source).
-- Readers, each with a test on a real, de-identified file (rule 10):
+- Readers, each with a test on a file in the source's own format (rule 10):
   1. **Period Calendar (.pc)** — verified (4.2); fixture ready.
   2. **Apple Health** export.zip / export.xml — menstrual flow / vaginal bleeding (old HKCategoryValueMenstrualFlow and the iOS 18 rename), ovulation test, BBT, cervical mucus, spotting, wrist temperature.
   3. **Flo** — GDPR export JSON/TXT.
@@ -74,7 +74,7 @@ One import entry: drop/pick any file (or several), paste text, or take a photo. 
   7. **Photo / screenshot / PDF / pasted text** ("whatever is dropped"): first on-device OCR + rule parser (dates, period marks, flow words in en/uk/no/ru). If that is not enough, AI vision/text extraction — only with an explicit per-import consent ("send this image to AI to read the dates"), to a provider that does not train on the data, result validated by code (real dates, plausible lengths, no future periods), preview + confirm before saving. Without consent: manual mapping. PENDING Ivan's decision (exception to rule 2).
 - Live sync: API links from 4.0 once access is granted; until then the UI says "export from X → import here".
 
-### 4.2 Period Calendar (.pc) — verified format (13 Dec, real iPhone backup)
+### 4.2 Period Calendar (.pc) — verified format (13 Dec, an iPhone backup)
 - File = Java serialization stream: header `AC ED 00 05`, then TC_BLOCKDATALONG chunks (`0x7A` + 4-byte length, 1024-byte chunks) and/or TC_BLOCKDATA (`0x77` + 1-byte length). Concatenating chunk payloads gives a normal ZIP.
 - ZIP contents: `1.user`, `1.period`, `1.note`, `1.pill`, `1.pillRecord`, `1.pill_record`, `1.generation`, `cloud.db`.
 - `1.*` files are obfuscated JSON (not plain, not simple XOR) — do NOT rely on them.
@@ -83,7 +83,7 @@ One import entry: drop/pick any file (or several), paste text, or take a photo. 
   - `note(date, symptom text "id:level#…", mood text, weight, temperature, ovulation_test, cervical_fluid "n,n,…", cervical_position, cervix, cervical_texture, pregnancy_test, fertility_test, sleep, water, workout JSON, note text, waist, hip, neck, height, …)` — import: date, symptoms, mood, temperature (BBT), tests, cervical fluid, sleep, note; weight/waist/hip → offered to Body (preview).
   - Sexual-activity fields (intimate, sextimes, condom, masturbate, organsm): **never read, store or sync** — the reader selects named columns only; a test asserts those columns never leave the reader.
   - `user(name, setting)` — do not store. `pill` — contraception pills, import only on opt-in.
-- Fixture: `test/fixtures/real/period-calendar-deidentified.pc` (doc: `docs/team/specs/period-calendar-fixture.md`; owner consent 13 Dec 18:17): dates shifted by a secret constant, notes/name/height/neck blanked, sexual-activity columns zeroed, SQLite vacuumed. Expected: 58 period rows, 24 note rows.
+- Fixture: `test/fixtures/made/period-calendar.pc` (doc: `docs/team/specs/period-calendar-fixture.md`), a made-up person, written by `scripts/make-fixture-period-calendar.js`. Expected: 57 period rows, 19 note rows.
 
 ## 5. Export
 - CSV + JSON of all cycle data (normalized shape above); delete-all button.
@@ -95,4 +95,4 @@ One import entry: drop/pick any file (or several), paste text, or take a photo. 
 - Delete = removed from device and server; covered by tests.
 
 ## Done when
-Screens per rule 16 (SE/13/Pro Max, dark/light, en/uk), predictions property-tested, each reader tested on a real de-identified file, every ecosystem link in section 3 has a test on combined data, privacy tests (no cycle field in any AI payload except consented extraction, crew payload, log line; sexual-activity columns never read), state-persists row, expert check recorded.
+Screens per rule 16 (SE/13/Pro Max, dark/light, en/uk), predictions property-tested, each reader tested on a file in the source's own format, every ecosystem link in section 3 has a test on combined data, privacy tests (no cycle field in any AI payload except consented extraction, crew payload, log line; sexual-activity columns never read), state-persists row, expert check recorded.

@@ -228,10 +228,10 @@ const fn=(s,name)=>{const m=new RegExp('^(?:async )?function '+name+'\\(.*$','m'
 const inside=(s,call)=>{const out=[];for(const m of s.matchAll(/^(?:async )?function (\w+)\(/gm)){const b=fn(s,m[1]).replace(/^(?:async )?function \w+\(/,'');const n=b.split(call).length-1;if(n)out.push(m[1]+':'+n)}
   is(out.reduce((n,x)=>n+ +x.split(':')[1],0),s.split(call).length-1-(s.match(new RegExp('function '+call.replace(/\W/g,'\\$&'),'g'))||[]).length,call+' also stands outside a function');return out.sort()};
 
-t('the position is watched in one file, by one call, and the way to stop it is given back with it',()=>{
+t('a route is watched in one file, by one call, and the way to stop it is given back with it; the only other watcher is a workout outdoors',()=>{
   const watch=[], clear=[];
   for(const f of files){const s=code(f);for(let i=s.split('watchPosition').length;i>1;i--)watch.push(rel(f));for(let i=s.split('clearWatch').length;i>1;i--)clear.push(rel(f))}
-  is(watch,['data/place-source.js'],'who watches'); is(clear,['data/place-source.js'],'who stops it');
+  is(watch.sort(),['data/gps.js','data/place-source.js'],'who watches (data/gps.js: a workout outdoors, which keeps no place; held by gps-live.test.js)'); is(clear.sort(),['data/gps.js','data/place-source.js','ui/play-tiles.js'],'who stops it (ui/play-tiles.js: the workout GPS asked again)');
   const on=[],off=[], src=vm.runInNewContext(PLACE+';PLACE_SRC',{navigator:{geolocation:{watchPosition:()=>{on.push(1);return 41},clearWatch:id=>{off.push(id)}}}});
   const stop=src.watch(()=>{},()=>{}); is([on.length,off.length],[1,0]); stop(); is(off,[41],'stopping does not clear the watch');
 });
@@ -258,11 +258,12 @@ t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js',()=>{
   /* and the one call is reached only from the button's handler */
   const ui=fs.readFileSync(path.join(ROOT,'public','js','ui','screen-location.js'),'utf8');
   /* since 22 Dec also where a gym is linked to a place, and where the start of a workout looks which linked gym is near
-     (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three and no other */
+     (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three, and
+     the weather of a workout outdoors, for the person who asked for it here or let it (Ivan, 28 Dec; ui/weather.js), and no other */
   is((ui.match(/locPosition\(\)/g)||[]).length,1,'called once in ui/screen-location.js (locGpsWork)');
-  is((ui.match(/function locPosition\(exact\)/g)||[]).length,1,'defined once');
+  is((ui.match(/function locPosition\(exact,fresh\)/g)||[]).length,1,'defined once');
   const calls={};files.filter(f=>f.endsWith('.js')).forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
-  is(calls,{'screen-gyms.js':2,'screen-location.js':1},'who asks where the phone is');
+  is(calls,{'screen-gyms.js':2,'screen-location.js':1,'weather.js':2},'who asks where the phone is');
   ok(!/locGps\(|locPosition\(/.test(ui.slice(ui.indexOf('async function locOnOpen'))),'the check on app open reaches the Geolocation API');
 });
 

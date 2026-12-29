@@ -238,27 +238,27 @@ save();`;
           'no line carries '+hi+' against '+lo+': '+JSON.stringify(said));
       });
     });
-    /* The scale on numbers worked out by hand. Ivan's own April and March
-       (hevy-ivan-full-anon.csv, direct sets a week by group, distSets): the
-       largest of the twelve is April's arms, 8.9, so it reaches the edge and
-       every other spoke is its sets / 8.9 — chest 6.6 / 8.9 = 0.742, March's
-       back 7.4 / 8.9 = 0.831, March's shoulders 0 at the centre. */
+    /* The scale on numbers worked out by hand. An April and a March, typed here
+       (direct sets a week by group): the largest of the twelve is April's
+       arms, 8, so it reaches the edge and every other spoke is its sets / 8 —
+       chest 6 / 8 = 0.75, March's back 6 / 8 = 0.75, March's shoulders 0 at
+       the centre. */
     const hand=await p.page.evaluate(function(){
       const G=['chest','back','shoulders','arms','legs','core'];
       const sh=ns=>G.map(function(k,i){return{k:k,n:ns[i],state:'prod',pos:1}});
       const box=document.createElement('div');
-      box.innerHTML=radarSvg(sh([6.6,5.4,5.4,8.9,6.2,0.8]),sh([5.6,7.4,0,7.4,5.2,0.9]),'group',['April','March']);
+      box.innerHTML=radarSvg(sh([6,5.2,4,8,5,1]),sh([5,6,0,7,4.4,2]),'group',['April','March']);
       const svg=box.querySelector('svg'), vb=svg.getAttribute('viewBox').split(' ').map(Number);
       const pts=el=>el.getAttribute('d').match(/-?[\d.]+ -?[\d.]+/g).map(function(q){return q.split(' ').map(Number)});
       const d=q=>Math.hypot(q[0]-vb[2]/2,q[1]-vb[3]/2), R=d(pts(box.querySelector('.rdrring.edge'))[0]);
       const rad=el=>pts(el).map(function(q){return Math.round(d(q)/R*1000)/1000});
       return{now:rad(box.querySelector('.rdrnow')),was:rad(box.querySelector('.rdrprev')),aria:svg.getAttribute('aria-label')};
     });
-    t('Ivan\'s April over his March: each spoke is its sets over the 8.9 of April\'s arms',function(){
+    t('April over March: each spoke is its sets over the 8 of April\'s arms',function(){
       const near=(got,want,m)=>got.forEach(function(v,i){ok(Math.abs(v-want[i])<=0.002,m+' axis '+i+': '+v+' against '+want[i])});
-      near(hand.now,[0.742,0.607,0.607,1,0.697,0.090],'April');
-      near(hand.was,[0.629,0.831,0,0.831,0.584,0.101],'March');
-      ok(/April: .*Arms 8\.9 sets/.test(hand.aria)&&/March: .*Back 7\.4 sets/.test(hand.aria),'the spoken label: '+hand.aria);
+      near(hand.now,[0.75,0.65,0.5,1,0.625,0.125],'April');
+      near(hand.was,[0.625,0.75,0,0.875,0.55,0.25],'March');
+      ok(/April: .*Arms 8 sets/.test(hand.aria)&&/March: .*Back 6 sets/.test(hand.aria),'the spoken label: '+hand.aria);
     });
 
     /* The clamp itself. The real muscle names on a real phone are not long

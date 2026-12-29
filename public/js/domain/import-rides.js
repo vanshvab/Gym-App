@@ -101,6 +101,7 @@ function rideRecord(o,l,maxOf){
       const b=rideBest(pwS); if(Object.keys(b).length)r.best=b;
     }
   }
+  if(snowIs(r))Object.assign(r,snowOf(l));             // the runs, the descent, the line of the day (domain/snow-runs.js)
   const max=maxOf?maxOf(w.date,type):null;
   if(hrS.length&&hrS.length<RIDE_COVER*secs)r.hrCov=Math.max(1,Math.floor(hrS.length/secs*100));      // the strap was lost for a part: said on the screen, no zones
   if(max>0&&hrS.length>=RIDE_COVER*secs){
@@ -144,20 +145,20 @@ function rideLegs(list){
   });
 }
 function rideParcel(files,maxOf,keep){
-  const tracks={}, acts=[], traces={}, no={unread:0,other:0,skip:0,date:0,short:0,cut:0};
+  const tracks={}, acts=[], traces={}, snow={}, no={unread:0,other:0,skip:0,date:0,short:0,cut:0};
   const rich={fit:0,tcx:1,gpx:2};
   files.slice().sort((a,b)=>(a.o?rich[a.o.fmt]:9)-(b.o?rich[b.o.fmt]:9)).forEach(f=>{
     if(!f.o){no.unread++;return}
     if(f.o.kind!=null&&f.o.kind!==FIT_ACTIVITY){no.other++;return}                    // a course, a planned workout, settings
     if(!f.o.legs.length){no.unread++;return}
     const had=acts.length, legs=[];
-    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);legs.push({l:l,rec:x.rec||null});if(!x.rec){no[x.why]++;return}acts.push(x.rec);if(keep)rideTrack(tracks,x.rec,l.recs);const tr=rideTrace(l);if(tr&&!traces[x.rec.ext])traces[x.rec.ext]=tr});
+    f.o.legs.forEach(l=>{const x=rideRecord(f.o,l,maxOf);legs.push({l:l,rec:x.rec||null});if(!x.rec){no[x.why]++;return}acts.push(x.rec);if(keep)rideTrack(tracks,x.rec,l.recs);if(!x.rec.gtype)snow[x.rec.ext]=snowOf(l);const tr=rideTrace(l);if(tr&&!traces[x.rec.ext])traces[x.rec.ext]=tr});
     if(f.o.fmt==='fit')rideLegs(legs);
     if(f.o.cut&&acts.length>had)no.cut++;                                             // stops short: taken up to there, and said so
   });
   acts.sort((x,y)=>(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1);
   const byType={}; acts.forEach(a=>byType[a.type]=(byType[a.type]||0)+1);
-  return{acts:acts,traces:traces,tracks:tracks,no:no,from:acts.length?acts[acts.length-1].date:null,to:acts.length?acts[0].date:null,
+  return{acts:acts,traces:traces,tracks:tracks,snow:snow,no:no,from:acts.length?acts[acts.length-1].date:null,to:acts.length?acts[0].date:null,
     n:{acts:acts.length,files:files.length,byType:byType,strength:byType.strength||0}};
 }
 /* ---------- what writing it would do ----------
@@ -174,14 +175,16 @@ function ridePlan(view,parcel,o){
   parcel.acts.forEach(p=>{
     const a=Object.assign({},p);
     if(gone[a.ext]){out.n.gone++;return}
-    if(!a.gtype){out.n.nosport++;if(o.sport&&ACT[o.sport])a.type=o.sport}
+    if(!a.gtype){out.n.nosport++;if(o.sport&&ACT[o.sport]){a.type=o.sport;if(o.sport==='ski'||o.sport==='snowboard')Object.assign(a,(parcel.snow||{})[a.ext],o.sport==='ski'?{gtype:'alpine_skiing'}:{})}}
     if(by[a.ext]){
       const was=by[a.ext];
       /* The person's own file of a workout a service brought: from now on it is theirs, not the service's (data/links.js). */
       /* The legs of an event that came in before the link between them was kept: the same file brings it. */
       const link={}; if(was.id&&a.leg&&!was.leg&&!a.via)['multi','leg','tr'].forEach(k=>{if(a[k]&&!was[k])link[k]=a[k]});
-      if(link.leg)out.link.push({id:was.id,f:link});
-      if(was.id){out.n[link.leg?'filled':'same']++;out.claim.acts.push(a.ext);if(was.via&&!a.via&&was.ext===a.ext)out.own.push(was.id)}else out.n.twice++;
+      /* A day on snow that came in before its runs were read: the same file brings them. */
+      if(was.id&&snowIs(was)&&!snowN(was)&&snowN(a)){const f=actFill(was,a);SNOW_KEYS.forEach(k=>{if(f[k]!=null)link[k]=f[k]})}
+      const more=Object.keys(link).length>0&&(!!link.leg||!!link.runs); if(more)out.link.push({id:was.id,f:link});
+      if(was.id){out.n[more?'filled':'same']++;out.claim.acts.push(a.ext);if(was.via&&!a.via&&was.ext===a.ext)out.own.push(was.id)}else out.n.twice++;
       return;
     }
     /* Legs of one event are never copies of each other, even where a watch's own times overlap. */

@@ -5,7 +5,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/activities.js','domain/endur-stats.js','domain/thresholds.js','domain/train-load.js','domain/endur-records.js','domain/fuel.js','domain/fit.js','domain/garmin-ex.js','domain/garmin-workout.js','domain/workout-build.js',
-  'domain/workout-verdict.js','domain/imports.js','domain/import-tracks.js','domain/workout-file.js','domain/workout-read.js','domain/calendar.js','domain/ble.js','domain/ble-session.js'];
+  'domain/workout-verdict.js','domain/imports.js','domain/snow-runs.js','domain/import-tracks.js','domain/workout-file.js','domain/workout-read.js','domain/calendar.js','domain/ble.js','domain/ble-session.js'];
 const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,TextEncoder,TextDecoder,Uint8Array,DataView,navigator:{languages:['en-US']},localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
 vm.createContext(ctx);
 const src=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n'), names=[...src.matchAll(/^(?:const|let|function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]);

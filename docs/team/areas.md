@@ -39,7 +39,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 
 ## 🏋 Training and catalogue
 - `domain/catalog.js` (in queue order), `exercise-*.js`, `training.js`, `meso.js`, `session*.js`, `plan-*.js`, `programs.js`, `swap.js`, `warmup.js`, `week-*.js`, `stations.js`, `draft.js`, `deload*.js`, `stimulus.js`, `muscle*.js`, `records.js`, `strength.js`
-- `ui/screen-train.js`, `screen-strength.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-draft.js`, `plan-*.js`, `workout-bar.js`
+- `ui/screen-train.js`, `screen-strength.js`, `screen-finish.js`, `screen-meso.js`, `screen-plans.js`, `screen-exercise.js`, `screen-swap.js`, `screen-doctor.js` (with `domain/doctor.js`), `screen-draft.js`, `plan-*.js`, `workout-bar.js`
 - `data/ex-images.js` (in queue order)
 
 ## ⌚ Import (Garmin, Hevy, PDF programs)
@@ -81,7 +81,7 @@ Ticket shape for each area: `docs/team/queue.md`. Rules: `docs/team/hierarchy.md
 
 ## 🌸 Cycle tracking (new area, Ivan 13 Dec)
 - `ui/screen-cycle.js` (today a sheet; becomes a full screen), new `domain/cycle.js` (predictions: next period, ovulation, fertile window, irregularity flags)
-- cycle import/export readers (Period Calendar .pc, Apple Health, Flo, Clue, generic tables, photo/text) and their fixtures, e.g. `test/fixtures/real/period-calendar-deidentified.pc`; readers plug into the one import pipeline (rule E)
+- cycle import/export readers (Period Calendar .pc, Apple Health, Flo, Clue, generic tables, photo/text) and their fixtures, e.g. `test/fixtures/made/period-calendar.pc`; readers plug into the one import pipeline (rule E)
 - touches other areas only through their owners: weight chart and pace (💊), Today strip (🧩), reminders (🔔), the sync lists (🛡)
 - spec: `docs/team/specs/cycle-tracking.md`; health data under GDPR art. 9, so a privacy/legal check and an expert check before ship (rule D)
 

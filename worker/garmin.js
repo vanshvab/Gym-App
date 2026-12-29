@@ -29,10 +29,12 @@
    the summaries are stored, deduplicated, and turned into records after the
    answer (waitUntil) and by the cron for anything left over.            */
 
+import { ageGate } from './age.js';
 import { randomHex, sha256Raw, sha256Hex, b64url, sameHex, uid, sealText, openText } from './lib/crypto.js';
 import { json } from './lib/http.js';
 import { once } from './lib/db.js';
 import { notify, L } from './push.js';
+import { gwPlanOn, gwPlanForget, gwPlanTake, gwPlanRun, gwPlanRows, gwPlanClean } from './garmin-plan.js';
 
 const now = () => Date.now();
 const FLOW_TTL = 10 * 60 * 1000;
@@ -50,6 +52,16 @@ const PERSONAL_PATHS = {
   hrv: '/hrv-service/hrv/daily/{fromDate}/{toDate}',
   stress: '/usersummary-service/stats/stress/daily/{fromDate}/{toDate}',
 };
+/* The original file of one activity, as Garmin's own client asks for it (download_activity: a ZIP). */
+const PERSONAL_FILE = '/download-service/files/activity/';
+const PERSONAL_FILE_MAX = 20 * 1024 * 1024;
+/* What the pushed summary calls the metres descended and the top speed (m/s). Garmin publishes the names only inside its Developer
+   Portal, and none has been seen in a real push, so they are not guessed: until GARMIN_SNOW_FIELDS names them
+   ({"down":"…","vmax":"…"}, copied from the portal's page or a recorded push) nothing is read. */
+function snowFields(env) {
+  try { const f = JSON.parse(env.GARMIN_SNOW_FIELDS || '{}') || {}; return { down: typeof f.down === 'string' ? f.down : '', vmax: typeof f.vmax === 'string' ? f.vmax : '' }; }
+  catch (e) { return { down: '', vmax: '' }; }
+}
 export function garminConfig(env) {
   const cap = Math.max(1, Math.min(990, parseInt(env.GARMIN_STARTER_MAX_ACTIVE_USERS || '900', 10) || 900));
   let paths = PERSONAL_PATHS;
@@ -135,7 +147,7 @@ async function inviteNext(env, origin) {
 /* ---------- Garmin's endpoints ---------- */
 async function tokenCall(c, form) {
   const res = await fetch(c.tokenUrl, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(form).toString(), signal: AbortSignal.timeout(10000) });
-  if (!res.ok) throw new Error('token ' + res.status);
+  if (!res.ok) throw Object.assign(new Error('token ' + res.status), { status: res.status });
   return res.json();
 }
 async function api(c, token, path, init) {
@@ -143,9 +155,11 @@ async function api(c, token, path, init) {
 }
 async function storeTokens(env, userId, tk) {
   const c = garminConfig(env), t = now();
-  await env.DB.prepare('UPDATE garmin_connections SET access_enc = ?1, refresh_enc = ?2, access_exp = ?3, refresh_exp = ?4, updated_at = ?5 WHERE user_id = ?6')
+  /* only while connected: a renewal that ends after Disconnect writes nothing. → whether it was written */
+  const res = await env.DB.prepare("UPDATE garmin_connections SET access_enc = ?1, refresh_enc = ?2, access_exp = ?3, refresh_exp = ?4, updated_at = ?5 WHERE user_id = ?6 AND status = 'active'")
     .bind(await sealText(c.key, tk.access_token), tk.refresh_token ? await sealText(c.key, tk.refresh_token) : null,
       t + Math.max(0, (+tk.expires_in || 86400) - 600) * 1000, t + (+tk.refresh_token_expires_in || 90 * 86400) * 1000, t, userId).run();
+  return !!(res.meta && res.meta.changes);
 }
 /* A working access token for a connection, refreshed when it is near its end. */
 async function accessFor(env, conn) {
@@ -154,8 +168,7 @@ async function accessFor(env, conn) {
   const rt = conn.refresh_enc ? await openText(c.key, conn.refresh_enc) : null;
   if (!rt) return null;
   const tk = await tokenCall(c, { grant_type: 'refresh_token', client_id: c.clientId, client_secret: c.secret, refresh_token: rt });
-  await storeTokens(env, conn.user_id, tk);
-  return tk.access_token;
+  return await storeTokens(env, conn.user_id, tk) ? tk.access_token : null;
 }
 /* Garmin requires this when consent is withdrawn on our side (Disconnect,
    account deletion). Best effort: the local link goes either way. */
@@ -228,6 +241,7 @@ export async function garminCallback(env, url, later, cookieState) {
   /* The cap, checked again in the statement that writes the link: two people
      coming back at the same moment cannot both take the last slot. */
   const t = now(), cutoff = t - INVITE_HOLD;
+  const was = await env.DB.prepare('SELECT garmin_user_id FROM garmin_connections WHERE user_id = ?1').bind(flow.user_id).first();
   const res = await env.DB.prepare(`INSERT INTO garmin_connections (user_id, garmin_user_id, status, created_at, updated_at)
       SELECT ?1, ?2, 'active', ?3, ?3
       WHERE EXISTS (SELECT 1 FROM garmin_connections WHERE user_id = ?1 AND status = 'active')
@@ -240,6 +254,7 @@ export async function garminCallback(env, url, later, cookieState) {
     await waitlistAdd(env, flow.user_id);
     return back('full');
   }
+  if (was && was.garmin_user_id !== gid) await gwPlanForget(env, flow.user_id);      // another Garmin account: its calendar is empty
   await storeTokens(env, flow.user_id, tk);
   await env.DB.prepare('DELETE FROM garmin_waitlist WHERE user_id = ?1').bind(flow.user_id).run();
   later((async () => {
@@ -281,6 +296,7 @@ async function release(env, userId, origin, opts) {
     env.DB.prepare("DELETE FROM garmin_records WHERE user_id = ?1 AND source_type = 'garmin_starter'").bind(userId),
     env.DB.prepare('DELETE FROM garmin_events WHERE user_id = ?1').bind(userId),
   ]);
+  await gwPlanForget(env, userId);
   if (conn) await purge(env, userId, ['activity', 'health']);
   if (conn && conn.status === 'active') await inviteNext(env, origin);
 }
@@ -302,7 +318,7 @@ export async function garminStatus(env, me) {
   const cap = await capacity(env, me.id);
   const last = await env.DB.prepare('SELECT MAX(updated_at) AS t FROM garmin_records WHERE user_id = ?1').bind(me.id).first();
   const o = {
-    available: starterReady(c),
+    available: starterReady(c), training: gwPlanOn(env),
     connected: conn && conn.status === 'active' ? { since: conn.created_at, device: conn.device_name || null, lastPush: conn.last_push_at || null } : null,
     full: !cap.free, waitlist: await waitlistPos(env, me.id), lastRecord: last && last.t || null,
     purged: await purgedAt(env, me.id),
@@ -383,7 +399,7 @@ const clean = o => { Object.keys(o).forEach(k => { if (o[k] === undefined || o[k
 /* One summary → {kind, ext, date, device, data} in the app's own field names
    (the same ones domain/garmin.js gives an archive import), or null. Accepts
    the Health API's names; the Personal API's are mapped to them first. */
-export function garminNormalize(kind, it) {
+export function garminNormalize(kind, it, snow) {
   if (!it || typeof it !== 'object') return null;
   const device = it.deviceName ? String(it.deviceName).slice(0, 60) : null;
   if (kind === 'activity') {
@@ -392,9 +408,10 @@ export function garminNormalize(kind, it) {
     const iso = localIso(it.startTimeInSeconds, it.startTimeOffsetInSeconds); if (!iso) return null;
     const type = TYPE[t] || 'other', id = String(it.activityId || it.summaryId || '');
     if (!id) return null;
+    const hill = snow && (type === 'snowboard' || type === 'ski' && !/CROSS_COUNTRY|SKATE/.test(t)), own = k => hill && snow[k] ? +it[snow[k]] : 0;
     return { kind, ext: 'garmin:' + id, date: iso.slice(0, 10), device, data: clean({ type, date: iso.slice(0, 10), t: iso.slice(11, 16), ext: 'garmin:' + id, gtype: t.toLowerCase(),
       name: it.activityName ? String(it.activityName).slice(0, 60) : undefined, dur: num((+it.durationInSeconds || 0) / 60, 1) || undefined,
-      dist: type === 'strength' ? undefined : (num((+it.distanceInMeters || 0) / 1000, 2) || undefined), elev: num(it.totalElevationGainInMeters, 0),
+      dist: type === 'strength' ? undefined : (num((+it.distanceInMeters || 0) / 1000, 2) || undefined), elev: num(it.totalElevationGainInMeters, 0), down: num(own('down'), 0) || undefined, vmax: num(own('vmax') * 3.6, 1) || undefined,
       hr: num(it.averageHeartRateInBeatsPerMinute, 0), hrMax: num(it.maxHeartRateInBeatsPerMinute, 0),
       /* Which kind of energy, set here where it arrives (audit F4): the Health API names its field
          activeKilocalories — above rest — so it is akcal and never kcal, which the app reads as a total
@@ -488,7 +505,9 @@ export async function garminProcess(env, origin) {
       await env.DB.prepare('UPDATE garmin_events SET attempts = attempts + 1 WHERE id = ?1').bind(ev.id).run();
       const it = JSON.parse(ev.payload || '{}');
       const conn = await env.DB.prepare("SELECT user_id, permissions FROM garmin_connections WHERE garmin_user_id = ?1 AND status = 'active'").bind(ev.garmin_user_id).first();
-      if (conn) await capture(env, conn.user_id, ev.kind, it);
+      /* 18 and over (worker/age.js): a stopped account takes in nothing. */
+      const open = conn && await ageGate(env, conn.user_id) !== 'age.under18';
+      if (open) await capture(env, conn.user_id, ev.kind, it);
       if (ev.kind === 'dereg') { if (conn) await release(env, conn.user_id, origin, { fromGarmin: true }); }
       else if (ev.kind === 'perm') {
         if (conn) {
@@ -498,8 +517,8 @@ export async function garminProcess(env, origin) {
           if (gone.length) await purge(env, conn.user_id, gone);
         }
       }
-      else if (conn && CAT_OF[ev.kind] && permitted(conn, CAT_OF[ev.kind])) {
-        const r = garminNormalize(ev.kind, it);
+      else if (open && CAT_OF[ev.kind] && permitted(conn, CAT_OF[ev.kind])) {
+        const r = garminNormalize(ev.kind, it, snowFields(env));
         if (r) {
           if (r.kind === 'stress') await bbWakeFor(env, conn.user_id, 'garmin_starter', r);
           await putRecord(env, conn.user_id, 'garmin_starter', r);
@@ -559,43 +578,79 @@ export async function garminCapture(env, me, method) {
 }
 
 /* ---------- workouts to the watch (Training API) ----------
-   The app builds each workout as FIT workout steps (public/js/domain/garmin-workout.js).
-   The Training API's own JSON is documented only in the Garmin Developer
-   Portal, so nothing is sent until GARMIN_TRAINING_ON is "1" — set once the
-   request body has been written against that specification and tested on its
-   examples. Until then the request is checked in full and refused honestly
-   (503 garmin.training_off), so the screen can say why. */
+   The app builds each workout as FIT workout steps (public/js/domain/garmin-workout.js): a gym day, a ride, a run, a
+   swim. The queue that carries them, with changes, removals and repeated tries, is worker/garmin-plan.js; Garmin's own
+   request, documented only in the Garmin Developer Portal, has one marked place there (GW_API) and is not written yet.
+   Until it is and GARMIN_TRAINING_ON is "1", a request is checked in full and refused honestly (503 garmin.training_off):
+   nothing is stored and nothing goes to Garmin. */
 const GW_LIMIT = { workouts: 60, steps: 100, name: 60, key: 80 };
+const GW_SPORTS = ['', 'gym', 'bike', 'run', 'swim'];
+const GW_NUMS = ['messageIndex', 'intensity', 'durationType', 'durationValue', 'targetType', 'targetValue', 'customTargetValueLow', 'customTargetValueHigh',
+  'secondaryTargetType', 'secondaryTargetValue', 'secondaryCustomTargetValueLow', 'secondaryCustomTargetValueHigh', 'exerciseCategory', 'exerciseName', 'exerciseWeight'];
+const GW_REPEAT_STEP = 6;                                              // FIT durationType "repeat until steps complete"
+const gwDay = d => typeof d === 'string' && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d);
+/* Only what was checked goes on. */
+const gwClean = ws => ws.map(w => ({ key: w.key, name: w.name, date: w.date || null, sport: w.sport || '', steps: w.steps.map(st => {
+  const o = {}; if (st.wktStepName != null) o.wktStepName = st.wktStepName;
+  for (const k of GW_NUMS) if (st[k] != null) o[k] = st[k];
+  return o;
+}) }));
 function gwCheck(body) {
   const ws = body && body.workouts;
-  if (!Array.isArray(ws) || !ws.length || ws.length > GW_LIMIT.workouts) return 'workouts';
+  if (body && body.whole != null && !gwDay(body.whole)) return 'whole';
+  /* an empty list is an answer only when it is the whole calendar: "nothing is planned any more" */
+  if (!Array.isArray(ws) || (!ws.length && !body.whole) || ws.length > GW_LIMIT.workouts) return 'workouts';
+  const keys = new Set();
   for (const w of ws) {
     if (!w || typeof w !== 'object') return 'workout';
-    if (typeof w.key !== 'string' || !w.key || w.key.length > GW_LIMIT.key) return 'key';
+    if (typeof w.key !== 'string' || !w.key || w.key.length > GW_LIMIT.key || keys.has(w.key)) return 'key';
+    keys.add(w.key);
     if (typeof w.name !== 'string' || w.name.length > GW_LIMIT.name) return 'name';
-    if (w.date != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(w.date))) return 'date';
+    if (w.date != null && !gwDay(w.date)) return 'date';
+    if (w.sport != null && !GW_SPORTS.includes(w.sport)) return 'sport';
     if (!Array.isArray(w.steps) || !w.steps.length || w.steps.length > GW_LIMIT.steps) return 'steps';
-    for (const st of w.steps) {
+    for (const [i, st] of w.steps.entries()) {
       if (!st || typeof st !== 'object') return 'step';
-      for (const k of ['messageIndex', 'intensity', 'durationType', 'durationValue', 'targetValue', 'exerciseCategory', 'exerciseName', 'exerciseWeight'])
-        if (st[k] != null && !(typeof st[k] === 'number' && isFinite(st[k]) && st[k] >= 0 && st[k] < 1e7)) return 'step.' + k;
+      for (const k of GW_NUMS)
+        if (st[k] != null && !(typeof st[k] === 'number' && isFinite(st[k]) && st[k] >= 0 && st[k] < 1e8)) return 'step.' + k;
+      if (st.customTargetValueLow > st.customTargetValueHigh) return 'step.customTargetValueLow';
+      if (st.secondaryCustomTargetValueLow > st.secondaryCustomTargetValueHigh) return 'step.secondaryCustomTargetValueLow';
+      /* a repeat goes back to a step before it, at least twice */
+      if (st.durationType === GW_REPEAT_STEP && !(st.durationValue < i && st.targetValue >= 2)) return 'step.repeat';
       if (st.wktStepName != null && (typeof st.wktStepName !== 'string' || st.wktStepName.length > 50)) return 'step.name';
     }
   }
   return null;
 }
-export async function garminWorkouts(env, me, body) {
-  const bad = gwCheck(body); if (bad) return out({ error: 'garmin.bad_workout', field: bad }, 400);
-  if (String(env.GARMIN_TRAINING_ON || '') !== '1') return out({ error: 'garmin.training_off' }, 503);
+/* A token for the queue; `fresh` after Garmin refused the last one. null: not connected any more. */
+const gwAccess = env => async (userId, fresh) => {
+  const conn = await env.DB.prepare("SELECT * FROM garmin_connections WHERE user_id = ?1 AND status = 'active'").bind(userId).first();
+  if (!conn) return null;
+  if (fresh) conn.access_exp = 0;
+  return accessFor(env, conn);
+};
+async function gwMay(env, me) {
+  const off = () => out({ error: 'garmin.training_off' }, 503);
+  if (String(env.GARMIN_TRAINING_ON || '') !== '1') return off();
   await garminTables(env);
   const conn = await env.DB.prepare("SELECT permissions FROM garmin_connections WHERE user_id = ?1 AND status = 'active'").bind(me.id).first();
   if (!conn) return out({ error: 'garmin.not_connected' }, 409);
   let perms = null; try { perms = JSON.parse(conn.permissions || 'null'); } catch (e) {}
   if (Array.isArray(perms) && !perms.includes('WORKOUT_IMPORT')) return out({ error: 'garmin.no_workout_permission' }, 403);
-  /* Reached only once GARMIN_TRAINING_ON is set: the body for the Training API
-     goes here, written from the portal's specification. */
-  return out({ error: 'garmin.training_off' }, 503);
+  return gwPlanOn(env) ? null : off();                                 // switched on before Garmin's request was written
 }
+/* POST {workouts:[{key, name, date, sport, steps}], whole?: 'yyyy-mm-dd', again?} → {rows:[{key, date, state, error}]}.
+   The queue is written before the answer, so what was accepted is not lost; it is sent after it. GET: the rows alone. */
+export async function garminWorkouts(env, me, body, later) {
+  const bad = gwCheck(body); if (bad) return out({ error: 'garmin.bad_workout', field: bad }, 400);
+  const no = await gwMay(env, me); if (no) return no;
+  const took = await gwPlanTake(env, me.id, gwClean(body.workouts), { whole: body.whole || null, again: body.again === true });
+  if (!took) return out({ error: 'garmin.bad_workout', field: 'workouts' }, 400);
+  const run = gwPlanRun(env, me.id, gwAccess(env)).catch(e => console.log('garmin workouts', e && e.message));
+  if (later) later(run); else await run;
+  return out({ rows: await gwPlanRows(env, me.id) });
+}
+export async function garminWorkoutRows(env, me) { return await gwMay(env, me) || out({ rows: await gwPlanRows(env, me.id) }); }
 
 /* ---------- the Personal API (accounts on GARMIN_PERSONAL_EMAILS) ---------- */
 function personalOnly(env, me) { return isGarminPersonal(env, me) ? null : out({ error: 'garmin.personal' }, 403); }
@@ -731,6 +786,29 @@ export async function garminPersonalPull(env, me, body) {
   }
 }
 
+/* One activity's original file for the phone, which reads the runs and lifts of a day on snow out of it (public/js/data/snow-files.js).
+   Passed through and never kept. The same key, the same wait after a 429 as the pull. */
+export async function garminPersonalFile(env, me, id) {
+  const no = personalOnly(env, me); if (no) return no;
+  const c = garminConfig(env); if (!personalReady(c)) return out({ error: 'garmin.personalUnset' }, 503);
+  if (!/^\d{1,20}$/.test(String(id))) return out({ error: 'garmin.badId' }, 400);
+  await garminTables(env);
+  const row = await env.DB.prepare('SELECT * FROM garmin_personal WHERE user_id = ?1').bind(me.id).first();
+  if (!row) return out({ error: 'garmin.noKey' }, 409);
+  if (row.backoff_until && row.backoff_until > now()) return out({ error: 'garmin.backoff', retryAt: row.backoff_until }, 429);
+  let res;
+  try { res = await fetch(c.personal.base + PERSONAL_FILE + id, { headers: { authorization: 'Bearer ' + await personalAccess(env, row) }, signal: AbortSignal.timeout(20000) }); }
+  catch (e) { res = { status: e.code === 429 ? 429 : 502, headers: new Headers(e.retry ? { 'retry-after': String(e.retry) } : {}) }; }
+  if (res.status === 429) {
+    const until = now() + (+res.headers.get('retry-after') || 900) * 1000;
+    await env.DB.prepare("UPDATE garmin_personal SET backoff_until = ?1, last_error = '429' WHERE user_id = ?2").bind(until, me.id).run();
+    return out({ error: 'garmin.backoff', retryAt: until }, 429);
+  }
+  if (res.status === 404 || res.status === 204) return out({ error: 'garmin.noFile' }, 404);
+  if (!res.ok || +res.headers.get('content-length') > PERSONAL_FILE_MAX) return out({ error: 'garmin.pull' }, 502);
+  return new Response(res.body, { headers: { 'content-type': 'application/zip', 'cache-control': 'no-store' } });
+}
+
 /* ---------- the cron ---------- */
 export async function garminCron(env, origin) {
   const c = garminConfig(env);
@@ -738,6 +816,7 @@ export async function garminCron(env, origin) {
   await garminTables(env);
   await garminProcess(env, origin);
   await env.DB.prepare('DELETE FROM garmin_oauth_flow WHERE expires_at < ?1').bind(now() - FLOW_TTL).run();
+  if (gwPlanOn(env)) for (const go of [() => gwPlanRun(env, null, gwAccess(env)), () => gwPlanClean(env)]) await go().catch(e => console.log('garmin workouts', e && e.message));
   /* Starter is push-only, so a refresh token is never used on its own — and
      it lapses after about 90 days, after which Disconnect could no longer
      tell Garmin. Refreshed a month before its end. */

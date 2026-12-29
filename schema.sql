@@ -345,6 +345,22 @@ CREATE TABLE IF NOT EXISTS plans (
 CREATE TABLE IF NOT EXISTS compete_plan (
   user_id TEXT NOT NULL, week TEXT NOT NULL, sets INTEGER NOT NULL, sessions INTEGER NOT NULL, at INTEGER NOT NULL,
   PRIMARY KEY (user_id, week));
+-- A family and its one shopping list (worker/family.js): who is in it (five at most), who runs it, invitations
+-- (a friend, or a link for one person, 7 days), the lines with who put them on and who has them in the bag, and
+-- what changed, 30 days. Never a diary, a weight or a workout. Created by the Worker on first use too.
+CREATE TABLE IF NOT EXISTS families (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS family_members (user_id TEXT PRIMARY KEY, family_id TEXT NOT NULL, joined_at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS idx_family_members_f ON family_members(family_id);
+CREATE TABLE IF NOT EXISTS family_invites (id TEXT PRIMARY KEY, family_id TEXT NOT NULL, from_id TEXT NOT NULL,
+  to_id TEXT, token_hash TEXT, state TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, answered_at INTEGER);
+CREATE INDEX IF NOT EXISTS idx_family_invites_to ON family_invites(to_id, state);
+CREATE INDEX IF NOT EXISTS idx_family_invites_f ON family_invites(family_id, state);
+CREATE TABLE IF NOT EXISTS family_items (family_id TEXT NOT NULL, id TEXT NOT NULL, data TEXT NOT NULL, gm TEXT NOT NULL DEFAULT '{}',
+  n INTEGER NOT NULL DEFAULT 0, on_ INTEGER NOT NULL, got INTEGER NOT NULL DEFAULT 0, by_id TEXT NOT NULL, got_by TEXT, also TEXT,
+  got_at INTEGER, at INTEGER NOT NULL, created_at INTEGER NOT NULL, PRIMARY KEY (family_id, id));
+CREATE TABLE IF NOT EXISTS family_log (family_id TEXT NOT NULL, at INTEGER NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL,
+  item_id TEXT, name TEXT, g REAL);
+CREATE INDEX IF NOT EXISTS idx_family_log_f ON family_log(family_id, at);
 CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 
 -- Pooled, anonymous research (worker/research.js); also created on first use.
@@ -391,8 +407,8 @@ CREATE TABLE IF NOT EXISTS consents (
   PRIMARY KEY (user_id, kind)
 );
 
--- The account's age (worker/age.js; the app is 16+, some things 18+). `decl`
--- 1 = "I am 16 or over", 0 = "I am under 16"; the date of birth when known.
+-- The account's age (worker/age.js; the app is 18+). `decl` is the answer of
+-- before 28 Dec 2026: 1 = "I am 16 or over", 0 = "I am under 16"; the date of birth decides.
 -- A date under 18 is never moved older by the client. Created by the Worker.
 CREATE TABLE IF NOT EXISTS account_age (
   user_id  TEXT PRIMARY KEY,
@@ -567,6 +583,29 @@ CREATE TABLE IF NOT EXISTS garmin_capture (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_garmin_capture_user ON garmin_capture(user_id, created_at);
+-- Planned workouts on their way to Garmin Connect (worker/garmin-plan.js): want 'set' | 'gone', state 'todo' | 'ok' |
+-- 'bad'; workout_id and schedule_id are Garmin's own numbers. Empty while GARMIN_TRAINING_ON is off.
+CREATE TABLE IF NOT EXISTS garmin_workouts (
+  user_id     TEXT NOT NULL,
+  key         TEXT NOT NULL,
+  date        TEXT,
+  sport       TEXT,
+  body        TEXT NOT NULL,
+  sig         TEXT NOT NULL,
+  want        TEXT NOT NULL,
+  state       TEXT NOT NULL,
+  workout_id  TEXT,
+  schedule_id TEXT,
+  tries       INTEGER NOT NULL DEFAULT 0,
+  next_at     INTEGER NOT NULL DEFAULT 0,
+  busy_until  INTEGER NOT NULL DEFAULT 0,
+  hold_until  INTEGER NOT NULL DEFAULT 0,   -- Garmin asked this account to wait
+  asked       INTEGER NOT NULL DEFAULT 0,   -- a new workout was sent and its number is not known yet
+  error       TEXT,
+  updated_at  INTEGER NOT NULL,
+  PRIMARY KEY (user_id, key)
+);
+CREATE INDEX IF NOT EXISTS idx_garmin_workouts_todo ON garmin_workouts(state, next_at);
 -- The owner's Personal API key (GARMIN_OWNER_EMAIL only): sealed key, the
 -- 24-hour access token it was exchanged for, and the pull's back-off.
 CREATE TABLE IF NOT EXISTS garmin_personal (
@@ -740,10 +779,41 @@ CREATE TABLE IF NOT EXISTS billing_subs (
   kill        INTEGER NOT NULL DEFAULT 0,
   read_at     INTEGER NOT NULL DEFAULT 0,
   updated_at  INTEGER NOT NULL,
+  tier        TEXT,                 -- 'pro' | 'max': the plan the price bought (worker/billing.js syncSub)
   UNIQUE (source, ext_id)
 );
 CREATE INDEX IF NOT EXISTS idx_billing_subs_user ON billing_subs(user_id);
 CREATE INDEX IF NOT EXISTS idx_billing_subs_due ON billing_subs(source, period_end);
+
+-- Pro given to someone else (worker/gift.js): one row per gift. The giver pays once; nothing renews.
+-- to_user: the friend it is for, or the account that opened the email link. to_mail: sha256 of the
+-- address it was sent to, never the address itself; claim: sha256 of the token in the letter's link.
+-- months 1–24; price_minor in øre with VAT, decided on the server (giftPrice). occasion: bday | xmas |
+-- ny | any; words: the giver's few words, at most 200 characters. send_at: when it is handed over.
+-- status: unpaid | paid | opened | refunded | expired. sub_id: the billing_subs row it became when
+-- opened (source 'friend', ext_id = this id), so opening twice gives Pro once.
+CREATE TABLE IF NOT EXISTS pro_gifts (
+  id          TEXT PRIMARY KEY,
+  giver_id    TEXT NOT NULL,
+  to_user     TEXT,
+  to_mail     TEXT,
+  claim       TEXT UNIQUE,
+  months      INTEGER NOT NULL,
+  price_minor INTEGER NOT NULL,
+  currency    TEXT NOT NULL,
+  occasion    TEXT NOT NULL,
+  words       TEXT,
+  lang        TEXT,
+  status      TEXT NOT NULL,
+  send_at     INTEGER NOT NULL,
+  created_at  INTEGER NOT NULL,
+  paid_at     INTEGER,
+  opened_at   INTEGER,
+  sub_id      TEXT,
+  updated_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pro_gifts_to ON pro_gifts(to_user, status);
+CREATE INDEX IF NOT EXISTS idx_pro_gifts_giver ON pro_gifts(giver_id);
 
 -- Stripe's notifications already handled, so one delivered twice is done once.
 -- Only its number, kind and subscription; never the message itself.
@@ -796,6 +866,20 @@ CREATE TABLE IF NOT EXISTS pro_switch_log (
   k    TEXT NOT NULL,
   pro  INTEGER NOT NULL,
   at   INTEGER NOT NULL
+);
+
+-- A plan the owner gives to an address that has no account yet (worker/give.js; empty while PRO_WAIT_KEY is not set).
+-- hash: an HMAC of the address, never the address. months counts from the first sign-in, until is a fixed end, neither
+-- is for good. The row goes at that sign-in or at expires_at (90 days).
+CREATE TABLE IF NOT EXISTS pro_wait (
+  id          TEXT PRIMARY KEY,
+  hash        TEXT NOT NULL UNIQUE,
+  plan        TEXT NOT NULL,
+  months      INTEGER,
+  until       INTEGER,
+  note        TEXT,
+  made_at     INTEGER NOT NULL,
+  expires_at  INTEGER NOT NULL
 );
 
 -- A person's own keys to their own records (worker/own-api.js): the key itself is shown once and never kept, only its

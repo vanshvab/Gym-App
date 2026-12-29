@@ -94,7 +94,7 @@ const reply=(W,u)=>{const k=crypto.randomBytes(32).toString('hex');W.DB.db.prepa
       await ev(()=>{acts().slice().forEach(a=>rmAct(a.id));ST.extGone=[];save()}); await bring(); await open(); ok((await txt('.ex-big b'))!=='0%','nothing opened');
       await ev(async()=>{await mapKvPut('trk/@one/x',{id:'x'});await mapKvPut('exp/@one/oslo',{v:1});await mapKvPut('gpx-own',1)}); const id=await ev(()=>acts()[0].ext);
       is(await kept(),['exp/@one/oslo','exp/jotunheimen','trk/'+id,'trk/@one/x'].sort());
-      await ev(()=>wipe()); await p.click('#scrim .btn.danger'); await p.waitForFunction(()=>!acts().length); await p.waitForTimeout(400);
+      await ev(()=>{TAB='me';NAV=[{screen:'dataio',params:{}}];render()}); await p.click('[onclick="wipe()"]'); await p.waitForSelector('.wipe-page'); await p.click('[data-wipe="all"]'); await p.click('#wipe_go'); await p.waitForSelector('#wipe_yes'); await p.click('#wipe_yes'); await p.waitForFunction(()=>!acts().length,null,{timeout:15000}); await p.waitForTimeout(400);
       is(await kept(),[]); is(await ev(()=>mapKv('gpx-own')),1,'the wipe took something that is no track'); await off('cleared');
     });
     const anna=W.user('anna','Anna'), bob=W.user('bob','Bob'), carl=W.user('carl','Carl');

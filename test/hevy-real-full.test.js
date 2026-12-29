@@ -1,11 +1,11 @@
-/* OVERHUMAN — the owner's full real Hevy export through the real importers
-   (test/fixtures/real/hevy-ivan-full-anon.csv, hevy-measures-anon.csv; made by
-   scripts/hevy-anon.js, dates moved back 210 days).
-   Expected numbers were counted straight from the raw exports with a separate
-   script (python csv): 4164 rows = 4018 sets + 146 timed blocks, 145 workouts
-   on 145 different days; set types normal 3031 / warmup 915 / dropset 57 /
-   failure 15; 731 sets carry an RPE; measurements: 47 dates, 43 with a weight,
-   8 with tape (4 carry both), and the 14 tape columns on the first tape day.
+/* OVERHUMAN — a full Hevy export through the real importers
+   (test/fixtures/made/hevy-full.csv, hevy-measures.csv; made by
+   scripts/make-fixture-hevy.js in the format of Hevy's own files).
+   Expected numbers were counted straight from the files with a separate
+   script (python csv): 5742 rows = 5511 sets + 231 timed blocks, 202 workouts
+   on 202 different days; set types normal 4309 / warmup 1128 / dropset 24 /
+   failure 50; 1226 sets carry an RPE; measurements: 43 dates, 41 with a weight,
+   9 with tape (7 carry both), and the 14 tape columns on the first tape day.
      node test/hevy-real-full.test.js
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -66,32 +66,32 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 
-const REAL=path.join(__dirname,'fixtures','real');
-const WK=fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8');
-const MS=fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8');
+const REAL=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
+const WK=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const MS=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
 
-t('the full real workout export imports every workout, set, warm-up and RPE',()=>{
+t('a full workout export imports every workout, set, warm-up and RPE',()=>{
   const A=boot();
   const res=A.hevyImport(WK);
-  is(res.added,145,'workouts added: ');
-  is(A.ST.sessions.length,145,'sessions in the state: ');
+  is(res.added,202,'workouts added: ');
+  is(A.ST.sessions.length,202,'sessions in the state: ');
   const all=[];A.ST.sessions.forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>all.push(x))));
   const timed=all.filter(x=>x.sec), sets=all.filter(x=>!x.sec);
-  is(timed.length,146,'timed blocks (Warm Up, cardio): ');
-  is(sets.length,4018,'sets: ');
-  is(sets.filter(x=>x.warm).length,915,'warm-up sets: ');
+  is(timed.length,231,'timed blocks (Warm Up, cardio): ');
+  is(sets.length,5511,'sets: ');
+  is(sets.filter(x=>x.warm).length,1128,'warm-up sets: ');
   /* Hevy's RPE is the app's reps in reserve, 10 - RPE: 8 -> 2, 10 -> 0. Counts per
-     RPE value taken from the raw export: 10:144 9.5:43 9:118 8.5:49 8:202 7.5:30 7:127 6:18 */
+     RPE value taken from the raw export: 10:50 9.5:41 9:120 8.5:132 8:256 7.5:211 7:289 6.5:127 */
   const byRir={};sets.forEach(x=>{if(x.rir!==''&&x.rir!=null)byRir[x.rir]=(byRir[x.rir]||0)+1});
   /* a half RPE is a half rep in reserve (audit T15, wave 2): 9.5 -> 0.5, 8.5 -> 1.5,
      7.5 -> 2.5, each value with its own count from the export above */
   const inOrder=o=>Object.fromEntries(Object.entries(o).sort((a,b)=>a[0]-b[0]));   /* the half values are not array-index keys: compare them in one order */
-  is(inOrder(byRir),{0:144,0.5:43,1:118,1.5:49,2:202,2.5:30,3:127,4:18},'reps in reserve from RPE: ');
-  /* What Ivan saw (audit 2, H3 and H6, 15 Dec): the 57 "dropset" rows arrived with no drop
-     mark, and the 144 sets at RPE 10 were marked as failed reps. Hevy's own set types in the
-     raw export: dropset 57, failure 15 — those, and only those. */
-  is(sets.filter(x=>x.drop).length,57,'drop sets keep their type: ');
-  is(sets.filter(x=>x.fail).length,15,'failure is Hevy\'s "failure" type, not RPE 10: ');
+  is(inOrder(byRir),{0:50,0.5:41,1:120,1.5:132,2:256,2.5:211,3:289,3.5:127},'reps in reserve from RPE: ');
+  /* What the person saw (audit 2, H3 and H6, 15 Dec): the "dropset" rows arrived with no drop
+     mark, and the sets at RPE 10 were marked as failed reps. Hevy's own set types in the
+     raw export: dropset 24, failure 50 — those, and only those. */
+  is(sets.filter(x=>x.drop).length,24,'drop sets keep their type: ');
+  is(sets.filter(x=>x.fail).length,50,'failure is Hevy\'s "failure" type, not RPE 10: ');
 });
 
 t('importing the full export a second time adds nothing',()=>{
@@ -99,31 +99,31 @@ t('importing the full export a second time adds nothing',()=>{
   A.hevyImport(WK);
   const again=A.hevyImport(WK);
   is(again.added,0,'second import adds: ');
-  is(again.skipped,145,'second import skips: ');
-  is(A.ST.sessions.length,145,'sessions after: ');
+  is(again.skipped,202,'second import skips: ');
+  is(A.ST.sessions.length,202,'sessions after: ');
 });
 
-t('the full real measurement export is read whole, every body column',()=>{
+t('a full measurement export is read whole, every body column',()=>{
   const A=boot();
   const res=A.measureImport(MS);
   is(res.bad||0,0,'unreadable dates: ');
-  is(A.ST.profile.bw.length,43,'weight days: ');
-  is(A.ST.profile.ms.length,8,'tape days: ');
-  /* first tape day of the raw file (19 Jan 2026, moved back 210 d = 23 Jun 2025):
-     neck 40, shoulder 127, chest 117, biceps 37.5/37.5, forearms 33/33,
-     abdomen 91, waist 87, hips 102, thighs 61/61, calves 38/39 */
-  const m=A.ST.profile.ms.find(x=>x.date==='2025-06-23');
+  is(A.ST.profile.bw.length,41,'weight days: ');
+  is(A.ST.profile.ms.length,9,'tape days: ');
+  /* first tape day of the raw file (15 Jun 2025):
+     neck 37.5, shoulder 114.5, chest 101.5, biceps 33.5/33, forearms 27.5/28,
+     abdomen 83.5, waist 80.5, hips 95.5, thighs 55.5/55, calves 35.5/35.5 */
+  const m=A.ST.profile.ms.find(x=>x.date==='2025-06-15');
   ok(m,'the first tape day is missing');
-  const want={neck:40,shoulder:127,chest:117,bicepL:37.5,bicepR:37.5,forearmL:33,forearmR:33,
-    abdomen:91,waist:87,hips:102,thighL:61,thighR:61,calfL:38,calfR:39};
+  const want={neck:37.5,shoulder:114.5,chest:101.5,bicepL:33.5,bicepR:33,forearmL:27.5,forearmR:28,
+    abdomen:83.5,waist:80.5,hips:95.5,thighL:55.5,thighR:55,calfL:35.5,calfR:35.5};
   Object.keys(want).forEach(k=>is(m[k],want[k],k+': '));
-  /* a day that has both a weight and tape keeps both (1 Mar 2026 -> 3 Aug 2025: 87 kg, waist 86) */
-  const both=A.ST.profile.ms.find(x=>x.date==='2025-08-03');
-  ok(both&&both.waist===86&&both.chest===117.5,'tape of the 1 Mar day');
-  ok(A.ST.profile.bw.some(b=>b.date==='2025-08-03'&&b.kg===87),'weight of the 1 Mar day');
-  /* 25 Oct 2026 has a weight and only the abdomen: the other columns stay empty, not zero */
-  const part=A.ST.profile.ms.find(x=>x.date==='2026-03-29');
-  ok(part&&part.abdomen===87&&part.waist==null,'a partial tape day must not invent numbers');
+  /* a day that has both a weight and tape keeps both (10 Aug 2025: 80 kg, waist 81.5) */
+  const both=A.ST.profile.ms.find(x=>x.date==='2025-08-10');
+  ok(both&&both.waist===81.5&&both.chest===103.5,'tape of the 10 Aug day');
+  ok(A.ST.profile.bw.some(b=>b.date==='2025-08-10'&&b.kg===80),'weight of the 10 Aug day');
+  /* 11 Jan 2026 has a weight and only the abdomen: the other columns stay empty, not zero */
+  const part=A.ST.profile.ms.find(x=>x.date==='2026-01-11');
+  ok(part&&part.abdomen===80&&part.waist==null,'a partial tape day must not invent numbers');
 });
 
 Promise.all(LATER).then(()=>{

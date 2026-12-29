@@ -27,7 +27,7 @@ const SM_SPORT={0:'generic',1:'running',2:'cycling',3:'transition',4:'fitness_eq
 const SM_SUB={1:'treadmill',2:'street',3:'trail',4:'track',5:'spin',6:'indoor_cycling',7:'road',8:'mountain',9:'downhill',10:'recumbent',
   11:'cyclocross',12:'hand_cycling',13:'track_cycling',14:'indoor_rowing',15:'elliptical',16:'stair_climbing',17:'lap_swimming',
   18:'open_water',19:'flexibility_training',20:'strength_training',26:'cardio_training',27:'indoor_walking',28:'e_bike_fitness',
-  29:'bmx',30:'casual_walking',31:'speed_walking',43:'yoga',44:'pilates',45:'indoor_running',46:'gravel_cycling',47:'e_bike_mountain',
+  29:'bmx',30:'casual_walking',31:'speed_walking',37:'backcountry',38:'resort',43:'yoga',44:'pilates',45:'indoor_running',46:'gravel_cycling',47:'e_bike_mountain',
   48:'commuting',49:'mixed_surface',58:'virtual_activity',59:'obstacle',62:'breathing',67:'ultra',70:'hiit',88:'indoor_hand_cycling',
   68:'indoor_climbing',69:'bouldering',84:'pickleball',85:'padel',94:'squash',123:'enduro',127:'e_bike_enduro'};
 const SM_SKIP=/^(multi_?sport|transition(_v\d)?|.*_transition|sleep|breathwork|breathing|meditation|incident_detected|assistance|driving(_general)?|motorcycling|flying)$/;

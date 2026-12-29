@@ -41,7 +41,7 @@ const BODY = '{"refuse":null,"zones":[{"z":"abdomen","v":"soft","c":"medium"}],"
 let REPLY = {};
 async function stand(env, who) {
   const sent = [];
-  const W = await H.boot({ env: Object.assign({
+  const W = await H.boot({ gate: !(who && who.born), env: Object.assign({
     AI_IMPORT_KEY: 'sk-ant-api03-test-key', AI_IMPORT_MODEL: HAIKU, AI_PROVIDERS: 'claude',
     AI_STRONG_DAY: '1000', AI_BURST_MIN: '1000', AI_BURST_HOUR: '1000',
   }, env || {}), net: async (url, init) => {

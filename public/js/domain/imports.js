@@ -610,7 +610,7 @@ const sessionSrc=s=>s.src||(s.hevy?'Hevy':SRC_HERE);
    by joining their lists on id. So the same Hevy workout imported on two
    devices — or once by an older version (which wrote only `hevy`, no `src`)
    and again later — came out as two records, and every count stood on both:
-   Ivan's 147 workouts were 292 (11 Dec). Here, where the state arrives (boot
+   a history of workouts was twice as long (11 Dec). Here, where the state arrives (boot
    and after a sync), copies of one imported workout become one:
 
      the same workout = the same import key (Hevy's start as written, spaces

@@ -161,8 +161,7 @@ function thrPropose(date){
   /* A FIRST power or pace threshold (none in force) is read only off a session
      that was hard by heart rate: its average at least zone 4 of the threshold
      heart rate in force (≥ 94 %, ZONES.hr). The best average of an easy ride
-     is not a test — on the owner's history a 22-min spin at 122 bpm gave
-     "88 W", and a threshold set too low multiplies every Load by its square
+     is not a test — an easy spin gives a power far under the real threshold, and a threshold set too low multiplies every Load by its square
      (A3 audit, D4). A session with no heart rate proves nothing. Against a
      threshold already in force the rule is unchanged: higher by the margin. */
   const hard=a=>{const thr=hrOn(a.date,'all').thr;return a.hr>0&&thr>0&&zoneOf('hr',a.hr/thr)>=4};

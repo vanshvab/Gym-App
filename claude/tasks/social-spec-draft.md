@@ -425,7 +425,7 @@ merking av reklame i sosiale medier»; personopplysningsloven § 5; regjeringen.
 ## 9. Задачі й план
 
 Роздає координатор. Кожна задача починається з позначки «в роботі: <чат>» у `claude/tasks/queue.md`; тексти —
-англійська перша; тести — на справжніх даних (`test/fixtures/real/garmin-ivan-anon.json`, `hevy-ivan-anon.csv`,
+англійська перша; тести — на справжніх даних (`test/fixtures/made/garmin.json`, `hevy-nine.csv`,
 справжня `schema.sql`, записані відповіді API), очікуване пораховане незалежно, кожен тест перевірено мутацією; пуш —
 `scripts/ship.sh` у фоні; рецензія — не автор (🛡 Tech Lead — сервер і синк, 🎨 Design Director — екрани, 🔍 — цілі
 екрани).

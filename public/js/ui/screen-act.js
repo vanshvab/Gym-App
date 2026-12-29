@@ -9,8 +9,9 @@ const ACT_BY={power:'act.byPower',pace:'act.byPace',zones:'act.byHr',hr:'act.byH
 /* The unit is small beside its figure ("1 h 18 min", "31.7 km/h"), so three figures fit in a row on the smallest phone. */
 const actFig=v=>esc(String(v)).replace(/\/.*$|[^\d\s.,:+−–-][^\d\s]*/g,'<i>$&</i>');
 /* The numbers of the old sheet, every one of them, and what a ride file or a watch adds. */
-function actCells(a){
-  const cell=(l,v,info)=>'<div><span class="tiny dim">'+esc(l)+(info||'')+'</span><b class="num">'+actFig(v)+'</b></div>', p=paceOf(a), n=v=>fmtNum(Math.round(v)); let g='';
+/* The figures of a workout. put: what draws one; without it, a cell of the grid. */
+function actCells(a,put){
+  const cell=put||((l,v,info)=>'<div><span class="tiny dim">'+esc(l)+(info||'')+'</span><b class="num">'+actFig(v)+'</b></div>'), p=paceOf(a), n=v=>fmtNum(Math.round(v)); let g=snowCells(a,cell);
   if(a.dist)g+=cell(t('acts.dist'),a.type==='swim'?t('acts.m',{v:fmtNum(Math.round(a.dist*1000))}):t('acts.km',{v:fmtNum(fnum(Math.round(a.dist*100)/100,2))}));
   g+=cell(t('acts.time'),actTime(a.dur,1));
   /* A pace is time per distance; km/h is a speed and says so (audit F16). */
@@ -64,7 +65,7 @@ function actLaps(a,x){
     return'<tr'+(main?' class="on"':'')+'><td>'+esc(!s?String(k+1):main?t('act.lapN',{n:work}):t(CAL_STEP[s.k]||CAL_STEP.work))+'</td>'+c(actSecs(y.s))+(km?c(y.km>0?fmtNum(y.km,{minimumFractionDigits:2,maximumFractionDigits:2}):'—'):'')+(pace?'<td><b>'+esc(y.km>0?thrMS(y.s/y.km/(sp==='swim'?10:1)):'—')+'</b></td>':'')+(pw?'<td><b>'+q(y.pw)+'</b></td>':'')+(aim?c(g?g.say:'—'):'')+(hr?c(q(y.hr)):'')+'</tr>'}).join('');
   const h=k=>'<th>'+esc(t(k))+'</th>';
   return actSec(st?'act.laps':'act.rounds','<div class="card fm-card"><table class="cv-t"><thead><tr>'+h(st?'act.lap':'act.round')+h('act.time')+(km?h('act.km'):'')+(pace?h('act.pace'):'')+(pw?h('act.watts'):'')+(aim?h('act.target'):'')+(hr?h('act.hr'):'')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
-    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of}))+'</p>':'')+(st?'':'<p class="tiny muted">'+esc(t(x?'act.roundsPlan':'act.roundsBy'))+'</p>')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
+    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of}))+'</p>':'')+(st?'':'<p class="tiny muted">'+esc(t(a.source==='manual'?'act.roundsOwn':x?'act.roundsPlan':'act.roundsBy'))+'</p>')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
 }
 const actSec=(k,html)=>'<div class="k-group"><div class="sectitle">'+esc(t(k))+'</div>'+html+'</div>';
 const ACT_ZN=['act.z1','act.z2','act.z3','act.z4','act.z5'];
@@ -97,7 +98,9 @@ function viewAct(p){
   const id=String((p||{}).id||''), a=actGet(id); if(!a)return uiScreen({title:t('nd.details'),body:'<div class="card"><p class="sm muted">'+esc(t('act.gone'))+'</p></div>'});
   const T=ACT[a.type]||ACT.other, kind=actCalled(a), x=calOfAct(a), L=loadOfAct(a), src=a.source==='garmin'?garminSrc(a.dev):a.source==='strava'?'Strava':a.source==='file'?actFileSrc(a):'', out=[];
   out.push('<div class="emhead ac-head"><span class="actic big"'+sportAttr(sportOfAct(a))+'>'+esc(actEmoji(a))+actImg(a)+'</span><div>'+(x?'<b>'+esc(kind)+'</b>':'')+'<span class="tiny dim">'+esc([calDate(a.date,1).replace(/,? *$/,'')+(a.date.slice(0,4)===today().slice(0,4)?'':' '+a.date.slice(0,4)),a.t].filter(Boolean).join(' · '))+(src?' · <span translate="no">'+esc(src)+'</span>':'')+'</span></div></div>');
-  out.push('<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
+  out.push(snowDayCard(a));                            // a day on snow (ui/snow.js)
+  out.push(snowIs(a)?snowDayTiles(a):'<div class="card fm-card"><div class="actgrid">'+actCells(a)+'</div></div>');
+  out.push(snowRunsCard(a,!!p.runs));
   if(x)out.push(actPlanCard(a,x));
   out.push(rideChart(a,x));
   out.push(typeof exGainCard==='function'?exGainCard(a):'');                             // the streets this one opened on My map (ui/screen-explored.js)

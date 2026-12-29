@@ -1,7 +1,7 @@
 /* The supplement label route on the real worker: POST /api/ai/supp-label
 
    Ivan, 20 Dec: «кнопочка, з камерою відсканувати, і AI потім все розставить».
-   The photo of a supplement's (or a medicine's) label goes to Anthropic and
+   The photo of a supplement's label goes to Anthropic and
    to no other host, even where another provider's key is in the settings: a
    medicine's label says something about health (privacy.html). The
    body is the picture and nothing else; the call is reserved, counted and
@@ -10,6 +10,7 @@
 
      node test/worker-supp-label.test.js
 */
+const path=require('path');
 const {boot}=require('./worker-harness');
 let pass=0,fail=0;
 const T=[];const t=(n,f)=>T.push([n,f]);
@@ -90,7 +91,33 @@ t('Claude not set up: {off:"unset"} even with another provider ready',async()=>{
   is([r.data.off,r.data.reason],[true,'unset']);is(seen.length,0);
 });
 
+t('switched off, as it stands: a calm "not available" whatever is sent, no model asked, nothing kept; the phone and the server say the same',async()=>{
+  const M=await import(path.join(__dirname,'..','worker','supp-lookup.js')),fs=require('fs');
+  const phone=/^const SUPP_AI=\{label:(true|false)\};/m.exec(fs.readFileSync(path.join(__dirname,'..','public','js','domain','supplements.js'),'utf8'));
+  is([String(SHIPPED),phone&&phone[1]],['false','false']);
+  M.SUPP_AI.label=false;
+  try{const seen=[];const W=await boot({net:net({claude:ANSWER,other:ANSWER},seen),env:ENV}),me=W.user('ivan');
+    for(const b of [{image:IMG},{},{image:'x'}]){const r=await W.call('POST','ai/supp-label',b,me);is([r.status,r.data.off,r.data.reason],[200,true,'gone'])}
+    is((await W.call('POST','ai/supp-label',{image:IMG})).status,401);
+    is(seen.length,0);is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls').get().n,0);
+  }finally{M.SUPP_AI.label=true}
+});
+t('the prompt: a medicine is not read, only said to be one; the older answers in the cache are not used',async()=>{
+  const M=await import(path.join(__dirname,'..','worker','supp-lookup.js'));
+  ok(/medicine/.test(M.SUPP_LABEL_PROMPT)&&/read nothing from it, not even its name/.test(M.SUPP_LABEL_PROMPT)&&!/or a medicine package/.test(M.SUPP_LABEL_PROMPT));
+  is(M.SUPP_LABEL_V==='supplabel-1',false);
+});
+t('an app from before 24 Dec still asks for the look-up of a name: a calm "not available", no model asked, nothing kept',async()=>{
+  const seen=[];const W=await boot({net:net({claude:ANSWER},seen),env:ENV}),me=W.user('ivan');
+  const r=await W.call('POST','ai/supp-lookup',{name:'Vitamin K2',lang:'en'},me);
+  is([r.status,r.data.off,r.data.reason],[200,true,'gone']);is(seen.length,0);
+  is(W.DB.db.prepare('SELECT COUNT(*) n FROM ai_calls').get().n,0);
+});
+
+let SHIPPED;
 (async()=>{
+  /* The rest is the reader itself, kept for the day it is switched on (docs/parked/supp-ai.md). */
+  const S=(await import(path.join(__dirname,'..','worker','supp-lookup.js'))).SUPP_AI;SHIPPED=S.label;S.label=true;
   for(const [n,f] of T){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
   console.log(`\n${pass} passed, ${fail} failed`);process.exit(fail?1:0);
 })();

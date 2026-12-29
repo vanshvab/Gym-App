@@ -32,7 +32,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const STILL_TYPING=[
   'actSheet','msSheet','codeSheet','goalsSheet','newFoodSheet',
   'quickAddSheet','scanSheet','peRenameDay','peRenamePlan','peSlot',
-  'bwSheet','importSheet','suppDetail','editNote',
+  'bwSheet','importSheet','editNote',
   /* Not new: they lived in data/ (data/api.js), which this scan did not read
      until audit D1 moved them to ui/account.js and ui/screen-crew.js and the
      scan took in data/ as well (11 Dec). Turning them into screens changes how

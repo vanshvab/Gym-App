@@ -4,7 +4,7 @@
    Minutes of a session = 8 + sets × minutes per set by TYPE + warm-up sets.
    The rule is Ivan's (10 Dec, claude/time-rule-t38.md). One number for every
    set was wrong in the direction that mattered: a day of isolations took 3.6
-   minutes a set in his real log, a day of heavy compounds 6 to 10.
+   minutes a set in a real log, a day of heavy compounds 6 to 10.
 
    The minutes per set are a set (about a minute, with its set-up) plus the
    rest the two real programs prescribe for that kind of movement: heavy

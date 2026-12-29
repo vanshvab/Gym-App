@@ -9,7 +9,7 @@ Owner for each finding is the chat from rule 13a. Order: critical → important 
 - **Matrix:** iPhone SE 375×667 / 13 390×844 / Pro Max 430×932 / desktop 1440×900 × dark / light × uk / en × three data sets:
   - `demo` — `seedDemo`, 3 weeks of a block;
   - `empty` — a fresh install;
-  - `real` — the real `hevy-ivan-anon.csv` (9 workouts) plus `hevy-bodyweight-anon.json`.
+  - `real` — the real `hevy-nine.csv` (9 workouts) plus `bodyweight.json`.
   - Total: **2,936 renders, ~1,900 screenshots**.
 - **Automatic checks on every render:**
   - WCAG AA text contrast, placeholder contrast and field-edge contrast (1.4.11);

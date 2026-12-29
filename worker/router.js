@@ -12,6 +12,7 @@
        path:   'auth/request' | /^food\/usda\/(.+)$/,     // no /api/ prefix
        auth:   'public' | 'optional' | 'user' | 'owner',  // required, no default
        rate:   'auth' | 'hevy' | 'usda' | 'research',     // optional
+       ageOpen: true | ['DELETE'],                        // optional: answers an account that is not known to be 18
        raw:    true,                                      // optional: the body as text (a signed webhook)
        handler: async ({ req, env, url, later, p, method, body, me, m }) => Response }
 
@@ -19,8 +20,10 @@
    route the same way:
      match the path (404) and the method (405, with Allow)
      → session: 'user' without one is 401; 'optional' passes me or null
+     → 18 and over (hooks.ageGate, worker/age.js): every 'user' route is closed
+       to an account under 18 or with no date of birth, unless it is `ageOpen` (403)
      → rate limit for the route's bucket (429)
-     → read the body (POST/DELETE; 413 when too large), always a plain object
+     → read the body (POST/DELETE; 413 when too large, `max` is a route's own smaller limit), always a plain object
      → the handler (validation, then work).
    `m` is the path's RegExp match, for routes with a pattern.
 
@@ -63,7 +66,7 @@ const methodOk = (r, m) => r.method === '*' || [].concat(r.method).indexOf(m) >=
 
 /* hooks: { currentUser(req, env), ownerGate(env, req, me), rateAllowed(env, req, bucket),
             readBody(req), refuse(kind, extra) → Response } — kind is one of
-   'not_found', 'method', 'auth', 'rate', 'large'. */
+   'not_found', 'method', 'auth', 'age', 'rate', 'large'. */
 export async function dispatch(routes, req, env, url, ctx, hooks) {
   const p = url.pathname.replace(/^\/api\//, '');
   const method = req.method;
@@ -87,12 +90,15 @@ export async function dispatch(routes, req, env, url, ctx, hooks) {
   if (found.auth !== 'public' && found.auth !== 'owner') {
     me = await hooks.currentUser(req, env);
     if (!me && found.auth === 'user') return hooks.refuse('auth');
+    if (me && !(found.ageOpen === true || (found.ageOpen || []).indexOf(method) >= 0)) {
+      const code = await hooks.ageGate(env, me); if (code) return hooks.refuse('age', { code });
+    }
   }
   if (found.rate && !(await hooks.rateAllowed(env, req, found.rate))) return hooks.refuse('rate', { bucket: found.rate });
 
   /* Always a plain object (worker/input.js): null, an array or broken JSON
      is an empty request, which each route refuses with 400 — never a 500. */
-  const body = method === 'POST' || method === 'DELETE' ? await (found.raw ? hooks.readRaw : hooks.readBody)(req) : {};
+  const body = method === 'POST' || method === 'DELETE' ? await (found.raw ? hooks.readRaw : hooks.readBody)(req, found.max) : {};
   if (body == null) return hooks.refuse('large');
 
   /* Pushes go out after the answer: a slow push service must not slow a send. */

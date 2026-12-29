@@ -70,7 +70,8 @@ const layer=pg=>pg.evaluate(()=>{
     tall:[...x.querySelectorAll('.cl-mi')].every(b=>b.getBoundingClientRect().height>=44),
     inside:inside(bar)&&inside(acts)&&inside(lift),apart:apart(bar,acts)&&apart(bar,lift)&&apart(lift,acts)};
 });
-const click=async(pg,label)=>{await pg.evaluate(l=>{const b=[...document.querySelectorAll('#clrx .cl-mi')].find(x=>x.textContent.trim()===l);if(!b)throw new Error('ASSUMPTION BROKEN: no row '+l);b.click()},label);await settle(pg)};
+/* the menu opens when the hold is long enough by the page's own clock, which a loaded machine runs late */
+const click=async(pg,label)=>{await pg.waitForFunction(l=>[...document.querySelectorAll('#clrx .cl-mi')].some(x=>x.textContent.trim()===l),label,{timeout:8000}).catch(()=>{});await pg.evaluate(l=>{const b=[...document.querySelectorAll('#clrx .cl-mi')].find(x=>x.textContent.trim()===l);if(!b)throw new Error('ASSUMPTION BROKEN: no row '+l);b.click()},label);await settle(pg)};
 
 (async function(){
   for(const lang of ['en','uk'])for(const theme of ['light','dark']){

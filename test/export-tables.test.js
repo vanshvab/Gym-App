@@ -1,11 +1,11 @@
 /* OVERHUMAN — «Export as tables» (Ivan, 22 Dec: «все так», «переконайся що все гарно працює
-   без збоїв та лагів»). Run in the page, on the owner's real Hevy history and tape
-   (test/fixtures/real): what goes out comes back on an empty phone set for set; the same
+   без збоїв та лагів»). Run in the page, on a Hevy history and tape
+   (test/fixtures/made): what goes out comes back on an empty phone set for set; the same
    phone doubles nothing; an original that arrives later with the sync leaves one workout.
    The file is read here by a reader of this test's own, not by the app's.
      node test/export-tables.test.js */
 const fs=require('fs'),path=require('path'),{boot}=require('./probe.js');
-const FX=n=>fs.readFileSync(path.join(__dirname,'fixtures','real',n),'utf8');
+const FX=n=>fs.readFileSync(path.join(__dirname,'fixtures','made',n),'utf8');
 let pass=0,fail=0;
 const ok=(n,c,m)=>{if(c){pass++;console.log('PASS '+n)}else{fail++;console.log('FAIL '+n+': '+JSON.stringify(m).slice(0,600))}};
 /* RFC 4180, written for this test */
@@ -25,7 +25,7 @@ function read(text,sep){
     window.__shape=()=>ST.sessions.slice().sort((a,b)=>a.started-b.started).map(s=>[s.started,s.dayName,s.durationMin,s.entries.map(e=>[exById(e.exId).name,e.v||'',e.ss?1:0,e.note||'',
       e.sets.map(x=>[+x.w||0,+x.reps||0,x.rir===''||x.rir==null?'':+x.rir,!!x.warm,!!x.drop,!!x.fail,+x.km||0,+x.sec||0,(x.mini||[]).map(m=>m.reps).join('+')])])]);
     __in('w.csv',w);__in('m.csv',m);
-  },[FX('hevy-ivan-full-anon.csv'),FX('hevy-measures-anon.csv')]);
+  },[FX('hevy-full.csv'),FX('hevy-measures.csv')]);
   /* things the Hevy file does not have: a hostile name, a mini-set, food, a comma, a quote and a line break */
   await p.evaluate(()=>{
     const s=ST.sessions[0];s.note='важко; "добре", ні\nдругий рядок';s.entries[0].note='- сидіння 4';s.entries[0].sets[0].mini=[{w:s.entries[0].sets[0].w,reps:5},{w:s.entries[0].sets[0].w,reps:4}];

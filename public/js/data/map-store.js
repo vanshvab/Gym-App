@@ -171,7 +171,9 @@ const mapSaved=async()=>(await mapKeys()).filter(k=>String(k).indexOf('off/')===
    Until then, and after it is switched off, an imported FIT, TCX or GPX file leaves no place here (data/import-rides.js). */
 const exploring=()=>!!(ST.settings&&ST.settings.explore===true);
 const trackKey=id=>'trk/'+(photoOwner()?'@'+photoOwner()+'/':'')+id;
-const trackPut=row=>mapKvPut(trackKey(row.id),row);
+/* The first track kept under an account makes it the one this phone knows (trackOwn); with no track there is nothing to own,
+   so "Erase data" leaves no account's name behind here. */
+async function trackPut(row){await mapKvPut(trackKey(row.id),row);const o=photoOwner();if(o&&!(await mapKv(TRACK_OWN)))await mapKvPut(TRACK_OWN,o)}
 const trackDel=id=>mapKvDel(trackKey(id));
 async function trackIds(){await trackSettle().catch(()=>{});const pre=trackKey('');return(await mapKeys()).map(String).filter(k=>k.indexOf(pre)===0&&(pre!=='trk/'||k[4]!=='@')).map(k=>k.slice(pre.length))}
 /* Whose they are. A track never passes to another person, so the rule is narrower than the one for the rest of the state
@@ -194,7 +196,7 @@ async function trackOwn(){
   const had=await read(TRACK_OWN)||'', mine=!had||had===o, left=trackOf(await all(),'');
   if(mine)for(const k of left)if(k.indexOf('trk/')===0)await mapKvPut('trk/@'+o+k.slice(3),await read(k));
   if(left.length)await trackCut(left);
-  if(had!==(mine?o:'*'))await mapKvPut(TRACK_OWN,mine?o:'*');
+  if(had!==(mine?o:'*')&&(had||left.length||trackOf(await all(),o).length))await mapKvPut(TRACK_OWN,mine?o:'*');
 }
 /* The account was deleted. Written down first, so a page closed before it is done does it on the next start. */
 function trackErase(who){try{localStorage.setItem(TRACK_GONE,String(who))}catch(e){}return trackSettle()}

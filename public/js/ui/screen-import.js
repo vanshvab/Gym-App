@@ -36,7 +36,7 @@ function fmtSpan(a,b){
   return(en?'from ':'з ')+fmtLong(a,a.slice(0,4)!==b.slice(0,4))+(en?' to ':' по ')+fmtLong(b,true);
 }
 const fmtShort=d=>new Date(d+'T00:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'short',year:'2-digit'}).replace(/\s*р\.$/,'');
-const bigNum=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:28px">'+n+'</b></div>';
+const bigNum=(l,n)=>'<div><div class="tiny dim">'+l+'</div><b class="num" style="font-family:var(--font-display);font-size:calc(28px + 17px*(var(--ts,1) - 1))">'+n+'</b></div>';
 /* A sheet redrawn in place keeps its scroll: the mapper is long, and jumping
    to the top after every answer loses the question that was just answered. */
 function resheet(html){
@@ -519,7 +519,7 @@ function importPreviewSheet(){
        '<button class="btn block primary" style="margin-top:14px" onclick="importFilesSheet()">Обрати інші файли</button>';
   /* Nothing to write has two quite different reasons, and the app used to
      give the wrong one. With every switch off it told Ivan the archive was
-     already imported — of 938 nights, none of which it held. */
+     already imported — of years of nights, none of which it held. */
   else if(!news&&offAll)
     /* No button of its own: every branch already ends with Скасувати below,
        and a second one beside it was two ways out of a sheet whose whole
@@ -809,7 +809,7 @@ function undoBatchBits(b){
    happen on the tap: undoImportSheet() did the work on its first line and
    announced it afterwards. Six buttons led there and exactly one asked
    first — including "Скасувати імпорт: <файл>" at the foot of the result
-   screen, one stray tap from 938 nights of sleep.
+   screen, one stray tap from years of sleep.
 
    They all come through here now. It says what will go, counted the same
    way the import counted it going in, and the safe answer is the solid
@@ -843,8 +843,8 @@ function garminPreviewCard(f,pf,L){
   const n=pf.n, p=f.parcel, sk=p.skipped||{}, skN=Object.keys(sk).reduce((a,k)=>a+sk[k],0);
   /* This was a pill reading "Беру" / "Не беру" — a label of the current
      state, in the first person, shaped like a button. Ivan read "Беру" as
-     "take this", tapped both to choose them, and turned both OFF: 770
-     activities and 938 nights of sleep went from "Запишу" to "Нового тут
+     "take this", tapped both to choose them, and turned both OFF: every
+     activity and every night of sleep went from "Запишу" to "Нового тут
      немає" and he imported nothing at all. It is the app's own switch now,
      which nobody mistakes for a command, and the label says what the thing
      is rather than what the app is about to do with it. */

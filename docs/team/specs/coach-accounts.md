@@ -9,6 +9,15 @@ on the coach as a separate (usually paid) account type, as in TrainingPeaks Coac
 Покі 1 людина безкоштовно. Потім придумаємо ціни та систему.»; on location: «Треба про це одразу питати»; on switching:
 «Треба свічитись між ними десь в іншому чи профілі»; on photos (Q3): «Фото, так, але користувач обирає сам»; then the answers to Q4–Q15 in section 7 (Q6 on 23 Dec).
 
+Amended 28 Dec (the owner, by voice): the pause on coach accounts is lifted («Зняти, звісно, паузу»; nobody had recorded
+who set it). The three coach screens were approved as pictures (project files `coach-screens-2026-12-28/`: athletes,
+one athlete, workout feedback). Coaches and nutritionists are built **fully finished on a branch of their own and
+released as their own update**, not merged into main behind a switch: «випустимо окремим оновленням, але вони мають бути
+повністю готові» (store rules forbid hidden features; this replaces "behind the beta switch" in section 8). Before real
+coaches come in the owner sets up an AS (ground rules 6.4); no money goes to insurance. The coach terms put on the coach
+as much responsibility as the law allows: draft in project files `coach-terms-2026-12-28/draft.md`, for a lawyer to
+read once. Being a coach stays 18+ (ground rules 6.4); coaching 16–17-year-olds still waits for the lawyer (1.4).
+
 ## Коротко для Івана (українською)
 
 - Тренер — окремий тип акаунта: людина сама вмикає «Тренер» у своєму акаунті, сервер зберігає це як роль. Тренер
@@ -187,7 +196,7 @@ Rules:
 ### 1.4 Minors
 
 Ivan, 15 Dec (Q4): «Я думаю, що тренер може тренувати і шести на 16-річних, але зали приймають людей щось там 16 …
-зробити відповідно до європейської політики». **Coaching is open from 16.** GDPR Art. 8 sets 16 as the default age at
+зробити відповідно до європейської політики». **Since 28 Dec 2026 the whole app is 18 and over (Ivan), so there is no athlete under 18; the rest of this point is from before.** **Coaching is open from 16.** GDPR Art. 8 sets 16 as the default age at
 which a person consents alone to an online service; a member state may lower it to 13 (Norway chose 13), never raise
 it, so 16 needs no parental consent anywhere in the EEA. Under 16 is refused: no parental-consent flow is built. The
 grant route reads the birth year from the athlete's snapshot and refuses with `coach.age` when it says under 16; when it

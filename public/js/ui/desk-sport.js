@@ -233,7 +233,7 @@ function dksDetail(sc,own){
     (wk?'<div class="gr">'+(dksRide(i,120)||dksSteps(wk,150))+'</div>'+calSteps(wk)+(done?'':wsRowIn(wk,i)):ride)+'</div>';
 }
 const dksLikely=()=>sheet('<h3>'+esc(t('dsport.likely'))+'</h3><p class="sm">'+esc(t('dsport.estNote'))+'</p>');
-const wsRowIn=(x,i)=>{const r=i.date>=today()&&calCanMove(i)&&typeof wsRow==='function'?wsRow(x):'';return r?uiList([r]):''};
+const wsRowIn=(x,i)=>{const r=i.date>=today()&&calCanMove(i)&&typeof wsRow==='function'?[wtRow(x),wsRow(x)].filter(Boolean):[];return r.length?uiList(r):''};
 const dksPic1=id=>{const e=exById(id);return e?exPic(e,44,{fig:1}):''};
 function dksRow(n,id,cells,more){
   const op=dksS().ex===n, e=exById(id), mus=e?(e.pri||[]).map(mn).join(', '):'';
@@ -532,7 +532,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('scroll',()=>{dksTipShut()},{passive:true});
   document.addEventListener('contextmenu',e=>{const n=dksOn()&&dksIt(e);if(!n)return;e.preventDefault();dksMenu(n,n.dataset.id,n.dataset.d,e.clientX,e.clientY)});
   document.addEventListener('dragstart',e=>{const n=dksOn()&&dksIt(e);if(!n||n.getAttribute('draggable')!=='true')return;dksTipShut();DKSDRAG={k:n.dataset.id,d:n.dataset.d,copy:false,at:''};dksS().mv=DKSDRAG;e.dataTransfer.setData('text/plain','');e.dataTransfer.effectAllowed='move';
-    const from=dksFrom();document.querySelectorAll('.dsp :is(.day,.md)').forEach(x=>x.classList.toggle('no',x.dataset.d<from));n.classList.add('drag')});
+    const from=dksFrom();document.querySelectorAll('.dsp :is(.day,.md)').forEach(x=>x.classList.toggle('no',x.dataset.d<from));setTimeout(()=>{if(DKSDRAG)n.classList.add('drag')},0)});   // after the browser has taken its picture of it: the place is then empty
   document.addEventListener('dragover',e=>{if(!DKSDRAG)return;const c=dksCell(e), ok=c&&!c.classList.contains('no');document.querySelectorAll('.dsp .drop').forEach(x=>{if(x!==c)x.classList.remove('drop')});if(ok){e.preventDefault();c.classList.add('drop')}});
   document.addEventListener('drop',e=>{if(!DKSDRAG)return;const c=dksCell(e);DKSDRAG=null;e.preventDefault();if(c&&!c.classList.contains('no'))dksPut(c.dataset.d);else dksMove(null)});
   document.addEventListener('dragend',()=>{if(DKSDRAG){DKSDRAG=null;dksMove(null)}});

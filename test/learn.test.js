@@ -7,7 +7,7 @@
      2. properties over thousands of generated histories: never outside the
         science bounds, never more than one step at a time, silent without
         evidence, monotone in the evidence, never raised on a cut;
-     3. the owner's real Hevy history (test/fixtures/real): it carries no
+     3. a history of nine workouts (hevy-nine.csv): it carries no
         RIR on a single set, and must teach the MRV nothing;
      4. the whole path through the real engine — a block whose chest breaks
         at a known volume, the proposal, Accept, Decline, back to the table,
@@ -22,7 +22,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js','data/ex-images.js','domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js',
   'domain/meso.js','domain/plan-edit.js','domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
   'domain/activities.js','domain/stations.js','domain/gyms.js','domain/avoid.js','domain/programs.js','domain/rebuild.js','domain/coach.js','domain/swap.js','domain/recovery.js',
-  'domain/week-flow.js','domain/deload.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js','domain/day-ready.js','domain/fit.js','domain/act-merge.js','domain/garmin.js',
+  'domain/week-flow.js','domain/deload.js','domain/learn.js','domain/learn-obs.js','domain/muscle-rest.js','domain/day-ready.js','domain/fit.js','domain/snow-runs.js','domain/act-merge.js','domain/garmin.js',
   'domain/import-formats.js','domain/imports.js','data/import.js','data/import-ai.js','data/hevy.js'];
 
 function boot(){
@@ -217,10 +217,10 @@ t('the bounds muscles.js clamps an accepted value to are the model\'s own',()=>{
   A.ST.learn={on:true,dec:{}};
 });
 
-/* ---------- 3. the owner's real history ---------- */
-t('Ivan\'s real Hevy history: imported whole, no RIR on any set, and the MRV learns nothing from it',()=>{
+/* ---------- 3. a whole history ---------- */
+t('a Hevy history: imported whole, no RIR on any set, and the MRV learns nothing from it',()=>{
   const {api:R}=boot();
-  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
   const res=R.importCommit([R.importInspect('workouts.csv',csv)],{});
   ok(res,'the verified Hevy adapter refused the real file');
   const ss=R.ST.sessions;
@@ -538,9 +538,9 @@ t('starting volume: week 2 that dropped is a break at the week-1 volume',()=>{
   const o=B.learnStart('chest').obs;
   is(o.map(x=>[x.how,x.kind,x.v]),[['high','break',8]]);
 });
-t('starting volume: Ivan\'s real history has no RIR, and teaches no start',()=>{
+t('starting volume: a whole history has no RIR, and teaches no start',()=>{
   const {api:R}=boot();
-  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
   R.importCommit([R.importInspect('workouts.csv',csv)],{});
   const ss=R.ST.sessions;
   const m=R.newMeso({name:'CUT MESO1',weeks:4,goal:'cut',days:[{name:'A',slots:[{exId:ss[0].entries[0].exId,sets:3}]}]});
@@ -580,20 +580,20 @@ t('recovery, 2000 random sets of comparisons: never a finding on fewer than 8 a 
     if(r.why==='needsLong')ok(r.short.n>=8&&r.long.n>=8&&r.short.lo>r.long.hi,JSON.stringify(r));
   }
 });
-t('recovery on Ivan\'s real history: the bench comparison worked by hand, and silence overall',()=>{
+t('recovery on an imported history: the bench comparison worked by hand, and silence overall',()=>{
   const {api:R}=boot();
-  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
   R.importCommit([R.importInspect('workouts.csv',csv)],{});
   const pairs=R.lrnRecoveryPairs('chest');
-  /* 11 Nov (shifted): bench 90×10, 110×3, 100×6, 90×9, 80×10 — best Epley
-     110·(1 + 3/30) = 121.0 — against 25 Oct: 90×10, 110×2, 100×7, 90×8 —
-     best 100·(1 + 7/30) = 123.33. 121.0 > 123.33 × 0.975 = 120.25: no drop.
-     The chest session before it was 8 Nov 13:45, and this one 11 Nov 19:49:
-     78.07 hours. No RIR is logged, so none is added. */
-  const hit=pairs.find(p=>p.ex.some(x=>Math.abs(x.e0-123.333)<0.01&&Math.abs(x.e1-121)<0.01));
-  ok(hit,'the 11 Nov bench comparison is missing: '+JSON.stringify(pairs.map(p=>[p.date,Math.round(p.gapH),p.ex.map(x=>[Math.round(x.e0*100)/100,Math.round(x.e1*100)/100])])));
-  is(Math.round(hit.gapH*100)/100,78.07);
-  is(hit.ex.find(x=>Math.abs(x.e1-121)<0.01).drop,false);
+  /* 10 Apr 2026: bench 75×7, 85×4, 80×6, 72.5×9, 65×11 — best Epley
+     85·(1 + 4/30) = 96.33 — against 7 Apr: 75×9, 85×3, 77.5×7, 72.5×8 —
+     best 75·(1 + 9/30) = 97.5. 96.33 > 97.5 × 0.975 = 95.06: no drop.
+     The chest session before it was 7 Apr 12:10, and this one 10 Apr 18:35:
+     78.42 hours. No RIR is logged, so none is added. */
+  const hit=pairs.find(p=>p.ex.some(x=>Math.abs(x.e0-97.5)<0.01&&Math.abs(x.e1-96.333)<0.01));
+  ok(hit,'the 10 Apr bench comparison is missing: '+JSON.stringify(pairs.map(p=>[p.date,Math.round(p.gapH),p.ex.map(x=>[Math.round(x.e0*100)/100,Math.round(x.e1*100)/100])])));
+  is(Math.round(hit.gapH*100)/100,78.42);
+  is(hit.ex.find(x=>Math.abs(x.e1-96.333)<0.01).drop,false);
   ok(pairs.length<2*A.LRN.recMin,'nine workouts cannot fill both groups');
   is(R.learnRecoveryAll(),[],'a finding from nine workouts');
 });
@@ -857,9 +857,9 @@ t('rest: the opposite finding (sorer after MORE rest) never shortens it',()=>{
   restHistory(B,m,id,p);
   is(B.muscleRestH('chest'),48);
 });
-t('rest on Ivan\'s real history: 48 h for every muscle',()=>{
+t('rest on a whole history: 48 h for every muscle',()=>{
   const {api:R}=boot();
-  const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+  const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
   R.importCommit([R.importInspect('workouts.csv',csv)],{});
   ok(Object.keys(R.MUS).every(k=>R.muscleRestH(k)===48),'nine workouts lengthened a rest');
 });

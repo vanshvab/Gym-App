@@ -15,8 +15,7 @@
      Targets by hand (goalsSheet → setManualTargets): the typed grams are
          kept — that path already worked and is held here too.
 
-   Real data: the owner's weigh-ins from the Hevy measurement export (dates as
-   the fixture keeps them), his body fat 14 %, a cut, the clock on 25 Oct 2025.
+   The data: the weigh-ins of the measurement export, body fat 14 %, a cut, the clock on 25 Oct 2025.
    Expected values by hand: the trend weight on that day is read from the page
    (trendAt), and the target is round(2.0 × trend); the lean-mass rule there
    gives more — Helms' figure is at least 2.3 × fat-free mass = 2.3 × 0.86 × w,
@@ -35,7 +34,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 
 const STATE=`(function(){
-  const P=ST.profile;P.sex='m';P.born=1990;P.height=181;P.bw=[];
+  const P=ST.profile;P.sex='m';P.born=1990;P.height=176;P.bw=[];
   ${BW}.forEach(function(x){addBW(x[1],x[0])});
   startPhase({kind:'cut',preset:'rec',start:addDays(today(),-35)});
   setBodyFat(14);
@@ -81,18 +80,18 @@ const STATE=`(function(){
   });
 
   await t('targets kept by hand: picking a level changes protein, calories stay, carbs take the difference',async()=>{
-    await P.page.evaluate(()=>{setManualTargets({kcal:2310,p:217,c:246,f:51})});
+    await P.page.evaluate(()=>{setManualTargets({kcal:2300,p:215,c:245,f:51})});
     await P.page.evaluate(()=>protSheet());
     await P.page.click('button.choice[onclick*="\'min\'"]');
-    /* by hand: carbs = (2310 − 4p − 9 × 51) / 4 */
-    eq(await v('foodState().goals'),{kcal:2310,p:want,c:Math.round((2310-4*want-9*51)/4),f:51,fib:35});
+    /* by hand: carbs = (2300 − 4p − 9 × 51) / 4 */
+    eq(await v('foodState().goals'),{kcal:2300,p:want,c:Math.round((2300-4*want-9*51)/4),f:51,fib:35});
     eq(await v('dietStyle()'),'manual','still the person\'s own targets');
     await P.page.reload();await P.page.waitForTimeout(800);
     eq(await v('foodState().goals.p'),want,'after reload');
   });
 
   await t('typed grams are kept as typed (the path that already worked)',async()=>{
-    await P.page.evaluate(()=>{setManualTargets({kcal:2310,p:190,c:255,f:51})});
+    await P.page.evaluate(()=>{setManualTargets({kcal:2300,p:190,c:252,f:51})});
     await P.page.reload();await P.page.waitForTimeout(800);
     eq(await v('[foodState().goals.p,dietStyle()]'),[190,'manual']);
   });

@@ -1,32 +1,32 @@
-/* OVERHUMAN — one rule per watch reading, on Ivan's own history (audit of 15 Dec 2026)
+/* OVERHUMAN — one rule per watch reading, on a year of readings (audit of 15 Dec 2026)
 
    Ivan, 15 Dec: «Перевір всі правила кілька разів. Чи всі данні рахуються вірно», then
    «Всі неточності чи помилки теж виправити по всіх аналізах». The Health audit found:
 
-   F5   On 15 Dec the recovery card said "Better take it easy" in red about today, from a
-        reading of 3 Dec — twelve days old.
+   F5   The recovery card said "Better take it easy" in red about today, from a
+        reading twelve days old.
    F6   Five places each decided "HRV low" and "short night" their own way (−10/−20 % of a
         30-day mean; −5/−10 % of 14 days against 60; −8 %; ln − 1 SD over 7 days; over 30).
         Now one: domain/activities.js hrvState / rhrState / sleepState (S02, S40), read by the
         card, How to improve, Patterns, the logger hint and the night offer.
-   F7   Patterns measured the load by Hevy sets only: a week of eleven rides was "the usual
+   F7   Patterns measured the load by Hevy sets only: a week of rides was "the usual
         load (sets a week: 0)". Now Load (domain/train-load.js): gym and cardio together.
    F13  For a push user the week ended today, so today's unfinished steps were its worst day.
-   F18  Sleep "usually 7:06" on 3 Dec: the 30-day mean was rounded to 0.1 h first. Right 7:08.
+   F18  Sleep "usually …": the 30-day mean was rounded to 0.1 h first, minutes off.
    F20  A "30-day norm" of three nights coloured HRV and resting pulse.
 
-   Hand numbers (Python, statistics, sample SD n−1) on the fixture's days, which are the real
-   dates − 210 (3 Dec 2026 = fixture 7 May 2026). The 30 days before 3 Dec:
-     sleep: 30 nights of 3 h or more, mean 427.67 min (7 h 08), median 425.5, mean − SD 363.7;
-            that night 316 min → under 6 h: a short night (bad)
-     HRV:   30 nights, ln mean → 44.10 ms, − 1 SD 37.74, − 2 SD 32.30; that night 34 → low (warn)
-     rest HR: 30 days, mean 59.87, + 1 SD 61.46; that morning 60 → usual (ok)
-     Body Battery on waking 32 → Garmin's 26–50 band (warn)
+   Hand numbers (Python, statistics, sample SD n−1) on the days of test/fixtures/made/garmin.json.
+   The 30 days before 30 Apr 2026, its last day:
+     sleep: 30 nights of 3 h or more, mean 434.3 min (7 h 14), median 429, mean − SD 388.6;
+            that night 327 min → under 6 h: a short night (bad)
+     HRV:   30 nights, ln mean → 51.57 ms, − 1 SD 44.74, − 2 SD 38.82; that night 41 → low (warn)
+     rest HR: 30 days, mean 53.77, + 1 SD 55.12; that morning 52 → usual (ok)
+     Body Battery on waking 31 → Garmin's 26–50 band (warn)
    Verdict by the card's own rule: a short night and two more signals → "easy".
 
      node test/recovery-rule-real.test.js                                            */
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), REAL=path.join(__dirname,'fixtures','real');
+const ROOT=path.join(__dirname,'..'), JS=path.join(ROOT,'public','js'), MADE=path.join(__dirname,'fixtures','made');
 const IDX=fs.readFileSync(path.join(ROOT,'public','index.html'),'utf8');
 const ALL=[...IDX.matchAll(/<script[^>]*src="js\/([^"]*)"/g)].map(m=>m[1]);
 /* every core, domain and data file in the page's order, then the two screens under test */
@@ -55,45 +55,41 @@ function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m+': ':'')+'got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
-/* ---------- the dates put back ---------- */
-const SHIFT=210, MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+/* ---------- the two files ---------- */
 const addD=(d,n)=>{const x=new Date(d+'T12:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
-const shiftCsv=s=>s.replace(/"(\d{1,2}) (\w{3}) (\d{4}), (\d\d:\d\d)"/g,(m,d,mo,y,hm)=>{
-  const dt=new Date(Date.UTC(+y,MON.indexOf(mo),+d));dt.setUTCDate(dt.getUTCDate()+SHIFT);
-  return'"'+dt.getUTCDate()+' '+MON[dt.getUTCMonth()]+' '+dt.getUTCFullYear()+', '+hm+'"'});
-const RAW=fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8'), CSV=shiftCsv(RAW);
-const G=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:addD(a.date,SHIFT)}));
-const DAYS={}; Object.keys(G.days).forEach(d=>DAYS[addD(d,SHIFT)]=JSON.parse(JSON.stringify(G.days[d])));
+const CSV=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+const ACTS=G.acts.map((a,i)=>Object.assign({},a,{id:'g'+i,date:a.date}));
+const DAYS={}; Object.keys(G.days).forEach(d=>DAYS[d]=JSON.parse(JSON.stringify(G.days[d])));
 const until=(A,day)=>{A.ST.daily={};Object.keys(DAYS).filter(d=>d<=day).forEach(d=>A.ST.daily[d]=JSON.parse(JSON.stringify(DAYS[d])))};
 
-t('3 Dec 2026: sleep usually 7 h 08 (427.67 min, not 426 from 7.1 h), a short night; HRV 34 under 37.74 is low; resting HR usual; verdict easy',()=>{
-  const A=boot(2026,12,3); until(A,'2026-12-03');
+t('30 Apr 2026: sleep usually 7 h 14 (434.3 min, not 432 from 7.2 h), a short night; HRV 41 under 44.74 is low; resting HR usual; verdict easy',()=>{
+  const A=boot(2026,4,30); until(A,'2026-04-30');
   const R=A.recoveryRead(), g=k=>R.metrics.find(m=>m.k===k);
-  is([R.date,R.age,R.stale],['2026-12-03',0,false]);
-  is([g('sleep').v,Math.round(g('sleep').base*100)/100,g('sleep').lvl],[316,427.67,'bad'],'sleep');
-  is([g('hrv').v,Math.round(g('hrv').base*100)/100,g('hrv').lvl],[34,44.1,'warn'],'HRV');
-  is([g('rhr').v,Math.round(g('rhr').base*100)/100,g('rhr').lvl],[60,59.87,'ok'],'resting HR');
-  is([g('bb').v,g('bb').lvl],[32,'warn'],'Body Battery');
+  is([R.date,R.age,R.stale],['2026-04-30',0,false]);
+  is([g('sleep').v,Math.round(g('sleep').base*100)/100,g('sleep').lvl],[327,434.3,'bad'],'sleep');
+  is([g('hrv').v,Math.round(g('hrv').base*100)/100,g('hrv').lvl],[41,51.57,'warn'],'HRV');
+  is([g('rhr').v,Math.round(g('rhr').base*100)/100,g('rhr').lvl],[52,53.77,'ok'],'resting HR');
+  is([g('bb').v,g('bb').lvl],[31,'warn'],'Body Battery');
   is(R.verdict,'easy');
 });
 
-t('15 Dec 2026: the newest reading is 12 days old — the card is told it is stale and draws no verdict about today',()=>{
-  const A=boot(2026,12,15); until(A,'2026-12-15');
+t('12 May 2026: the newest reading is 12 days old — the card is told it is stale and draws no verdict about today',()=>{
+  const A=boot(2026,5,12); until(A,'2026-05-12');
   const R=A.recoveryRead();
-  is([R.date,R.age,R.stale],['2026-12-03',12,true]);
+  is([R.date,R.age,R.stale],['2026-04-30',12,true]);
   const h=A.recoveryCard(R.date,true);
   ok(!/class="recv (ok|warn|bad)"/.test(h),'a coloured verdict on a 12-day-old reading');
-  ok(!/Better take it easy/.test(h),'"Better take it easy" about today from 3 Dec');
-  ok(/3 Dec/.test(h),'the card does not name the day the reading is from');
-  ok(!/<small class="(warn|bad)"/.test(h),'a reading of 3 Dec coloured as if it were today');
+  ok(!/Better take it easy/.test(h),'"Better take it easy" about today from 30 Apr');
+  ok(/30 Apr/.test(h),'the card does not name the day the reading is from');
+  ok(!/<small class="(warn|bad)"/.test(h),'a reading of 30 Apr coloured as if it were today');
 });
 
 /* The same rule wherever a night is judged: an independent ln − 1 SD over the 30 days before
    (at least 14), written here from the rule's words, against the card, the logger hint and the
-   night offer, on every real day with HRV. */
-t('every real night: the card, the logger hint and the night offer call HRV low on the same days, by ln − 1 SD of the 30 days before',()=>{
-  const A=boot(2026,12,15); until(A,'2026-12-15');
+   night offer, on every day with HRV. */
+t('every night: the card, the logger hint and the night offer call HRV low on the same days, by ln − 1 SD of the 30 days before',()=>{
+  const A=boot(2026,5,12); until(A,'2026-05-12');
   const D=A.ST.daily, ds=Object.keys(D).sort(), bad=[]; let n=0, low=0;
   ds.forEach(d=>{
     if(!(+D[d].hrv>0))return;
@@ -138,14 +134,14 @@ t('a week of seven rides and no gym sets, HRV low: the finding is the load (Load
   ok(n.t.indexOf('Load '+wk+' a week against your usual '+us)===0,n.t);
   ok(!F.some(x=>/sets a week: 0/.test(x.t)),'the rides were invisible to the load');
 });
-t('26 Oct 2025: Patterns no longer says "the load is the usual (sets a week: 0) … it is the sleep, not the training"',()=>{
-  const A=boot(2025,10,26);
-  if(!A.importCommit([A.importInspect('workouts.csv',CSV)],{}))throw new Error('the real Hevy adapter refused the real file');
-  A.ST.sessions=A.ST.sessions.filter(s=>s.date<='2025-10-26'); A.ST.activities=ACTS.filter(a=>a.date<='2025-10-26'); until(A,'2025-10-26');
+t('28 Dec 2025: Patterns no longer says "the load is the usual (sets a week: 0) … it is the sleep, not the training"',()=>{
+  const A=boot(2025,12,28);
+  if(!A.importCommit([A.importInspect('workouts.csv',CSV)],{}))throw new Error('the Hevy adapter refused the file');
+  A.ST.sessions=A.ST.sessions.filter(s=>s.date<='2025-12-28'); A.ST.activities=ACTS.filter(a=>a.date<='2025-12-28'); until(A,'2025-12-28');
   const F=A.recoveryPatterns('week',0);
   ok(F.length,'precondition: findings');
   ok(!F.some(x=>x.id==='sleepnotload'&&/\(Load 0 /.test(x.t)),F.map(x=>x.t).join(' | '));
-  const L=A.loadDays('2025-10-20','2025-10-26');
+  const L=A.loadDays('2025-12-22','2025-12-28');
   ok(Object.keys(L).length===7,'the eleven rides and the watch gym session carry Load on all seven days: '+Object.keys(L).length);
 });
 

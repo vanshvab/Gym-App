@@ -5,7 +5,7 @@
      1. every sport id of the catalogue, and the gym, has a picture file or an icon of its own to fall back on; the list in
         ui/sport-hue.js and the folder public/img/sport are the same set;
      2. the files are 160 x 160 WebP, small, and say inside that they are AI illustrations (LICENSES.md);
-     3. in the running app, on the real Garmin history: a run, a ride, a swim and a hike show their picture; a snowboard
+     3. in the running app, on the Garmin history: a run, a ride, a swim and a hike show their picture; a snowboard
         day keeps its emoji, not a skier; a picture that fails leaves the icon it lay on; Other has its icon;
      4. in the light theme each tile is a cut-out on the light grey ground, in the dark one the picture as it was (Ivan,
         22 Dec: «перше для світлого фона… а то, що зараз для чорного фону»); a switch by hand and "as the phone" both
@@ -18,7 +18,7 @@ const {boot}=require('./probe.js');
 const ROOT=path.join(__dirname,'..'), DIR=path.join(ROOT,'public/img/sport');
 /* the 26 written by hand from the catalogue as Ivan was shown it */
 const ALL='gym bike run swim hike walk climb snow xcski kayak canoe sup row padel tennis squash badminton tabletennis pickleball football basketball volleyball yoga pilates meditate martial'.split(' ');
-const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8')).acts
+const ACTS=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8')).acts
   .filter(a=>a.date<='2025-02-28').map((a,i)=>Object.assign({id:'sp'+i},a));
 let pass=0,fail=0;
 const t=async(n,f)=>{try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+' — '+(e&&e.message||e))}};

@@ -216,7 +216,7 @@ Later (Ivan, 24 Dec): clause 2.2. No client is created and the letter is not sen
 
 **Application description**
 
-> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 16 and over. Native apps for iPhone and Android are planned. With the person's consent we read their completed workouts into their training history, with Polar named as the source.
+> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 18 and over. Native apps for iPhone and Android are planned. With the person's consent we read their completed workouts into their training history, with Polar named as the source.
 
 **Authorization callback domain / redirect URL**
 
@@ -252,7 +252,7 @@ Later (Ivan, 24 Dec): clause 3(f). No key is asked for and the letter is not sen
 
 **App description**
 
-> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 16 and over. Native apps for iPhone and Android are planned. We read completed rides into the person's training history and send planned workouts to their Karoo for the day they chose.
+> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 18 and over. Native apps for iPhone and Android are planned. We read completed rides into the person's training history and send planned workouts to their Karoo for the day they chose.
 
 **Redirect URL**
 
@@ -392,7 +392,7 @@ Later · https://forums.zwift.com/t/new-training-community-racing-api-partnershi
 
 **App description**
 
-> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 16 and over. Native apps for iPhone and Android are planned. With the person's consent we read their recovery, sleep and workouts and show them next to their training, with WHOOP named as the source.
+> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 18 and over. Native apps for iPhone and Android are planned. With the person's consent we read their recovery, sleep and workouts and show them next to their training, with WHOOP named as the source.
 
 **Question to send with it: storage**
 
@@ -413,7 +413,7 @@ Later · https://cloud.ouraring.com/docs/
 
 **App description**
 
-> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 16 and over. Native apps for iPhone and Android are planned. With the person's consent we read their sleep, readiness and heart rate summaries and show them next to their training. Oura data is not sent to any AI feature.
+> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 18 and over. Native apps for iPhone and Android are planned. With the person's consent we read their sleep, readiness and heart rate summaries and show them next to their training. Oura data is not sent to any AI feature.
 
 **Data handling**
 
@@ -430,7 +430,7 @@ Later · https://cloud.ouraring.com/docs/
 
 **App description**
 
-> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 16 and over. Native apps for iPhone and Android are planned. With the person's consent we read their weight and body composition measurements into their weight log. Withings data is not sent to any AI feature or shown to anyone else.
+> OVERHUMAN is a training app for people who lift, ride, run and swim. It plans and logs strength and endurance training and food, and counts every sport in one training load. It is a web app at overhuman.app, in English and Ukrainian, for people aged 18 and over. Native apps for iPhone and Android are planned. With the person's consent we read their weight and body composition measurements into their weight log. Withings data is not sent to any AI feature or shown to anyone else.
 
 
 ## Google Health (Fitbit)

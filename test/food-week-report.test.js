@@ -1,28 +1,29 @@
-/* OVERHUMAN — the week's report card (design A, 11 Dec) on the owner's real week
+/* OVERHUMAN — the week's report card (design A, 11 Dec) on a made-up week
 
-   What Ivan saw: a wall of sentences — "+1,900 kcal against an allowed ±277",
-   "Fat past the weekly range: 101 g a day against 51 (+98.0%)" — with the
+   What Ivan saw: a wall of sentences — the week's kcal "against an allowed ±",
+   "Fat past the weekly range" with grams and a percent — with the
    verdict in the middle of a paragraph. Now: the verdict large on top, the
    days as columns of their deviation, the macros as fact against target, one
    piece of advice from the numbers, the service lines small at the end, and
    every old sentence still there under Day by day.
 
-   test/fixtures/real/food-week-ivan.json, soft mode (the default). By hand:
-     Mon–Thu kcal against 2310: +578, +413, +513, +396 → week +1,900;
-     the soft week band is 3 % of the four days' targets: 9240 × 0.03 = 277;
-     the soft day band is 5 % of 2310 = 115.5 → none of the four is inside it.
-     Fat: (108+93+116+87)/4 = 101 g against 51 → (404−204)/204 = +98 %.
-     Carbs: (294+270+281+294)/4 = 284.75 → 285 against 246, +15.75 → +16 %.
-     Protein: (183+189+150+185)/4 = 176.75 → 177 against 217; met on 0 of 4.
-     Advice: the week is 1900/4 = 475 kcal a day over; fat is (101−51)×9 = 450
-     of it (carbs (285−246)×4 = 156, protein below target) — more than half, so
-     fat is named; the day that went furthest is Monday (+578).
+   test/fixtures/made/food-week.json, soft mode (the default). By hand:
+     Mon–Thu kcal against 2050: +546, +365, +488, +369 → week +1,768;
+     the soft week band is 3 % of the four days' targets: 8200 × 0.03 = 246;
+     the soft day band is 5 % of 2050 = 102.5 → none of the four is inside it.
+     Fat: (113+103+116+88)/4 = 105 g against 60 → (420−240)/240 = +75 %.
+     Carbs: (246+233+239+254)/4 = 243 against 205 → 38/205 = +19 %.
+     Protein: (148+139+121+152)/4 = 140 against 172; the bar is 90 % = 154.8,
+     met on 0 of 4.
+     Advice: the week is 1768/4 = 442 kcal a day over; fat is (105−60)×9 = 405
+     of it (carbs (243−205)×4 = 152, protein below target) — more than half, so
+     fat is named; the day that went furthest is Monday (+546).
      Friday is today, not closed: 4 of 7 days counted.
 
      node test/food-week-report.test.js
 */
 const {boot}=require('./probe.js');
-const W=require('./fixtures/real/food-week-ivan.json');
+const W=require('./fixtures/made/food-week.json');
 let pass=0,fail=0;
 async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail++;console.log('FAIL '+n+': '+e.message)}}
 function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' expected '+JSON.stringify(b)+', got '+JSON.stringify(a))}
@@ -45,28 +46,28 @@ const SEED="ST.food.goals="+JSON.stringify(W.goals)+";ST.food.log=[];"+
       old:[...c.querySelectorAll('details.wrdet p')].map(p=>p.textContent)}});
     const en=lang==='en';
     await t(lang+': the verdict is the week in kcal, large, with its status',async()=>{
-      eq(R.big,en?'+1,900 kcal':'+1\u00a0900 ккал');eq(R.pill,'wrpill over');
+      eq(R.big,en?'+1,768 kcal':'+1\u00a0768 ккал');eq(R.pill,'wrpill over');
     });
     await t(lang+': the days are their deviations, none inside the day range, the rest of the week empty',async()=>{
-      eq(R.days.map(x=>x.lab),en?['+578','+413','+513','+396','','','']:['+578','+413','+513','+396','','','']);
+      eq(R.days.map(x=>x.lab),en?['+546','+365','+488','+369','','','']:['+546','+365','+488','+369','','','']);
       eq(R.days.map(x=>x.inr),[false,false,false,false,false,false,false]);
     });
     await t(lang+': protein, fat and carbs are fact against target, no stray decimal',async()=>{
-      eq(R.mac,en?[['177 / 217 g','target hit on 0 of 4 days'],['101 / 51 g','+98 % against the target'],['285 / 246 g','+16 % against the target']]
-                :[['177 / 217 г','ціль — 0 з 4 днів'],['101 / 51 г','+98 % від цілі'],['285 / 246 г','+16 % від цілі']]);
+      eq(R.mac,en?[['140 / 172 g','target hit on 0 of 4 days'],['105 / 60 g','+75 % against the target'],['243 / 205 g','+19 % against the target']]
+                :[['140 / 172 г','ціль — 0 з 4 днів'],['105 / 60 г','+75 % від цілі'],['243 / 205 г','+19 % від цілі']]);
     });
     await t(lang+': one piece of advice from the numbers, pointing at the day that went furthest',async()=>{
-      eq(R.adv,en?'Most of it is fat: 101 g a day against 51, about 450 of the 475 kcal a day over.'
-                 :'Найбільше — жири: 101 г на день проти 51, це ≈450 з 475 ккал перебору на день.');
+      eq(R.adv,en?'Most of it is fat: 105 g a day against 60, about 405 of the 442 kcal a day over.'
+                 :'Найбільше — жири: 105 г на день проти 60, це ≈405 з 442 ккал перебору на день.');
       eq(R.btn,en?'The biggest day — Monday':'Найбільший день — понеділок');
     });
     await t(lang+': every sentence the card said before is still there, under Day by day',async()=>{
       eq(R.old.length>=5,true,R.old.join(' | '));
-      eq(R.old[0],en?'Weekly calories past the range: +1,900 kcal against an allowed ±277 (4 days).':R.old[0]);
+      eq(R.old[0],en?'Weekly calories past the range: +1,768 kcal against an allowed ±246 (4 days).':R.old[0]);
     });
     if(en){
       await t('en: the service line says what was counted, small, at the end',async()=>{eq(R.foot,'4 of 7 days counted')});
-      await t('en: the advice opens Monday',async()=>{await pg.click('#fd_week .wradv .k-btn');await pg.waitForTimeout(150);eq(await P.value('foodDay()'),'2026-12-07')});
+      await t('en: the advice opens Monday',async()=>{await pg.click('#fd_week .wradv .k-btn');await pg.waitForTimeout(150);eq(await P.value('foodDay()'),'2026-11-16')});
       await t('en: Day by day stays open through a redraw nobody tapped for, and through a reload (Ivan, 11 Dec 23:56: it folded shut by itself)',async()=>{
         await pg.evaluate('pickDay(today())');
         await pg.click('#fd_week details.wrdet summary');await pg.waitForTimeout(150);
@@ -85,7 +86,7 @@ const SEED="ST.food.goals="+JSON.stringify(W.goals)+";ST.food.log=[];"+
           await new Promise(x=>setTimeout(x,10000));window.render=r;window.renderBg=b;return n});
         eq(n,0);
       });
-      await t('en: a day column opens its day',async()=>{await pg.evaluate('pickDay(today())');await pg.click('#fd_week .wrday:nth-child(3)');await pg.waitForTimeout(150);eq(await P.value('foodDay()'),'2026-12-09')});
+      await t('en: a day column opens its day',async()=>{await pg.evaluate('pickDay(today())');await pg.click('#fd_week .wrday:nth-child(3)');await pg.waitForTimeout(150);eq(await P.value('foodDay()'),'2026-11-18')});
     }
     /* Ivan, 23 Dec, a screenshot of the diary: the hours' rail ended 12 px over this card. A section's gap is 32 px (--sp-8). */
     for(const view of ['hours','meals'])await t(lang+': the diary ('+view+') does not stand glued to the week card',async()=>{

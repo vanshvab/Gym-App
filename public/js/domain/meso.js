@@ -374,7 +374,7 @@ function lastPerf(exId,beforeId,o){
    that kind — the 1st warm-up with the 1st warm-up, the 2nd drop with the
    2nd drop. A set to failure stays among the working sets: in this engine
    "F" is a working set with a reserve of zero (setMark, ui/screen-train.js),
-   and 144 of the rows of Ivan's Hevy history carry RPE 10, so splitting it
+   and a Hevy export carries many rows at RPE 10, so splitting it
    off would leave a working row with no "last time" whenever the set at its
    place last time went to zero in reserve. Which set is shown is all this
    decides: no number is computed from it here. */
@@ -440,13 +440,12 @@ const roundLoad=(w,step)=>{const q=loadStep(w,step);return kg2(Math.round(w/q)*q
 const stepUp=(w,step)=>kg2(w+loadStep(w,step));
 /* The step the PLAN moves this movement in. The log's own step is the
    largest number every load ever logged is a multiple of (validate.js), and
-   one odd load breaks it: a single 4 kg set took Ivan's dumbbell bench from
-   2.5 kg to 0.5 and the plan asked for 34, 35.5 and 36.5 kg dumbbells; Hevy's
+   one odd load breaks it: a single 4 kg set takes a dumbbell bench from
+   2.5 kg to 0.5 and the plan asks for 34, 35.5 and 36.5 kg dumbbells; Hevy's
    pound stacks (6.8, 11.3 kg) took cables to 0.1; and only ever loading tens
-   took his Romanian deadlift to a 10 kg step, 9 % in one jump, and his belt
-   squat 120 -> 140 in the last hard week (audit TL4). [GUIDE] "we recommend
+   took a deadlift to a 10 kg step, 9 % in one jump (audit TL4). [GUIDE] "we recommend
    being conservative on nearly all weekly weight additions".
-   So: the most common gap between the loads he has logged, next to each
+   So: the most common gap between the loads logged, next to each
    other — the jump his equipment actually makes — and never more than what
    the equipment offers: plates and dumbbells come in 2.5 kg, a stack or a
    plate-loaded machine in 5 (STEP_MAX). Two gaps as common as each other: the

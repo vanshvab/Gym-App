@@ -66,8 +66,8 @@ The reproduction and the fix of every P0 and P1 are in its commit message and in
 
 | # | What the person saw | Where | Commit (main) |
 |---|---|---|---|
-| P0-1 | "Muscles this session" added indirect half-sets into the MRV comparison. Real week of 22 Dec 2025 in the Hevy export: triceps 17 direct sets (MRV 18) read 24, "past MRV". 13 real muscle-weeks read over MRV only through indirect sets; 90 reached MEV only through them | `session-volume.js`, sheet in `screen-train.js` | `d1f295a` |
-| P0-2 | Blocks of 5+ weeks repeat an RIR level. Landing on target gave the same weight and reps the next week, with the reason "harder than the target" (owner's Smith squat 100 × 10: week 2 = 100 × 10 'hold') | `meso.js` `suggestLoad` | `e369ec7` |
+| P0-1 | "Muscles this session" added indirect half-sets into the MRV comparison. A muscle one direct set under its MRV read "past MRV"; other weeks reached MEV only through indirect sets | `session-volume.js`, sheet in `screen-train.js` | `d1f295a` |
+| P0-2 | Blocks of 5+ weeks repeat an RIR level. Landing on target gave the same weight and reps the next week, with the reason "harder than the target" | `meso.js` `suggestLoad` | `e369ec7` |
 | P1-1 | Progress body picture vs the bars beside it: 89 of 530 real muscle-weeks differed. Indirect sets were halved twice, `L.mev||4` treated MEV 0 as missing, and the edge at MAV differed | `body-map.js`, `ui/body.js` | `2615056` |
 | P1-2 | A draft with a priority raised the maintained muscles to MEV, then the clock cut the zone (chest 4 × 90: biceps down to 4, under MV 6) | `draft.js` | `98c63bf` |
 | P1-3 | The second priority was dropped in silence | `draft.js` | `e3f0e47` |
@@ -131,8 +131,8 @@ The reproduction and the fix of every P0 and P1 are in its commit message and in
 
 | Defect | Commit (main) | Red test first (real data) |
 |---|---|---|
-| P0-1 | `d1f295a` | `test/session-muscles-direct.test.js`: owner's export, 22 Dec 2025, triceps 17 under 18; every real week against a separate direct count |
-| P0-2 | `e369ec7` | `test/load-repeat-rir.test.js`: owner's Smith squat 100 × 10 → week 2 at 100 × 11; 6 of his movements × 5/6/8-week blocks never repeat a set |
+| P0-1 | `d1f295a` | `test/session-muscles-direct.test.js`: triceps one set under the line; every week against a separate direct count |
+| P0-2 | `e369ec7` | `test/load-repeat-rir.test.js`: week 2 asks one rep more; 6 movements × 5/6/8-week blocks never repeat a set |
 | P1-1 | `2615056` | `test/body-band-direct.test.js`: on every real week, the picture's zone equals the bars' zone on direct sets |
 | P1-4 | `ff8906a` | `draft.test.js` (weeks by level 6/5/4); `block-length.test.js` (level as the draft screen stores it) |
 | P1-6 | `7f79883` | `test/learn-start-applied.test.js`: back started at 12 and broke → proposal 10 |

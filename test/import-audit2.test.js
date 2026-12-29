@@ -1,18 +1,18 @@
 /* OVERHUMAN — the import audit of 15 Dec (audit 2), one regression per thing the person saw.
-   Real data: Ivan's full Hevy export and the Garmin archive as the reader writes it
-   (test/fixtures/real), the MacroFactor header as test/import.test.js has it. Every expected
+   The data: a full Hevy export and a Garmin archive as the reader writes it
+   (test/fixtures/made), the MacroFactor header as test/import.test.js has it. Every expected
    number is worked out by hand from the file, written beside it.
      node test/import-audit2.test.js
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FIX=path.join(__dirname,'fixtures','real');
+const FIX=path.join(__dirname,'fixtures','real'), MADE=path.join(__dirname,'fixtures','made');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/private.js','core/lang.js','domain/muscles.js','domain/catalog.js','domain/exercise-names.js',
  'domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/session.js',
  'domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js','domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js',
  'domain/activities.js','domain/programs.js','domain/rebuild.js','domain/session-time.js','domain/coach.js','domain/swap.js','domain/weekly.js','domain/stats.js','domain/draft.js',
  'domain/import-formats.js','domain/imports.js','data/strings/ai.js','data/ai-limit.js','data/import.js','data/import-ai.js','data/hevy.js','data/strings/food.js','data/strings/imp.js',
- 'data/api.js','data/sync.js','domain/garmin-ex.js','domain/act-merge.js','domain/garmin.js','domain/garmin-link.js','data/ex-match.js','data/garmin-link.js','data/garmin.js',
+ 'data/api.js','data/sync.js','domain/garmin-ex.js','domain/sport-map.js','domain/snow-runs.js','domain/act-merge.js','domain/garmin.js','domain/garmin-link.js','data/ex-match.js','data/garmin-link.js','data/garmin.js',
  'domain/set-spec.js','domain/program-text.js','domain/import-structure.js','data/workout-import.js'];
 function boot(){
   const mem={};
@@ -36,12 +36,12 @@ function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;co
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 
-const WK=fs.readFileSync(path.join(FIX,'hevy-ivan-full-anon.csv'),'utf8');
-const G=JSON.parse(fs.readFileSync(path.join(FIX,'garmin-ivan-anon.json'),'utf8'));
+const WK=fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
+const G=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
 const parcel=()=>({acts:G.acts.map(a=>{const c=JSON.parse(JSON.stringify(a));delete c.id;delete c.src;delete c.imp;return c}),days:{},n:{}});
 const sets=A=>{const o=[];A.ST.sessions.forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>o.push(x))));return o};
-/* the bench press of 6 May 2026, 20:15 — the workout the audit edited */
-const BENCH6=/^D1 \/ CUT MESO1 W1[^\n]*"6 May 2026, 20:15"[^\n]*Bench Press \(Barbell\),,,3,/m;
+/* the bench press of 13 Apr 2026, 18:46 — the workout the audit edited */
+const BENCH6=/^Chest & Shoulders,"13 Apr 2026, 18:46"[^\n]*Bench Press \(Barbell\),,,3,/m;
 
 /* ---------- H1 ---------- */
 t('a Hevy export in pounds imports its weights in kilograms, never as 0',()=>{
@@ -52,11 +52,11 @@ t('a Hevy export in pounds imports its weights in kilograms, never as 0',()=>{
   is(f.adapter&&f.adapter.id,'hevy-workouts-lb','recognised as the pounds export, not read by the kg row: ');
   is(A.importUseMapping(f,f.map),[],'the mapping shown is accepted as it stands: ');
   A.importCommit([f],{});
-  const s=A.ST.sessions.find(x=>x.hevy==='6 May 2026, 20:15'), b=s.entries.find(e=>e.exId==='s_bench_press');
-  /* the file's 20, 40, 60, 80 as pounds: × 0.45359237 = 9.07, 18.14, 27.22, 36.29 kg */
-  is(b.sets.slice(0,4).map(x=>x.w),[9.07,18.14,27.22,36.29],'bench press of 6 May in kg: ');
-  /* a distance in miles: the 4 Walking Lunge rows carry 0.02 each; × 1.609344 = 0.032 → 0.03 km */
-  is(sets(A).filter(x=>x.km).map(x=>x.km),[0.03,0.03,0.03,0.03],'distance in km: ');
+  const s=A.ST.sessions.find(x=>x.hevy==='13 Apr 2026, 18:46'), b=s.entries.find(e=>e.exId==='s_bench_press');
+  /* the file's 40, 60, 82.5, 80 as pounds: × 0.45359237 = 18.14, 27.22, 37.42, 36.29 kg */
+  is(b.sets.slice(0,4).map(x=>x.w),[18.14,27.22,37.42,36.29],'bench press of 13 Apr in kg: ');
+  /* a distance in miles: the 4 Walking Lunge rows carry 0.03 each; × 1.609344 = 0.048 → 0.05 km */
+  is(sets(A).filter(x=>x.km).map(x=>x.km),[0.05,0.05,0.05,0.05],'distance in km: ');
 });
 t('a workout file whose weight column is missing is refused, not stored with every set at 0 kg',()=>{
   const A=boot(), a=A.importAdapter('hevy-workouts');
@@ -72,32 +72,32 @@ t('a workout edited in Hevy is updated on the next import, and undo puts it back
   const A=boot();
   A.hevyImport(WK);
   const L=WK.split('\n'), i=L.findIndex(l=>BENCH6.test(l));
-  L[i]=L[i].replace(/,normal,[\d.]+,\d+,/,',normal,100,8,');                    // set 3 was 80 × 12 in the file
+  L[i]=L[i].replace(/,normal,[\d.]+,\d+,/,',normal,100,8,');                    // set 3 was 80 × 7 in the file
   L.splice(i+1,0,L[i].replace('Bench Press (Barbell)','Dumbbell Fly').replace(',3,',',0,'));
   const r=A.hevyImport(L.join('\n'));
-  is([r.added,r.updated,r.skipped],[0,1,144],'one workout of 145 changed: ');
-  const s=A.ST.sessions.find(x=>x.hevy==='6 May 2026, 20:15');
+  is([r.added,r.updated,r.skipped],[0,1,201],'one workout of 202 changed: ');
+  const s=A.ST.sessions.find(x=>x.hevy==='13 Apr 2026, 18:46');
   const b=s.entries.find(e=>e.exId==='s_bench_press');
   is([b.sets[3].w,b.sets[3].reps],[100,8],'the corrected set: ');
   ok(s.entries.some(e=>A.exById(e.exId).name==='Dumbbell Fly'),'the added movement');
   A.undoImport(A.ST.imports[0].id);
   const s2=A.ST.sessions.find(x=>x.id===s.id), b2=s2.entries.find(e=>e.exId==='s_bench_press');
-  is([b2.sets[3].w,b2.sets[3].reps],[80,12],'undo restores the set as it was: ');
+  is([b2.sets[3].w,b2.sets[3].reps],[80,7],'undo restores the set as it was: ');
   ok(!s2.entries.some(e=>A.exById(e.exId).name==='Dumbbell Fly'),'and takes the added movement off');
 });
 t('a workout whose start was moved in Hevy is not imported a second time',()=>{
   const A=boot();
   A.hevyImport(WK);
-  const r=A.hevyImport(WK.split('\n').map(l=>l.replace('"6 May 2026, 20:15"','"6 May 2026, 20:20"')).join('\n'));
-  is(A.ST.sessions.filter(x=>x.date==='2026-05-06').length,1,'one workout on 6 May, not two: ');
+  const r=A.hevyImport(WK.split('\n').map(l=>l.replace('"13 Apr 2026, 18:46"','"13 Apr 2026, 18:51"')).join('\n'));
+  is(A.ST.sessions.filter(x=>x.date==='2026-04-13').length,1,'one workout on 13 Apr, not two: ');
   is([r.added,r.updated],[0,1],'it is the same workout, its start updated: ');
-  is(A.ST.sessions.find(x=>x.date==='2026-05-06').hevy,'6 May 2026, 20:20');
+  is(A.ST.sessions.find(x=>x.date==='2026-04-13').hevy,'13 Apr 2026, 18:51');
 });
 t('importing the same export again changes nothing',()=>{
   const A=boot();
   A.hevyImport(WK);
   const r=A.hevyImport(WK);
-  is([r.added,r.updated,r.skipped],[0,0,145]);
+  is([r.added,r.updated,r.skipped],[0,0,202]);
 });
 
 /* ---------- H4, H5, H8 ---------- */
@@ -142,25 +142,25 @@ t('the same movement twice in a workout, apart, is two entries with their own su
 /* ---------- G1 / L1 ---------- */
 t('an import older than thirty files can still be taken back',()=>{
   const A=boot();
-  const M=fs.readFileSync(path.join(FIX,'hevy-measures-anon.csv'),'utf8');
+  const M=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
   A.measureImport(M);
   const first=A.ST.imports[0].id;
   for(let i=0;i<31;i++)A.newImportBatch('workouts','f'+i,{app:'Hevy'});
   ok(A.ST.imports.some(b=>b.id===first),'the first import is still on the ledger after 31 more files');
-  is(A.undoImport(first).bw,43,'and taking it back removes its 43 weigh-ins: ');
+  is(A.undoImport(first).bw,41,'and taking it back removes its 41 weigh-ins: ');
 });
 
 /* ---------- G2 ---------- */
 t('an activity Garmin Connect pushed first takes the archive\'s sets, load and zones',()=>{
   const B=boot();
-  const s=G.acts.find(a=>a.ext==='garmin:a45'), r=G.acts.find(a=>a.ext==='garmin:a506');
+  const s=G.acts.find(a=>a.ext==='garmin:a45'), r=G.acts.find(a=>a.ext==='garmin:a1');
   /* what a push writes (worker/garmin.js garminNormalize): no sets, no load, no zones, no effect */
   const push=a=>({id:'p'+a.ext,type:a.type,date:a.date,t:a.t,ext:a.ext,gtype:a.gtype,dur:a.dur,hr:a.hr,hrMax:a.hrMax,kcal:999,source:'garmin',via:'garmin_starter'});
   B.ST.activities=[push(s),push(r)];
   const res=B.importCommit([B.garminImportFile('export.zip',parcel())],{});
-  const S=B.ST.activities.find(a=>a.ext==='garmin:a45'), R=B.ST.activities.find(a=>a.ext==='garmin:a506');
-  is([S.ex.length,S.fit,S.load],[3,1,7],'strength: 3 exercises, the FIT sets, load 7: ');
-  is([R.zones,R.load,R.teA],[[22,77,181,1153,161],104,4],'run: zones, load 104, effect 4: ');
+  const S=B.ST.activities.find(a=>a.ext==='garmin:a45'), R=B.ST.activities.find(a=>a.ext==='garmin:a1');
+  is([S.ex.length,S.fit,S.load],[4,1,35],'strength: 4 exercises, the FIT sets, load 35: ');
+  is([R.zones,R.load,R.teA],[[0,13,1273,1395,7],73,2.6],'run: zones, load 73, effect 2.6: ');
   is([S.kcal,R.kcal],[999,999],'the push\'s own values are kept: ');
   B.undoImport(res.results[0].batch);
   const S2=B.ST.activities.find(a=>a.ext==='garmin:a45');
@@ -171,20 +171,21 @@ t('an activity Garmin Connect pushed first takes the archive\'s sets, load and z
 t('the watch\'s strength sets from before Hevy become workouts that volume and records read',()=>{
   const B=boot();
   B.importCommit([B.garminImportFile('export.zip',parcel())],{});
-  /* garmin:a45, 1 Nov 2023, 13:50, 39.8 min: Crunch (a category only: not named yet, left out),
-     Cable crunch 25 × 36 kg and 30 × 36 kg from the FIT file, Russian twist with no FIT sets (left out) */
+  /* garmin:a45, 6 Dec 2023, 19:01, 52.3 min: T bar row 10 × 55, 9 × 52.5 and 10 × 52.5 kg from the FIT
+     file; Barbell deadlift with no FIT sets, Leg raise and Pull up by category only (not named yet): left out */
   const s=B.ST.sessions.find(x=>x.ext==='garmin:a45');
   ok(s,'a workout for the watch session');
-  is([s.date,s.src,s.durationMin],['2023-11-01','Garmin',40]);
-  is(s.entries.map(e=>[e.exId,e.sets.map(x=>[x.w,x.reps])]),[['s_cable_crunch',[[36,25],[36,30]]]]);
+  is([s.date,s.src,s.durationMin],['2023-12-06','Garmin',52]);
+  is(s.entries.map(e=>[e.exId,e.sets.map(x=>[x.w,x.reps])]),[['s_t_bar_row',[[55,10],[52.5,9],[52.5,10]]]]);
   is(B.sessionSrc(s),'Garmin','its source, as the session sheet shows it: ');
-  /* volume: the week of 30 Oct 2023 counts the 2 cable-crunch sets for abs */
-  ok(B.ST.sessions.filter(x=>x.src==='Garmin').length>100,'the year and a half before Hevy is in the workouts');
+  /* volume: 97 watch sessions before the first Hevy workout (14 Apr 2025) name exercises;
+     five of them are strays of 0 minutes with no sets: 92 workouts */
+  is(B.ST.sessions.filter(x=>x.src==='Garmin'&&x.date<'2025-04-14').length,92,'the year and a half before Hevy is in the workouts');
   /* a day with a workout logged set by set keeps that one, and the watch's is not added */
   const C=boot();
-  C.ST.sessions=[{id:'own',date:'2023-11-01',started:0,entries:[{exId:'s_crunch',sets:[{w:0,reps:20,rir:2,done:true}]}],src:''}];
+  C.ST.sessions=[{id:'own',date:'2023-12-06',started:0,entries:[{exId:'s_crunch',sets:[{w:0,reps:20,rir:2,done:true}]}],src:''}];
   C.importCommit([C.garminImportFile('export.zip',parcel())],{});
-  is(C.ST.sessions.filter(x=>x.date==='2023-11-01').map(x=>x.id),['own'],'the day\'s own workout only: ');
+  is(C.ST.sessions.filter(x=>x.date==='2023-12-06').map(x=>x.id),['own'],'the day\'s own workout only: ');
   /* importing the archive again adds no second copy */
   const n=B.ST.sessions.length;
   B.importCommit([B.garminImportFile('export.zip',parcel())],{});

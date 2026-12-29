@@ -21,7 +21,27 @@ function proMoney(n,cur){
   return t('pro.money',{n:new Intl.NumberFormat(LOC(),{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}).format(v)});
 }
 /* The year may not be on sale: then the month is the plan, whatever was picked before. */
-const proPlan=()=>{const m=proState();return viewOf('pro.plan','month')==='year'&&(!m||(m.prices&&m.prices.year>0))?'year':'month'};
+const proPlan=()=>{const m=proState(), y=m&&proPr(m).y;return viewOf('pro.plan','month')==='year'&&(!m||y>0)?'year':'month'};
+/* The order page's three choices (Ivan, 28 Dec, of its picture): for whom, which plan, how long. A family pays for 6 months
+   or a year, never by the month, so its 'month' is the 6 months. */
+const proWho=()=>viewOf('pro.who','me')==='fam'?'fam':'me';
+const proTierPick=()=>viewOf('pro.tier','pro')==='max'?'max':'pro';
+/* {a, y, n}: the shorter period's price, the year's, and how many months the shorter one is; from the server's prices. */
+function proPr(m){
+  const p=m&&m.prices||{}, fam=proWho()==='fam', max=proTierPick()==='max', f=fam?p[max?'famMax':'famPro']:max?p.max:p;
+  return f?{a:fam?f.half:f.month,y:f.year,n:fam?6:1}:{a:0,y:0,n:1};
+}
+/* What is saved against what, as a whole percent. One person's year: against 12 months paid by the month. A family
+   (Ivan, 28 Dec 12:20: at most half of what five would pay alone): against five single plans of the same length, five
+   years for the year, five people paying 6 months by the month for the half year. */
+function proOff(m,plan){
+  const p=m.prices||{}, max=proTierPick()==='max', s=(max?p.max:p)||{}, r=proPr(m), fam=proWho()==='fam', yr=plan==='year';
+  const all=fam?5*(yr?s.year||12*(s.month||0):r.n*(s.month||0)):yr?12*(s.month||0):0, paid=yr?r.y:r.a;
+  return all>0&&paid>0&&paid<all?{all:all,less:all-paid,pct:Math.round(100*(1-paid/all))}:null;
+}
+/* Whether what is chosen can be ordered here now: one person's Pro, or Max once its prices are in the shop. The family
+   waits for its places (nothing is shared yet). */
+const proCanOrder=m=>proWho()==='me'&&(proTierPick()==='pro'||!!m.maxShop);
 const proMonthPrice=m=>m&&m.prices&&m.prices.month>0?proMoney(m.prices.month,m.prices.currency):'';
 const proNow=()=>{const v=proView(proState(),ageMinorNow(),ageClassNow()==='adult');return v&&storeApp()?Object.assign(v,{buy:false,soon:false,why:null}):v};
 
@@ -45,7 +65,7 @@ function proNone(why){
 }
 /* Said only where the person came for the thing itself. A verdict, a report, a swap or a draft made by the app's own
    rules is whole without AI, so nothing is said to be missing there. */
-const PRO_NOTE={label:'pro.labelNoApp',supp:'pro.noneSupp',bodyfat:'pro.noneFat'};
+const PRO_NOTE={label:'pro.labelNoApp',bodyfat:'pro.noneFat'};
 const proNote=feat=>PRO_NOTE[feat]?'<p class="k-sub wk-src" data-pro-none="'+feat+'">'+esc(t(PRO_NOTE[feat]))+'</p>':'';
 function viewProStore(){
   const m=proState(), v=proNow(), say=x=>'<p class="pro-now" id="pro_now" data-state="'+(v?v.k:'none')+'"><b>'+esc(x)+'</b></p>';
@@ -184,7 +204,7 @@ function proStatsMark(){
 /* ---------- the Pro label (uiPro, ui/kit.js) ---------- */
 /* One row under a rule-made answer: what the AI would add, and the way to the Pro screen. Nothing is taken away for
    it. `from`: the call that draws the sheet the row stands on, so Back returns to that sheet. */
-const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',supp:'pro.markSupp',bodyfat:'pro.markFat'};
+const PRO_MARK={explain:'pro.markWhy',weekly:'pro.markWeek',swap:'pro.markSwap',draft:'pro.markDraft',label:'pro.markLabel',meal:'pro.markMeal',bodyfat:'pro.markFat'};
 function proMark(feat,from){
   if(!proMarked(feat))return'';
   if(storeApp())return proNote(feat);
@@ -225,9 +245,6 @@ const proPairPic=()=>'<svg class="pro-pair" viewBox="0 0 260 150" fill="none" st
 /* A person's own sheet with three of their records in it: the letters and numbers of a sheet, a day, a movement, a load. */
 const proApiPic=()=>{const r=[['s_bench_press',100,1],['s_deadlift',140,3],['s_overhead_press',60,5]].map(x=>[exById(x[0]),x[1],x[2]]).filter(x=>x[0]);
   return'<div class="pro-sheet"><div><i></i><i>A</i><i>B</i><i>C</i></div>'+r.map((x,n)=>'<div><i>'+(n+1)+'</i><span>'+esc(fmtDateOf(LOC(),{day:'2-digit',month:'2-digit'}).format(new Date(addDays(today(),-x[2])+'T00:00:00')))+'</span><span>'+esc(exNameIn(x[0]))+'</span><b>'+x[1]+'</b></div>').join('')+'</div>'};
-const proJarPic=()=>'<div class="pro-jar"><svg viewBox="0 0 92 132"><defs><linearGradient id="pro_jg"><stop offset="0" stop-color="#55555B"/><stop offset=".35" stop-color="#9A9AA2"/><stop offset="1" stop-color="#4A4A50"/></linearGradient>'+
-  '<linearGradient id="pro_jv"><stop offset="0" stop-color="#5B3BB4"/><stop offset=".35" stop-color="#7650E8"/><stop offset="1" stop-color="#5233A8"/></linearGradient></defs><rect x="22" y="4" width="48" height="22" rx="6" fill="url(#pro_jg)"/>'+
-  '<path d="M8 48q0-18 18-18h40q18 0 18 18v84H8z" fill="url(#pro_jg)"/><rect x="8" y="58" width="76" height="48" fill="url(#pro_jv)"/></svg><i'+(t('pro.suppX').length>7?' class="long"':'')+'>'+esc(t('pro.suppX'))+'</i></div>';
 /* A week as the report says it, with example numbers. */
 const proWeekPic=()=>'<div class="pro-week">'+[['pro.weekA','pro.weekAL'],['pro.weekB','pro.weekBL'],['pro.weekC','pro.weekCL']].map(x=>'<div><i>'+esc(t(x[0]))+'</i><span>'+esc(t(x[1]))+'</span></div>').join('')+'</div>';
 const proWhyPic=()=>'<div class="pro-man"><img src="/img/sport-big/gym.webp" alt="" loading="lazy" decoding="async"><p><i>'+esc(t('pro.whyX'))+'</i><span>'+esc(t('pro.whyXL'))+'</span></p></div>';
@@ -238,6 +255,7 @@ const proCard=(id,pic,title,text)=>'<li class="pro-item pro-card" data-item="'+i
 const PRO_IC={clients:'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M16 4.500a3.500 3.500 0 0 1 0 6M18 14.800c2 .8 3 2.600 3 5.200',race:'M6 21V4M6 5h12l-3 4 3 4H6',lift:'M4 17l6-6 4 4 6-8M15 7h5v5',programs:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',meso:'M4 20v-5M9.300 20v-9M14.600 20V7M20 20V4',exercises:'M12 5v14M5 12h14',workouts:'M3 18h3V9h4v9h4V5h4v13h3',
   gyms:'M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12',recipes:'M5 11h14a7 7 0 0 1-14 0zM9 7V4M13 7V4',integrations:'M10 14a4 4 0 0 0 6 0l3-3a4.200 4.200 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4.200 4.200 0 0 0 6 6l1-1',
   history:'M4 19h16M5 15l4-5 4 3 6-8',yearplan:'M4 6h16v14H4zM4 10.500h16M8.500 3.500v4M15.500 3.500v4',compare:'M4 20V10M8 20V5M16 20v-7M20 20V8',apikey:'M3 8h8v8H3zM11 12h10M17 12v3.500M21 12v3',ai:'M12 4l1.800 5.200L19 11l-5.200 1.800L12 18l-1.800-5.200L5 11l5.200-1.800z'};
+PRO_IC.ai3=PRO_IC.ai;   // Max's three times the AI: the same sign as the AI of Pro
 const proLine=(d,cls,box,w)=>'<svg class="'+cls+'" viewBox="'+box+'" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PRO_INF='M14 8c-2.600-3.600-4.700-5.400-7.200-5.400a5.400 5.400 0 0 0 0 10.800C9.300 13.400 11.400 11.600 14 8s4.700-5.400 7.200-5.400a5.400 5.400 0 0 1 0 10.800C18.700 13.400 16.600 11.600 14 8z';
 /* One line of the comparison. free: what the free plan holds; pro: words, or nothing for "no limit". A sign is read out in words. */
@@ -251,7 +269,9 @@ function proRowAt(id,title,text,free,pro,mine){
 /* mine: the page of someone whose Pro it is: what they have, without the free plan beside it and without the strip that sells it. */
 function proList(mine){
   const proRow=(id,a,b,fr,pr)=>proRowAt(id,a,b,fr,pr,mine);
-  const f=proFree()||{}, C=(k,id,pic,a,b)=>!mine&&proAdds(k)?proCard(id,pic(),t(a),t(b,{n:f[k]})):'', R=(k,id,a,b)=>proAdds(k)?proRow(id,t(a),t(b),f[k]):'';
+  /* An item of Max (worker/billing.js PRO_ITEMS max) is not drawn among Pro's: it has its own group, under the Max label. */
+  const pa=k=>proAdds(k)&&!proMaxItem(k), mx=k=>proAdds(k)&&proMaxItem(k);
+  const f=proFree()||{}, C=(k,id,pic,a,b)=>!mine&&pa(k)?proCard(id,pic(),t(a),t(b,{n:f[k]})):'', R=(k,id,a,b)=>pa(k)?proRow(id,t(a),t(b),f[k]):'';
   /* swaps and the next block share a card; with one of them free for everybody it names the other alone */
   const sw=proAdds('swap'), dr=proAdds('draft'), why=proAdds('explain');
   const cards=[
@@ -265,14 +285,13 @@ function proList(mine){
     C('year','year',proYearplanPic,'pro.yearT','pro.yearD'),
     C('periods','periods',proPairPic,'pro.perT','pro.perD'),
     C('api','api',proApiPic,'pro.apiT','pro.apiD'),
-    C('supp','supp',proJarPic,'pro.suppT','pro.suppD'),
     /* the photo estimate is closed under 18 (domain/age-policy.js), so it is not offered to someone known to be */
     ageMinorNow()?'':C('bodyfat','bodyfat',()=>'<div class="pro-fat">'+bplBody('f',{},null,'','small')+bplBody('b',{},null,'','small')+'</div>','pro.fatT','pro.fatD')].join('');
   const G=[['pro.gTrain',
-      R('programmes','programs','pro.progT','pro.progD')+R('mesocycles','meso','pro.mesoT','pro.mesoD')+(proAdds('strength')?proRow('lift',t('pro.strT'),t('pro.strS'),null):'')+(proAdds('start')?proRow('race',t('pro.startT'),t('pro.startS'),null):'')+
+      R('programmes','programs','pro.progT','pro.progD')+R('mesocycles','meso','pro.mesoT','pro.mesoD')+(proAdds('strength')?proRow('lift',t('pro.strT'),t('pro.strS'),null):'')+(pa('start')?proRow('race',t('pro.startT'),t('pro.startS'),null):'')+
       R('exercises','exercises','pro.exT','pro.exD')+
       R('workouts','workouts','pro.stwT','pro.stwD')+R('gyms','gyms','pro.gymT','pro.gymD')],
-    ['pro.gFood',(proAdds('year')?proRow('yearplan',t('pro.yearT'),t('pro.yearS'),null):'')+R('recipes','recipes','pro.recT','pro.recD')],
+    ['pro.gFood',(pa('year')?proRow('yearplan',t('pro.yearT'),t('pro.yearS'),null):'')+R('recipes','recipes','pro.recT','pro.recD')],
     ['pro.gData',R('integrations','integrations','pro.connT','pro.connD')+
       (proAdds('statsMonths')?proRow('history',t('pro.statT'),t('pro.statD'),t('pro.statN',{n:f.statsMonths}),t('pro.statAll')):'')+
       (proAdds('periods')?proRow('compare',t('pro.perT'),t('pro.perS'),null):'')+
@@ -280,6 +299,12 @@ function proList(mine){
       (why&&sw&&proAdds('label')?proRow('ai',t('pro.aiT'),t('pro.aiD'),null):'')]].filter(g=>g[1]);
   /* Decided for Pro and not working yet: under a heading that says so, never among what is there (Ivan, 25 Dec, of the
      one client a coach has without Pro: «Це теж треба показати в pro»). A row moves up when its thing works. */
+  /* Max: Pro and running, cycling and swimming without limits (Ivan, 28 Dec). Its column says Max, not a tick. */
+  const M=(mx('start')?proRow('race',t('pro.startT'),t('pro.maxStartS',{n:f.startWeeks}),t('pro.maxStartN',{n:f.startWeeks}),'Max'):'')+
+    (mx('workouts')?proRow('workouts',t('pro.stwT'),t('pro.stwD'),f.workouts,'Max'):'')+
+    (mx('year')?proRow('yearplan',t('pro.yearT'),t('pro.yearS'),null,'Max'):'')+
+    (G.length?proRow('ai3',t('pro.maxAiT'),t('pro.maxAiD'),null,'Max'):'');
+  if(M)G.push(['pro.gMax',M]);
   if(G.length)G.push(['pro.gSoon',proRow('clients',t('pro.cliT'),t('pro.cliD'),1,t('pro.cliN'))]);
   if(!cards&&!G.length)return'';
   const nm=(CL().user&&CL().user.name||ST.profile.name||'').trim();
@@ -363,36 +388,54 @@ const PRO_NOTICE=15;                         // days before a yearly renewal tha
 /* What twelve months cost paid monthly, and how much less the year is: our own two prices, or nothing when it saves nothing. */
 function proSaving(pr){const all=pr.month*12, less=pr.year>0?all-pr.year:0;return less>0?{all:all,less:less}:null}
 function proOrder(v,m){
-  const pr=m.prices, cur=pr.currency, two=pr.year>0, plan=proPlan(), yr=plan==='year', M=n=>proMoney(n,cur), sum=M(pr[plan]), gain=proSaving(pr);
-  const inside=(k,a,b)=>'<b>'+esc(M(pr[k]))+'</b><small>'+esc(a)+'</small><small>'+esc(b)+'</small>';
-  const mon=[t('pro.monthSub'),t('pro.monthEach')], year=[t('pro.yearSub'),t('pro.yearEach',{price:M(pr.year/12)})];
+  const pr=m.prices, cur=pr.currency, P=proPr(m), two=P.y>0, plan=proPlan(), yr=plan==='year', M=n=>proMoney(n,cur), sum=M(yr?P.y:P.a), fam=proWho()==='fam', max=proTierPick()==='max';
+  const gain=proOff(m,'year'), can=proCanOrder(m);
+  const lg=M(Math.max(P.a,P.y)).length>6;   // two prices of one row are of one size: a long one (1 490 kr) makes both smaller, so nothing touches the card's edge
+  const inside=(n,a,b)=>'<b'+(lg?' class="long"':'')+'>'+esc(M(n))+'</b><small>'+esc(a)+'</small>'+(b?'<small>'+esc(b)+'</small>':'');
+  const mon=fam?[t('pro.famSub'),'']:[t('pro.monthSub'),t('pro.monthEach')], each=M(Math.round(P.y/1200)*100), year=fam?[t('pro.famSub'),t('pro.yearEach',{price:each})]:[t('pro.yearSub'),t('pro.yearEach',{price:each})];
   const card=(k,x)=>'<button type="button" role="radio" class="pro-price" data-plan="'+k+'" aria-checked="'+(plan===k)+'" onclick="proPick(\''+k+'\',this)">'+
-    '<span>'+esc(t(k==='year'?'pro.year':'pro.month'))+'<i aria-hidden="true"></i></span>'+inside(k,x[0],x[1])+(k==='year'&&gain?'<em>'+esc(t('pro.save',{price:M(gain.less)}))+'</em>':'')+'</button>';
+    '<span>'+esc(t(k==='year'?'pro.year':fam?'pro.half':'pro.month'))+'<i aria-hidden="true"></i></span>'+inside(k==='year'?P.y:P.a,x[0],x[1])+(k==='year'&&gain?'<em>'+esc(t('pro.savePct',{n:gain.pct}))+'</em>':'')+'</button>';
+  /* for whom, then which plan: the two switches of the picture, each a choice of two that keeps its place */
+  const seg=uiSeg({id:'pro-who',label:t('pro.whoL'),cur:proWho(),items:[['me',t('pro.whoMe')],['fam',t('pro.whoFam')]],act:'proWhoSet({v})'});
+  const tc=(k,d)=>'<button type="button" role="radio" class="pro-price pro-tier" data-tier="'+k+'" aria-checked="'+(proTierPick()===k)+'" onclick="proTierSet(\''+k+'\',this)">'+
+    '<span>'+uiPro({in:true,max:k==='max'})+'<i aria-hidden="true"></i></span><small>'+esc(t(d))+'</small></button>';
+  const tiers='<div class="pro-prices pro-tiers" role="radiogroup" aria-label="'+esc(t('pro.tierL'))+'">'+tc('pro','pro.tierPro')+tc('max','pro.tierMax')+'</div>';
+  const give=max?[['inf','pro.gvAll','pro.gvAllS'],['race','pro.gvEnd','pro.gvEndS'],['flag','pro.gvStart','pro.gvStartS'],['ai','pro.gvAi3','pro.gvAi3S']]
+    :[['inf','pro.gvGym','pro.gvGymS'],['ai','pro.gvAi','pro.gvAiS'],['race','pro.gvLim','pro.gvLimS']];
+  const gl=uiList(give.map(x=>uiRow({cls:'wk-wrap',pic:uiPic({inf:'barbell',race:'run',flag:'target',ai:'flash'}[x[0]]),label:t(x[1]),sub:t(x[2],{n:(proFree()||{}).startWeeks||4,w:(proFree()||{}).workouts||5})})),t(max?'pro.givesMax':'pro.givesPro'));
   const cell=(l,x)=>'<div><dt>'+esc(l)+'</dt><dd>'+esc(x)+'</dd></div>';
   const law=(ic,k,more)=>{const x=t(k,PRO_SELLER), i=x.indexOf('\n');return[ic,x.slice(0,i),x.slice(i+1)+(more?' '+more:'')]};
   const sec=(k,x)=>'<section class="pro-sec"><h3 class="pro-h">'+esc(t(k))+'</h3>'+x+'</section>';
   return'<div class="pro-hero" data-pic="order" aria-hidden="true">'+proImg('rack')+'</div>'+
-    '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true})+'</h2>'+
-      (two?'<div class="pro-prices" role="radiogroup" aria-label="'+esc(t('pro.pick'))+'">'+card('month',mon)+card('year',year)+'</div>':'<div class="pro-price pro-one"><span>'+esc(t('pro.month'))+'</span>'+inside('month',mon[0],mon[1])+'</div>')+'</div>'+
-    sec('pro.when','<figure class="pro-slip pro-when"><dl class="pro-cells">'+cell(t('pro.today'),sum)+cell(proDay(proAfter(plan,Date.now())),sum)+'</dl>'+
+    '<div class="pro-top one"><h2 class="pro-name" translate="no">OVERHUMAN '+uiPro({in:true,big:true,max:max})+'</h2>'+seg+tiers+
+      (two?'<div class="pro-prices" role="radiogroup" aria-label="'+esc(t('pro.pick'))+'">'+card('month',mon)+card('year',year)+'</div>':'<div class="pro-price pro-one"><span>'+esc(t(fam?'pro.half':'pro.month'))+'</span>'+inside(P.a,mon[0],mon[1])+'</div>')+'</div>'+
+    gl+
+    (can?sec('pro.when','<figure class="pro-slip pro-when"><dl class="pro-cells">'+cell(t('pro.today'),sum)+cell(proDay(proAfter(plan,Date.now())),sum)+'</dl>'+
       (yr&&gain?'<figcaption>'+esc(t('pro.yearVs',{price:M(gain.all)}))+'</figcaption>':'')+'</figure>')+
     sec('pro.law',proRows([law('repeat',yr?'pro.renewYear':'pro.renewMonth',yr?t('pro.mailYear',{n:PRO_NOTICE}):t('pro.noTerm')),law('close','pro.howCancel'),law('undo','pro.days14')]))+
     '<div class="pro-sec"><label class="pro-ok"><input type="checkbox" id="pro_ok"'+(PROUI.ok?' checked':'')+' onchange="proTick(this.checked)"><span>'+esc(t('pro.ok'))+'</span></label>'+
       '<p class="pro-need" id="pro_need" role="alert">'+(PROUI.need?esc(t('pro.okNeed')):'')+'</p>'+
       '<p class="pro-law">'+esc([t('pro.seller',PRO_SELLER),t('pro.stripe'),t('pro.over18')].concat(m.pro&&v.until?[t('pro.noNeed',{date:proDay(v.until)})]:[]).join(' '))+'</p>'+
-      '<p class="pro-links"><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('pro.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('pro.privacy'))+'</a></p></div>';
+      '<p class="pro-links"><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('pro.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('pro.privacy'))+'</a></p></div>'
+    :'<p class="pro-sub" id="pro_later">'+esc(t(fam?'pro.famLater':'pro.maxLater'))+'</p>');
 }
 function proOrderBar(m){
-  const plan=proPlan(), x=t(plan==='year'?'pro.barYear':'pro.barMonth',{price:proMoney(m.prices[plan],m.prices.currency)}), i=x.indexOf('\n');
-  return'<p><b>'+esc(x.slice(0,i))+'</b> '+esc(x.slice(i+1))+'</p>'+uiBtn(t('pro.buy'),'proBuy(this)','primary',' id="pro_go" aria-disabled="'+!PROUI.ok+'"');
+  const plan=proPlan(), P=proPr(m), fam=proWho()==='fam', M=n=>proMoney(n,m.prices.currency), price=M(plan==='year'?P.y:P.a);
+  const x=t(plan==='year'?'pro.barYear':fam?'pro.barHalf':'pro.barMonth',{price}), i=x.indexOf('\n'), g=proOff(m,plan);
+  /* what is saved, in money and against what (the same base as the chip) */
+  const sv=g?(fam?t(plan==='year'?'pro.saveFamY':'pro.saveFamH',{price:M(g.all),n:g.pct}):plan==='year'?t('pro.saveYear',{each:M(Math.round(P.y/1200)*100),price:M(g.less)}):''):'';
+  return'<p><b>'+esc(x.slice(0,i))+'</b> '+esc(x.slice(i+1))+'</p>'+(sv?'<p class="pro-barsave">'+esc(sv)+'</p>':'')+
+    (proCanOrder(m)?uiBtn(t('pro.buy'),'proBuy(this)','primary',' id="pro_go" aria-disabled="'+!PROUI.ok+'"'):'');
 }
 /* Only while it can be ordered; anything else is the Pro screen, which says where the person stands. */
 function viewProOrder(){
   const m=proState(), v=proNow();
   if(!signedIn()||!m||!v||!v.buy)return viewPro();
-  return'<div class="pro pro-order" id="pro_buy">'+uiScreen({body:proOrder(v,m),bar:proOrderBar(m)})+'</div>';
+  return'<div class="pro pro-order'+(proTierPick()==='max'?' is-max':'')+'" id="pro_buy">'+uiScreen({body:proOrder(v,m),bar:proOrderBar(m)})+'</div>';
 }
 function proPick(k,el){viewSet('pro.plan',k==='year'?'year':'month');haptic('tap');uiKeep(el,render)}
+function proWhoSet(k){viewSet('pro.who',k==='fam'?'fam':'me');haptic('tap');render()}
+function proTierSet(k,el){viewSet('pro.tier',k==='max'?'max':'pro');haptic('tap');uiKeep(el,render)}
 function proTick(on){
   PROUI.ok=!!on;const b=document.getElementById('pro_go');if(b)b.setAttribute('aria-disabled',String(!on));
   if(!on)return;
@@ -407,7 +450,7 @@ async function proBuy(btn){
   if(storeApp())return;
   if(!PROUI.ok){PROUI.need=true;const n=document.getElementById('pro_need');if(n)n.textContent=t('pro.okNeed');
     const o=document.querySelector('.pro-ok');if(o)o.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'});haptic('bad');return}
-  try{await uiBusy(btn,async function(){proLeave(await api('billing/checkout',{method:'POST',body:{plan:proPlan(),now:true,lang:LANGUAGE()}}))})}
+  try{await uiBusy(btn,async function(){proLeave(await api('billing/checkout',{method:'POST',body:{plan:proPlan(),tier:proTierPick(),now:true,lang:LANGUAGE()}}))})}
   catch(e){toast(proErr(e),{kind:'bad'})}
 }
 async function proPortal(btn){

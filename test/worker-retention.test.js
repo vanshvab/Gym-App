@@ -27,7 +27,7 @@ const iso = ms => new Date(ms).toISOString().slice(0, 10);
 (async function () {
   const PAGE = fs.readFileSync(path.join(H.ROOT, 'public', 'privacy.html'), 'utf8');
   await t('the page states the periods this test holds the server to', async () => {
-    for (const s of ['for 30 days', 'A sign-in lasts 180 days', 'keep the note for 90 days', 'at most 14 weeks back'])
+    for (const s of ['for 30 days', 'A sign-in lasts 180 days', 'The safety note for people under 18: 90 days', 'at most 14 weeks back'])
       ok(PAGE.indexOf(s) >= 0, 'privacy.html no longer says «' + s + '»: change this test with the page');
   });
 
