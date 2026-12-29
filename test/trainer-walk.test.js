@@ -29,7 +29,7 @@ const ALL=['endurance','recovery','sweetspot','threshold','vo2'];
   const fig=k=>E(k=>{const e=document.querySelector('#view [data-plt^="'+k+'"]');return(e.querySelector('.plt-no')||e.querySelector('.plt-v b')).textContent},k);
   const top=()=>E(()=>NAV.length?NAV[NAV.length-1].screen:TAB);
   const clean=()=>E(()=>{closeSheet();ST.cal={};ST.stw=[];ST.draft=null;ST.activities=[];ST.settings.sportRun='';ST.profile.bw=[{date:today(),kg:84}];thrSet('power','bike',250,'2026-01-01');save();viewSet('sport.scope','bike');viewSet('trn.erg','1');
-    Object.assign(__fake,{mode:'ok',legs:true,away:{},mute:{}});__fake.log.length=0;__fake.asked.length=0;NAV=[];setTab('train');render()});
+    Object.assign(__fake,{mode:'ok',legs:true,away:{},mute:{},pmK:0});__fake.log.length=0;__fake.asked.length=0;NAV=[];setTab('train');render()});
   const forget=()=>E(()=>{trnKnown().forEach(k=>trnForget(k.id))});
   const pair=async ids=>{await E(()=>{NAV=[];go('trn')});for(const id of ids){await tap('#trn_find');await run(900);await tap('[data-near]:has-text("'+id+'")');await run(1500)}};
   const lib=async i=>{await tap('#sportplan .k-row');await tap('.cal-tpl:nth-child('+(i+1)+')');await tap('#calw_now');await tap('#cd_kind');await tap('.cd-tile[data-k="bike"]')};
@@ -111,6 +111,16 @@ const ALL=['endurance','recovery','sweetspot','threshold','vo2'];
     await tap('.k-chip:has-text("Trainer")'); await run(600); eq(await who(),[120,'Test Trainer']);
     await P.page.reload({waitUntil:'load'}); await run(500); await E(()=>{NAV=[];go('trn')}); await run(9000); eq(await who(),[120,'Test Trainer']);
     await E(()=>{__fake.away['TR-1']=true;__fake.gone('TR-1')}); await run(4000); eq(await who(),[210,'Test Pedals'],'gone: the other one'); await E(()=>trnSrcSet('w',''));
+  });
+  await t('pedals and a trainer that disagree by a tenth: the pedals show the step, the trainer is asked for what it must read for that (power match)',async()=>{
+    /* threshold workout, warm-up 150 W. The pedals read the trainer's watts / 1.1. Without power match the trainer holds 150 and the
+       pedals, which are what is shown and saved, say 136. With it: 150 × 1.1 = 165 asked of the trainer, the pedals say 150. */
+    await clean(); await forget(); await pair(['Test Trainer','Test Pedals']); await clean(); await E(()=>{__fake.pmK=1.1});
+    await lib(3); await tap('#cd_start'); await run(4000); eq(await held(),150,'before it has learnt, the target goes as it is');
+    await run(40000); const h=await held(); if(!(Math.abs(h-165)<=1))throw new Error('the trainer holds '+h+', expected 165 ± 1 (the pedals report whole watts)');
+    const w=await E(()=>[trnNowLive().w,trnStatusOf('w').name]); if(!(Math.abs(w[0]-150)<=1&&w[1]==='Test Pedals'))throw new Error('shown '+JSON.stringify(w));
+    await E(()=>trnSrcSet('w','ftms')); await run(8000); eq(await held(),150,'the trainer chosen for the watts: nothing to match'); await E(()=>trnSrcSet('w',''));
+    await tap('#cd_pause'); await tap('#sr_stop'); await run(1000); await E(()=>{ST.settings.sportRun='';NAV=[];render()});
   });
   for(const [mode,word] of [['refuse',/does not let the app/],['never',/does not let the app/],['silent',/does not answer/],['sensor',/cannot hold watts/]])await t('a trainer that says no ('+mode+'): it is said plainly, and the ride goes on and is saved with its watts',async()=>{
     await clean(); await forget(); await E(m=>{__fake.mode=m},mode); await pair(['Test Trainer']); await clean(); await E(m=>{__fake.mode=m},mode);

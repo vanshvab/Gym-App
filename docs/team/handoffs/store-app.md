@@ -31,6 +31,38 @@ Open, not decided: a short link (`maps.app.goo.gl`) says nothing until Google op
 it itself (it is not bound by a web page's CORS); the web version would need our server to open it. `routeLinkRead()` answers
 `{kind:'short'}` for it so the screen can ask the person to open the place in Google Maps and share its full link instead.
 
+## Sensors and trainers: several at once (Ivan, 29 Dec 2026)
+
+Ivan, 29 Dec: pedals with a power meter, a trainer, a watch and a strap at the same time, «але ж відповідно рахуй, що у нас зараз
+в принципі Bluetooth не працює, але ти вже пиши… все має бути готово», and of what a phone cannot do: «якщо працює, людина бачить
+про це і користується ним, якщо воно не працює… людина і не бачить, що воно є, воно не має випригувати як помилка».
+
+The web side is written and tested with a stand-in trainer (`data/trainer.js`, `domain/trainer.js`, `ui/trainer.js`,
+`native/phone-ble.js`; `docs/native.md` § Bluetooth). Where there is no Bluetooth (the website on iPhone) nothing of it is drawn:
+`trnLink()` is null and no row, sheet or tile mentions sensors. What it already does, so it is not built twice:
+- One source per value, by an order the person may change: watts from a power meter before the trainer, cadence from its own
+  sensor, then the pedals, then the trainer; pulse from the strap (or a watch that sends it as a strap does). `trnNow`, `TRN_ORDER`.
+- Power match (S601): pedals + a trainer in ERG, the trainer is asked for what it must read for the pedals to show the target.
+- A trainer taken by another app (Zwift, the maker's app) says so (`bleStatus` 'lost'); the ride goes on with its numbers.
+- A watch recording the same ride: one workout, filled from the sensors (`trnFillWatch`).
+
+The shell must bring, in this order:
+1. A real ride before the release (the 10 steps in `docs/native.md`), now also: pedals and trainer together, ERG step of 200 W,
+   the pedals show 200 ± 5 after half a minute.
+2. The Bluetooth SIG's answer (`docs/partner-applications.md`): the trainers wait for it. If it has not come by the release, the
+   release goes without the sensor screens (`trnLink()` null), not with them hidden behind a word.
+3. Not now (facts of 29 Dec):
+   - ANT+: Ivan asked for it on Android (29 Dec, «на Android просто зроби цю функцію»); recommended NOT to build, his choice is asked. iPhones have no ANT+ radio at all; on Android the newer phones dropped it (Samsung from the S21, Pixel never
+     had it), it needs two apps from the ANT+ makers installed or a USB stick, and Garmin ended ANT+ certification on 30 June 2025.
+     Almost every sensor sold now speaks Bluetooth as well. Reopen only if people with an ANT+-only trainer ask.
+   - Apple Watch pulse while riding needs our own watch app (HealthKit workout session, mirrored to the phone): a watch app of its
+     own, after the release. A Garmin watch that can send its pulse over Bluetooth already shows up as a strap.
+   - Zeroing a power meter (Cycling Power Control Point, «offset compensation») and a trainer's spin-down: a button and a screen,
+     picture first.
+- Many straps and trainers hold 2–3 Bluetooth links (Wahoo TICKR 3, KICKR 3), older ones only one. The app lets every device go a
+  minute after the last screen that needs it (`TRN_REST`), so a watch can take it. A device that one phone holds is not found by
+  another: if the person asks, the words for that are a picture first.
+
 ## Pro: nothing is for sale in the store apps
 
 **Stopped by Ivan's word, 24 Dec 2026: Pro is hidden everywhere and postponed without a date. Do not build the shell's or the server's part below until he says so.**
