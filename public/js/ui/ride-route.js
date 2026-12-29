@@ -48,10 +48,12 @@ function rideSayTurn(id,turn){
   if(!near&&!far)return;
   if(S[key+(near?'n':'f')])return; S[key+(near?'n':'f')]=1; if(near)S[key+'f']=1;
   haptic(near?'warn':'tap');
-  if(!rideVoiceOn()||typeof speechSynthesis==='undefined')return;
-  const what=rideTurnSay(turn);
-  const u=new SpeechSynthesisUtterance(near||turn.dir==='arrive'?what:t('rnav.in',{m:rideMetres(turn.m),what:what.charAt(0).toLowerCase()+what.slice(1)}));
-  u.lang=LANGUAGE()==='uk'?'uk-UA':'en-GB'; try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  if(!rideVoiceOn())return;
+  const what=rideTurnSay(turn), line=near||turn.dir==='arrive'?what:t('rnav.in',{m:rideMetres(turn.m),what:what.charAt(0).toLowerCase()+what.slice(1)});
+  /* the app's one voice (ui/voice-say.js): a turn cuts off the coach, and the one at 30 m replaces the one at 200 m */
+  if(typeof voiceSay==='function'){voiceSay(line,{prio:1,kind:'turn'});return}
+  if(typeof speechSynthesis==='undefined')return;
+  const u=new SpeechSynthesisUtterance(line); u.lang=LANGUAGE()==='uk'?'uk-UA':'en-GB'; try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 /* Which way the person is going, from the last two places far enough apart; null while standing. */
 function rideHeading(prev,p){
