@@ -193,6 +193,20 @@ const gps=fix=>{
     }
     await p.setViewportSize({width:W,height:H}); await E(()=>{pltWig(false)}); await run(300);
   });
+  /* Ivan, 29 Dec: «2-3 пресета … для Вело … для тренажера … для бігу». Each kind offers its own first, the rest after; a layout that is
+     none of them says «Your own». */
+  await t('a ride, a trainer and a run each offer their own two or three ready sets first, and a changed layout is your own',async()=>{
+    eq(await E(()=>['ride','bike','airbike','run','treadmill','trail'].map(k=>pltSetsOf(k).slice(0,3).join())),
+      ['city,train,hills','trainer,steps,pulse','trainer,steps,pulse','easy,tempo,long','easy,tempo,long','easy,tempo,long']);
+    eq(await E(()=>['ride','bike','run'].map(k=>['simple','speed','full'].every(x=>pltSetsOf(k).includes(x)))),[true,true,true],'the older ones stay');
+    eq(await E(()=>pltSetsOf('ride').some(x=>['easy','tempo','long'].includes(x))),false,'no running set on a bike');
+    await forget(); await clean(); await run(4000); await start('ride'); await run(3000); await E(()=>{PLTWIG=true;render()}); await run(300);
+    await p.click('.plt-wsets [data-set="city"]',{force:true}); await run(300);
+    eq(await E(()=>[plfLayout('ride','main').ids.slice(0,4).join(),document.querySelector('.plt-wsets [data-set="city"]').getAttribute('aria-pressed'),!!document.querySelector('.plt-ownset')]),['spd,dist,tAll,hr','true',false]);
+    await E(()=>{plfMove('ride','main',0,1);render()}); await run(300);
+    eq(await E(()=>[!!document.querySelector('.plt-wsets [aria-pressed="true"]'),/Your own|Свій/.test(document.querySelector('.plt-ownset').textContent)]),[false,true],'moved: your own');
+    await E(()=>{pltWig(false)}); await run(300);
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});

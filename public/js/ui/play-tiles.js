@@ -161,10 +161,10 @@ let PLTWIG=false, PLTWM=null;
 const pltWigOn=r=>PLTWIG&&!!r&&!snowOn(r)&&viewOf('ride.page.'+r.c.k,'main')!=='big';
 function pltWig(on){PLTWIG=!!on;PLTWM=null;haptic(on?'heavy':'success');render()}
 function pltWigBody(r,s,k,d){
-  const L=plfLayout(k,'main'), ids=L.ids.slice(0,L.n), out=gpsOut(k), sets=Object.keys(PLF_SETS).filter(x=>!/^snow/.test(x)&&(plfSport(k)==='bike'||x!=='steps')&&(x!=='hills'||gpsCan())), cur=sets.find(x=>PLF_SETS[x].join()===ids.join());
+  const L=plfLayout(k,'main'), ids=L.ids.slice(0,L.n), out=gpsOut(k), sets=pltSetsOf(k), cur=sets.find(x=>PLF_SETS[x].join()===ids.join());
   const tile=(id,i)=>pltTile({id:id,st:'on'},s,i,null).replace('<div class="plt','<div data-n="'+i+'" class="plt').replace(/<\/div>$/,
     '<button type="button" class="plt-more" id="plt_more'+i+'" aria-label="'+esc(t('ptile.moreA',{name:pltName(id)}))+'" onclick="pltWmenu('+i+')">'+icon('more',20)+'</button></div>');
-  return'<div class="hstrip plt-sets plt-wsets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltWset(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b></button>').join('')+'</div>'+
+  return'<div class="hstrip plt-sets plt-wsets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltWset(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b></button>').join('')+pltOwnChip(cur)+'</div>'+
     '<div class="plt-cnt plt-wcnt" role="group" aria-label="'+esc(t('ptile.count'))+'"><span>'+esc(t('ptile.count'))+'</span>'+[2,4,6,8,10].map(x=>'<button type="button" data-cn="'+x+'" aria-pressed="'+(x===L.n)+'" onclick="pltWn('+x+')">'+x+'</button>').join('')+'</div>'+
     '<div class="plts plt-wig'+(ids.length>6?' many':'')+'" aria-label="'+esc(t('ptile.wigTip'))+'">'+ids.map(tile).join('')+'</div>';
 }
@@ -433,17 +433,26 @@ if(typeof document!=='undefined'&&document.addEventListener){
 }
 
 /* ---------- the screen 'pset' ---------- */
+/* The ready sets of a kind: its own two or three first, then the others that suit it; snow has its own. */
+const PLT_ALL=['simple','speed','hills','steps','full'], PLT_FOOT=['easy','tempo','long'];
+function pltSetsOf(k){
+  const m=plfSport(k), own=PLF_OWN[plfKey(k)]||[], ok=x=>(x!=='hills'||gpsCan())&&(x!=='steps'||m==='bike')&&(m==='run'||PLT_FOOT.indexOf(x)<0);
+  if(m==='snow')return['snow','snowAll'];
+  return own.concat(PLT_ALL.filter(x=>own.indexOf(x)<0)).filter(ok);
+}
+/* No ready set is what stands now: it is the person's own, said so after the ready ones. */
+const pltOwnChip=cur=>cur?'':'<span class="plt-ownset" aria-current="true"><b>'+esc(t('ptile.ownSet'))+'</b></span>';
 const PLT_SCR={on:['ptile.scr_on','ptile.scr_onS'],dim:['ptile.scr_dim','ptile.scr_dimS'],off:['ptile.scr_off','ptile.scr_offWeb']};
 /* A small drawing of the set: on a ride without a plan the first figure is the large one. */
 const pltMini=(n,hero)=>'<span class="plt-mini" aria-hidden="true">'+(hero?'<i class="x w"></i>':'')+Array.from({length:Math.min(n,6)-(hero?1:0)},(v,i)=>'<i'+(!hero&&i<2?' class="x"':'')+'></i>').join('')+'</span>';
 function viewPset(){
-  const k=pltK(), d=cardioDef(k), run=pltRunOf(k), L=plfLayout(k), ids=L.ids.slice(0,L.n), scr=plfScreen(k), out=gpsOut(k), sets=Object.keys(PLF_SETS).filter(x=>/^snow/.test(x)!==(plfSport(k)==='snow')?false:(plfSport(k)==='bike'||x!=='steps')&&(x!=='hills'||gpsCan())), cur=sets.find(x=>PLF_SETS[x].join()===ids.join()), ready=!smoRun()&&NAV.some(x=>x.screen==='cready'), bike=d.mode==='bike';
+  const k=pltK(), d=cardioDef(k), run=pltRunOf(k), L=plfLayout(k), ids=L.ids.slice(0,L.n), scr=plfScreen(k), out=gpsOut(k), sets=pltSetsOf(k), cur=sets.find(x=>PLF_SETS[x].join()===ids.join()), ready=!smoRun()&&NAV.some(x=>x.screen==='cready'), bike=d.mode==='bike';
   const row=(l,sub,on,js,a)=>'<button type="button" class="plt-sc" '+a+' onclick="'+js+'"><span><b>'+esc(l)+'</b><small>'+esc(sub)+'</small></span>'+(on?icon('check',24):'')+'</button>';
   const said=x=>{const f=plfDef(x);return(pltWin(f)&&f.how!=='now'&&f.how!==PLF.NOW?pltName(x)+' ('+pltSaysOf(x)+')':pltName(x)).toLowerCase()};
   return uiScreen({compact:true,title:ready?t(bike?'ptile.beforeRide':'cardio.before'):t('ptile.screen'),body:sportIn(d.fam,'<div class="k-stack pset" data-k="'+k+'">'+
       (pltMoves(k)?uiList([switchRow(t('ptile.auto'),pltAutoOn(k),'pltAuto',{sub:t('ptile.autoSub')}),gpsCan()?switchRow(t('ptile.gps'),gpsWanted(),'gpsSet',{sub:t('ptile.gpsSub')}):'',pltExtraCan(k)?switchRow(PLT_EXTRA.name(),pltExtra(k),'pltExtraSet',{sub:PLT_EXTRA.sub?PLT_EXTRA.sub():''}):''].filter(Boolean))+
         '<div class="k-group"><div class="k-sec">'+esc(t('ptile.lapBy'))+'</div>'+uiSeg({id:'plt_lapkm',label:t('ptile.lapBy'),items:[0,1,5,10].map(n=>[String(n),n?t('ptile.lapKm',{n:n}):t('ptile.lapNo')]),cur:String(pltLapKm(k)),act:'pltLapBy({v})',fit:true})+'</div>':'')+
-      '<div class="k-group"><div class="k-sec">'+esc(t('ptile.sets'))+'</div><div class="hstrip plt-sets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltSet(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b><small>'+esc(t('ptile.fields',{n:PLF_SETS[x].length}))+'</small></button>').join('')+'</div>'+
+      '<div class="k-group"><div class="k-sec">'+esc(t('ptile.sets'))+'</div><div class="hstrip plt-sets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltSet(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b><small>'+esc(t('ptile.fields',{n:PLF_SETS[x].length}))+'</small></button>').join('')+pltOwnChip(cur)+'</div>'+
         '<p class="sm muted">'+esc(pltCap(ids.map(said).join(', ')))+'</p></div>'+
       '<div class="k-group"><div class="k-sec">'+esc(t('ptile.screen'))+'</div><div class="plt-card" role="radiogroup" aria-label="'+esc(t('ptile.screen'))+'">'+PLF_SCR.map(x=>row(t(PLT_SCR[x][0]),t(x!=='off'?PLT_SCR[x][1]:gpsCan()?storeApp()?'ptile.scr_offApp':'ptile.scr_offWeb':storeApp()?'ptile.scr_offApp0':'ptile.scr_offWeb0'),x===scr,"pltScr('"+x+"')",'role="radio" aria-checked="'+(x===scr)+'" data-scr="'+x+'"')).join('')+'</div></div>'+
       uiList([uiRow({raw:true,pic:uiPic('plSteps'),label:esc(t('ptile.open')),chev:true,onclick:"pltEdit('"+k+"')",attr:'id="plt_edit"'}),uiRow({raw:true,pic:uiPic('heart'),label:esc(t('ptile.sensors')),chev:true,onclick:"go('trn')",attr:'id="plt_trn"'})])+'</div>'),
