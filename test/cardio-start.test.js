@@ -28,7 +28,8 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await pg.textContent('#plt_hv'),'6:00','on pause'); await tap('#cd_pause'); await later(4); await fin();
     await pg.fill('#sr_dist','1.6'); await pg.fill('#sr_hr','140');
     const kcal=await pg.textContent('#cd_kcal'), sp=await pg.textContent('#cd_speed');
-    if(!/9\.6 km\/h/.test(sp))throw new Error('speed: '+sp); if(!/^\d+ kcal$/.test(kcal))throw new Error('kcal: '+kcal);
+    // on foot the pace a runner reads, not the speed (usability check, 29 Dec): 10 min over 1.6 km = 375 s a km
+    if(!/^6:15 \/km$/.test(sp))throw new Error('pace: '+sp); eq(await pg.textContent('#cd_speedr .cd-what>span:first-child'),'Pace'); if(!/^\d+ kcal$/.test(kcal))throw new Error('kcal: '+kcal);
     await tap('#sr_save');
     eq(await top(),'food','back where it was started');
     eq(await E(()=>acts().map(a=>[a.type,a.mach,a.place,Math.round(a.dur),a.dist,a.hr,a.source])),[['treadmill','treadmill','gym',10,1.6,140,'manual']]);
@@ -39,7 +40,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     const seen=async()=>[await pg.isVisible('#sr_min'),await pg.isVisible('#cd_minedit'),await pg.textContent('#cd_speed'),await pg.textContent('#cd_time')], was=await pg.textContent('#cd_kcal');
     eq(await seen(),[false,true,'—','33:00']); if(/33 min/.test(await pg.textContent('.cd-sum')))throw new Error('the time is said twice');
     await tap('#cd_minedit'); eq(await E(()=>document.activeElement.id),'sr_min'); await pg.fill('#sr_min','30'); await pg.fill('#sr_dist','5');
-    eq(await seen(),[true,false,'10 km/h','30:00']); if(await pg.textContent('#cd_kcal')===was)throw new Error('the calories did not follow the time');
+    eq(await seen(),[true,false,'6:00 /km','30:00']); if(await pg.textContent('#cd_kcal')===was)throw new Error('the calories did not follow the time');
     /* the field under the finger stands still while it is typed into, with the figures of a photo above it too */
     await E(()=>{CD_READ={id:smoRun().t0,got:{sec:1930,dist:5.2,hrAvg:142,hrMax:163,steps:4210}};$('#sr_dist').value='';cardioCalc()});
     const y=()=>E(()=>['sr_dist','sr_hr'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().top+scrollY))), y0=await y();

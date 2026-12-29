@@ -254,7 +254,7 @@ function cardioDone(r){
   return uiScreen({compact:d.mode==='swim',title:t(d.mode==='swim'?'swplay.done':'cardio.done'),body:'<div class="k-stack smoform cd-done">'+
       (d.mode==='swim'?sportIn(d.fam,'<div class="k-stack sw-fin">'+swimFin(r)+'</div>'):'')+sportIn(d.fam,'<section class="card cd-sum">'+head+
         (d.mode==='swim'?'':'<div class="cd-big"><b class="num smoclock" id="cd_time" aria-label="'+esc(t('cardio.time'))+'"></b><button type="button" class="iconbtn plain" id="cd_minedit" aria-label="'+esc(t('cardio.timeEdit'))+'" onclick="cardioMinOpen()">'+icon('edit',20)+'</button></div>')+
-        line('cardio.kcal','cd_kcal')+(d.dist&&d.mode!=='swim'?line('cardio.speed','cd_speed'):'')+trnDoneRows(r)+snowDoneRows(r)+'</section>')+
+        line('cardio.kcal','cd_kcal')+(d.dist&&d.mode!=='swim'?line(cardioFoot(d)?'cardio.d.pace':'cardio.speed','cd_speed'):'')+trnDoneRows(r)+snowDoneRows(r)+'</section>')+
       (d.disp?uiHidden('sr_disp','')+'<div id="cd_disp"></div>':'')+
       '<div id="cd_min"'+(sec?' hidden':'')+'>'+fld('sr_min','cardio.timeMin','decimal',sec?decBox(cardioMin(sec)):'')+'</div>'+
       (d.dist&&d.mode!=='swim'?fld('sr_dist','cardio.distKm','decimal',m.km?decBox(m.km):''):'')+
@@ -264,6 +264,8 @@ function cardioDone(r){
       '<div class="k-stack endact">'+uiBtn(t('smode.discard'),'smoDiscard()','ghost',' id="sr_discard"')+'</div></div>',
     bar:d.mode==='swim'?uiBtn(t('smode.save'),'cardioSaveRun()','primary grow cd-go sw-back',sportAttr(d.fam)+' id="sr_save"'):uiBtn(t('smode.save'),'cardioSaveRun()','primary grow',' id="sr_save"')});
 }
+/* On foot the figure is the pace, minutes a kilometre, the way a runner reads it; on wheels the speed (usability check, 29 Dec) */
+const cardioFoot=d=>!!d&&/^(run|walk|hike)$/.test(d.mode);
 const cardioSpeed=f=>f.dist&&f.sec?Math.round(f.dist/(f.sec/3600)*10)/10:0;
 function cardioMinOpen(){const b=document.getElementById('cd_min');if(!b)return;b.hidden=false;b.dataset.open='1';$('#sr_min').focus()}
 /* Calories and speed follow what is typed. */
@@ -278,7 +280,7 @@ function cardioCalc(){
   box.textContent=x?t('cardio.kcalV',{n:fmtNum(Math.round(x.kcal))}):'—';
   document.getElementById('cd_kcals').textContent=x?t(x.src==='power'?'trn.byPower':x.src==='hr'?'cardio.byHr':'cardio.byTime'):kg?'':t('cardio.noKcal');
   const sp=document.getElementById('cd_speed');
-  if(sp){const v=cardioSpeed(f);sp.textContent=v?t('cardio.kmhV',{n:fmtNum(v)}):'—'}   // the line is always there: one that came with the first digit pushed the field from under the finger
+  if(sp){const v=cardioSpeed(f);sp.textContent=!v?'—':cardioFoot(cardioDef(r.c.k))&&f.dist&&f.sec?t('cardio.u.pace',{n:fmtClock(Math.round(f.sec/f.dist))}):t('cardio.kmhV',{n:fmtNum(v)})}   // the line is always there: one that came with the first digit pushed the field from under the finger
 }
 function cardioSaveRun(){
   const r=smoRun(); if(!r||!r.c||!r.t1)return;
