@@ -38,6 +38,9 @@ const CAL_TONE={done:'ok',partial:'warn',more:'warn',missed:'bad'};
 function calChip(st){return'<span class="cal-st'+(CAL_TONE[st]?' '+CAL_TONE[st]:'')+'">'+(st==='done'?icon('check',13):'')+esc(t(CAL_ST[st]))+'</span>'}
 /* The steps as bars: width is time, height the target; stronger is a higher zone. */
 const CAL_ZOP=[.26,.42,.6,.8,1];
+/* The same five steps on the bars of a workout, which stand on a grey box: an easy zone at .26 was barely there (Ivan, 29 Dec, of
+   the bars on today's card: «Воно і має бути таким тусклим?»). Even the easiest is half the colour; the hard ones stay the full one. */
+const CAL_GOP=[.5,.64,.78,.9,1];
 /* The width of every step in order, in seconds; 0 for one that is not drawn. A step until the Lap button has no length: it
    stands as long as the average one and fades out. */
 function calGraphSecs(x){
@@ -47,12 +50,15 @@ function calGraphSecs(x){
 function calGraph(x,h){
   const w=calGraphSecs(x), fl=stwFlat(x.steps).map((s,i)=>({s:s,sec:w[i],lap:s.dur.t==='lap'})).filter(o=>o.sec>0), T=fl.reduce((a,o)=>a+o.sec,0), W=320;
   if(!T)return'';
+  /* Height is the target between 30 % and the workout's hardest step, never less than 90 %: a steady ride fills most of the box
+     instead of its lower half, its warm-up still stands lower, and a workout with efforts over 90 % keeps them the tallest. */
+  const hiOf=g=>g?(g.ramp?g.hi:g.lo+g.hi)/(g.ramp?100:200):.4, top=Math.max(.9,...fl.map(o=>hiOf(o.s.tgt)));
   let at=0;
   return'<svg class="cal-g" viewBox="0 0 '+W+' '+h+'" preserveAspectRatio="none" height="'+h+'" aria-hidden="true">'+fl.map(function(o){
-    const f=o.s.tgt?stwF(o.s.tgt):.4, z=o.s.tgt?zoneOf(STW_ZKIND[o.s.tgt.m],f)||1:1, b=o.sec/T*W, tall=q=>Math.max(4,Math.min(1,q/1.2)*h), H=tall(f), X=at; at+=b;
-    if(o.s.tgt&&o.s.tgt.ramp){const e=stwEnds(o.s.tgt).map(p=>(h-tall(p/100)).toFixed(1)), l=(X+.6).toFixed(1), r=(X+.6+Math.max(1,b-1.2)).toFixed(1);return'<path d="M'+l+' '+e[0]+'L'+r+' '+e[1]+'V'+h+'H'+l+'z" fill="var(--sport,var(--acc))" opacity="'+CAL_ZOP[z-1]+'"/>'}
-    if(o.lap)return[1,.7,.4,.15].map((k,i)=>'<rect x="'+(X+.6+i*b/4).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+(b/4).toFixed(1)+'" height="'+H.toFixed(1)+'" fill="var(--sport,var(--acc))" opacity="'+(CAL_ZOP[z-1]*k).toFixed(2)+'"/>').join('');
-    return'<rect x="'+(X+.6).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+Math.max(1,b-1.2).toFixed(1)+'" height="'+H.toFixed(1)+'" rx="1.5" fill="var(--sport,var(--acc))" opacity="'+CAL_ZOP[z-1]+'"/>';
+    const f=o.s.tgt?stwF(o.s.tgt):.4, z=o.s.tgt?zoneOf(STW_ZKIND[o.s.tgt.m],f)||1:1, b=o.sec/T*W, tall=q=>Math.max(4,Math.min(1,.15+.85*Math.max(0,(q-.3)/(top-.3)))*h), H=tall(f), X=at; at+=b;
+    if(o.s.tgt&&o.s.tgt.ramp){const e=stwEnds(o.s.tgt).map(p=>(h-tall(p/100)).toFixed(1)), l=(X+.6).toFixed(1), r=(X+.6+Math.max(1,b-1.2)).toFixed(1);return'<path d="M'+l+' '+e[0]+'L'+r+' '+e[1]+'V'+h+'H'+l+'z" fill="var(--sport,var(--acc))" opacity="'+CAL_GOP[z-1]+'"/>'}
+    if(o.lap)return[1,.7,.4,.15].map((k,i)=>'<rect x="'+(X+.6+i*b/4).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+(b/4).toFixed(1)+'" height="'+H.toFixed(1)+'" fill="var(--sport,var(--acc))" opacity="'+(CAL_GOP[z-1]*k).toFixed(2)+'"/>').join('');
+    return'<rect x="'+(X+.6).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+Math.max(1,b-1.2).toFixed(1)+'" height="'+H.toFixed(1)+'" rx="1.5" fill="var(--sport,var(--acc))" opacity="'+CAL_GOP[z-1]+'"/>';
   }).join('')+'</svg>';
 }
 /* "1:10 / 1:10 · load 73 / 73": done against planned, only what is known. */
