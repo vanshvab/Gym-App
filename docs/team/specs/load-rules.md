@@ -117,6 +117,26 @@ G1. Every piece of advice comes from the one reading and has one home: the lamp.
 G2. At most one question a day; declined is remembered and not asked again for the same reason.
 G3. Each line says what, why in one sentence with the person's own number, and what changes on Accept.
 
+### H. A base and one theme (Ivan, 29 Dec: «сушка, балк, мейнтенанс… як основні загальні, але… на це можна надягати як тему… запланувати рейс чи підготуватися до чогось… воно повинно органічно доповнювати одне одного. І не плутати людей»)
+Three things describe a person at any moment, and no module keeps a fourth.
+- **The base** is the general goal: cut, bulk or maintain. Exactly one is in force, always. It is the diet phase (`ST.food.phase`, `profile.goal` follows it). Nothing but the person's own tap or a theme (below) moves it.
+- **The main sport** is the style, not a goal: gym, run, bike, swim or triathlon (the first-launch choice, read through one getter, `sportMain()`). It decides which page Sport opens on, what a "key session" is (words above), how the day's carbs follow the work (F1) and which leg target the gym uses (D4). A gym-only person is never shown race themes, plans to a start or endurance advice unless they add that sport (D7); a rider is never asked gym questions they did not ask for.
+- **A theme** is preparation for one dated thing and is temporary: a start (a race, an ultra, a start of several days, a season of starts) or a stage show. A theme has a beginning, the day itself, a tail of recovery and an end, and it always ends. A 1RM test week is not a theme: it is a week of the gym's own block (B5).
+
+H1. A theme sits on top of the base and never replaces or deletes it. What the theme changes it changes for its own days only, and every module reads the result through one selector (`nowFrame()`: `{base, sport, theme, paused, back}`), never its own copy.
+H2. The base when a theme starts and ends:
+- A start under 90 min: the base does not move. Only the day kinds `load` / `race` apply (F1).
+- A start over 90 min, an ultra, several days: a cut is PAUSED at maintenance from 14 days before, or from the first taper week if that is earlier (F2), through the recovery days of B4. A bulk stays; on `load` and `race` days the race food stands instead of the surplus, not on top of it. Maintenance does not move. The paused phase is stored as a value (`paused:{kind,rate,at}`), its week count stands still, and it comes back by itself on the day the tail ends, said once with Undo. Nobody is asked the phase question again.
+- A stage show: the theme IS a cut with its own last week, so it takes the base over. Starting it from a bulk or maintenance is the person's own tap ("this starts a cut until <date>"). After the show the base is maintenance, never an automatic return to a cut or a jump into a bulk; the app asks once what comes next. (Recovery after contest dieting: the stage thread's sources; here the direction only, C.)
+- Health stays first in every theme: A1-A3 are not overruled. While energy availability is low no plan grows, whatever the theme asks for.
+H3. One theme leads at a time. Several starts are ONE theme, the season (main / on the way / as training, the season thread's `prio`): the nearest start leads inside its own window, the main one decides the shape of everything else. Two themes of different kinds (a show and a start):
+- Their windows may not overlap: a show's last 4 weeks and its first 2 weeks after, against a start's taper, day and B4 tail. D, our caution: a deep deficit and a fuelled long start pull opposite ways.
+- When the dates overlap the app says so at the moment the second one is added and asks which one leads. The other becomes "as training" (no taper of its own, no pause of the phase) or is moved; it is never silently dropped.
+- Whatever leads, food during a start over 90 min is always given (the hourly plan). That is safety, not a preference.
+H4. Triathlon is one sport with three disciplines, not three plans. One plan, one start, one taper, one count of fast workouts (C5), one long-session rule per discipline (D1); a brick is one session with two parts. A person with a triathlon plan who adds a marathon gets a second start in the same season (H3), never a second plan running beside the first. Run, Ride and Swim pages show the same plan's days for that discipline.
+H5. One place says it. One line, built from `nowFrame()`, the same words wherever it stands: "Base: Cut · Now: preparing for <start>, 6 weeks to go · the cut is paused until <date>". Its home is the top of the lamp page (G1); the Food strategy page and the plan page show the same line, never their own wording. A theme is started from one list ("Prepare for…": a start, a season, a show) reached from the plan page and from Food strategy; both open the same list.
+H6. Names. Three base goals stay exactly three (the picker offers three; a theme is a row under them, as race food already is). No theme is called a "goal", a "mode" or a "phase" in the interface: the base is the goal, the theme is "preparing for <name>".
+
 ## 4. People to test against (each a fixture in `test/one-week.test.js`)
 
 1. Gym only, 4 days. Nothing new may appear.
