@@ -52,7 +52,7 @@ The shell must bring, in this order:
 2. The Bluetooth SIG's answer (`docs/partner-applications.md`): the trainers wait for it. If it has not come by the release, the
    release goes without the sensor screens (`trnLink()` null), not with them hidden behind a word.
 3. Not now (facts of 29 Dec):
-   - ANT+: Ivan asked for it on Android (29 Dec, «на Android просто зроби цю функцію»); recommended NOT to build, his choice is asked. iPhones have no ANT+ radio at all; on Android the newer phones dropped it (Samsung from the S21, Pixel never
+   - ANT+: possible later, on Android only. Ivan asked for it there (29 Dec, «на Android просто зроби цю функцію»); for now Bluetooth only on both, because: iPhones have no ANT+ radio at all; on Android the newer phones dropped it (Samsung from the S21, Pixel never
      had it), it needs two apps from the ANT+ makers installed or a USB stick, and Garmin ended ANT+ certification on 30 June 2025.
      Almost every sensor sold now speaks Bluetooth as well. Reopen only if people with an ANT+-only trainer ask.
    - Apple Watch pulse while riding needs our own watch app (HealthKit workout session, mirrored to the phone): a watch app of its
