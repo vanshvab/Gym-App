@@ -54,13 +54,13 @@ Seventeen, synced automatically; every one has a title.
 ## 8. Test & launch — reviewer access
 Checked against claude.com/docs/connectors/building/testing (29 Dec 2026): the portal only asks you to confirm that you ran every tool yourself; **no credentials go into the portal**. A submission passes an automatic scan and becomes a **Community** listing; only if Anthropic escalates it to **Verified** review does a reviewer email the primary contact for test access. That account must be a test account filled with sample data, never a real person's.
 
-The test account (invented data only, nothing from real people):
-1. Address `claude-review@overhuman.app`, routed by Cloudflare Email Routing to the owner's mailbox (the owner's step; until then mail to it is lost).
-2. Signed in on overhuman.app with that address, a date of birth of 18 or over, a few weeks of invented workouts, food, bodyweight, water and sleep, synced; water tracker on.
+The test account (invented data only, nothing from real people) is the store reviewers' account of `worker/review.js` (approved 24 Dec 2026):
+1. Worker secrets `REVIEW_EMAIL` = `review@overhuman.app` and `REVIEW_CODE` (six digits) set by the owner on 29 Dec 2026. That address receives no mail and needs none: the fixed code opens only this account (ids start with `rv`), never the owner's or anyone's, with the ordinary sign-in limits.
+2. Made 29 Dec 2026: date of birth 1992, synced 1–28 Dec: 16 strength sessions on an Upper / Lower block, about 220 food entries, bodyweight every other day, water, sleep / HRV / resting pulse typed by hand, four runs typed by hand. Every one of the 17 tools was called through the real OAuth flow and answered (get_cycle refuses, as it must, while its switch is off); the five changes were put in by the app.
 3. When a reviewer asks, answer from the primary contact:
-   > Test account: claude-review@overhuman.app. OVERHUMAN signs in with a one-time code sent by email. Request the code on the OVERHUMAN sign-in page when you are ready and reply to this email; we send you the code within minutes during 08:00–22:00 CET.
-   > Steps: add https://overhuman.app/mcp as a connector → Connect → sign in → turn on "Allow changes" → Allow → ask "Give me an overview of my training data", "Show my bench press history", "How was my protein this week?", "How did I sleep this week?", "What's my bodyweight trend?", "Log 300 ml of water today". Keep overhuman.app open in a tab: the app puts a change in within about 20 seconds.
-Fixed-code reviewer login was considered and **not built** (a second way into an account).
+   > Test account: review@overhuman.app, sign-in code <REVIEW_CODE>. On the OVERHUMAN sign-in page enter the address, press Continue (no email is sent for this account), then enter the code. When asked, the account is 18+ already.
+   > Steps: add https://overhuman.app/mcp as a connector → Connect → sign in as above → turn on "Allow changes" → Allow → ask "Give me an overview of my training data", "Show my bench press history", "How was my protein this week?", "How did I sleep this week?", "What's my bodyweight trend?", "Log 300 ml of water today". Keep overhuman.app open in a tab: the app puts a change in within about 20 seconds.
+4. After the review: remove the two secrets; the code stops working at once.
 
 ## 9. Compliance (all seven acknowledged)
 Directory guidelines; first-party API (ours); no financial transactions; no AI media generation; prompt-injection: tool results are the user's own logged data returned as JSON, no instructions; no collection of conversation data (we see only tool calls and their arguments, not the chat); public documentation at overhuman.app/claude.html.
