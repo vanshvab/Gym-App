@@ -3,7 +3,7 @@
    it are filled in memory in round figures anyone can add up by hand — a week is 5 + 6 + 9 km run and 25 + 45 km ridden,
    this week's up to yesterday on any other day —
    and SPS_UNDO takes them back, so no other screen sees them. */
-const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.thr,c:ST.cal,p:ST.prep,f:ST.forms,i:ST.profile.inj,l:ST.profile.limb,e:ST.profile.event,y:ST.profile.events,b:[ST.profile.born,ST.profile.bday]});"+
+const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.thr,c:ST.cal,p:ST.prep,f:ST.forms,i:ST.profile.inj,l:ST.profile.limb,e:ST.profile.event,y:ST.profile.events,b:[ST.profile.born,ST.profile.bday],m:ST.mesos,s:ST.sessions});"+
   /* the weeks run for Sport > Run (WEEK6) go first, or the next plan would start from them */
   "if((ST.activities||[]).some(a=>/^spr[dn]/.test(a.id)))ST.activities=ST.activities.filter(a=>!/^spr/.test(a.id));"+
   /* asked of the weeks themselves: another place of a sweep may have put its own activities back over them */
@@ -13,7 +13,7 @@ const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.t
   /* one flat ten in 55:00, three weeks back, in place of that week's nine */
   "const r=ST.activities.find(a=>a.id==='spr22');r.dist=10;r.dur=55;ST.activities=ST.activities.filter(a=>a.date<today()||!/^sp[rb]/.test(a.id));ST.activities.sort((a,b)=>a.date<b.date?1:-1);"+
   "ST.thr={x1:{id:'x1',kind:'pace',sport:'run',v:3.2,from:addDays(today(),-60),at:1,src:'typed',off:false},x2:{id:'x2',kind:'power',sport:'bike',v:220,from:addDays(today(),-60),at:1,src:'typed',off:false}};ST.cal={};ST.prep={};ST.forms={};save()}";
-const SPS_UNDO="if(window.__sps){const o=JSON.parse(window.__sps);delete window.__sps;ST.activities=o.a;ST.thr=o.t;ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;const P=ST.profile;P.inj=o.i;P.limb=o.l;P.event=o.e;P.events=o.y;P.born=o.b[0];P.bday=o.b[1];save();"+
+const SPS_UNDO="if(window.__sps){const o=JSON.parse(window.__sps);delete window.__sps;ST.activities=o.a;ST.thr=o.t;ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;const P=ST.profile;P.inj=o.i;P.limb=o.l;P.event=o.e;P.events=o.y;P.born=o.b[0];P.bday=o.b[1];if(o.m)ST.mesos=o.m;if(o.s)ST.sessions=o.s;save();"+
   /* gone the way the app takes things out, with a mark: the sweeps are signed in, and the account would bring every one back */
   "const d=CL().dec||{};Object.keys(d).forEach(k=>{const m=/^(prep|cal)\\.(.+)$/.exec(k);if(!m||(ST[m[1]]||{})[m[2]])return;if(m[1]==='prep'||d[k].prep)(ST[m[1]]=ST[m[1]]||{})[m[2]]=Object.assign({},d[k],{off:true,at:stampAt()})});save()}";
 const ZERO="ST.cal={};ST.prep={};ST.forms={};ST.profile.events=[];";
@@ -116,5 +116,10 @@ const SCREENS=[
   {id:'multiSet size',go:FILL+';'+ZERO+SWIMF+TRI_Q+at('multiSet',{step:'size'})},
   {id:'multiSet closed',go:FILL+';'+ZERO+SWIMF+TRI_Q.replace("'oly'","'full'")+at('multiSet',{step:'size'})},
   {id:'multi plan',go:FILL+';'+ZERO+SWIMF+TRI+at('multi',{})},
+  /* strength for running (ui/run-strength.js): a runner with no leg work in the gym is offered it; added, the week carries it.
+     The lifter's programme and sessions are set aside for these two and SPS_UNDO puts them back. */
+  {id:'splan strength offer',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+at('splan',{sc:'run'})},
+  {id:'splan strength',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"rsSet(prepList()[0].id,true);"+at('splan',{sc:'run'})},
+  {id:'rsDay',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"{const p=prepList()[0];rsSet(p.id,true);const q=prepGet(p.id),i=q.weeks.findIndex((w,i)=>rsPlan(q,i).length);NAV=[{screen:'rsDay',params:{p:p.id,w:i,d:rsPlan(q,i)[0].d}}]}"},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
 module.exports={TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

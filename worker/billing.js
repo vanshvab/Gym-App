@@ -318,7 +318,7 @@ function standings(env, u, rows, seat, t) {
    asker may already see: the caller hands in no other id. Nobody before the launch. */
 export async function proAmong(env, ids, now) {
   const t = now || Date.now(), list = [...new Set((ids || []).filter(Boolean))];
-  if (!list.length || !launched(env, t)) return new Set();
+  if (!list.length || !launched(env, t)) return Object.assign(new Set(), { max: new Set() });
   await billingTables(env);
   const own = JSON.stringify(ownerIds(env)), j = JSON.stringify(list);
   const [us, rs, last] = await env.DB.batch([
@@ -329,8 +329,16 @@ export async function proAmong(env, ids, now) {
   ]);
   const end = (last.results || [])[0], owners = ownerIds(env);
   const seat = u => !owners.includes(u.id) && (!end || u.created_at < end.created_at || (u.created_at === end.created_at && u.id <= end.id));
-  return new Set((us.results || []).filter(u => standings(env, u, (rs.results || []).filter(r => r.user_id === u.id && (!r.test || rehearsal(env, u.id))), seat(u), t)
-    .some(x => x.pro)).map(u => u.id));
+  /* .max: those of them on Max, so the label beside the name says Max (Ivan, 29 Dec: «я надав людям Max, а у них ще
+     досі світиться Pro») */
+  const pro = new Set(), max = new Set();
+  for (const u of us.results || []) {
+    const all = standings(env, u, (rs.results || []).filter(r => r.user_id === u.id && (!r.test || rehearsal(env, u.id))), seat(u), t);
+    if (all.some(x => x.pro)) pro.add(u.id);
+    if (all.some(x => x.pro && x.tier === 'max')) max.add(u.id);
+  }
+  pro.max = max;
+  return pro;
 }
 
 export async function entitlement(env, userId, now) {

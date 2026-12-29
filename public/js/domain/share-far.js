@@ -22,6 +22,8 @@ const FAR_LINE={londonBrighton:76,osloLillehammer:134,osloBergen:304,londonParis
 const FAR_RACE={lap:.4,half:21.0975,marathon:42.195};
 /* A length of a 50 m pool, the Strait of Gibraltar, the English Channel at its narrowest, km. @source S447 */
 const FAR_SWIM={pool:.05,gibraltar:14.4,channel:33.8};
+/* The Øresund Bridge from end to end, km. @source S730 */
+const FAR_SPAN={oresund:7.845};
 /* Round the equator, to the Moon, km. @source S448 */
 const FAR_SPACE={equator:40075,moon:384400};
 /* A share of the equator is said from a tenth of it; laps and pool lengths up to these counts. @source S449 */
@@ -29,7 +31,7 @@ const FAR_PCT={equator:.1}, FAR_LAPS=60, FAR_LENGTHS=280;
 
 const farOf=(o,g,max)=>Object.keys(o).map(id=>({id,d:o[id],g,max:max||FAR_FEW}));
 function farList(k){
-  const lines=farOf(FAR_LINE,'line'), land=[{id:'equator',d:FAR_SPACE.equator,g:'round',max:FAR_MANY}];
+  const lines=farOf(FAR_SPAN,'span').concat(farOf(FAR_LINE,'line')), land=[{id:'equator',d:FAR_SPACE.equator,g:'round',max:FAR_MANY}];
   if(k==='swim')return[{id:'pool',d:FAR_SWIM.pool,g:'lap',max:FAR_LENGTHS}].concat(farOf({gibraltar:FAR_SWIM.gibraltar,channel:FAR_SWIM.channel},'line',FAR_MANY));
   const foot=k==='run'||k==='walk'||k==='hike';
   return(k==='run'||k==='walk'?[{id:'lap',d:FAR_RACE.lap,g:'lap',max:FAR_LAPS}]:[]).concat(

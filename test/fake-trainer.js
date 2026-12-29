@@ -8,7 +8,8 @@
      mode   'ok' | 'refuse' | 'silent' | 'never' (control yes, watts never) | 'sensor' (no control point)
      bt     'on' | 'off' | 'denied';  gone(id) the link breaks;  away {id: true} not in reach
      mute   {id: true} linked, and says nothing
-     log    [[ms, op, watts]] every command it obeyed;  held the watts it holds, null: free */
+     log    [[ms, op, watts]] every command it obeyed;  held the watts it holds, null: free
+     pmK    0: the pedals say 210 W whatever happens; a number: they ride on the trainer and read its watts divided by it */
 const fs=require('fs'),path=require('path');
 const BLE=fs.readFileSync(path.join(__dirname,'..','native','phone-ble.js'),'utf8');
 function fake(){
@@ -22,7 +23,7 @@ function fake(){
   setInterval(()=>{                                                       // once a second, as they do
     const rpm=F.legs?90:0, want=F.held==null?120:F.held; F.w=F.legs?F.w+(want-F.w)*.6:0;
     /* flags 0x0044: speed, cadence (half turns), power */
-    say('TR-1','1826','2ad2',[0x44,0].concat(le(F.legs?3000:0),le(rpm*2),le(Math.round(F.w)))); say('HR-1','180d','2a37',[0,140]); say('PM-1','1818','2a63',[0,0].concat(le(F.legs?210:0)));
+    say('TR-1','1826','2ad2',[0x44,0].concat(le(F.legs?3000:0),le(rpm*2),le(Math.round(F.w)))); say('HR-1','180d','2a37',[0,140]); say('PM-1','1818','2a63',[0,0].concat(le(F.legs?F.pmK?Math.round(F.w/F.pmK):210:0)));
   },1000);
   const point=b=>{
     const op=b[0], r=c=>setTimeout(()=>say('TR-1','1826','2ad9',[0x80,op,c]),30); F.asked.push([Date.now(),op]);
