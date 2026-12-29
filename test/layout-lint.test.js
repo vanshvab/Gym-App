@@ -277,7 +277,8 @@ const SCREENS=[
   ...require('./recap-seed.js').SCREENS,
   ...require('./year-plan-seed.js').SCREENS,   // the year plan (Ivan, 25 Dec; ui/screen-year.js)
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
-  ...require('./start-plan-seed.js').SCREENS,   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
+  ...require('./start-plan-seed.js').SCREENS,
+  ...require('./race-fuel-seed.js').SCREENS,   // food for a start (Ivan, 29 Dec; ui/screen-racefuel.js)   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
   ...require('./weather-seed.js').SCREENS,   // the weather for a workout outside (Ivan, 28 Dec; ui/weather.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'planEdit',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}},{screen:'planEdit',params:{id:ST.mesos[0].id}}]"},

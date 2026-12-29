@@ -5823,6 +5823,15 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
    three quick choices and the wheel opening under them across the whole card, the computed end. */
 /* The label is never cut: on a narrow phone a long value breaks onto two lines inside the stepper. */
 .phdur .k-main{flex:1 0 auto}
+.rf-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.rf-tot.n3{grid-template-columns:repeat(3,1fr)}.rf-tot div{background:var(--tile);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;min-width:0}.rf-tot b{font-size:17px}.rf-tot small{font-size:12px;color:var(--fg-2);line-height:1.25}
+.rf-step .k-label,.rf-step .k-sub,.rf-hour .k-label,.rf-stop .k-sub,.rf-wrap .k-label,.rf-wrap .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.rf-race{display:flex;flex-direction:column;gap:2px}.rf-race small{font-size:13px;color:var(--fg-3)}.rf-race b{font-size:20px}
+.rf-step,.rf-hour,.rf-stop{align-items:flex-start}.rf-when{flex:none;width:64px;font-size:13px;font-weight:600;color:var(--acc-food);padding-top:2px}
+.rf-hour .rf-when,.rf-stop .rf-when{color:var(--fg);font-size:15px}.rf-when small{display:block;font-size:12px;font-weight:400;color:var(--fg-3)}
+.rf-stop{background:color-mix(in srgb,var(--acc-food) 9%,transparent)}.rf-stop .k-label{color:var(--acc-food)}
+.rf-v{flex:none;text-align:right;display:flex;flex-direction:column}.rf-v small{font-size:12px;color:var(--fg-2);white-space:nowrap}
+.rf-warn{display:flex;align-items:center;gap:4px}.rf-add{gap:var(--sp-2)}.rf-add .k-field{flex:1;min-width:0}
+.rf-note,.rf-pad{padding:0 var(--sp-3)}.rf-wrote{text-align:center;width:100%}.k-screen>.k-bar>.k-btn.rf-go{flex:1 1 auto}.rf-chips{min-width:0}
 .phstep{display:flex;align-items:center;gap:0;flex:0 1 auto;min-width:0}
 .phstep output{min-width:72px;text-align:center;font-weight:600;line-height:1.2}
 .phstart{flex-direction:column;align-items:stretch}
@@ -9506,6 +9515,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
 <script src="js/data/strings/recipes.js"></script>
+<script src="js/data/strings/rfuel.js"></script>
 <script src="js/data/strings/route.js"></script>
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
@@ -9608,6 +9618,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/nutrition.js"></script>
 <script src="js/domain/day-fill.js"></script>
 <script src="js/domain/fuel.js"></script>
+<script src="js/domain/race-fuel.js"></script>
 <script src="js/domain/energy.js"></script>
 <script src="js/domain/water.js"></script>
 <script src="js/domain/cycle.js"></script>
@@ -9831,6 +9842,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-week-an.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>
+<script src="js/ui/screen-racefuel.js"></script>
 <script src="js/ui/screen-supps.js"></script>
 <script src="js/ui/screen-meals.js"></script>
 <script src="js/ui/screen-day.js"></script>

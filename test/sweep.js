@@ -318,6 +318,7 @@ const LANG_SCREENS=[
   ...require('./year-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the year plan (Ivan, 25 Dec)
   ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
   ...require('./start-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the plan to a start (Ivan, 25 Dec)
+  ...require('./race-fuel-seed.js').SCREENS.map(s=>[s.id,s.go]),   // food for a start (Ivan, 29 Dec)
   ...require('./weather-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the weather for a workout outside (Ivan, 28 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
