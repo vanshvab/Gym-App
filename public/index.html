@@ -6340,6 +6340,10 @@ html:has(#view .k-pin){scroll-padding-top:calc(var(--pintop) + var(--tap) + var(
 .k-list>.swrow{padding:var(--sp-2) var(--sp-4);min-height:var(--row-h)}
 .k-row>svg:last-child{flex:none;color:var(--fg-3)}
 .k-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+/* A service's own logo (CONN_LOGO, ui/screen-connect.js): its file unchanged, on the white or very light grey its owner's rules ask
+   for. The tile's own --ctl laid over white: white in dark, the light grey of its neighbours in light. */
+.k-ic.k-logo{background:linear-gradient(var(--ctl),var(--ctl)),#fff}
+.k-ic.k-logo>img{width:28px;height:28px;display:block}
 /* The iOS Settings look Ivan chose (variant B, 20 Dec), shared by every Settings section (ui/shell.js stTile,
    stRow, stGroup, stPage). Tiles are grey; only a row that stands for an area wears its hue, in the lines of its
    icon, never a state. */
