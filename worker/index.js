@@ -1462,7 +1462,7 @@ const PROFILE_DEP = { areFriends, canSee, posts: profPosts, proAmong, chatState:
 const shareSent = (env, url, later, me) => ({ sent: (to, line) => later(notify(env, to, { kind: 'msg', title: me.name || me.handle, body: line.slice(0, 140), tag: 'dm-' + me.handle, url: '/?open=chat:' + me.handle }, url.origin)) });
 /* A family's notices: someone asked in, someone joined (worker/family.js). */
 const FAMILY_DEP = { notify, L };
-const LIVE_DEP = { send: (env, to, subj, html, h) => sendLetter(env, to, subj, html, undefined, h), letter };
+const LIVE_DEP = { send: (env, to, subj, html, h) => sendLetter(env, to, subj, html, undefined, h), letter, notify };
 const SAFETY_DEP = { areFriends, canSee, ownerAlert, programWords: shareReportText };
 /* 18+ moderation of the photos others see (worker/moderation.js): the same ledger, ceilings and cache as every AI call. */
 const MOD_DEP = { aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile) };

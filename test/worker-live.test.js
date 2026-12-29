@@ -273,6 +273,22 @@ const HR=36e5;
     await W.call('POST','live/stop',{},ivan);
   });
 
+  await t('a notice to each family member picked at Start, Finish and Stop: its own line per kind, the name in the title, never the place',async()=>{
+    const {liveRoute,livePushLine}=await import(require('path').join(H.ROOT,'worker','live.js'));
+    const sent=[], dep={notify:async(env,to,msg)=>{sent.push([to,msg])}};
+    const me={id:ivan.id,handle:'ivan',name:'Ivan'}, url=new URL('https://overhuman.app/api/live/start'), go=(p,b)=>liveRoute(W.env,me,p,'POST',b,url,dep);
+    await go('live/start',{sport:'hike',to:['olia']});
+    is(sent.map(x=>[x[0],x[1].title,x[1].body.en,x[1].body.uk]),[[olia.id,'Ivan','Out on a hike','Похід почався']]);
+    sent.length=0; await go('live/stop',{done:true});
+    is(sent.map(x=>[x[0],x[1].body.en,x[1].body.uk]),[[olia.id,'Finished the hike','Похід завершено']]);
+    sent.length=0; await go('live/start',{sport:'ride',to:['olia']}); sent.length=0; await go('live/stop',{});
+    is(sent.map(x=>[x[0],x[1].body.en]),[[olia.id,'Stopped sharing their place']],'max was not picked and gets nothing');
+    /* every kind the text names has both lines, in both languages, without he or she and without a place */
+    for(const sp of ['run','ride','walk','hike','ski'])for(const k of ['go','done']){const l=livePushLine(k,sp);
+      ok(l&&l.en&&l.uk,k+' '+sp); ok(!/\b(he|she|his|her)\b/i.test(l.en)&&!/(вирушив|вирушила|закінчив|закінчила|почав |почала )/.test(l.uk),'a gendered line: '+JSON.stringify(l))}
+    is(new Set(['run','ride','walk','hike','ski'].map(sp=>livePushLine('go',sp).en)).size,5,'each kind its own line');
+  });
+
   await t('at most 12 letters a day to one address',async()=>{
     let n=0; for(let i=0;i<14;i++){box.length=0;await W.call('POST','live/start',{sport:'run',mail:[ids[1]],lang:'en'},ivan);n+=box.length;await W.call('POST','live/stop',{},ivan)}
     ok(n<=12,'sent '+n);
