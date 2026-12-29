@@ -355,8 +355,8 @@ const grDate=(id,label,v,o)=>dtField(id,Object.assign({kind:'date',value:v||'',m
 /* Quick days under a date: today, the first workout of these sports, the season's or the year's start. */
 function grQuick(id,first,snow){
   const y=+today().slice(0,4), m=+today().slice(5,7), start=snow?(m>=9?y:y-1)+'-09-01':y+'-01-01';
-  const q=[['qToday',today()],first?['qFirst',first]:null,[snow?'qSeason':'qYear',start]].filter(Boolean);
-  return'<div class="gr-quick">'+q.map(a=>'<button type="button" class="k-btn" onclick="'+uiAttr(grJs('grSet',id,a[1]))+'">'+esc(t('gear.'+a[0]))+'</button>').join('')+'</div>';
+  const q=[['gear.qToday',today()],first?['gear.qFirst',first]:null,[snow?'gear.qSeason':'gear.qYear',start]].filter(Boolean);
+  return'<div class="gr-quick">'+q.map(a=>'<button type="button" class="k-btn" onclick="'+uiAttr(grJs('grSet',id,a[1]))+'">'+esc(t(a[0]))+'</button>').join('')+'</div>';
 }
 /* Where a new thing starts: from nothing, from the workouts already in the account, or from a figure typed in. One of the
    three, so nothing is counted twice: taking workouts leaves the typed figure empty. */

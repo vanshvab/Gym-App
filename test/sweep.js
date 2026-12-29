@@ -296,6 +296,9 @@ const SHEETS=[
   ['gear: which thing takes past workouts', GEAR_SEED+";NAV=[{screen:'gearOld',params:{}}];render();gearOldTo"],
   ['gear: what a name in a file is', GEAR_SEED+';gearFileSheet', '0'],
   ['gear: what a workout was done on', GEAR_SEED+';gearPick', "ST.activities.find(function(a){return a.type==='bike'&&/^gr/.test(a.id)}).id,''"],
+  ['gear: what to add', GEAR_SEED+';gearKindSheet'],
+  ['gear: more kinds to add', GEAR_SEED+';gearKindMore'],
+  ['gear: which boots these are', GEAR_SEED+';gearBootSheet', "gearAdd({kind:'snowboots',name:'Boots'})"],
 ];
 
 /* Screens only the two LANGUAGE sweeps draw (test/ui-en.test.js and

@@ -988,6 +988,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "adm-more|button|Gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "adm-more|button|Import and export": {
   "tab": "me",
   "mode": null,
@@ -10606,6 +10613,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "install-card|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "install-card|button|Gym: My gym. Choose another": {
   "tab": "train",
   "mode": "gym",
@@ -11747,6 +11761,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "me-pro|button|Gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "me-pro|button|Import and export": {
   "tab": "me",
   "mode": null,
@@ -11832,6 +11853,13 @@
   "view": "як є"
  },
  "me-tester|button|Friends": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
+ "me-tester|button|Gear": {
   "tab": "me",
   "mode": null,
   "screen": "viewMe",
@@ -12545,6 +12573,13 @@
   "block": "viewMe",
   "view": "новий"
  },
+ "more-friends|button|Gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "more-friends|button|Import and export": {
   "tab": "me",
   "mode": null,
@@ -12768,6 +12803,13 @@
   "screen": "viewMe",
   "block": "viewMe",
   "view": "новий"
+ },
+ "more-nofriends|button|Gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
  },
  "more-nofriends|button|Import and export": {
   "tab": "me",
@@ -19496,6 +19538,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-form-home|button|Gear": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-form-home|button|Log a finished workout": {
   "tab": "train",
   "mode": "bike",
@@ -19776,6 +19825,13 @@
   "block": "gearItem",
   "view": "як є"
  },
+ "nd-gear-bike|button|Sizes": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
  "nd-gear-bike|button|Tyres": {
   "tab": "train",
   "mode": null,
@@ -19840,6 +19896,13 @@
   "view": "як є"
  },
  "nd-gear-board|button|Sharpen the edges: done": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-board|button|Sizes": {
   "tab": "train",
   "mode": null,
   "screen": "gearItem",
@@ -20091,6 +20154,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-gear-in|button|Weather outside": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-gear-in|button|Wednesday # December: Cycling, Done; Cycling, Do": {
   "tab": "train",
   "mode": "bike",
@@ -20322,6 +20392,27 @@
   "block": "gearEdit",
   "view": "як є"
  },
+ "nd-gear-new|tab|From my": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|tab|From zero": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|tab|Type": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
  "nd-gear-new|textbox|#": {
   "tab": "train",
   "mode": null,
@@ -20330,6 +20421,13 @@
   "view": "як є"
  },
  "nd-gear-new|textbox|What you call it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-new|textbox|e.g. Salomon": {
   "tab": "train",
   "mode": null,
   "screen": "gearEdit",
@@ -20560,6 +20658,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-gear-off|button|Weather outside": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-gear-off|button|Wednesday # December: Cycling, Done; load #; als": {
   "tab": "train",
   "mode": "bike",
@@ -20686,6 +20791,13 @@
   "block": "gearPart",
   "view": "як є"
  },
+ "nd-gear-part-set|textbox|e.g. Salomon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
  "nd-gear-part|button|Back": {
   "tab": "train",
   "mode": null,
@@ -20721,6 +20833,20 @@
   "block": "gearPart",
   "view": "як є"
  },
+ "nd-gear-part|button|Crankset": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|button|Derailleur": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
  "nd-gear-part|button|Drivetrain": {
   "tab": "train",
   "mode": null,
@@ -20749,6 +20875,13 @@
   "block": "gearPart",
   "view": "як є"
  },
+ "nd-gear-part|button|Recognise from a photo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
  "nd-gear-part|button|Saddle": {
   "tab": "train",
   "mode": null,
@@ -20771,6 +20904,13 @@
   "view": "як є"
  },
  "nd-gear-part|date|#gr_from": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|switch|Waits its turn": {
   "tab": "train",
   "mode": null,
   "screen": "gearPart",
@@ -20820,6 +20960,13 @@
   "view": "як є"
  },
  "nd-gear-part|textbox|Empty: no reminder": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearPart",
+  "block": "gearPart",
+  "view": "як є"
+ },
+ "nd-gear-part|textbox|e.g. Salomon": {
   "tab": "train",
   "mode": null,
   "screen": "gearPart",
@@ -20910,6 +21057,13 @@
   "block": "gearRem",
   "view": "як є"
  },
+ "nd-gear-rem|button|Next chain in turn": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearRem",
+  "block": "gearRem",
+  "view": "як є"
+ },
  "nd-gear-rem|button|Something else": {
   "tab": "train",
   "mode": null,
@@ -20973,6 +21127,13 @@
   "block": "gearEdit",
   "view": "як є"
  },
+ "nd-gear-set|button|In use since": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
  "nd-gear-set|button|Photo": {
   "tab": "train",
   "mode": null,
@@ -20994,7 +21155,28 @@
   "block": "gearEdit",
   "view": "як є"
  },
+ "nd-gear-set|textbox|#gr_sz-frame": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-set|textbox|#gr_sz-wheel": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
  "nd-gear-set|textbox|What you call it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearEdit",
+  "block": "gearEdit",
+  "view": "як є"
+ },
+ "nd-gear-set|textbox|e.g. Salomon": {
   "tab": "train",
   "mode": null,
   "screen": "gearEdit",
@@ -21044,6 +21226,13 @@
   "view": "як є"
  },
  "nd-gear-shoes|button|Retire": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearItem",
+  "block": "gearItem",
+  "view": "як є"
+ },
+ "nd-gear-shoes|button|Sizes": {
   "tab": "train",
   "mode": null,
   "screen": "gearItem",
@@ -21750,6 +21939,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "nd-more|button|Gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "nd-more|button|Import and export": {
   "tab": "me",
   "mode": null,
@@ -22233,6 +22429,13 @@
   "block": "pset",
   "view": "як є"
  },
+ "nd-pset|button|What it says": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
  "nd-pset|radio|Always on": {
   "tab": "train",
   "mode": null,
@@ -22254,13 +22457,6 @@
   "block": "pset",
   "view": "як є"
  },
- "nd-pset|button|What it says": {
-  "tab": "train",
-  "mode": null,
-  "screen": "pset",
-  "block": "pset",
-  "view": "як є"
- },
  "nd-pset|switch|Pause by itself at a stop": {
   "tab": "train",
   "mode": null,
@@ -22268,14 +22464,14 @@
   "block": "pset",
   "view": "як є"
  },
- "nd-pset|switch|Voice coach": {
+ "nd-pset|switch|Phone GPS": {
   "tab": "train",
   "mode": null,
   "screen": "pset",
   "block": "pset",
   "view": "як є"
  },
- "nd-pset|switch|Phone GPS": {
+ "nd-pset|switch|Voice coach": {
   "tab": "train",
   "mode": null,
   "screen": "pset",
@@ -25789,6 +25985,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike-day|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike-day|button|Goal: #–# W": {
   "tab": "train",
   "mode": "gym",
@@ -26034,6 +26237,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike-weather|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike-weather|button|Goal: #–# W": {
   "tab": "train",
   "mode": "gym",
@@ -26245,6 +26455,13 @@
   "view": "як є"
  },
  "nd-sport-bike|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|Gear": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -27154,6 +27371,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-gym-month|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-gym-month|button|Gym: My gym. Choose another": {
   "tab": "train",
   "mode": "gym",
@@ -27414,6 +27638,13 @@
   "view": "як є"
  },
  "nd-sport-gym|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-gym|button|Gear": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -27799,6 +28030,13 @@
   "view": "як є"
  },
  "nd-sport-other|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "other",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-other|button|Gear": {
   "tab": "train",
   "mode": "other",
   "screen": "viewTrain",
@@ -28358,6 +28596,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-c25k|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-c25k|button|Log a finished workout": {
   "tab": "train",
   "mode": "gym",
@@ -28576,6 +28821,13 @@
   "view": "як є"
  },
  "nd-sport-run-day|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Gear": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -28834,6 +29086,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-done|button|Gear": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-done|button|Half marathon": {
   "tab": "train",
   "mode": "run",
@@ -29079,6 +29338,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-off|button|Gear": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-off|button|Half marathon": {
   "tab": "train",
   "mode": "run",
@@ -29311,6 +29577,13 @@
   "view": "як є"
  },
  "nd-sport-run|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Gear": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -29660,6 +29933,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-swim-day|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-swim-day|button|Goal: # × # m at #–# /# m": {
   "tab": "train",
   "mode": "gym",
@@ -29864,6 +30144,13 @@
   "view": "як є"
  },
  "nd-sport-swim|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Gear": {
   "tab": "train",
   "mode": "swim",
   "screen": "viewTrain",
@@ -43730,6 +44017,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "pro-row|button|Gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "pro-row|button|Import and export": {
   "tab": "me",
   "mode": null,
@@ -49995,6 +50289,41 @@
   "block": "gear: a part",
   "view": "як є"
  },
+ "sheet:gear: more kinds to add|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindMore",
+  "block": "gear: more kinds to add",
+  "view": "як є"
+ },
+ "sheet:gear: more kinds to add|button|Cycling shoes": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindMore",
+  "block": "gear: more kinds to add",
+  "view": "як є"
+ },
+ "sheet:gear: more kinds to add|button|Hiking boots": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindMore",
+  "block": "gear: more kinds to add",
+  "view": "як є"
+ },
+ "sheet:gear: more kinds to add|button|Something else": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindMore",
+  "block": "gear: more kinds to add",
+  "view": "як є"
+ },
+ "sheet:gear: more kinds to add|button|What are you adding?": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindMore",
+  "block": "gear: more kinds to add",
+  "view": "як є"
+ },
  "sheet:gear: move a part|button|Close": {
   "tab": "train",
   "mode": null,
@@ -50098,6 +50427,97 @@
   "mode": null,
   "screen": "gearPick",
   "block": "gear: what a workout was done on",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Bike": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Choose": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Indoor trainer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Running shoes": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Ski boots": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Skis": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Snowboard": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: what to add|button|Snowboard boots": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearKindSheet",
+  "block": "gear: what to add",
+  "view": "як є"
+ },
+ "sheet:gear: which boots these are|button|Close": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearBootSheet",
+  "block": "gear: which boots these are",
+  "view": "як є"
+ },
+ "sheet:gear: which boots these are|button|Ski boots": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearBootSheet",
+  "block": "gear: which boots these are",
+  "view": "як є"
+ },
+ "sheet:gear: which boots these are|button|Snowboard boots": {
+  "tab": "train",
+  "mode": null,
+  "screen": "gearBootSheet",
+  "block": "gear: which boots these are",
   "view": "як є"
  },
  "sheet:gear: which thing takes past workouts|button|Black road bike": {
@@ -57436,13 +57856,6 @@
   "block": "store",
   "view": "як є"
  },
- "store-run|tab|Any goal": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
  "store-run|button|Back": {
   "tab": "train",
   "mode": "gym",
@@ -57471,13 +57884,6 @@
   "block": "store",
   "view": "як є"
  },
- "store-run|tab|For a race": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
  "store-run|button|From zero to # km": {
   "tab": "train",
   "mode": "gym",
@@ -57486,13 +57892,6 @@
   "view": "як є"
  },
  "store-run|button|Get fitter": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|Get fitter": {
   "tab": "train",
   "mode": "gym",
   "screen": "store",
@@ -57555,13 +57954,6 @@
   "block": "store",
   "view": "як є"
  },
- "store-run|tab|Workouts": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
  "store-run|button|Your own # km run": {
   "tab": "train",
   "mode": "gym",
@@ -57590,7 +57982,28 @@
   "block": "store",
   "view": "як є"
  },
+ "store-run|tab|Any goal": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
  "store-run|tab|Cycling": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|For a race": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Get fitter": {
   "tab": "train",
   "mode": "gym",
   "screen": "store",
@@ -57612,6 +58025,13 @@
   "view": "як є"
  },
  "store-run|tab|Swimming": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Workouts": {
   "tab": "train",
   "mode": "gym",
   "screen": "store",
@@ -58795,6 +59215,13 @@
   "block": "viewMe",
   "view": "як є"
  },
+ "tab-me|button|Gear": {
+  "tab": "me",
+  "mode": null,
+  "screen": "viewMe",
+  "block": "viewMe",
+  "view": "як є"
+ },
  "tab-me|button|I": {
   "tab": "me",
   "mode": null,
@@ -59532,6 +59959,13 @@
   "view": "як є"
  },
  "tab-train|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "tab-train|button|Gear": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",

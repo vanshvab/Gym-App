@@ -30,7 +30,6 @@ strings('gear',{
   kBoardBoot:['Snowboard boots','Сноубордичні черевики'],
   kTrainer: ['Indoor trainer','Велостанок'],
   kOther:   ['Something else','Інше'],
-  kFoot:    ['Footwear for a bike, skis or a board','Взуття до велосипеда, лиж чи дошки'],
 
   /* the parts */
   pChain:   ['Chain','Ланцюг'],
