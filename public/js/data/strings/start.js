@@ -2,6 +2,9 @@
 strings('start',{
   /* the first screen */
   title:      ['Where do we start?','З чого почнемо?'],
+  /* what a mesocycle is, behind its (i): the last paragraph (runWhat, ui/screen-onboard.js) */
+  whyMesoH:   ['Why it is advised.','Чому радимо його.'],
+  whyMeso:    ['Working in blocks is a common approach in strength training. Workload cannot rise for ever: either the plan ends the climb or fatigue does, and in a mesocycle it is the plan.','Блоками часто працюють у силових тренуваннях. Навантаження не може рости без кінця: підйом закінчує або план, або втома, — і в мезоциклі це робить план.'],
   signin:     ['Sign in','Увійти'],
   fig:        ['Whose figure','Чия фігура'], fig_f:['Woman','Жінка'], fig_m:['Man','Чоловік'],
   placeA:     ['Where: {p}. Change','Де: {p}. Змінити'],
@@ -29,7 +32,7 @@ strings('start',{
   plan:       ['Build me a plan','Склади мені план'], own:['I have a program','Маю програму'], look:['Look around','Роздивитись застосунок'],
   scratch:    ['My own plan from scratch','Свій план з нуля'], scratchS:['Your own days, exercises, sets and reps','Свої дні, вправи, сети й повтори'],
   mailEx:     ['you@example.com','твоя пошта'],
-  legal:      ['For people 16 and over','Для людей від 16 років'], terms:['Terms','Умови'], priv:['Privacy','Приватність'],
+  legal:      ['For people 18 and over','Для людей від 18 років'], terms:['Terms','Умови'], priv:['Privacy','Приватність'],
   /* a plan by three questions */
   stepOf:     ['{n} of {m}','{n} із {m}'], skip:['Skip','Пропустити'], advised:['suggested','радимо'],
   qGoalSub:   ['It sets how often to train and how much to eat.','Від неї залежить, скільки тренуватись і їсти.'],
@@ -44,6 +47,7 @@ strings('start',{
   reg:        ['Regular training','Звичайне тренування'],
   regS:       ['The same plan every week, no lighter week. The weight grows as you get stronger.','Щотижня той самий план, без легшого тижня. Вага росте разом із силою.'],
   regI:       ['The app still suggests the weight and reps for next time, and adds or takes away sets by how you recover. There is no planned lighter week: you decide when to rest.','Застосунок так само підказує вагу й повтори на наступний раз, а сети додає чи забирає за тим, як ти відновлюєшся. Легшого тижня за планом немає: коли відпочити, вирішуєш ти.'],
+  mesoAny:    ['A mesocycle on this plan can be started at any time: Sport → Gym → Plan and volume.','Мезоцикл на цьому плані можна почати будь-коли: «Спорт → Зал → План і обʼєм».'],
   mesoI:      ['For {n} weeks you do a little more: more sets, and you stop closer to failure. Week {m} has about half the sets, and then a new block begins.','Тижнів росту: {n}. Щотижня робиш трохи більше: додаються сети, а запас повторів до відмови меншає. На {m}-му тижні сетів удвічі менше, а потім починається новий блок.'],
   myoS:       ['On the last set of small exercises: {n} s of rest, 3–5 more reps, a few times.','В останньому сеті малих вправ: {n} с паузи, ще 3–5 повторів, кілька разів.'],
   myoI:       ['Example: 12 reps, {s} seconds of rest, 4 reps, rest, 4 reps, rest, 3 reps: enough. It adds work, it does not save time. Used on curls, raises and extensions, never on squats, presses or deadlifts. The light week has none.','Приклад: 12 повторів, {s} секунд паузи, 4 повтори, пауза, 4, пауза, 3 — досить. Це додає роботи, а не економить час. Працює у згинаннях, махах і розгинаннях, а не в присіді, жимі чи тязі. У легкому тижні добивань немає.'],

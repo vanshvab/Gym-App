@@ -238,14 +238,16 @@ function exBestSetVol(en){return Math.max(0,...workSets(en).map(x=>(x.w||0)*(x.r
 /* Everything the lifter has done of one movement, and the best estimated 1RM of
    any session (the chart's estimate, exE1; with the reserve when the set had one). */
 function exLifetime(exId){
-  const out={n:0,sets:0,reps:0,vol:0,e1:0,e1D:''};
+  const out={n:0,sets:0,reps:0,vol:0,e1:0,e1D:''}; let any=false;
   ST.sessions.forEach(s=>{
     const en=exEntryOf(s,exId); if(!en)return;
     const ws=workSets(en); if(!ws.length)return;
     out.n++;out.sets+=ws.length;ws.forEach(x=>{out.reps+=x.reps||0});out.vol+=volOf(en);
-    const e=exE1(en,s.date), v=e.full>0?e.full:e.bare;
-    if(v>out.e1){out.e1=Math.round(v*10)/10;out.e1D=s.date}
+    const e=exE1(en,s.date); if((e.full>0?e.full:e.bare)>0)any=true;
   });
+  /* The best estimate and its day come from the one selector Records reads (liftBests), so a page has one date for it. */
+  const b=any?liftBests(exId).best:null, v=b?(b.sig!=null?b.sig:b.kg):0;
+  if(v>0){out.e1=Math.round(v*10)/10;out.e1D=b.date}
   out.vol=Math.round(out.vol);
   return out;
 }
@@ -260,13 +262,13 @@ function exTrend(exId,lim){
 }
 /* ---------- is a lift moving: the one rule ----------
    The Analysis card, the progress list and the weekly report each used to
-   answer this with a rule of their own, and on the owner's real history the
+   answer this with a rule of their own, and on a full year of training the
    card and the list disagreed on 58 % of the same lifts on the same day, in
    opposite directions on 169 of 788 (audit A4, 11 Dec). The weekly report
    held one week's best against the best of the four weeks before: a single
    sample against the highest of several is lower even when nothing changed,
    so a lifter whose strength stood still read "going down" 58 % of the time
-   and the real history got "N lifts going down" in 44 of 45 weeks.
+   and a year of workouts got "N lifts going down" in 44 of 45 weeks.
 
    Now one rule, here (liftStep); it is one of the two readings inside the one answer every screen gives,
    liftTrend in domain/strength.js, where the other is a line through sixteen weeks:
@@ -283,8 +285,8 @@ function exTrend(exId,lim){
        ((30+11)/(30+10) = 1.025). A change of at least that is up or down;
        anything smaller is holding.
      - and the sessions must agree: at least 8 of the 9 pairs (each of the
-       last 3 against each of the 3 before) point the same way. On the
-       owner's real history one session's best scatters by 8 % around its
+       last 3 against each of the 3 before) point the same way. On a
+       year of workouts one session's best scatters by 8 % around its
        own line (median over 138 runs of six sessions), twice the textbook
        4 %, so a single best-against-best is close to a coin: a lifter whose
        strength stood still read up 38 % and down 37 % of the time. With the
@@ -662,7 +664,7 @@ function weightPace(asOf){
   const se=Math.sqrt(rss/(pts.length-2)/den)*7;
   return{perWeek,pct:perWeek/my*100,kg:my,n:pts.length,span:span+1,se};
 }
-/* The pace in words, the same on every screen: "−1.39 kg/week · −1.64% of
+/* The pace in words, the same on every screen: "−0.40 kg/week · −0.50% of
    bodyweight". The sign is taken from the rounded figure, so a weight that did
    not move reads "0 kg/week", never a minus that reads as a loss; the percent
    carries the same sign (it used to drop it: audit U5/N23). */

@@ -10,8 +10,8 @@ const MENU=[[['oats-r',80],['milk-1',250],['banana',120],['whey',30]],[['chk-coo
   [['gy-0',250],['blueb',100],['almond',25]],[['salmon-c',180],['pot-boil',300],['spinach',80]],[['egg-boil',150],['bread-ww',70],['cheddar',30]],
   [['beef90-c',180],['pasta-c',250],['tomato',150]],[['cottage',200],['apple',180]]];
 const TIMES=[480,780,960,1140,1260];
-/* The targets of the picture Ivan approved: 2310 kcal, P 217, C 246, F 51. */
-const GOALS={kcal:2310,p:217,c:246,f:51,fib:35};
+/* The targets of the diary: 2300 kcal, P 215, C 245, F 51. */
+const GOALS={kcal:2300,p:215,c:245,f:51,fib:35};
 const DFILL_SEED='(function(){var MENU='+JSON.stringify(MENU)+',TIMES='+JSON.stringify(TIMES)+',T0=today(),out=[],n=0;'+
   'for(var i=20;i>=0;i--){var d=addDays(T0,-i);'+
   'var meals=i===0?MENU.slice(0,2):MENU.filter(function(m,j){return(j+i)%7!==6}).slice(0,5);'+
@@ -46,8 +46,8 @@ const DFILL_PACK="(function(){var y=add.filter(function(e){return /yogurt|йог
 /* The same diary on the Food tab itself: the days of its strip with their calories. */
 const dfillDiary=()=>dfillOnce('','',true);
 module.exports={dfillDiary,DFILL_PACK,MENU,TIMES,GOALS,DFILL_SEED,dfillOnce};
-/* The shape of Ivan's screenshot of 22 Dec (08:11, nothing eaten, target 2310 kcal, P 217), made up — generic names,
-   round numbers, not his diary: meat at breakfast, tinned fish and a heavy ready burger at lunch, evenings logged as
+/* A morning with nothing eaten (08:11), made up — generic names,
+   round numbers, nobody's diary: meat at breakfast, tinned fish and a heavy ready burger at lunch, evenings logged as
    fruit alone. Three main meals (08:20, 14:30, 21:00), 14 days. [name en, name uk, kcal, P, C, F per 100 g]. */
 const DAY22={beef:['Minced beef 5%','Фарш яловичий 5%',125,20,0,5],bread:['Rye bread','Хліб житній',250,8.5,48,2],
   tomato:['Tomato','Помідор',18,0.9,3.9,0.2],tuna:['Tuna, canned in oil','Тунець консервований в олії',145,27,0,4],

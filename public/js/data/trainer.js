@@ -190,7 +190,7 @@ function trnBeat(){
   if(on&&!r.tp)trnRecAdd(r,now-r.t0,live,o&&!o.pos.end?o.pos.i:null);
   if(TRNREC&&TRNREC.s.length&&now-TRNM.kept>TRN_KEEP&&r&&TRNREC.s.length!==TRNM.n){TRNM.kept=now;TRNM.n=TRNREC.s.length;trnRecKeep()}
   const T=TRNM.T, d=TRNM.dev[TRNM.tid];
-  if(T&&d&&d.st==='on'){
+  if(B&&T&&d&&d.st==='on'){
     const w=o?trnWatts(o):null, id=on?r.c.s0||r.t0:0;
     if(on&&TRNM.ride!==id){TRNM.ride=id;if(T.end)trnAgain(T)}
     if(!on&&!T.end&&(T.held||T.ctl==='ok'||T.wait))T.end=1;

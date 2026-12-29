@@ -115,7 +115,7 @@ const FAMILIES={
   'supp.name.':()=>{const c={console,Math,Date,JSON,Object,Array,String,Number,RegExp,localStorage:{getItem:()=>null,setItem(){},removeItem(){}}};
     vm.createContext(c);
     vm.runInContext(['core/dates.js','core/store.js','domain/supplements.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-      ';globalThis.IDS=SUPPS.map(x=>x.id)',c);
+      ';globalThis.IDS=SUPPS.concat(SUPPS_OLD).map(x=>x.id)',c);
     return c.IDS;},
   'mus.name.':()=>{const c={console,Math,Object,Array,String,Number};vm.createContext(c);
     vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/muscles.js'),'utf8')+';globalThis.IDS=Object.keys(MUS)',c);
@@ -148,6 +148,8 @@ FAMILIES['recipes.diff.']=()=>['easy','medium','hard'];
 FAMILIES['recipes.of.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.items.map(x=>x[0]))));
 FAMILIES['recipes.u.']=()=>rcpUniq(RCP.u);
 FAMILIES['recipes.tr.']=()=>rcpUniq([].concat(...RCP.R.map(r=>r.trace)));
+FAMILIES['wipe.kind.']=()=>['work','plans','food','water','body','photos','cycle','supps','watch','rides','pain','gyms','me'];   // "Erase data" (domain/wipe.js WIPE_KINDS)
+FAMILIES['wipe.n.']=()=>['work','act','prog','cal','ex','food','own','days','kg','tape','pic','per','cyc','supp','ride','pain','sore','gym','gear'];   // what there is of each (data/wipe.js wipeCounts)
 FAMILIES['account.stay.']=()=>['title','lead','workouts','sets','days','or','quiet','quietSub','out','outSub','keep','go'];   // the page before deleting (ui/screen-erase.js)
 FAMILIES['account.gone.']=()=>['data','dataSub','people','peopleSub','me','meSub'];
 FAMILIES['bring.h.']=()=>[...fs.readFileSync('public/js/ui/screen-bring.js','utf8').matchAll(/\['(\w+)',\d+,\d+\]/g)].map(m=>m[1]);   // the poster of the day
@@ -166,6 +168,9 @@ const PARTIAL={};
 /* What is not there yet for each kind of partner (ui/screen-forwork.js), and the short names of an idea's steps. */
 FAMILIES['ptip.h.']=()=>{const c={Object,Array};vm.createContext(c);
   vm.runInContext(fs.readFileSync(path.join(ROOT,'data/partner-tips.js'),'utf8')+';globalThis.IDS=[...new Set([].concat(...Object.values(PT_HEAD)))]',c);return c.IDS};
+/* the weather: a hazard in full, on the line and explained; the same workout indoors (domain/weather.js) */
+{const wx=js=>()=>{const c={Math,Object,Array};vm.createContext(c);vm.runInContext(fs.readFileSync(path.join(ROOT,'domain/weather.js'),'utf8')+';globalThis.IDS='+js,c);return c.IDS;};
+['h.','s.','d.'].forEach(p=>{FAMILIES['wx.'+p]=wx('WX_ORDER')});FAMILIES['wx.in.']=wx('WX_SPORTS');}
 ['no.'].forEach(p=>{FAMILIES['forwork.'+p]=()=>['coach','food','gym','shop','club','blog']});
 /* The figures of a running workout: a name for a measure and the time it is over, or its own name and line (ui/play-tiles.js). */
 (()=>{

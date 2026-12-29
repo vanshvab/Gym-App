@@ -40,7 +40,7 @@ function viewFinishBody(d,o){
   const min=sessionMinutes(d,Date.now()), open=sum(d.entries.map(en=>en.sets.filter(s=>!s.done).length));
   const odd=draftOdd(d,true), dv=durationVerdict(min), ch=m?routineChanges(d):[];
 
-  let h='<h2 style="font-size:28px;margin:0 0 4px">Підсумок тренування</h2>'+
+  let h='<h2 style="font-size:calc(28px + 17px*(var(--ts,1) - 1));margin:0 0 4px">'+esc(t('train.sumTitle'))+'</h2>'+
     '<p class="muted sm" style="margin:0 0 14px">'+esc(draftTitle(d))+'</p>';
 
   h+='<div class="bento">'+

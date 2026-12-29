@@ -1,123 +1,107 @@
-/* OVERHUMAN — "Look it up" and the safety block, through the running app.
+/* OVERHUMAN — supplements without medicines, through the running app with real reloads.
 
-   Ivan, 7 Dec: "if people do it, let them do it right, so they do not harm
-   themselves" — and no dose, ever, for a prescription or unapproved compound.
-   Four things a person does, expected values from the rules and the labels:
-   1. Signed out, types "Reta", taps Look it up → recognised from the app's own
-      list: "Досліджуваний засіб, не схвалений", the form becomes Injection,
-      the schedule is NOT touched (still Every day), the dose field says
-      "Від лікаря" (under the heading Доза) and stays empty, the red flags, the grey-market line
-      and the Lilly / Drugs.com sources are shown. Saved with its class.
-   2. Signed in, types "Vitamin K2" → the real Worker asks Claude (stood in at
-      the network edge, Anthropic's reply format). The request carries the
-      name and nothing else — not "Ozempic", already in the list, not the
-      handle. Supplement, capsule, daily: those two are filled in.
-   3. Claude slips a dose into the sentence → the Worker refuses it; the
-      screen shows "nothing reliable found" and fills in nothing.
-   4. On Reta's screen the person ticks "severe stomach pain" → "this is a
-      reason to see a doctor today" there and on the day card, still there
-      after a real reload; untick → gone.
+   Ivan, 24 Dec: «ДОБАВКИ БЕЗ ЛІКІВ», «попередити в додатку щонайменше за 30 днів і ще раз перед вимкненням», «Записи не
+   видаляти»; the same day about reminders: «Нагадування треба». What a person meets, worked out from those words:
+   1. A new entry under any name: the form has no look-up, no injection, no turn of sites and no safety block; saved with
+      no class. Its times stand beside "a notification may not arrive".
+   2. An entry of an injection medicine from before: the card still warns of the combination and has the row to the
+      notice; the entry's screen still has its diary. The notice names what goes and the day 30 days on; nothing is
+      stamped until «Got it»; after it the date stays where it was, through a reload.
+   3. 31 December's clock moved 24 and 31 days on: the second notice, then the end — no warning, no diary, no site; the
+      entry, its dose, its tick and its reminders are there as they were.
+   4. The old records: every day of the diary to read, one deleted behind a question, the rest there after a reload; the
+      download holds the diary and the entry.
+   5. Somebody's ashwagandha is under their own, opens with no advice about it, and can be deleted; it is not offered.
    Boots through test/probe.js. Without Playwright it says so and exits 0. */
 const {boot}=require('./probe.js');
-const H=require('./worker-harness.js');
 let pass=0,fail=0;
-function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
+async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
-const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
-async function wire(page,W){
-  await page.route('**/api/**',async function(route){
-    const q=route.request(), u=new URL(q.url()), init={method:q.method(),headers:q.headers()};
-    const b=q.postData(); if(b!=null&&!/^(GET|HEAD)$/.test(init.method))init.body=b;
-    const res=await W.fetchRaw(new Request('https://overhuman.app'+u.pathname+u.search,init));
-    const hdr={}; res.headers.forEach((v,k)=>{hdr[k]=v});
-    await route.fulfill({status:res.status,headers:hdr,body:Buffer.from(await res.arrayBuffer())});
-  });
-}
-const EMPTY="ST.supps={stack:[],log:{},custom:[]};";
-const read=p=>p.page.evaluate(()=>{const q=s=>document.querySelector(s);return{
-  badge:(q('.sobadge')||{}).textContent||'',form:(q('input[name="so_form"]:checked')||{}).value,kind:(q('input[name="so_kind"]:checked')||{}).value,
-  every:(q('#so_every')||{}).value,amt:q('#so_amt').value,ph:q('#so_amt').placeholder,red:!!q('.sosafe-red'),grey:!!q('.sogrey'),
-  src:[...document.querySelectorAll('.sosrc a')].map(a=>new URL(a.href).host),look:(q('#so_look')||{}).textContent||''}});
-
+/* a stack as it was stored before 24 Dec */
+const OLD="ST.supps={stack:[{id:'creatine',dose:'5 г',time:'08:00',days:'all'},{id:'ashwagandha',dose:'300 mg',time:'22:00',days:'all',auto:true}],log:{},custom:[],remind:true};"+
+  "suppSaveCustom({n:'Reta',amount:2,unit:'mg',form:'injection',rotate:true,sched:{kind:'daily',start:'2026-12-01'},times:['09:00'],info:{cls:'glp1',status:'investigational'}});"+
+  "suppSaveCustom({n:'Lantus',amount:null,unit:'iu',form:'injection',sched:{kind:'daily',start:'2026-12-01'},times:['21:00'],info:{cls:'insulin',status:'rx'}});"+
+  "ST.supps.fx={'2026-12-20':{},'2026-12-22':{}};ST.supps.fx['2026-12-20'][suppCustom()[0].id]={nausea:true};ST.supps.fx['2026-12-22'][suppCustom()[0].id]={abdpain:true,nausea:true};";
+const CARD="if(SHEET)closeSheet();NAV=[];TAB='food';FDAY=null";
 (async function(){
-  /* 1. signed out, a known name */
-  const p=await boot({lang:'uk',seed:'lifter',state:EMPTY});
-  if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
-  const o={};
-  await p.screen("closeSheet();NAV=[];TAB='food';render();suppOwn()",'.soform');
-  await p.page.fill('#so_n','Reta');
-  await p.page.click('.solookrow button');
-  await p.page.waitForSelector('.sobadge');
-  o.known=await read(p);
-  await p.page.fill('#so_t0','09:00');
-  await p.page.click('[data-save]');
-  o.saved=await p.value("(function(){var d=suppCustom()[0];return d&&{info:d.info,amount:d.amount,kind:d.sched.kind}})()");
-  /* 4. the diary on its screen, the card, a reload */
-  const id=await p.value("suppCustom()[0].id");
-  await p.screen("suppOwn('"+id+"')",'#so_fx');
-  await p.page.click('#so_fx .sofx.red >> nth=0');
-  o.fxNow=await p.page.evaluate(()=>!!document.querySelector('#so_fx .sored'));
-  o.dirty=await p.page.evaluate(()=>!document.querySelector('[data-save]').classList.contains('k-idle'));
-  await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700);
-  await p.screen("closeSheet();NAV=[];TAB='food';FDAY=null",'.spcard');
-  o.card=await p.page.evaluate(()=>[...document.querySelectorAll('.spwarn')].map(e=>e.textContent).join(' | '));
-  await p.screen("suppOwn('"+id+"')",'#so_fx');
-  await p.page.click('#so_fx .sofx.red.on');
-  await p.screen("closeSheet();NAV=[];TAB='food';FDAY=null",'.spcard');
-  o.cardAfter=await p.page.evaluate(()=>[...document.querySelectorAll('.spwarn')].map(e=>e.textContent).join(' | '));
-  o.clean1=p.clean();o.err1=p.errors;
-  await p.close();
-
-  /* 2 and 3. signed in, the real Worker, Claude at the network edge */
-  const sent=[];let claudeSays='';
-  const W=await H.boot({env:{AI_IMPORT_KEY:'k',AI_IMPORT_MODEL:'claude-haiku-5-5'},net:async(url,init)=>{
-    sent.push({url:String(url),body:String(init&&init.body||'')});
-    return new Response(JSON.stringify({content:[{type:'text',text:claudeSays}],usage:{input_tokens:300,output_tokens:80}}),{status:200,headers:{'content-type':'application/json'}});
-  }});
-  const ivan=W.user('ivan','Ivan');
-  const q=await boot({wire:pg=>wire(pg,W),lang:'uk',seed:'lifter',state:EMPTY+SIGNIN(ivan)+
-    "suppSaveCustom({n:'Ozempic',amount:null,unit:'mg',form:'injection',sched:{kind:'every',every:7,start:today()},times:['09:00'],info:{cls:'glp1',status:'rx'}});"});
-  claudeSays=JSON.stringify({what:'Вітамін K2 (менахінон), жиророзчинний вітамін.',cls:'vitamin',status:'supplement',evidence:'moderate',form:'capsule',sched:'daily',side:[]});
-  await q.screen("closeSheet();NAV=[];TAB='food';render();suppOwn()",'.soform');
-  await q.page.click('label:has(#so_form_powder)');
-  await q.page.fill('#so_n','Vitamin K2');
-  await q.page.click('.solookrow button');
-  await q.page.waitForSelector('.sobadge',{timeout:8000});
-  o.ai=await read(q);
-  o.req=sent.filter(s=>/anthropic/.test(s.url)).map(s=>s.body);
-  /* 3. a dose slipped in */
-  claudeSays=JSON.stringify({what:'Пептид, колють 2 мг на тиждень.',cls:'peptide',status:'unapproved',evidence:'weak',form:'injection',sched:'weekly',side:[]});
-  await q.screen("closeSheet();NAV=[];TAB='food';render();suppOwn()",'.soform');
-  await q.page.fill('#so_n','Foo-peptide');
-  await q.page.click('.solookrow button');
-  await q.page.waitForFunction(()=>/надійного|недоступний/.test(document.querySelector('#so_look').textContent),null,{timeout:8000});
-  o.dose=await read(q);
-  o.clean2=q.clean();o.err2=q.errors;
-  await q.close();
-
-  t('a known name signed out: investigational, not approved',function(){is(o.known.badge,'Досліджуваний засіб, не схвалений')});
-  t('the form is set to Injection; the schedule is not touched',function(){is(o.known.form,'injection');is(o.known.kind,'daily')});
-  t('the dose stays empty and says it comes from the doctor',function(){is(o.known.amt,'');is(o.known.ph,'Від лікаря')});
-  t('red flags, the grey-market line and the status sources are shown',function(){
-    ok(o.known.red&&o.known.grey,'red '+o.known.red+' grey '+o.known.grey);
-    ok(o.known.src.includes('lilly.com')&&o.known.src.includes('www.drugs.com'),o.known.src.join(','));
-  });
-  t('saved with its class and status, and no dose',function(){is(o.saved,{info:{cls:'glp1',status:'investigational'},amount:null,kind:'daily'})});
-  t('a red flag ticked: "a reason to see a doctor" on the screen, without touching the form',function(){ok(o.fxNow);ok(!o.dirty,'the form became dirty')});
-  t('…and on the day card after a real reload; unticked, it is gone',function(){
-    ok(/Reta.*привід звернутись до лікаря/.test(o.card),o.card);ok(!/привід звернутись/.test(o.cardAfter),o.cardAfter);
-  });
-  t('signed in: the AI answer is shown as from AI, supplement, and fills in capsule and daily',function(){
-    is(o.ai.badge,'Добавка');ok(/Від AI/.test(o.ai.look),o.ai.look);is(o.ai.form,'capsule');is(o.ai.kind,'daily');ok(!o.ai.red,'no class, no red flags');
-  });
-  t('only the name went to Claude: not the other item in the list, not the handle',function(){
-    is(o.req.length,1);ok(o.req[0].includes('Vitamin K2'),'the name');
-    ok(!/Ozempic|ivan/i.test(o.req[0]),'something else rode along');
-  });
-  t('a dose in the AI answer: nothing shown from it, nothing filled in',function(){
-    ok(!/2 мг/.test(o.dose.look),o.dose.look);is(o.dose.badge,'');is(o.dose.form,'capsule');is(o.dose.amt,'');
-  });
-  t('no page errors',function(){ok(o.clean1&&o.clean2,o.err1.concat(o.err2).join(' | '))});
+  for(const lang of ['en','uk']){
+    const L=(en,uk)=>lang==='en'?en:uk, n=s=>s+' ['+lang+']';
+    const open=clock=>boot({lang,seed:'lifter',clock,state:OLD});
+    const p=await open('2026-12-28T12:00:00');
+    if(!p){console.log('SKIP: playwright is not installed here');process.exit(0)}
+    const text=s=>p.page.evaluate(s=>[...document.querySelectorAll(s)].map(e=>e.innerText).join(' | '),s);
+    const id=await p.value("suppCustom()[0].id");
+    const later=async d=>{await p.page.clock.setFixedTime(new Date(d+'T12:00:00'));await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700)};
+    await t(n('a new entry: no look-up, no injection, no sites, no safety block, whatever the name; and what a reminder can do'),async()=>{
+      await p.screen(CARD+";render();suppOwn()",'.soform');await p.page.evaluate("soFoldOpen('rem')");await p.page.fill('#so_n','Ozempic');
+      is(await p.page.evaluate(()=>['.solookrow','#so_look','.sosafe','.sosrc','#so_fx','#so_form_injection','#so_rot_1'].filter(s=>document.querySelector(s))),[]);
+      ok(L(/may not arrive/,/може не дійти/).test(await text('.soform')));
+      await p.page.click('[data-save]');
+      is(await p.value("(function(){const d=suppCustom().find(x=>x.n==='Ozempic');return[d.info,suppFxDays(d.id).length,!!suppOldClass(d)]})()"),[null,0,false]);
+      await p.page.evaluate("suppDropCustom(suppCustom().find(x=>x.n==='Ozempic').id);save()");
+    });
+    await t(n('an entry from before: the card warns as it did and leads to the notice, which starts nothing by itself'),async()=>{
+      await p.screen(CARD,'.spcard');const c=await text('.spcard .spwarn');
+      ok(c.includes('Reta, Lantus')&&L(/Reminders stay/,/Нагадування лишаються/).test(c),c);
+      await p.page.click('.spcard .spold');await p.page.waitForSelector('#view .k-bar,.k-bar');
+      const v=await p.page.evaluate(()=>document.body.innerText);
+      for(const w of L(['27 January','combination check','diary','injection sites','will not warn you'],['27 січня','Перевірка поєднань','Щоденник','Черга місць','не попередить']))ok(v.includes(w),w+' is not in the notice');
+      is(await p.value('ST.supps.oldSeen||null'),null);
+    });
+    await t(n('"Got it" starts the 30 days, back to the card with the date, kept through a reload'),async()=>{
+      await p.page.click('.k-bar .k-btn.primary');await p.page.waitForSelector('.spcard .spold');
+      await later('2026-12-30');is(await p.value('[ST.supps.oldSeen,suppOldEnd(),suppOldDue()]'),['2026-12-28','2027-01-27',0]);
+      await p.screen(CARD,'.spcard');ok((await text('.spold')).includes(L('27 January','27 січня')));
+    });
+    await t(n('until then the diary works: a sign for a doctor on the screen and on the card, and off again'),async()=>{
+      await p.screen("suppOwn('"+id+"')",'#so_fx');await p.page.click('#so_fx .sofx.red >> nth=0');
+      ok(await p.page.evaluate(()=>!!document.querySelector('#so_fx .sored')));
+      await p.screen(CARD,'.spcard');ok(L(/reason to see a doctor/,/привід звернут/).test(await text('.spwarn')),await text('.spwarn'));
+      await p.screen("suppOwn('"+id+"')",'#so_fx');await p.page.click('#so_fx .sofx.red.on');
+    });
+    await t(n('the answer and a deleted day of the diary reach the other device, whichever way the two copies meet'),async()=>{
+      is(await p.value(`(function(){const other=JSON.parse(JSON.stringify(ST));delete other.supps.oldSeen;delete other.supps.fx['2026-12-20']['${id}'].nausea;
+        if(other.edits)delete other.edits['supps.oldSeen'];
+        const mine=JSON.parse(JSON.stringify(ST));mine.supps.fx['2026-12-20']['${id}'].nausea=false;
+        return[syncMerge(other,mine),syncMerge(mine,other)].map(m=>[m.supps.oldSeen,m.supps.fx['2026-12-20']['${id}'].nausea,m.supps.fx['2026-12-22']['${id}'].gall===undefined])})()`),
+        [['2026-12-28',false,true],['2026-12-28',false,true]]);
+    });
+    const plan=()=>p.value("JSON.stringify(suppSchedule())"), before=await plan();
+    await t(n('the last week: the second notice; read, the check stays to its day'),async()=>{
+      await later('2027-01-21');await p.screen(CARD,'.spcard');is(await p.value('suppOldDue()'),2);
+      await p.page.click('.spcard .spold');await p.page.click('.k-bar .k-btn.primary');await p.page.waitForSelector('.spcard .spold');
+      ok((await text('.spwarn')).includes('Reta, Lantus'));
+    });
+    await t(n('after the end: no check, no diary, no site; the entry, its dose and its reminders as they were'),async()=>{
+      await later('2027-01-27');await p.screen(CARD,'.spcard');
+      ok(!(await text('.spwarn')).includes('Lantus'),await text('.spwarn'));is(await p.page.evaluate(()=>!!document.querySelector('.spold')),false);
+      ok(/Reta/.test(await text('.spcard')));
+      is(await p.value("(function(){const d=suppDef('"+id+"');return[d.amount,d.form,d.info.cls,suppNextSite(d.id)]})()"),[2,'injection','glp1',null]);
+      const one=(s,id)=>{const m={};JSON.parse(s).filter(x=>x.id===id).forEach(x=>{(m.k=m.k||new Set()).add(x.time+' '+x.name);m.n=(m.n||0)+1});return[m.n,[...(m.k||[])]]};
+      is(one(await plan(),id),one(before,id));is(one(await plan(),id),[35,['09:00 Reta']]);
+      await p.screen("suppOwn('"+id+"')",'#so_fx');is(await p.page.evaluate(()=>document.querySelectorAll('.sofx').length),0);
+      await p.page.click('#so_fx button');await p.page.waitForFunction(()=>NAV[NAV.length-1].screen==='suppRecords');
+    });
+    await t(n('the old records: every day to read, one deleted behind a question, the rest after a reload and in the download'),async()=>{
+      const v=await text('#view');ok(v.indexOf('22')>0&&v.indexOf('22')<v.indexOf('20 '+L('December','грудня')),'newest first: '+v);
+      const rows=()=>p.page.evaluate(()=>document.querySelectorAll('#view .k-row').length);is(await rows(),2);
+      await p.page.click('#view .k-row .k-icon >> nth=0');is(await rows(),2,'deleted unasked');
+      await p.page.click('#scrim .danger, #scrim .k-btn.danger, #scrim .btn.danger');await p.page.waitForTimeout(400);is(await rows(),1);
+      await later('2027-01-28');await p.screen(CARD+";render();suppOldRecords()",'#view .k-row');is(await rows(),1);
+      const [dl]=await Promise.all([p.page.waitForEvent('download'),p.page.click('.k-bar .k-btn')]);
+      const o=JSON.parse(require('fs').readFileSync(await dl.path(),'utf8')),s=JSON.stringify(o);ok(/"nausea":true/.test(s)&&/Reta/.test(s),'not in the download');
+    });
+    await t(n('somebody\'s ashwagandha: under their own, no advice, reminded as before, deletable; not offered to anyone'),async()=>{
+      await p.screen(CARD+";render();suppPick()",'.sppick');
+      is(await p.page.evaluate(()=>[...document.querySelectorAll('.sppick')].filter(e=>/Ashwagandha|Ашваганда|TUDCA/.test(e.textContent)).length),1);
+      ok(await p.value("suppSchedule().filter(x=>x.id==='ashwagandha').length")===35);
+      await p.page.evaluate("suppDropAsk('ashwagandha')");await p.page.click('#scrim .danger, #scrim .k-btn.danger, #scrim .btn.danger');await p.page.waitForTimeout(400);
+      is(await p.value("[suppHas('ashwagandha'),suppHas('creatine')]"),[false,true]);
+      await p.screen(CARD+";render();suppPick()",'.sppick');is(await p.page.evaluate(()=>/Ashwagandha|Ашваганда|TUDCA/.test(document.querySelector('#scrim,#view').innerText)),false);
+    });
+    await t(n('no page errors'),async()=>ok(p.clean(),p.errors.join(' | ')));
+    await p.close();
+  }
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
-})().catch(function(e){console.log('FAIL the probe itself: '+e.message);console.log('\n0 passed, 1 failed');process.exit(1)});
+})().catch(function(e){console.log('FAIL the probe itself: '+(e&&e.stack||e));console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

@@ -289,7 +289,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | thWhat | What | Що |
 | thLong | How long | Скільки |
 | s1 | Records on your phone | Записи на твоєму телефоні |
-| s1l | Until you erase them: Settings → Clear everything | Доки їх не стерти: «Налаштування → Очистити все» |
+| s1l | Until you erase them: More → Import and export → Erase data | Доки їх не стерти: «Інше → Імпорт і експорт → Стерти дані» |
 | s2 | The cost of AI requests: numbers with no name and no content | Вартість запитів до ШІ: числа без імені та змісту |
 | s2l | No end date; it no longer says whose they were | Без строку; чиї вони, вже не видно |
 | s3 | A note that the owner opened an account when helping someone, without saying whose | Позначка, що власник відкривав акаунт, коли допомагав, без указання чий |

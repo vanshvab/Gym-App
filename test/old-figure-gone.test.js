@@ -26,7 +26,7 @@ async function walk(a,views){
   const seen={views:0,fig:0,old:[],err:[]};
   for(const v of views){
     try{
-      await a.page.evaluate(g=>{if(typeof closeSheet==='function')closeSheet();(0,eval)(g);if(!document.querySelector('#scrim.on'))render()},v.go);
+      await a.page.evaluate(g=>{if(typeof closeSheet==='function')closeSheet();(0,eval)(g);if(!document.querySelector('#scrim.on'))render()},L.AGE_OFF+v.go);
       await a.page.waitForTimeout(120);
       const r=await a.page.evaluate(()=>({old:__old(),n:__new()}));
       seen.views++; if(r.n)seen.fig++; if(r.old.length)seen.old.push(v.id+': '+r.old.join(', '));

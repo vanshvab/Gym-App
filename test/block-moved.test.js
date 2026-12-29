@@ -23,7 +23,7 @@
    while it has not moved yet) and compares all three. A row's `to` is filled
    in by whoever moves the block; nothing else in the table changes.
 
-   The state: the demo lifter (built from Ivan's real, de-identified Hevy
+   The state: the demo lifter (built from a Hevy
    export) with eight nights of Garmin wellness rows run through the real
    importer (`garminDays`, test/fixtures/garmin-format — synthetic numbers in
    Garmin's own field names; the real archive replaces them once shared), a

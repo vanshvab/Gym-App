@@ -22,7 +22,7 @@ const NAMES=new Set(['API','Anthropic','Apple','Central','Claude','Cloudflare','
   /* the operator's registered name and address (Brønnøysund register, 20 Dec 2026) */
   'Shvab','Systems','enkeltpersonforetak','Flatekvålsvegen','Skulestadmo',
   /* the city list behind Location, its address and its licence (CC BY 4.0) */
-  'GeoNames','geonames','org','CC','BY','Matvaretabellen','Mattilsynet',
+  'GeoNames','MET','Norway','geonames','org','CC','BY','Matvaretabellen','Mattilsynet',
   /* age 16+ (15 Dec 2026): the Norwegian eating-disorder service and its address, the Norwegian data act's own name */
   'ROS','ros','no','personopplysningsloven',
   /* the page about the app: the workout files it reads and the phones' health stores */
@@ -44,7 +44,7 @@ const tally=l=>l.reduce((o,x)=>{o[x]=(o[x]||0)+1;return o},{}), same=(a,b)=>JSON
     if(bad.length)throw new Error([...new Set(bad)].slice(0,10).join(' | '))});
   t(page+': no sentence left in English in the Norwegian page',()=>{
     const bad=text(half.nb).match(/\b(the|you|your|and|with|are|this|we|not|when)\b[^.]{0,40}/g)||[];
-    const left=bad.filter(x=>!/^(and privacy →|with (Google|Apple)|the (label|day)|this place|your weekly)/.test(x));
+    const left=bad.filter(x=>!/^(and (privacy|export) →|with (Google|Apple)|the (label|day)|this place|your weekly)/.test(x));
     if(left.length)throw new Error(left.slice(0,6).join(' | '))});
   ['h2','h3','p','li','tr','details'].forEach(tag=>t(page+': the same number of <'+tag+'> in every language',()=>{
     const n=LANGS.map(l=>count(half[l],tag));if(new Set(n).size>1)throw new Error(LANGS.map((l,i)=>l+' '+n[i]).join(', '))}));

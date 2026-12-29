@@ -34,7 +34,9 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   const drag=async(x,y,dys)=>{await touch('touchStart',x,y);for(const d of dys){await touch('touchMove',x,y+d);await pg.waitForTimeout(16)}
     await touch('touchEnd',x,y+dys[dys.length-1]);await pg.waitForTimeout(450)};
   const open=async()=>{await ev(r=>{ST.food.goals={kcal:2400,p:170,c:260,f:75};ST.food.log=[];save();if(SHEET)closeSheet();NAV=[];setTab('food');render();
-    FMEAL=null;FMEALT=null;FHOUR=null;openPortion(offFood(r))},RAW);await settle()};
+    FMEAL=null;FMEALT=null;FHOUR=null;openPortion(offFood(r))},RAW);
+    /* The pad comes on a timer after the drawing: wait for the pad itself, not for a guess of how long a busy machine takes. */
+    await pg.waitForSelector('#kpad',{state:'attached',timeout:10000}).catch(()=>{});await settle()};
   const pad=()=>ev(()=>!!document.getElementById('kpad'));
   const kcal=()=>ev(()=>document.querySelector('#pf_body').textContent.replace(/\s/g,'').match(/([\d,]+)kcal/)[1].replace(/,/g,''));
 

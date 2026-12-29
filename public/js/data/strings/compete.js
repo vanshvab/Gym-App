@@ -58,7 +58,7 @@ strings('compete',{
                'Тоді твій відсоток рахується від твого плану: 41 з 50 сетів — це 82%. Друзі бачать лише це, не твою програму. Без цього — від твого звичного тижня.'],
   'ask.yes':  ['Show','Показувати'],
   'ask.no':   ['Not now','Не зараз'],
-  'ask.later':['You can change it in Settings → Privacy.','Змінити можна в Налаштуваннях → Приватність.'],
+  'ask.later':['You can change it in Settings → Access and privacy.','Змінити можна в «Налаштування → Доступи і приватність».'],
   'set.title':['Weekly plan for friends','План тижня для друзів'],
   'set.on':   ['Shown to friends','Показується друзям'],
   'set.off':  ['Not shown','Не показується'],

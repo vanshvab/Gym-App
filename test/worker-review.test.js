@@ -11,7 +11,7 @@ const MAIL = 'store-check@example.no', CODE = '407153';
 async function stand(env) {
   const box = [], W = await boot({ env: Object.assign({ RESEND_API_KEY: 're_test', MAIL_FROM: 'x@y.no', REVIEW_EMAIL: 'Store-Check@example.no ', REVIEW_CODE: CODE }, env),
     net: async (u, i) => { if (String(u) !== 'https://api.resend.com/emails') throw new Error('down'); box.push(JSON.parse(i.body)); return new Response('{"id":"4ef9a417"}', { status: 200, headers: { 'content-type': 'application/json' } }); } });
-  W.box = box; W.ask = (email, h) => W.call('POST', 'auth/request', { email }, null, h); W.give = (email, code, h) => W.call('POST', 'auth/verify', { email, code }, null, h);
+  W.box = box; W.ask = (email, h) => W.call('POST', 'auth/request', { email }, null, h); W.give = (email, code, h) => W.join(W.call('POST', 'auth/verify', { email, code, date: 1 }, null, h), null, h);
   W.enter = async () => { await W.ask(MAIL); return W.give(MAIL, CODE); };
   return W;
 }

@@ -1,6 +1,22 @@
 # 🎨 Design Lead — kit and layout (14 Dec 2026, night)
 
 
+
+## What is held and dragged keeps its shape (28 Dec 2026, bug; branch pr/drag-keeps-shape-1228 on 366e66474)
+Ivan, of a photo: «Воно нічого не повинно вилазити і деформуватися, все повинно працювати адекватно», «І все має бути плавно».
+- Cause: the lifted programme was a copy with its own width, padding, 2° tilt, 1.02 scale and a button's transition; every list
+  of `ui/drag-sort.js` scaled its row by 1.02 and its order by the row's middle, so the last place could not be reached.
+- One set of pieces in `ui/drag-sort.js` for programmes, folders, every ordered list, the two strips, food: one frame loop, the
+  page measured once at the lift, the held one moved by transform only and kept on the screen, others make exact room, the
+  drop glides into place before the redraw (`dragLand`, `dragRedraw`), `dragHolds()` keeps `renderBg` back.
+- Decisions: the edge scrolls only once the finger went that way; over the row of folders the card rises above the finger, so the
+  folder's name and "Drop here" stay in view; the six dots go on the held card only where no text is; a held row of a sheet
+  does not pull the sheet; a day's session changes places with the one it is dropped on, the day's name stays.
+- `test/drag-keeps-shape.test.js`, `-dark`, `-light` (22 kinds of list, frame by frame; 84 red on the old code), `test/drag-smooth.test.js` (`@serial`, 40
+  programmes, 12 folders, processor 4x slower). An added list gets a row in `CASES`.
+- Open: Chromium only, no real iPhone. The redraw after a drop with 40 programmes is still one long frame (nothing moves in it).
+  A whole block of food is still dragged as its small tag (its own design). Reduce-motion on the strips keeps the faded tile.
+
 ## Bottom bars under real safe areas (23 Dec 2026, bug)
 After #421 (workout bar half off the screen) every reachable screen with a `.k-bar`, and the food pick bar, was driven
 with an iPhone's insets (59 / 34), a real touch, `renderBg()` in the middle of the drag, and the keyboard for its fields.
@@ -155,7 +171,7 @@ Ivan, 14 Dec: «Можна додати трошки кольорових фок
 - Size: the viewBox is the card's inner width (`radarW()`, window − 60, 240…330), so a unit is a pixel. `radarFit` picks the largest name size from 14 down to 11 at which every name fits beside its spoke and clears its neighbours; detailed two-word names go on two lines (`radarLines`). Groups are 14 px on every phone; Detailed with 10+ muscles on an SE drops to 11 px and a small figure — the honest limit of the width.
 - Legend `.rdrkey` with the two period names (`dist.leg.*`: this/last week, that week/the week before; `radarWeekNames(now)`), replacing the "Rings: MEV, MAV, MRV · dashed" caption; keys `dist.rings` / `dist.prevRing` deleted (the caption was not a ui-inventory control). The aria-label names both periods with every axis's sets (`dist.altPer`, `dist.altItem`).
 - Callers: `musVolWeekly` / `musVolProg` (`ui/charts.js`) pass `names`.
-- Tests: `test/screen-radar.test.js` rewritten for the drawing — the radius against sets/max worked out in the test, Ivan's April/March by hand (arms 8.9 = 1, chest 6.6 → 0.742, March back 7.4 → 0.831), legend and aria names, names ≥ 11 px. Mutations put back: scale by this period's max only → red; names at 10 px → red; the SE detailed clash (before `radarFit`) → red.
+- Tests: `test/screen-radar.test.js` rewritten for the drawing — the radius against sets/max worked out in the test, two months by hand, legend and aria names, names ≥ 11 px. Mutations put back: scale by this period's max only → red; names at 10 px → red; the SE detailed clash (before `radarFit`) → red.
 - Open: the app has no month/period switch for the radar yet (T35); the prototype month shots in `radar3/` were by injection only.
 
 ## State

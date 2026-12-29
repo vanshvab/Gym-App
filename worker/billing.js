@@ -59,7 +59,7 @@
      POST billing/withdraw {confirm: id, lang?} → does it: ends now, everything
                             paid goes back, a receipt with the date and time
    POST billing/webhook/stripe   public, signed (raw body, router `raw`)
-   POST admin/pro/grant {user_id, until|null, reason}, admin/pro/revoke {user_id, reason}
+   A plan given by the owner (admin/pro/grant, revoke, given): worker/give.js
 
    Letters (worker/billing-mail.js) go out once each: billing_msgs holds the key.
 
@@ -88,7 +88,7 @@ export const BILL = {
   prices: { month: 12900, year: 99000, currency: 'NOK', max: { month: 19900, year: 149000 },
     famPro: { half: 199000, year: 249000 }, famMax: { half: 299000, year: 379000 } },
   maxAi: 3,                       // Max: the account's AI month is this many times the usual one (worker/ai-guard.js aiSeat)
-  terms: '2026-12-21',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
+  terms: '2026-12-28',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
   earlyMonths: 3,                 // accounts that existed at launch
   trialDays: 14,                  // accounts made since, no card
   testerSeats: 30,                // the first accounts ever made, the owner's not counted
@@ -138,7 +138,7 @@ const API_VERSION = '2026-12-16.endive';
    no row: it does. What is planned and not built (coaching) is not an item. */
 const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
-  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'supp', ai: ['supp'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
+  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
   { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5, max: 1 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
   { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year', max: 1 }, { k: 'strength' }, { k: 'start', max: 1 }, { k: 'startWeeks', free: 4, max: 1 },
   { k: 'integrations', free: 2 }, { k: 'api' },
@@ -303,7 +303,7 @@ function standings(env, u, rows, seat, t) {
      from a friend is Pro; the owner's grants and every free time from the
      app are Max, so nobody who had a plan to a start before Max loses it (Ivan, 28 Dec: «Нічого не зникає»). */
   const all = rows.map(r => Object.assign({ source: SOURCE[r.source] || null, plan: r.source === 'stripe' ? r.plan : null,
-    tier: r.source === 'stripe' ? (r.tier === 'pro' ? 'pro' : 'max') : r.source === 'friend' ? 'pro' : 'max' }, rowNow(r, t)));
+    tier: r.source === 'stripe' ? (r.tier === 'pro' ? 'pro' : 'max') : r.source === 'friend' || (r.source === 'grant' && r.plan === 'pro') ? 'pro' : 'max' }, rowNow(r, t)));
   if (!u) return all;
   const at = launchAt(env), early = u.created_at < at, name = early ? 'early' : 'trial';
   const free = (name, end) => all.push({ source: name, plan: null, tier: 'max', pro: t < end, status: t < end ? name : 'expired', until: end, end, renews: false });
@@ -844,31 +844,6 @@ async function closedOf(env, ext) {
   if (!sid || !(await env.DB.prepare('SELECT 1 AS y FROM billing_closed WHERE session_id = ?1').bind(sid).first())) return null;
   if (s.status !== 'complete') throw new Error('billing: order not settled yet');      // the money first; Stripe sends it again
   return sid;
-}
-
-/* ---------- Pro given by the owner ---------- */
-/* Behind the router's 'owner' gate. Logged in admin_access before anything is
-   written; the reason goes on both rows and leaves both on erasure. */
-export async function proGrantRoute({ env, p, body, me }) {
-  await billingTables(env);
-  const id = str(body.user_id, 64), why = str(body.reason, 200), t = Date.now(), give = p === 'admin/pro/grant';
-  if (!why) return fail('admin.note');
-  let until = null;
-  if (give && body.until !== null) {
-    until = typeof body.until === 'number' ? body.until : typeof body.until === 'string' && /^\d{4}-\d{2}-\d{2}/.test(body.until) ? Date.parse(body.until) : NaN;
-    if (!Number.isFinite(until) || until <= t) return fail('admin.until');
-  }
-  if (!id || !(await env.DB.prepare('SELECT 1 AS y FROM users WHERE id = ?1').bind(id).first())) return fail('admin.none', 404);
-  try { await adminLog(env, me, { route: p.slice(6), target: id, scope: 'account', note: why }); }
-  catch (e) { console.log('admin log', e && e.message); return fail('admin.log', 500); }
-  if (give) {
-    await env.DB.prepare(`INSERT INTO billing_subs (id, user_id, source, ext_id, status, started_at, period_end, note, updated_at)
-      VALUES (?1, ?2, 'grant', ?1, 'active', ?3, ?4, ?5, ?3)`).bind(uid(), id, t, until, why).run();
-    return json({ ok: true, until });
-  }
-  const r = await env.DB.prepare(`UPDATE billing_subs SET ended_at = ?2, status = 'expired', updated_at = ?2
-    WHERE user_id = ?1 AND source = 'grant' AND ended_at IS NULL`).bind(id, t).run();
-  return json({ ok: true, revoked: (r.meta && r.meta.changes) || 0 });
 }
 
 /* The owner's list of what Pro contains, behind the same gate: read it, or move one item. A change is one row in

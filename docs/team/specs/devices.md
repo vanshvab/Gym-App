@@ -40,6 +40,14 @@ write planned workouts into the person's calendar; Garmin's data comes from Garm
 cannot count on reading them, so they arrive by road A through the bike computer or watch they are paired with, or by road D through
 an ANT+ to Bluetooth bridge the person already has.
 
+**To the watch: a planned workout on the wrist (28 Dec 2026).** Three ways were read in their makers' documentation.
+
+| Watch | Way | State |
+|---|---|---|
+| Apple Watch | Apple's WorkoutKit from the iPhone app: a custom workout in the watch's Workout app on its date. iPhone iOS 17, watchOS 10; swims iOS 18 and watchOS 11. The watch shows seven days ahead. One warm-up, blocks of steps with repeats, one cool-down; each step ends by time, distance or by hand, and alerts by one thing. WorkoutKit itself answered on a Mac (macOS 26, `native.yml`): bike and run alert by pulse, power, pace or cadence (a treadmill run only by pulse and pace), a swim by pulse alone, so a swim's pace stands in the name of the step | built, `ui/watch-send.js`; not seen on a real watch |
+| Garmin | the Training API, by our server | queue, changes, removals and errors built (`worker/garmin-plan.js`); Garmin's own request waits for its specification. Today: the .FIT file by cable |
+| Wear OS, Samsung, Pixel | Health Connect has a record for planned workouts (`PlannedExerciseSessionRecord`, permission `WRITE_PLANNED_EXERCISE`), described for "workout apps" that read training plans on the phone | **not built.** Nothing in Android's documentation says that a watch, Samsung Health or Fitbit shows such a plan, and Health Connect itself does not run on Wear OS. Writing it would promise what we cannot see. Samsung's own pages could not be opened in this session. The other official way is an app of our own for Wear OS |
+
 ## 2. Device by device
 
 | Device or app | Road first | Later | What it gives |

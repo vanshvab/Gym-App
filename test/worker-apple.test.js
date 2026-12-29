@@ -16,12 +16,12 @@ const { apple, rsa, sec, SECRETS, WEB_SECRETS, PEM, CLIENT, WEB, ISS } = require
 
 async function stand(env) { const A = apple(), W = await boot({ net: A.net, env: Object.assign({}, SECRETS, { RESEND_API_KEY: 're_test', MAIL_FROM: 'x@y.no' }, env) }); let n = 0;
   /* What the phone does: a nonce, Apple's sheet, the answer. `x` changes the token's claims, `o` how it is signed or sent. */
-  W.signIn = async (sub, x, o) => { o = o || {}; const N = (await W.call('POST', 'auth/apple/nonce', {})).data, code = 'c' + (++n); A.codes[code] = o.codeOf || sub;
-    return W.call('POST', 'auth/apple', Object.assign({ id: N.id, token: A.jwt(A.id(sub, N.nonce, x), o), code }, o.body)); };
+  W.signIn = async (sub, x, o) => { o = o || {}; const N = (await W.call('POST', 'auth/apple/nonce', { ask: 1 })).data, code = 'c' + (++n); A.codes[code] = o.codeOf || sub;
+    return W.join(W.call('POST', 'auth/apple', Object.assign({ id: N.id, token: A.jwt(A.id(sub, N.nonce, x), o), code }, o.body))); };
   /* The website: away to Apple's page, and its form back as the browser sends it. */
   W.go = async () => { const r = await W.fetchRaw(new Request('https://overhuman.app/api/auth/apple/start')); return { r, to: r.headers.get('location'), set: r.headers.get('set-cookie') || '', cookie: (r.headers.get('set-cookie') || '').split(';')[0] }; };
   W.form = async (body, cookie) => { const r = await W.fetchRaw(new Request('https://overhuman.app/api/auth/apple/callback', { method: 'POST', body, headers: Object.assign({ 'content-type': 'application/x-www-form-urlencoded', origin: ISS, 'sec-fetch-site': 'cross-site' }, cookie ? { cookie } : {}) }));
-    const to = r.headers.get('location') || '', c = (to.match(/^https:\/\/overhuman\.app\/\?signin=([0-9a-f]+)$/) || [])[1]; return { status: r.status, to, set: r.headers.get('set-cookie'), body: await r.text(), code: c }; };
+    const to = r.headers.get('location') || '', c = (to.match(/^https:\/\/overhuman\.app\/\?signin=([0-9a-f]+)$/) || [])[1], fresh = /\?signin_new=apple$/.test(to) ? (r.headers.getSetCookie().map(x => x.match(/^__Secure-oh_new=([0-9a-f]{64})/)).find(Boolean) || [])[1] : ''; return { status: r.status, to, set: r.headers.get('set-cookie'), body: await r.text(), code: c, fresh }; };
   W.trade = code => W.call('POST', 'auth/exchange', { code });
   W.q = (sql, ...a) => W.DB.db.prepare(sql).all(...a);
   return Object.assign(W, { A }); }
@@ -82,7 +82,7 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
   });
 
   await t('one answer from Apple works once, also when two arrive together, and not after ten minutes', async () => {
-    const W = await stand(), N = (await W.call('POST', 'auth/apple/nonce', {})).data;
+    const W = await stand(), N = (await W.call('POST', 'auth/apple/nonce', { ask: 1 })).data;
     W.A.codes.x = 's5'; W.A.codes.y = 's5';
     const send = code => W.call('POST', 'auth/apple', { id: N.id, token: W.A.jwt(W.A.id('s5', N.nonce, { email: 's5@example.no' })), code });
     is((await Promise.all([send('x'), send('y')])).map(r => r.status).sort(), [200, 401]);
@@ -137,8 +137,8 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
     const g = await W.go(), q = new URL(g.to).searchParams; is(g.r.status, 302); is([q.get('scope'), q.get('state'), /\+/.test(g.to)], ['name email', q.get('nonce'), false]);
     ok(/; HttpOnly; Secure; SameSite=None$/.test(g.set) && /Path=\/api\/auth\/apple;/.test(g.set), g.set); ok(!g.to.includes(g.cookie.split('=')[1]), 'the browser’s secret went to Apple');
     const b = await W.form(W.A.page(g.to, 'w1', { email: 'x1@privaterelay.appleid.com' }, { form: { user: JSON.stringify({ name: { firstName: 'Marta', lastName: 'Vik' }, email: 'other@example.no' }) } }), g.cookie);
-    is([b.status, b.body, !!b.code], [303, '', true], b.to); ok(/Max-Age=0/.test(b.set)); is(W.q('SELECT COUNT(*) AS n FROM sessions')[0].n, 0, 'a session before the trade');
-    const r = await W.trade(b.code); is([r.status, r.data.user.name], [200, 'Marta Vik']); is((await W.trade(b.code)).status, 401, 'the code twice');
+    is([b.status, b.body, !!b.fresh], [303, '', true], b.to); ok(/Max-Age=0/.test(b.set)); is(W.q('SELECT COUNT(*) AS n FROM sessions')[0].n, 0, 'a session before the trade');
+    const born = () => W.call('POST', 'auth/new', { key: b.fresh, bday: '1990-05-01' }), r = await born(); is([r.status, r.data.user.name], [200, 'Marta Vik']); is((await born()).status, 409, 'the key twice');
     is(W.q('SELECT email FROM users').map(x => x.email), ['x1@privaterelay.appleid.com'], 'the address from the signed token, not from the form');
   });
   await t('signing somebody in to a stranger’s account by a form from another page does not work', async () => {
@@ -148,7 +148,7 @@ const event = (W, type, sub, o) => W.call('POST', 'auth/apple/events', { payload
     is((await W.form(forged, mine.cookie)).set, null, 'a stranger’s form ended the real sign-in');
     no(await W.form(W.A.page(mine.to, 'evil', { email: 'evil@example.no', nonce: 'b'.repeat(64) }), mine.cookie));
     is(W.q('SELECT COUNT(*) AS n FROM users')[0].n, 0); const again = await W.go();
-    const f = W.A.page(again.to, 'w2', { email: 'w2@example.no' }); ok((await W.form(f, again.cookie)).code); no(await W.form(f, again.cookie));
+    const f = W.A.page(again.to, 'w2', { email: 'w2@example.no' }); ok((await W.form(f, again.cookie)).fresh); no(await W.form(f, again.cookie));
   });
   await t('a token for the app opens nothing on the website, nor the other way round; both open one account', async () => {
     const W = await stand(BOTH), g = await W.go(), mail = { email: 'both@example.no' };

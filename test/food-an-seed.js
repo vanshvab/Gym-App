@@ -1,10 +1,10 @@
 /* Four weeks of logged food for one drawing of Food › Analytics (the strip and the screens its tiles open), used by the
    layout and accessibility lints: the shared lifter fixture has weigh-ins but no food, so Expenditure and Energy
-   balance would only ever be measured empty. The days are the owner's own complete ones, 7–10 Dec 2026
-   (fixtures/real/food-week-ivan.json), laid in turn; the wrapped render() takes them out again once it has drawn. */
+   balance would only ever be measured empty. The days are the complete ones of the made-up week, 16–19 Nov 2026
+   (fixtures/made/food-week.json), laid in turn; the wrapped render() takes them out again once it has drawn. */
 const fs=require('fs'),path=require('path');
-const FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','food-week-ivan.json'),'utf8'));
-const D4=['2026-12-07','2026-12-08','2026-12-09','2026-12-10'].map(d=>FOOD.days[d]);
+const FOOD=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','food-week.json'),'utf8'));
+const D4=['2026-11-16','2026-11-17','2026-11-18','2026-11-19'].map(d=>FOOD.days[d]);
 /* go: the code that opens the screen, run with the food in */
 const foodAnOnce=go=>"(function(){var D="+JSON.stringify(D4)+",r0=render;for(var i=1;i<=28;i++){var x=D[i%4];"+
   "ST.food.log.push({id:'an-lint-'+i,date:addDays(today(),-i),t:720,name:'day',g:100,per:{kcal:x.kcal,p:x.p,c:x.c,f:x.f},meal:'M'})}"+

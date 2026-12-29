@@ -24,7 +24,7 @@ const STATE={base:0,enc:'json',data:JSON.stringify({sessions:[{id:'s1',date:'202
 
 t('a new account has neither answer',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false});
-  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null,gear:null});
+  is((await W.call('GET','consents',undefined,a)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null,gear:null,safety:null});
 });
 
 t('no copy is kept without the sync consent; with it, it is; withdrawn, it is deleted',async()=>{
@@ -88,15 +88,15 @@ t('the cycle stays out of the copy without its own consent; with it, it is kept;
 t('nothing reaches an AI provider without the ai consent; with it the request goes',async()=>{
   let out=0;
   const net=async(url)=>{out++;
-    if(/anthropic/.test(String(url)))return new Response(JSON.stringify({content:[{type:'text',text:'{"status":"supplement","evidence":"strong","what":"An amino acid derivative stored in muscle.","side":[]}'}],usage:{input_tokens:10,output_tokens:10}}),{status:200,headers:{'content-type':'application/json'}});
+    if(/anthropic/.test(String(url)))return new Response(JSON.stringify({content:[{type:'text',text:'{"pick":[{"id":"dips","why":"works the same muscles"}]}'}],usage:{input_tokens:10,output_tokens:10}}),{status:200,headers:{'content-type':'application/json'}});
     throw new Error('network unavailable in tests')};
   const W=await boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_IMPORT_MODEL:'claude-haiku-5-5',AI_PROVIDERS:'claude'}});
   const a=W.user('anna','Anna',{consent:false});
-  const r0=await W.call('POST','ai/supp-lookup',{name:'Kreatin monohydrat'},a);
+  const r0=await W.call('POST','ai/swap',{from:'bench',lang:'en',cands:[{id:'incline_db',why:['same','eq']},{id:'dips',why:['part']},{id:'pushup',why:['family']}]},a);
   is(out,0,'a request left for an AI provider without consent');
   ok(r0.data&&r0.data.off&&r0.data.reason==='consent','not told why: '+JSON.stringify(r0.data));
   await W.call('POST','consents',{kind:'ai',granted:true},a);
-  await W.call('POST','ai/supp-lookup',{name:'Kreatin monohydrat'},a);
+  await W.call('POST','ai/swap',{from:'bench',lang:'en',cands:[{id:'incline_db',why:['same','eq']},{id:'dips',why:['part']},{id:'pushup',why:['family']}]},a);
   ok(out>0,'with consent nothing was asked');
 });
 
@@ -115,7 +115,7 @@ t('bad answers are refused; no session is 401',async()=>{
 t('one person\'s answer is not another\'s',async()=>{
   const W=await boot(), a=W.user('anna','Anna',{consent:false}), b=W.user('bjorn','Bjorn',{consent:false});
   await W.call('POST','consents',{kind:'sync',granted:true},a);
-  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null,gear:null});
+  is((await W.call('GET','consents',undefined,b)).data,{sync:null,ai:null,bodyai:null,plan:null,cycle:null,gear:null,safety:null});
   is((await W.call('POST','state',STATE,b)).status,403);
 });
 

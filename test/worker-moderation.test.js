@@ -84,7 +84,7 @@ async function net(url,init){
       is(M.modRead(x),null,String(x));
   });
 
-  const W=await H.boot({net,env:{AI_IMPORT_KEY:'sk-test',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
+  const W=await H.boot({gate:false,net,env:{AI_IMPORT_KEY:'sk-test',AI_BURST_MIN:'1000',AI_BURST_HOUR:'1000'}});
   const ivan=W.user('ivan','Ivan'), masha=W.user('masha','Masha'), boss=W.owner('boss','Boss');
   const noai=W.user('noai','No AI',{consent:false}), teen=W.user('teen','Teen',{born:new Date().getUTCFullYear()-17});
   for(const u of [masha,noai,teen]){await W.call('POST','friends/request',{handle:u.handle},ivan);await W.call('POST','friends/respond',{handle:'ivan',accept:true},u)}

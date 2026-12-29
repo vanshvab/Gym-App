@@ -55,6 +55,8 @@ function viewEndur(sc){
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then the profile. */
   if(day)parts.push(day.html);
+  /* another day is better for this week's long one outside (ui/weather.js) */
+  if(sc!=='other')parts.push(wxHint(sc));
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
   /* Form and Fitness stand right under what is done today, on every sport the same: under the card of a plan's day, else under Start
      (Ivan, 28 Dec, of the form and fatigue chart: «Воно має бути»; they stood under the history, 1500 px down). */
@@ -63,7 +65,7 @@ function viewEndur(sc){
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),day?'':form,plan.next,sportPlan(sc,day),calBlock(sc));
+  parts.push(sportGo(sc,day),day?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,day),calBlock(sc));
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
@@ -71,7 +73,7 @@ function viewEndur(sc){
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>'+(sc==='other'?'':formSoonCard(sc)));
   parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),
+  parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),wxRow(sc),
     !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean)));
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);

@@ -11,7 +11,13 @@ let pass=0,fail=0,S=null;
 const t=(n,f)=>{try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}};
 const ctx={strings:(a,o)=>{if(a==='supp')S=o}};vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname,'..','public','js','data','strings','supp.js'),'utf8'),ctx);
-const pairs=()=>Object.keys(S).filter(k=>Array.isArray(S[k])).map(k=>[k,S[k][0],S[k][1]]);
+/* a sentence with a counted number is {en:{one,other},uk:{one,few,many,other}}: every form of it is read too */
+const forms=v=>typeof v==='string'?[v]:Object.keys(v||{}).map(f=>v[f]);
+const pairs=()=>Object.keys(S).reduce((out,k)=>{
+  const v=S[k],en=forms(Array.isArray(v)?v[0]:v.en),uk=forms(Array.isArray(v)?v[1]:v.uk);
+  for(let i=0;i<Math.max(en.length,uk.length);i++)out.push([k,en[i]||'',uk[i]||'']);
+  return out;
+},[]);
 t('the strings are where this test reads them',()=>{if(!S||!S['drop.title']||!S['pat.weeksWait'])throw new Error('supp strings not found')});
 t('no sentence ends in a double full stop, in either language',()=>{
   const bad=pairs().filter(([k,en,uk])=>/[^.]\.\.(\s|$)/.test(en)||/[^.]\.\.(\s|$)/.test(uk)).map(x=>x[0]);

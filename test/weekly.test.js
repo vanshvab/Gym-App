@@ -1,6 +1,6 @@
 /* The weekly report.
 
-   Real data first: the owner's own Hevy history (test/fixtures/real, nine
+   The data first: a Hevy history (test/fixtures/made, nine
    workouts, de-identified) goes in through the app's verified importer, and
    every figure the report shows for it is counted again here from the
    imported sets with the published formulas — never read off weeklyFacts.
@@ -38,8 +38,8 @@ const plus=(d,n)=>{const x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);retu
 (async()=>{
 const W=await import(path.join(__dirname,'..','worker','ai-coach.js'));
 const A=boot();
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy adapter refused the real file');
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
+ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the verified Hevy adapter refused the file');
 const SS=A.ST.sessions;
 
 /* ---------- when the report is due ---------- */
@@ -66,22 +66,22 @@ t('Friday 18:00 until the lifter picks another, and a broken setting falls back 
   A.ST.settings.weekly=null;
 });
 
-/* ---------- the owner's real week, counted again by hand ---------- */
-/* The busiest real week: the seven days with the most imported sessions. */
+/* ---------- the week of the file, counted again by hand ---------- */
+/* The busiest week: the seven days with the most imported sessions. */
 const dates=SS.map(s=>s.date).sort();
 let best=null;
 dates.forEach(d=>{const n=dates.filter(x=>x>=d&&x<=plus(d,6)).length;if(!best||n>best.n)best={from:d,n}});
 const F=A.weeklyFacts(best.from);
 const inWeek=SS.filter(s=>s.date>=best.from&&s.date<=plus(best.from,6));
-t('the real week: workouts counted as the CSV has them',()=>{
+t('the week: workouts counted as the CSV has them',()=>{
   /* The CSV's own start times, read here without the importer. */
   const csvDates=new Set();
   csv.split('\n').slice(1).forEach(l=>{const m=l.match(/"(\d{1,2}) (\w{3}) (\d{4}), \d\d:\d\d"/);if(m)csvDates.add(m[0])});
   ok(csvDates.size===9,'the file holds nine workouts, read '+csvDates.size);
   is(F.sessions.done,inWeek.length);
-  ok(best.n>=3,'the busiest week of the real file has '+best.n+' workouts');
+  ok(best.n>=3,'the busiest week of the file has '+best.n+' workouts');
 });
-t('the real weeks, busiest and thinnest: direct sets per muscle against MEV and MRV, counted from the sets themselves',()=>{
+t('the weeks, busiest and thinnest: direct sets per muscle against MEV and MRV, counted from the sets themselves',()=>{
   let thinW=null;
   dates.forEach(d=>{const n=dates.filter(x=>x>=d&&x<=plus(d,6)).length;if(!thinW||n<thinW.n)thinW={from:d,n}});
   [best.from,thinW.from].forEach(from=>{
@@ -97,17 +97,17 @@ t('the real weeks, busiest and thinnest: direct sets per muscle against MEV and 
   F.volume.forEach(x=>{is(x.v,dir[x.m],x.m+' sets');is([x.mev,x.mrv],[A.lm(x.m).mev,A.lm(x.m).mrv],x.m+' landmarks')});
   });
 });
-t('the real week: a lift is read only with six sessions of evidence — the nine-workout file has none, so no lift is called',()=>{
-  /* liftTrend (test/lift-trend.test.js holds the rule on the full real
+t('the week: a lift is read only with six sessions of evidence — the nine-workout file has none, so no lift is called',()=>{
+  /* liftTrend (test/lift-trend.test.js holds the rule on the full
      export): the last 3 sessions against the 3 before, six at least, in the
      56 days to the week's end. Counted here from the imported sessions. */
   const to=plus(best.from,6), n={};
   SS.filter(s=>s.date>plus(to,-56)&&s.date<=to).forEach(s=>new Set(s.entries.filter(en=>en.sets.some(x=>x.done&&!x.warm&&x.reps>0)).map(en=>en.exId)).forEach(id=>{n[id]=(n[id]||0)+1}));
   const six=Object.keys(n).filter(id=>n[id]>=6&&A.CAT.some(e=>e.id===id));
-  is(six,[],'a lift of the real nine workouts with six sessions');
+  is(six,[],'a lift of the nine workouts with six sessions');
   is(F.lifts,[],'no lift can be called on this file');
 });
-t('the real history has no weigh-ins, food, watch or photos: each part is "no data", never a guess',()=>{
+t('the history has no weigh-ins, food, watch or photos: each part is "no data", never a guess',()=>{
   is([F.weight,F.food,F.recovery,F.photos],[null,null,null,null]);
 });
 
@@ -131,15 +131,15 @@ t('the pace of any past week is the 21-day straight line ending that week — pr
   A.ST.profile.bw=keep;
 });
 
-/* ---------- decisions, on the real history inside a block ---------- */
+/* ---------- decisions, on the history inside a block ---------- */
 function blockFromReal(){
-  /* The real movements as a one-day block in week 1, so next week is week 2. */
+  /* The movements as a one-day block in week 1, so next week is week 2. */
   const ex=[...new Set(inWeek.flatMap(s=>s.entries.map(e=>e.exId)))].filter(id=>A.CAT.some(e=>e.id===id)).slice(0,6);
   const m=A.newMeso({name:'CUT MESO1',weeks:4,goal:'cut',days:[{name:'A',slots:ex.map(id=>({exId:id,sets:2}))}]});
   A.activateMeso(m);
   return m;
 }
-/* The real week with the fewest workouts: that is where muscles fall short. */
+/* The week with the fewest workouts: that is where muscles fall short. */
 let thin=null;
 dates.forEach(d=>{const n=dates.filter(x=>x>=d&&x<=plus(d,6)).length;if(!thin||n<thin.n)thin={from:d,n}});
 /* Next week's direct sets for one muscle, counted here from the slots the
@@ -152,7 +152,7 @@ t('every muscle under MEV is in one decision: at least what it lacks up to two s
   const m=blockFromReal(), f=A.weeklyFacts(thin.from), decs=A.weeklyDecisions(f);
   const w=A.mesoWeek(m)+1;
   const under=f.volume.filter(x=>x.v<x.mev&&A.weeklySlotsOf(m,x.m).length);
-  ok(under.length>=2,'the real week has fewer than two muscles under MEV with a slot — the grouping would go unchecked');
+  ok(under.length>=2,'the week has fewer than two muscles under MEV with a slot — the grouping would go unchecked');
   const up=decs.find(d=>d.kind==='setsUp');
   ok(up&&up.id==='setsUp','muscles under MEV and no decision: '+under.map(x=>x.m));
   is(up.items.map(x=>x.m).sort(),under.map(x=>x.m).sort(),'the muscles in the decision');
@@ -174,7 +174,7 @@ t('every muscle under MEV is in one decision: at least what it lacks up to two s
 });
 /* What Ivan saw (audit U10): "+2 sets: back, biceps, calves, chest, hamstrings,
    quads, side delts, triceps · these muscles got less than MEV this week" under
-   "No workouts logged this week". The same real block and the thin real week:
+   "No workouts logged this week". The same block and the thin week:
    the sets decision is there when the week was trained, and gone for a week
    with no workout in it (the week after the last imported session). */
 t('a week with no workout gets no "+2 sets" decision: the muscles were missed, the plan is not thin',()=>{
@@ -244,7 +244,7 @@ t('each summary line names what it counts: the muscles and the lifts, as the fac
   if(under.length)is(line('weekly.underMev').mus,under,'under MEV');
   const up=F.lifts.filter(x=>x.state==='up').map(x=>x.ex);
   if(up.length)is(line('weekly.liftsUp').ex,up,'going up');
-  ok(inR.length+under.length+up.length,'the real week names nothing — the check would be vacuous');
+  ok(inR.length+under.length+up.length,'the week names nothing — the check would be vacuous');
   /* A decision already does what the focus line would say. */
   const f2=JSON.parse(JSON.stringify(F)); f2.volume=[{m:'biceps',v:2,mev:8,mrv:20}];
   ok(A.weeklySummary(f2,[]).focus.some(x=>x.k==='weekly.focusUnder'),'no focus line without a decision');
@@ -308,7 +308,8 @@ t('the AI words only the three lists: a decision\'s own wording is never taken, 
   const x=r({decisions:[{id:'setsUp',text:'Ще 2 сети на біцепс з тижня 2.'}]});
   is(x,{good:[],bad:[],focus:['Додай сет біцепсу.']},'the decisions\' words came back');
   ok(r({good:['Біцепс: з 6 до 8 сетів.']}),'figures from a decision refused');
-  ok(!r({good:['Біцепс: з 6 до 9 сетів.']}),'9 was never decided');
+  ok(!/\b37\b/.test(JSON.stringify(D)),'precondition: 37 is in none of the facts');
+  ok(!r({good:['Біцепс: з 6 до 37 сетів.']}),'37 was never decided');
   ok(!r({focus:[]}),'a reply with no focus');
   ok(W.weeklyPrompt(D).indexOf('<decision id>')<0&&/JSON only: \{"good":\["\.\.\."\],"bad":\["\.\.\."\],"focus":\["\.\.\."\]\}$/.test(W.weeklyPrompt(D)),'the prompt still asks for the decisions\' wording');
 });

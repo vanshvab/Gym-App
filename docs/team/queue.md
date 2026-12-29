@@ -18,6 +18,11 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 | research | research | competitor voices (Apple RSS), Garmin / Apple watch gaps | — |
 | Body algorithm audit (A4), Today tile grid and Garmin slider (🎨B2), CI gate (🛡3), Archive (📚), Redesign Food screen blocks (🎨D) | — | done; handoff only if not written yet | — |
 
+## Strength for my body weight (Ivan, 28 Dec 2026)
+«сила відносно твоєї ваги … це пріоритетна задача»; of variant B: «Да, варіант Б прикольний … повинно бути більше … вправ»; «все, що ти можеш знайти, що має якісь певні стандарти».
+- (a) `training`, on `pr/strength-level-1228`: on My strength the ratio, a level and the share of people who compete, for the bench press, squat and deadlift; the ratio over time; every lift trained, with a search. No sport ranks anywhere.
+- (b) open: a level for other movements. Sources to open first: Piper et al. 2021 and 2022, Int J Strength Cond (10RM percentiles by body weight, students of 18–25, 1,095 men and 371 women: bench press, seated front press, lat pulldown, leg press, preacher curl), Lei 2026, Sports 14(7):294 (snatch, clean and jerk), Statistics Canada (grip, jump), the US Army's own test tables, openstreetlifting (pull-up and dip with weight), published measured ratios between lifts. Nothing is taken from commercial tables.
+
 ## Recaps page and its Statistics block (Ivan, 26 Dec 2026)
 «Сторінка дуже дивна, як і сам блок. Назва не відповідає вмісту. Та й 2026 року немає. Треба виправити. А також зробити стильовіше. В стилі сайту. Розподіли задачу між агентами, постав в чергу.»
 - (a) `ai`: the running year in the list, marked as still going; the name covers years and months. Done in the PR that adds this entry.
@@ -27,7 +32,7 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).
-- Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right; her calorie target on her phone.
+- Ask Ivan: launch screen tips v3.1; whether the Health metric list (d7bc06b9) looks right.
 - Wave 2: "My devices / sign out others"; muscle distribution A + C; friends groups; coach accounts: the pause was lifted by the owner on 28 Dec («Зняти, звісно, паузу»); spec `docs/team/specs/coach-accounts.md` (amended 28 Dec), pictures approved 28 Dec; built on its own branch and released as its own update, never merged into main half-done.
 - After the old chats stop: pick up every open pick from their handoffs and show it to Ivan (picture before code).
 
@@ -114,6 +119,7 @@ New tasks wait here until their area chat is free. When a chat closes, its succe
    - **Roadmap:** a new stage after coach accounts. Add it to docs/roadmap.md with ordering decided by Ivan.
 
 ## 🚴 Endurance (new chat — create when B1 starts)
+- **Weather outside (Ivan, 28 Dec 2026: «погода клас»).** On `pr/ride-weather-1228`; the place to about 1 km where location is allowed (28 Dec: «якщо у людини вмикнена локація, можна показувати точно»). One shared answer: `wxFor(sport,date,min)` and `wxBetter(x)` in `domain/weather.js`; the tiles, the adapting plan and the one week read it, never the rows. MET Norway's terms: agreed by Ivan, 28 Dec 2026 («Все окей, все погоджую, давай далі»). After the deploy: look once at the headers of the Worker's outgoing call.
 1. **Structured workout builder: bike first, then running and swimming (Ivan, 11 Dec). Model: Opus (data model, export); screens 🎨 Opus.**
    - **Why:** follow a program built in our app on a smart trainer, the TrainingPeaks way, and have something to show Zwift in the partner application.
    - **Depends on:**

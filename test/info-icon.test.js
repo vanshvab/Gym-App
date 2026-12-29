@@ -31,7 +31,7 @@ const ok=(cond,what,detail)=>{if(cond){pass++;console.log('PASS '+what)}
 const SCREENS=[
   {id:'log',      go:"NAV=[];ST.draft=null;const m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m))", sel:'.logbar'},
   {id:'tab-train',go:"NAV=[];TAB='train'", sel:'.sechead'},
-  {id:'tab-prog', go:"NAV=[];TAB='prog'", sel:'.vchart'},
+  {id:'tab-prog', go:"NAV=[];TAB='prog'", sel:'#progvol'},
   {id:'mesoEdit', go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]", sel:'.vchart'},
   {id:'ex',       go:"NAV=[{screen:'ex',params:{id:'s_bench_press'}}]", sel:'.exhero'},
   {id:'learn',    go:"NAV=[{screen:'learn'}]", sel:'.k-screen,.lrn,main'},

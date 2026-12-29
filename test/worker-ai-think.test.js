@@ -46,11 +46,9 @@ const stand = async () => {
   return Object.assign(W, { me: W.user('ivan', 'Ivan') });
 };
 
-const SUPP = '{"what":"Амінокислота, яку організм виробляє сам","cls":"aminoacid","status":"supplement","evidence":"moderate","form":"powder","sched":"daily","side":[]}';
 const SWAP = '{"pick":[{"id":"incline_db","why":"той самий рух іншим знаряддям"},{"id":"dips","why":"навантажує ті самі мʼязи"},{"id":"pushup","why":"схожий рух без лави"}]}';
 const WHY = 'Volume is within range. Keep the plan as it is.';
 const ROUTES = [
-  ['"Look it up" says what taurine is', 'ai/supp-lookup', { name: 'Taurine', lang: 'uk' }, SUPP, d => d.info && d.info.cls === 'aminoacid'],
   ['a taken bench gets its swaps', 'ai/swap', { from: 'bench', lang: 'uk', cands: [{ id: 'incline_db', why: ['same', 'eq'] }, { id: 'dips', why: ['part'] }, { id: 'pushup', why: ['family'] }] }, SWAP,
     d => Array.isArray(d.pick) && d.pick.length === 3],
   ['"why" explains the verdict', 'ai/explain', { lang: 'en', brief: { code: 'v', title: 'Volume', line: 'Within range' } }, WHY, d => d.text === WHY],
@@ -102,7 +100,8 @@ const ROUTES = [
     const src = f => fs.readFileSync(path.join(__dirname, '..', 'worker', f), 'utf8');
     const files = fs.readdirSync(path.join(__dirname, '..', 'worker')).filter(f => /\.js$/.test(f) && f !== 'schema-sql.js');
     const kinds = new Set(files.flatMap(f => [...src(f).matchAll(/aiAsk\(env, me, '([a-z_]+)'/g)].map(m => m[1])));
-    ok(kinds.size >= 6, 'only ' + [...kinds] + ' found (self-check)');
+    ok(kinds.size >= 5,   /* the look-up of a supplement went on 24 Dec; the other five are import, explain, swap, weekly, draft */
+       'only ' + [...kinds] + ' found (self-check)');
     const list = /const AI_NO_THINK = \[([^\]]*)\]/.exec(src('index.js'))[1].match(/[a-z_]+/g);
     is([...kinds].sort(), list.slice().sort());
   });

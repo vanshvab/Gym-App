@@ -47,7 +47,8 @@ function app(mem){
   vm.createContext(ctx);
   SCRIPTS.forEach(f=>vm.runInContext(fs.readFileSync(path.join(PUB,f),'utf8'),ctx,{filename:f}));
   const js=code=>vm.runInContext(code,ctx);
-  js(SIGNBACK+'save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
+  /* the safety screen before the first workout is answered: safety-first.test.js holds it */
+  js(SIGNBACK+'ST.settings.safety={v:SAFETY_V,at:1};save();render()');       // signed in: without an account there is only the sign-in screen (test/signin-gate.test.js)
   const text=h=>h.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
   const screen=()=>els.view.innerHTML+(els.scrim?els.scrim.innerHTML:'');
   const buttons=()=>[...screen().matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)].map(m=>({
@@ -168,7 +169,7 @@ t('first run, ready program, mesocycle: the advice is chosen already and explain
   /* the default, and why */
   is(a.ways(),['meso'],'the mesocycle is chosen when the screen opens');
   const why=a.js("runWhat(true)");
-  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Renaissance Periodization')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
+  ok(why.indexOf('Тиждень розвантаження')>=0&&why.indexOf('Навантаження не може рости без кінця')>=0&&why.indexOf('Чому радимо його.')>=0,'the explanation and the reason are behind its (i)');
   ok(a.view.indexOf('Звичайне тренування')>=0,'the other choice is in plain sight');
   ok(a.has('Роздивитись застосунок'),'and so is the way past');
   const weeks=a.js('rampForecast(RUN.days).weeks');

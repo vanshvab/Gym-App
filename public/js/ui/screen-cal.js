@@ -149,7 +149,7 @@ function calSubject(p){
 function viewCalItem(p){
   const x=calSubject(p||{}); if(!x)return uiScreen({title:t('cal.title'),body:'<div class="card"><p class="sm muted">'+esc(t('cal.gone'))+'</p></div>'});
   const l=x.est?null:calLink(x.date).by[x.id], st=x.est?'forecast':calStatus(x), f=l&&l.fact||null, line=calLine(x,f), ahead=['planned','today','forecast','missed'].indexOf(st)>=0, blocks=[];
-  blocks.push('<div class="card cal-head"><div class="cal-t"><b>'+esc(calDate(x.date,1))+'</b>'+calChip(st)+'</div>'+(x.src==='stw'?calGraph(x,72):'')+(line?'<p class="sm muted">'+esc(line)+'</p>':'')+'</div>');
+  blocks.push('<div class="card cal-head"><div class="cal-t"><b>'+esc(calDate(x.date,1))+'</b>'+calChip(st)+'</div>'+(x.src==='stw'?calGraph(x,72):'')+(line?'<p class="sm muted">'+esc(line)+'</p>':'')+(ahead&&!f&&!x.est?wxLine(x.sport,x.date,x.id):'')+'</div>');
   const hurt=ahead?sportMarked(x.sport):''; if(hurt)blocks.push('<p class="sm muted">'+esc(t('avoid.sport',{area:tr(hurt)}))+'</p>');
   if(l&&l.ask)blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.askT'))+'</div>'+uiList(l.ask.map(a=>uiRow({raw:true,pic:sportPic(a.sport),label:esc(calFactName(a)),sub:esc(calLine(null,a)),onclick:"calPick("+calArg(x.id)+",'"+a.k+"','"+safeId(a.id)+"')"}))
     .concat(uiRow({raw:true,label:esc(t(l.ask.length>1?'cal.askNone':'cal.other')),onclick:"calPick("+calArg(x.id)+")"})))+'</div>');
@@ -157,7 +157,7 @@ function viewCalItem(p){
     x.src==='meso'?'':uiRow({raw:true,pic:uiPic('close'),label:esc(t('cal.other')),onclick:"calPick("+calArg(x.id)+")"})].filter(Boolean)));
   if(x.fact===false&&x.date<=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('undo'),label:esc(t('cal.again')),sub:esc(t('cal.againSub')),onclick:'calPick('+calArg(x.id)+',null)'})]));
   if(x.src==='stw')blocks.push(calSteps(x));
-  if(x.src==='stw'&&!f&&ahead&&x.date>=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('edit'),label:esc(t('build.edit')),chev:true,onclick:'go(\'calEdit\',{cal:'+calArg(x.id)+'})'}),wsRow(x)].filter(Boolean)));
+  if(x.src==='stw'&&!f&&ahead&&x.date>=today())blocks.push(uiList([uiRow({raw:true,pic:uiPic('edit'),label:esc(t('build.edit')),chev:true,onclick:'go(\'calEdit\',{cal:'+calArg(x.id)+'})'}),wtRow(x),wsRow(x)].filter(Boolean)));
   if(x.src==='meso'){
     const m=(ST.mesos||[]).find(y=>y.id===x.meso.id);
     if(m&&m.days[x.meso.d])blocks.push(uiList(m.days[x.meso.d].slots.map((s,k)=>uiRow({raw:true,pic:exPic(exById(s.exId),40,{fig:1}),label:esc(exTitle(s.exId)),sub:esc(t('cal.sets',{n:plannedSets(m,x.meso.d,k,x.meso.w)}))}))));

@@ -82,7 +82,7 @@ strings('garmin',{
   sendEmpty:   ['Nothing to send: no sets planned', 'Нічого надсилати: сетів не заплановано'],
   sendOff:     ['Sending to the watch is not available yet: it switches on once Garmin approves the connection. The workouts are ready.',
                 'Надсилання на годинник поки недоступне: воно запрацює, щойно Garmin схвалить підключення. Тренування вже готові.'],
-  sendNoConn:  ['Connect Garmin first: Profile → Garmin Connect', 'Спершу підключи Garmin: Профіль → Garmin Connect'],
+  sendNoConn:  ['Connect Garmin first: More → Connections → Garmin Connect', 'Спершу підключи Garmin: Інше → Підключення → Garmin Connect'],
   sendNoPerm:  ['Garmin Connect does not allow workouts for OVERHUMAN: switch it on in Garmin Connect → Connected apps', 'Garmin Connect не дозволяє OVERHUMAN тренування: увімкни це в Garmin Connect → Підключені програми'],
   exUnknown:   ['Not matched', 'Не зіставлено'],
   exAskT:      ['Which exercise is this?', 'Яка це вправа?'],

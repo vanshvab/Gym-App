@@ -121,6 +121,9 @@ const CYR=/[Ѐ-ӿ]/;
   await p.evaluate(()=>{
     ST.onboard={done:true,auth:true,imp:true,you:true};
     ST.settings.lang='en';
+    /* This test boots its own page, so it answers the safety screen itself, as test/probe.js does: a scene that starts a
+       workout is about the workout. The screen itself is held by test/safety-first.test.js. */
+    ST.settings.safety={v:SAFETY_V,at:1};
     save();
     seedDemo();                                     // something on every screen
   });

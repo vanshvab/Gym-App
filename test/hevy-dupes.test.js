@@ -1,6 +1,6 @@
 /* OVERHUMAN — one Hevy workout is one record, on every device and on the server
 
-   11 Dec, Ivan's real state: 292 sessions where Hevy has 147. Every Hevy
+   11 Dec, on a phone: twice the sessions Hevy has. Every Hevy
    workout was there twice — one copy with src:'Hevy', one with only the
    `hevy` key (what the importer wrote before it named its source) — so
    volume, records, weekly reports and the self-learning all counted double.
@@ -11,15 +11,15 @@
    an older version, and again later) therefore survives a sync as two records.
    The importer's own "already here" check only sees its own device.
 
-   The data is Ivan's real Hevy export, de-identified
-   (test/fixtures/real/hevy-ivan-anon.csv). By hand: it holds 9 distinct
+   The data is a Hevy export
+   (test/fixtures/made/hevy-nine.csv). By hand: it holds 9 distinct
    start_time values — 9 workouts.
 
      node test/hevy-dupes.test.js                                            */
 const fs=require('fs'),path=require('path'),vm=require('vm'),crypto=require('crypto');
 const {DatabaseSync}=require('node:sqlite');
 const ROOT=path.join(__dirname,'..');
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
 const WORKOUTS=9;
 
 function d1(){
@@ -62,6 +62,7 @@ const keys=X=>X.ST.sessions.filter(s=>s.hevy).map(s=>s.hevy).sort();
   const worker=(await import(path.join(ROOT,'worker','index.js'))).default;
   const DB=d1(), env={DB,ASSETS:{fetch:()=>new Response('')}}, token=crypto.randomBytes(32).toString('hex');
   DB.db.prepare('INSERT INTO users (id,email,handle,name,created_at) VALUES (?,?,?,?,?)').run('u1','i@x.no','ivan','Ivan',1);
+  require('./adult-seed.js')(DB.db,'u1');
   DB.db.prepare('INSERT INTO consents (user_id,kind,granted,at,v) VALUES (?,?,1,1,?)').run('u1','sync','1');
   DB.db.prepare('INSERT INTO sessions (token_hash,user_id,created_at,expires_at) VALUES (?,?,?,?)')
     .run(crypto.createHash('sha256').update(token).digest('hex'),'u1',1,Date.now()+1e10);

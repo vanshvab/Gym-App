@@ -9,12 +9,12 @@
 
    Expected (worked out from the agreed behaviour, not read off the code):
      - the AI consent withdrawn in the app, not one request leaves for the
-       explanation, the supplement lookup, the label, the program import or the
+       explanation, the swap, the label, the program import or the
        body-fat estimate; each answers the way its route refuses: {off, reason:
        'consent'}, and the body-fat estimate a 403 bodyai.consent;
      - the weekly report's schedule (ai/weekly-prefs) still goes: it reaches no model;
      - the per-feature answers are untouched while it is off;
-     - given again, the lookup turned off before stays off and the explanation goes.
+     - given again, the swap turned off before stays off and the explanation goes.
    If Playwright is missing it says so and exits 0. */
 const {boot}=require('./probe.js');
 const H=require('./worker-harness.js');
@@ -38,7 +38,7 @@ async function wire(page,W,calls){
 const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
 /* Each AI route the way its screen calls it; the answer or the error code. */
 const CALL=(path,body)=>`api(${JSON.stringify(path)},{method:'POST',body:${JSON.stringify(body)}}).then(r=>({r:r}),e=>({code:e.code,status:e.status}))`;
-const ROUTES=[['ai/explain',{brief:{k:'stall'},lang:'en'}],['ai/supp-lookup',{name:'Kreatin monohydrat',lang:'en'}],
+const ROUTES=[['ai/explain',{brief:{k:'stall'},lang:'en'}],['ai/swap',{from:'bench',lang:'en',cands:[{id:'incline_db',why:['same','eq']},{id:'dips',why:['part']},{id:'pushup',why:['family']}]}],
   ['food/label',{image:'data:image/jpeg;base64,AAAA',step:1}],['import/structure',{kind:'auto',text:'Squat 3x5',images:[]}],
   ['ai/bodyfat-photo',{consent:true,now:{}}]];
 
@@ -60,7 +60,7 @@ async function run(){
   await ev(CALL('ai/explain',{brief:{k:'stall'},lang:'en'}));
   o.unreadSent=sent('ai/explain')-ex0;
   await ev("consentLoad()");
-  await ev("aiFeatSet('supp',false)");
+  await ev("aiFeatSet('swap',false)");
   await ev("aiFeatSet('label',true)");
   o.before=await p.value("JSON.stringify(ST.settings.aiFeat)");
 
@@ -78,10 +78,10 @@ async function run(){
   /* given again: each feature as it was */
   await ev("consentSet('ai',true)");
   o.after=await p.value("JSON.stringify(ST.settings.aiFeat)");
-  const s0=sent('ai/supp-lookup'), e0=sent('ai/explain');
-  o.suppAgain=await ev(CALL('ai/supp-lookup',{name:'Beta-alanin',lang:'en'}));
+  const s0=sent('ai/swap'), e0=sent('ai/explain');
+  o.swapAgain=await ev(CALL('ai/swap',{from:'bench',lang:'en',cands:[{id:'incline_db',why:['same','eq']},{id:'dips',why:['part']},{id:'pushup',why:['family']}]}));
   await ev(CALL('ai/explain',{brief:{k:'stall'},lang:'en'}));
-  o.suppSent=sent('ai/supp-lookup')-s0; o.explainSent=sent('ai/explain')-e0;
+  o.swapSent=sent('ai/swap')-s0; o.explainSent=sent('ai/explain')-e0;
   o.errors=p.errors.slice();
   await p.close();
   return o;
@@ -93,7 +93,7 @@ async function run(){
   t('the switch withdraws the account\'s AI consent',function(){is(o.server,{granted:0})});
   t('off: not one request leaves for any AI feature',function(){is(o.sentOff,0,'requests left: '+JSON.stringify(o.answers))});
   t('off: each answers the way its route refuses',function(){
-    for(const p of ['ai/explain','ai/supp-lookup','food/label','import/structure']){
+    for(const p of ['ai/explain','ai/swap','food/label','import/structure']){
       const r=o.answers[p]&&o.answers[p].r;is([r&&r.off,r&&r.reason],[true,'consent'],p);
     }
     is([o.answers['ai/bodyfat-photo'].code,o.answers['ai/bodyfat-photo'].status],['bodyai.consent',403],'ai/bodyfat-photo');
@@ -101,8 +101,8 @@ async function run(){
   t('off: the weekly report\'s schedule still goes (it reaches no model)',function(){is(o.prefsSent,1)});
   t('off: each feature\'s own answer is untouched',function(){is(o.during,o.before)});
   t('on again: every feature exactly as it was',function(){is(o.after,o.before)});
-  t('on again: the lookup turned off before stays off, the explanation goes',function(){
-    is(o.suppSent,0);is(o.suppAgain.r&&o.suppAgain.r.reason,'consent');is(o.explainSent,1);
+  t('on again: the swap turned off before stays off, the explanation goes',function(){
+    is(o.swapSent,0);is(o.swapAgain.r&&o.swapAgain.r.reason,'consent');is(o.explainSent,1);
   });
   t('an answer not read from the account yet is not a no: the request leaves',function(){is(o.unreadSent,1)});
   t('no page errors',function(){is(o.errors,[])});

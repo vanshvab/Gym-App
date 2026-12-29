@@ -84,7 +84,7 @@ async function open(o) {
       await p.evaluate(() => { window.__cancel = 0; window.__break = 1; }); await p.click('#au_apple'); await p.waitForFunction(() => document.querySelector('#au_msg').textContent.length > 5); ok(!(await p.evaluate(() => signedIn())));
       await p.evaluate(() => { window.__break = 0; }); });
     await t(lang + ': tapped, it asks about an account the person may have (test/signin-have-account.test.js), and "no" opens a new one', async () => {
-      await p.click('#au_apple'); await p.click('#au_new', { timeout: 8000 }); await p.waitForFunction(() => signedIn(), null, { timeout: 8000 }); is(await p.evaluate(() => CL().user.name), 'Marta Vik'); ok(!(await p.$('.signin'))); is(P.errors, []); });
+      await p.click('#au_apple'); await p.click('#au_new', { timeout: 8000 }); await P.birthday(); await p.waitForFunction(() => signedIn(), null, { timeout: 8000 }); is(await p.evaluate(() => CL().user.name), 'Marta Vik'); ok(!(await p.$('.signin'))); is(P.errors, []); });
     await P.close();
   }
   /* A real browser between two real sites: what a cookie rides on is its decision, not ours. "localhost" is OVERHUMAN,
@@ -104,11 +104,11 @@ async function open(o) {
     try {
       const other = await W.fetchRaw(new Request('https://overhuman.app/api/auth/apple/start')); evil = A.page(other.headers.get('location'), 'evil', { email: 'evil@example.no' });
       await p.goto('http://127.0.0.1:' + theirs.address().port + '/evil'); await p.waitForURL(O + '/?signin_error=apple.token');
-      await p.goto(O + '/api/auth/apple/start'); await p.waitForURL(O + '/?signin*'); const code = new URL(p.url()).searchParams.get('signin'); ok(code, p.url());
-      is((await W.call('POST', 'auth/exchange', { code })).status, 200); is(W.DB.db.prepare('SELECT email FROM users').all().map(x => x.email), ['real@example.no']);
+      await p.goto(O + '/api/auth/apple/start'); await p.waitForURL(O + '/?signin*'); is(new URL(p.url()).search, '?signin_new=apple');
+      const born = () => p.evaluate(() => fetch('/api/auth/new', { method: 'POST', body: '{"bday":"1990-05-01"}', headers: { 'content-type': 'application/json' } }).then(r => r.status)); is(await born(), 200); is(W.DB.db.prepare('SELECT email FROM users').all().map(x => x.email), ['real@example.no']);
       /* An address nobody has: the browser keeps the key it was given on the way back, and only our own page can spend it. */
       W.DB.db.exec('DELETE FROM identities'); mail = 'hidden@example.no'; await p.goto(O + '/api/auth/apple/start?ask=1'); await p.waitForURL(O + '/?signin_new=apple'); is(await p.evaluate(() => document.cookie), '');
-      is(await p.evaluate(() => fetch('/api/auth/new', { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } }).then(r => r.status)), 200); is(W.DB.db.prepare('SELECT email FROM users').all().map(x => x.email).sort(), ['hidden@example.no', 'real@example.no']);
+      is(await born(), 200); is(W.DB.db.prepare('SELECT email FROM users').all().map(x => x.email).sort(), ['hidden@example.no', 'real@example.no']);
     } finally { await c.close(); await P.close(); ours.close(); theirs.close(); }
   });
   await t('back from Apple with a refusal: the reason in the person’s words, not a code', async () => {

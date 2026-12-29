@@ -108,8 +108,8 @@ const gps=fix=>{
       eq(await E(()=>[document.querySelector('#plt_hv').textContent,[...document.querySelectorAll('#view .plt-v b')].filter(b=>/^[—0]?$/.test(b.textContent)&&!b.closest('.plt-ask')).length]).then(a=>[/^1:0\d$/.test(a[0]),a[1]]),[true,0],k);
       await tap('#plt_lap'); await run(5000); eq(await E(()=>plfTiles(smoRun().c.k,'main',pltSrc(smoRun(),null),false).some(x=>x.id==='lapT')),true,k+' the lap once there are two'); await tap('#cd_pause'); if(!await p.$('#view #sr_stop'))throw new Error(k+' has no Finish')}
   });
-  await t('the switch of GPS off, as it ships: nothing asks for the position and nothing speaks of it, outdoors or in',async()=>{
-    eq(await E(async()=>/let GPS_OPEN=false;/.test(await (await fetch('js/data/gps.js')).text())),true,'off until the privacy page says it');
+  await t('the switch of GPS off: nothing asks for the position and nothing speaks of it, outdoors or in',async()=>{
+    const F=require('fs'),D=path.join(__dirname,'../public/'),R=f=>F.readFileSync(D+f,'utf8'); if(/let GPS_OPEN=true;/.test(R('js/data/gps.js')))eq([/while an outdoor workout runs/,/поки триває тренування надворі/,/mens en utendørs økt pågår/].map((x,i)=>x.test(R(['','uk/','no/'][i]+'privacy.html'))),[true,true,true],'on only with its sentence');
     for(const k of ['ride','run','trail','openwater']){await clean(); await E(()=>{GPS_OPEN=false;__gps.deny=false;__gps.on=false}); await start(k); await run(5000);
       eq(await E(()=>[__gps.on,!!document.querySelector('#plt_state'),!!document.querySelector('#plt_gps'),/GPS/.test(document.querySelector('#view').textContent),document.querySelector('#plt_hv').dataset.id]),[false,false,false,false,'tAll'],k);
       await E(k=>go('pset',{k:k}),k); await run(300); eq(await E(()=>/GPS|Гори|Hills/.test(document.querySelector('#view').textContent)),false,k+' settings')}
@@ -117,6 +117,12 @@ const gps=fix=>{
   await t('locked, a touch does nothing; held, it opens',async()=>{
     await clean(); await start('ride'); await run(1500); await tap('#plt_lock'); await run(300); const b=await p.locator('#cd_pause').boundingBox(); await p.touchscreen.tap(b.x+b.width/2,b.y+4); await run(300); eq(await E(()=>!!smoRun().tp),false); await shot('t10-lock');
     await E(()=>pltHold(true)); await run(900); eq(await E(()=>!!document.querySelector('.plt-lockw')),false);
+  });
+  await t('the sensors\' link goes away in the middle of a ride outdoors: the GPS and the figures go on, no error',async()=>{
+    await clean(); await start('ride'); await run(3000); const n=errs.length;
+    await E(()=>{TRNM.dev={z:{id:'z',st:'on',kinds:['hr']}};trnBeat();window.__w=trnLink;trnLink=()=>null;TRNM.dev={}}); await run(4000);
+    const a=await E(()=>[gpsOn(),TRNM.hold,TRNREC.s.length]); await run(3000); const b=await E(()=>TRNREC.s.length); await E(()=>{trnLink=window.__w});
+    eq([a[0],a[1],b>a[2],errs.slice(n)],[true,false,true,[]]);
   });
   await t('no phone measures anything: the workout keeps its words of effort, with no tiles',async()=>{
     await clean(); await E(()=>{window.__w=trnLink;trnLink=()=>null}); await start('airbike','threshold'); eq(await E(()=>[document.querySelectorAll('.plt').length,!!document.getElementById('pl_feel'),!!document.getElementById('plt_open')]),[0,true,false]); await E(()=>{trnLink=window.__w});

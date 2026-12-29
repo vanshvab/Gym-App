@@ -1,10 +1,12 @@
 /* OVERHUMAN — supplements
-   Only what has evidence behind it for a lifter, and only what the person
+   A short list of common ones, and only what the person
    picks: nothing is shown until it is chosen, because a list of twenty pills
    reads as advice to take twenty pills.
 
-   Each one carries when it works best, a dose to start from, what it is for,
-   and whether its effect is ACUTE (shows the same day or night — caffeine
+   Each one carries what it is and one official or studied figure, said as such
+   (fact, src). The app recommends nothing: no dose is written on an entry and
+   no hour is called right (Ivan, 28 Dec: «І рекомендації прибираємо»). `at`
+   is only where its reminder stands until the person moves it. Then whether its effect is ACUTE (shows the same day or night — caffeine
    before a session, magnesium before sleep) or CHRONIC (builds over weeks —
    creatine, vitamin D, omega-3). The difference decides how a pattern may be
    read: comparing tonight's sleep with tonight's magnesium makes sense;
@@ -16,50 +18,50 @@
 
    Sources are summarised in NUTRITION.md style, not cited per pill here: the
    ISSN position stands on creatine (2017), caffeine (2021) and beta-alanine
-   (2015); citrulline from the 2020 meta-analysis of Trexler et al.; ashwagandha
-   from the 2021 systematic review of Lopresti; ZMA's testosterone claim did
-   not replicate (Koehler 2009) and is not made here.
+   (2015); citrulline from the 2020 meta-analysis of Trexler et al.; ZMA's testosterone
+   claim did not replicate (Koehler 2009) and is not made here.
+
+   No text here says that a supplement treats, prevents or fixes something, or
+   that it is safe for the reader (Ivan, 24 Dec: a section about supplements,
+   not about treatment; docs/ground-rules.md, section 2).
 
    Layer rule: files under domain/ and core/ never touch the DOM.          */
 
 /* @source S71 */
 const SUPPS=[
-  {id:'creatine',  g:'train', n:'Креатин',            dose:'5 г',        at:'any',  days:'all',   effect:'chronic', on:'train',
-   why:'Найкраще досліджена добавка для сили й маси: +5–10 % у силі та трохи більше приросту мʼязів за місяці. Час не важить — важить щоденність, і в дні відпочинку теж.',
-   tip:'Будь-коли, щодня. Можна з їжею або протеїном. Перші тижні вага +1–2 кг — це вода в мʼязах.'},
-  {id:'caffeine',  g:'train', n:'Кофеїн',             dose:'200 мг',     at:'pre',  pre:45, days:'train', effect:'acute', on:'train',
-   why:'supp.cat.cafWhy',   // says why 200 mg beside the studies' 3–6 mg/kg (audit N13)
-   tip:'За 45 хвилин до тренування. Не пізніше ніж за 8 годин до сну — інакше платиш сном.'},
-  {id:'citrulline',g:'train', n:'Цитрулін малат',     dose:'6–8 г',      at:'pre',  pre:60, days:'train', effect:'acute', on:'train',
-   why:'supp.cat.citrWhy',
-   tip:'За годину до тренування, лише в дні тренувань.'},
-  {id:'betaalanine',g:'train',n:'Бета-аланін',        dose:'3,2–6,4 г',  at:'meal', days:'all',   effect:'chronic', on:'train',
-   why:'supp.cat.baWhy',
-   tip:'Щодня, розбити на 2–3 прийоми з їжею — менше поколювання.'},
-  {id:'vitd',      g:'health',n:'Вітамін D3',         dose:'2000 МО',    at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Узимку на півночі майже в усіх нестача. Нестача — це слабкість, гірший імунітет і настрій; добавка прибирає саме нестачу, понад норму не дає нічого.',
-   tip:'Зранку з їжею, де є жир. Ідеально — перевірити рівень у крові.'},
-  {id:'omega3',    g:'health',n:'Омега-3',            dose:'1–3 г EPA+DHA', at:'meal', days:'all', effect:'chronic', on:'recovery',
-   why:'supp.cat.omegaWhy',
-   tip:'З їжею — менше відрижки й краще засвоюється.'},
-  {id:'magnesium', g:'sleep', n:'Магній (гліцинат)',  dose:'supp.cat.mgDose', at:'bed',  days:'all',   effect:'acute', on:'sleep',
-   why:'Нестача часта в тих, хто багато потіє. У декого помітно покращує сон.',
-   tip:'supp.cat.mgTip'},   // the top dose no longer above the supplemental upper limit, SUPP_MG_UL (audit N13)
-  {id:'zma',       g:'sleep', n:'ZMA',                dose:'1 порція',   at:'bed',  days:'all',   effect:'acute', on:'sleep',
-   why:'Цинк + магній + B6. Тестостерон не піднімає (дослідження не підтвердились), але прибирає нестачу цинку й магнію; у декого кращий сон.',
-   tip:'Перед сном натщесерце. Не разом із молочним і кальцієм — вони заважають засвоєнню цинку.'},
-  {id:'ashwagandha',g:'sleep',n:'Ашваганда',          dose:'300–600 мг', at:'bed',  days:'all',   effect:'chronic', on:'sleep',
-   why:'Знижує стрес і кортизол, покращує сон; невеликий плюс до сили. Ефект за 4–8 тижнів.',
-   tip:'Увечері. Не при проблемах щитоподібної залози, вагітності чи заспокійливих — спершу лікар.'},
-  {id:'melatonin', g:'sleep', n:'Мелатонін',          dose:'0,5–1 мг',   at:'bed',  bed:45, days:'all', effect:'acute', on:'sleep',
-   why:'Допомагає швидше заснути й зсунути режим. Малої дози досить — більше не краще.',
-   tip:'За 30–60 хвилин до сну.'},
-  {id:'probiotic', g:'health',n:'Пробіотик',          dose:'за етикеткою', at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Травлення, особливо після антибіотиків. На силу й масу не впливає.',
-   tip:'Зранку з їжею.'},
-  {id:'multi',     g:'health',n:'Мультивітаміни',     dose:'1 порція',   at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Страховка, коли раціон вузький, особливо на сушці. Не замінює їжу.',
-   tip:'Зі сніданком.'},
+  {id:'creatine',  g:'train', n:'Креатин', at:'any',  days:'all',   effect:'chronic', on:'train',
+   start:{a:5,u:'g'},fact:['study','supp.fv.cre'],src:'supp.src.issn',
+   why:'supp.cat.creWhy',tip:'supp.cat.creTip'},
+  {id:'caffeine',  g:'train', n:'Кофеїн', at:'pre',  pre:45, days:'train', effect:'acute', on:'train',
+   start:{a:200,u:'mg'},fact:['max','supp.fv.caf'],src:'supp.src.efsaCaf',young:{fact:['max','supp.fv.cafYoung'],start:null},
+   why:'supp.cat.cafWhy',tip:'supp.cat.cafTip'},
+  {id:'citrulline',g:'train', n:'Цитрулін малат', at:'pre',  pre:60, days:'train', effect:'acute', on:'train',
+   start:{k:'supp.sv.citr'},fact:['study','supp.fv.citr'],src:'supp.src.meta',
+   why:'supp.cat.citrWhy',tip:''},
+  {id:'betaalanine',g:'train',n:'Бета-аланін', at:'meal', days:'all',   effect:'chronic', on:'train',
+   start:{k:'supp.sv.ba'},fact:['study','supp.fv.ba'],src:'supp.src.issn',
+   why:'supp.cat.baWhy',tip:'supp.cat.baTip'},
+  {id:'vitd',      g:'health',n:'Вітамін D3', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   start:{a:2000,u:'iu'},fact:['max','supp.fv.vitd'],src:'supp.src.no',was:'2000 МО',young:{note:'supp.note.vitYoung',start:null},
+   why:'supp.cat.vitWhy',tip:'supp.cat.vitTip'},
+  {id:'omega3',    g:'health',n:'Омега-3', at:'meal', days:'all', effect:'chronic', on:'recovery',
+   start:{k:'supp.sv.omega'},fact:['label'],
+   why:'supp.cat.omegaWhy',tip:'supp.cat.omegaTip'},
+  {id:'magnesium', g:'sleep', n:'Магній (гліцинат)', at:'bed',  days:'all',   effect:'acute', on:'sleep',
+   start:{k:'supp.sv.mg'},fact:['max','supp.fv.mg'],src:'supp.src.efsaMg',
+   why:'supp.cat.mgWhy',tip:'supp.cat.mgTip'},
+  {id:'zma',       g:'sleep', n:'ZMA', at:'bed',  days:'all',   effect:'acute', on:'sleep',
+   start:{a:1,u:'srv'},fact:['label'],
+   why:'supp.cat.zmaWhy',tip:'supp.cat.zmaTip'},
+  {id:'melatonin', g:'sleep', n:'Мелатонін', at:'bed',  bed:45, days:'all', effect:'acute', on:'sleep',
+   start:{k:'supp.sv.mel'},fact:['max','supp.fv.mel'],src:'supp.src.dmp',was:'0,5–1 мг',young:{off:true,start:null,fact:['label'],src:''},
+   why:'supp.cat.melWhy',tip:''},
+  {id:'probiotic', g:'health',n:'Пробіотик', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   fact:['label'],
+   why:'supp.cat.proWhy',tip:''},
+  {id:'multi',     g:'health',n:'Мультивітаміни', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   start:{a:1,u:'srv'},fact:['label'],
+   why:'supp.cat.multiWhy',tip:'supp.cat.multiTip'},
   /* Added at the owner's request for what is on the shelf at home. Every
      number below is taken from the source named next to it, checked 2026-12-06.
      iron  Nycoplus Ferro-Retard: 1 tablet = 100 mg Fe2+; 1 tablet morning and/or
@@ -107,66 +109,95 @@ const SUPPS=[
              https://www.ais.gov.au/__data/assets/pdf_file/0010/1000072/36194_Sport-supplement-fact-sheets-Carnitine-v2.pdf
            cognition in elderly with fatigue: two trials, same researchers
              https://www.alzdiscovery.org/cognitive-vitality/ratings-detail/acetyl-lcarnitine
-     TUDCA Nutricost: 250 mg, 1 capsule daily with 8–12 oz (240–350 ml) of water
+     TUDCA (in SUPPS_OLD now) Nutricost: 250 mg, 1 capsule daily with 8–12 oz (240–350 ml) of water
              https://www.iherb.com/pr/nutricost-tudca-250-mg-60-capsules/140772
            human benefit unclear, evidence mostly cells and animals (Examine)
              https://examine.com/faq/what-are-tudcas-main-benefits/
            effects in healthy adults unknown (ADDF Cognitive Vitality)
              https://www.alzdiscovery.org/uploads/cognitive_vitality_media/Tauroursodeoxycholic-Acid-Cognitive-Vitality-For-Researchers.pdf  */
-  {id:'iron',      g:'health',n:'Залізо',             dose:'supp.cat.feDose', at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'supp.cat.feWhy',    // only as prescribed; no dose above the upper limit without one, SUPP_FE_UL (audit N13)
-   tip:'Вранці натщесерце або між прийомами їжі, ковтати цілою з пів склянкою води, стоячи чи сидячи. Овочі, молочне, кава й чай — щонайменше через 2 години. Кальцій теж заважає засвоєнню. Через день засвоюється краще, ніж щодня — обговори це з лікарем.'},
-  {id:'copper',    g:'health',n:'Мідь (хелат)',       dose:'2,5 мг (1 таблетка)', at:'meal', days:'all', effect:'chronic', on:'energy',
-   why:'Нестача міді рідкісна: норма 0,9 мг на день, а жінки з їжею отримують у середньому 1,1 мг. Довгий прийом великих доз цинку може знизити мідь і дати анемію.',
-   tip:'1 таблетка на день, краще з їжею. Верхня межа — 10 мг міді на день з усіх джерел разом з їжею.'},
-  {id:'bcomplex',  g:'health',n:'Вітаміни групи B',   dose:'2 капсули', at:'breakfast', days:'all', effect:'chronic', on:'energy',
-   why:'Прибирає нестачу. Найчастіше бракує B12 тим, хто їсть мало тваринної їжі або зовсім її не їсть. У 2 капсулах 100 мг B6, а верхня межа в ЄС — 12 мг на день: від тривалих великих доз B6 страждають нерви, буває оніміння й поколювання.',
-   tip:'2 капсули на день з їжею. Оніміння чи поколювання в пальцях — зупинись і скажи лікарю.'},
-  {id:'aces',      g:'health',n:'Вітаміни A, C, E + селен', dose:'2 капсули', at:'meal', days:'all', effect:'chronic', on:'energy',
-   why:'У 2 капсулах 1000 мг вітаміну C (11 добових норм), 268 мг E (18 норм), бета-каротин і 100 мкг селену. У дослідженнях 1000 мг C й 235 мг E щодня: у молодих після силового слабшали сигнали росту в мʼязі, але маса за 10 тижнів не постраждала; при бігових тренуваннях мітохондрій у мʼязі додавалося менше; у чоловіків 60–81 року за 12 тижнів маса без жиру приросла на 1,4% проти 3,9% без вітамінів.',
-   tip:'2 капсули на день під час їжі. Якщо мета — сила, маса чи витривалість, такі дози щодня під питанням: спитай лікаря, чи є в них потреба.'},
-  {id:'alcar',     g:'health',n:'Ацетил-L-карнітин',  dose:'1000 мг (2 капсули)', at:'wake', days:'all', effect:'chronic', on:'energy',
-   why:'Здоровій людині карнітин з добавок не потрібен: тіло виробляє його само. Дослідження спортивних результатів суперечливі, а доказів на спалювання жиру немає. Мислення покращувалось у двох невеликих дослідженнях літніх людей із втомою, обидва від тих самих авторів.',
-   tip:'2 капсули на день, краще натщесерце.'},
-  {id:'tudca',     g:'health',n:'TUDCA',              dose:'250 мг (1 капсула)', at:'breakfast', days:'all', effect:'chronic', on:'recovery',
-   why:'Жовчна кислота. Майже всі дослідження — на клітинах і тваринах, тож користь для людей неясна, а для здорових дорослих — невідома.',
-   tip:'1 капсула на день зі склянкою води (240–350 мл). Про печінку більше скаже аналіз крові, ніж добавка.'}
+  {id:'iron',      g:'health',n:'Залізо', at:'wake', days:'all', effect:'chronic', on:'energy',
+   fact:['max','supp.fv.fe'],src:'supp.src.no',
+   why:'supp.cat.feWhy',tip:'supp.cat.feTip'},
+  {id:'copper',    g:'health',n:'Мідь (хелат)', at:'meal', days:'all', effect:'chronic', on:'energy',
+   start:{a:1,u:'srv'},fact:['label'],
+   why:'supp.cat.cuWhy',tip:''},
+  {id:'bcomplex',  g:'health',n:'Вітаміни групи B', at:'breakfast', days:'all', effect:'chronic', on:'energy',
+   start:{a:1,u:'srv'},fact:['max','supp.fv.b6'],src:'supp.src.efsaB6',
+   why:'supp.cat.bWhy',tip:'supp.cat.bTip'},
+  {id:'aces',      g:'health',n:'Вітаміни A, C, E + селен', at:'meal', days:'all', effect:'chronic', on:'energy',
+   start:{a:1,u:'srv'},fact:['max','supp.fv.aces'],src:'supp.src.no',was:'2 капсули',
+   why:'supp.cat.acesWhy',tip:''},
+  {id:'alcar',     g:'health',n:'Ацетил-L-карнітин', at:'wake', days:'all', effect:'chronic', on:'energy',
+   start:{a:1000,u:'mg'},fact:['label'],
+   why:'supp.cat.alcWhy',tip:''}
 ];
 const SUPP_G=[['train','Сила й тренування'],['sleep','Сон і відновлення'],['health','Здоровʼя']];
 const SUPP_ON={train:1,sleep:1,recovery:1,energy:1};      // what it is for; in words: supp.on_<id>
-/* The person's own entries — anything not in the list above, including a
-   prescription or a peptide. Nothing is suggested for them: no dose, no time,
-   no claim. They are logged and read for patterns like the rest, and the
+/* Left the ready list and its advice (Ivan, 24 Dec: «АШВАГАНДА й TUDCA: прибрати з готового каталогу й з порад … запис
+   і нагадування лишаються як власна добавка»). Kept only so that an entry somebody already has goes on exactly as it was: its name, the dose and time on the entry, the same reminder on the same days. It can
+   be changed or deleted, not added, and says nothing about itself. */
+const SUPPS_OLD=[
+  {id:'ashwagandha',old:true,g:'own',n:'Ашваганда',at:'bed',      days:'all',effect:'chronic',on:'sleep',   why:'',tip:''},
+  {id:'tudca',      old:true,g:'own',n:'TUDCA',    at:'breakfast',days:'all',effect:'chronic',on:'recovery',why:'',tip:''}
+];
+/* The person's own entries — anything not in the list above, under any name
+   they typed. Nothing is suggested for them: no dose, no time, no claim. They are logged and read for patterns like the rest, and the
    engine's targets and volume do not change because of them. */
 function suppCustom(){const s=ST.supps||{};return Array.isArray(s.custom)?s.custom:[]}
-const suppDef=id=>SUPPS.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
+const suppDef=id=>SUPPS.find(x=>x.id===id)||SUPPS_OLD.find(x=>x.id===id)||suppCustom().find(x=>x.id===id)||null;
+/* What Norway lets one daily dose of a supplement hold, [adults, 11–18]: vitamin D µg, iron mg, vitamin C mg, vitamin E mg;
+   melatonin mg, for adults only. */
+const SUPP_NO={mel:[1],vitd:[80,40],iron:[21,15],vitc:[1000,955],vite:[250,170]};   // @source S590
+const SUPP_IU=40;       // @source S591 — IU of vitamin D in 1 µg
+const SUPP_B6_UL=12;    // @source S592 — mg a day
+/* ---------- under 18 ----------
+   The figures of 11–18 instead of the adult ones, and an entry with `young` its own text: {fact, why, note}. {off:true}: no
+   figure is set for that age, so it is not offered until 18; whoever already has it keeps it, with its reminder.
+   The age is read as everywhere (domain/age-policy.js): an unknown one is not 18. */
+const suppMinor=()=>typeof ageAllowsNow==='function'&&!ageAllowsNow('suppAdult');
+const suppYoung=d=>(d&&d.young&&suppMinor())?d.young:null;
+const suppOffered=d=>!(suppYoung(d)||{}).off;
+const suppNoMax=k=>SUPP_NO[k][suppMinor()?1:0];
+/* The text or the tip of a catalogue entry for this person's age; '' when there is none. */
+function suppOf(d,k){const y=suppYoung(d);return y&&y[k]!=null?y[k]:(d&&d[k])||''}
+/* The one figure of a catalogue entry: what it is ('study' in studies, 'max' an upper limit, 'label' on the pack) and
+   its words. null for the person's own. */
+function suppFact(d){
+  const f=suppOf(d,'fact'); if(!f)return null;
+  return{k:f[0],v:f[1]?t(f[1],{d:suppNoMax('vitd'),iu:fmtNum(suppNoMax('vitd')*SUPP_IU),fe:suppNoMax('iron'),c:fmtNum(suppNoMax('vitc')),e:suppNoMax('vite'),
+    mg:SUPP_MG_UL,mel:SUPP_NO.mel[0],b6:SUPP_B6_UL,kg:typeof CAF_EFSA==='object'?CAF_EFSA.teenPerKg:'',caf:typeof CAF_EFSA==='object'?CAF_EFSA.dose:''}):t('supp.fv.label')};
+}
 const suppOwnClock=d=>!!d&&(d.custom||d.at==='own');
 /* ---------- your own: the schedule, the dose, the stock ----------
-   A person adds what they really take — a supplement the catalogue does not
-   have, or a medicine — and it has to hold what they really do: 2 mg once a
-   week is not "every day at 09:00". The record (ST.supps.custom, one per id,
+   A person adds what they really take, under any name, and it has to hold what
+   they really do: once a week is not "every day at 09:00". The record (ST.supps.custom, one per id,
    merged by id, removed only by a tombstone) carries:
      n        the name as typed
-     amount   the dose as a number, or null — left empty, it reads "from my
-              doctor" and the app never fills it in (screen-supps.js)
+     amount   the dose as a number, or null; the app never fills it in
      unit     SUPP_UNITS
-     form     SUPP_FORMS; an injection may rotate its site (rotate, si)
+     form     SUPP_FORMS_NEW; an entry from before 24 Dec may hold 'injection'
+              and the turn of its site (rotate, si), kept as recorded
      sched    {kind, start, every, days, on, off} — SUPP_KINDS below
      stock    {left} in the dose's unit, or null
      note     the person's own words
-     info     {cls, status} from the lookup (domain/supp-safety.js), or null
+     info     {cls, status}, only on an entry from before 24 Dec; nothing
+              writes a new one (domain/supp-safety.js)
      at       when the person last changed it: two devices editing the same
               record keep the newer one whole (CLAUDE.md, State)
    The times live on the stack entry beside it (times[], time = the first),
    as for a catalogue item, so the reminders and the day card read both alike. */
-const SUPP_UNITS=['mg','mcg','g','iu','ml','caps','tabs','drops','scoops'];
-const SUPP_FORMS=['capsule','tablet','powder','liquid','injection','drops','other'];
+const SUPP_UNITS=['mg','mcg','g','iu','ml','drops','tsp','tbsp','scoops','caps','tabs','sachet','srv','own'];   // own: the person's own word, kept beside it in `uo`
+const SUPP_FORMS_NEW=['capsule','tablet','powder','liquid','drops','other'];   // what can be chosen
+const SUPP_FORMS=SUPP_FORMS_NEW.concat('injection');                            // what a record may hold
 const SUPP_SITES=['abdL','abdR','thighL','thighR','armL','armR'];
 const SUPP_KINDS=['daily','every','weekdays','cycle','train','prn'];
 /* The keys of their words, written out whole so the string checks can see
    every one (test/strings.test.js). */
+const SUPP_AT_K={any:'supp.at.any',pre:'supp.at.pre',bed:'supp.at.bed',wake:'supp.at.wake',breakfast:'supp.at.breakfast',meal:'supp.at.meal'};
 const SUPP_UNIT_N={mg:'supp.unitN.mg',mcg:'supp.unitN.mcg',g:'supp.unitN.g',iu:'supp.unitN.iu',ml:'supp.unitN.ml',
-  caps:'supp.unitN.caps',tabs:'supp.unitN.tabs',drops:'supp.unitN.drops',scoops:'supp.unitN.scoops'};
+  caps:'supp.unitN.caps',tabs:'supp.unitN.tabs',drops:'supp.unitN.drops',scoops:'supp.unitN.scoops',tsp:'supp.unitN.tsp',tbsp:'supp.unitN.tbsp',sachet:'supp.unitN.sachet',srv:'supp.unitN.srv',own:'supp.unitN.own'};
+const SUPP_FOODS=['with','without'];                 // with food or not; '' when not said
+const suppUo=(u,uo)=>u==='own'?String(uo||'').trim().slice(0,20):'';
 const SUPP_TIMES_MAX=6;
 /* The schedule as given, or null when it is not one. Refused, not mended:
    a form that saved "every 0 days" as something else would lie about it. */
@@ -189,6 +220,8 @@ function suppCustomError(o){
   const a=o.amount==null||o.amount===''?null:+o.amount;
   if(a!=null&&!(isFinite(a)&&a>0&&a<100000))return'amount';
   if(!SUPP_UNITS.includes(o.unit||'mg'))return'amount';
+  if(a!=null&&o.unit==='own'&&!suppUo(o.unit,o.uo))return'uo';
+  if(!suppAmtsOk(o.amts))return'amount';
   const sc=o.sched||{};
   if(!suppSched(sc))return sc.kind==='every'?'every':sc.kind==='weekdays'?'days':sc.kind==='cycle'?'cycle':'times';
   const raw=(o.times||[]).map(String);
@@ -205,17 +238,26 @@ function suppCustomError(o){
   if(cg&&!(typeof cafMgOk==='function'&&cafMgOk(cg.amt)))return'caf';
   return'';
 }
+/* The hours of a day in order, each with its own amount beside it when one was given ({amount,unit,uo} or null: the same as
+   the first line says). amts is null when no hour has its own. */
+function suppAmtsOk(l){return l==null||(Array.isArray(l)&&l.every(x=>x==null||(isFinite(x.amount)&&x.amount>0&&x.amount<100000&&SUPP_UNITS.includes(x.unit)&&(x.unit!=='own'||!!suppUo('own',x.uo)))))}
+function suppTimesAmts(times,amts){
+  const seen={}, l=(times||[]).map((tm,i)=>({tm:String(tm),a:(amts||[])[i]||null})).filter(x=>!seen[x.tm]&&(seen[x.tm]=1))
+    .sort((a,b)=>a.tm<b.tm?-1:1).slice(0,SUPP_TIMES_MAX);
+  return{times:l.map(x=>x.tm),amts:l.some(x=>x.a)?l.map(x=>x.a&&{amount:+x.a.amount,unit:x.a.unit,uo:suppUo(x.a.unit,x.a.uo)}):null};
+}
 function suppSaveCustom(o,id){
   o=o||{};
   if(suppCustomError(o))return null;
   const n=String(o.n).trim().slice(0,40), amount=o.amount==null||o.amount===''?null:+o.amount, unit=o.unit||'mg';
   const form=SUPP_FORMS.includes(o.form)?o.form:'other', sched=suppSched(o.sched);
-  const times=sched.kind==='prn'?[]:[...new Set((o.times||[]).map(String))].sort().slice(0,SUPP_TIMES_MAX);
+  const ta=suppTimesAmts(sched.kind==='prn'?[]:o.times,o.amts), times=ta.times;
   const left=o.stock&&o.stock.left!=null&&o.stock.left!==''?+o.stock.left:null;
   const s=suppEdit(), list=suppCustom().slice(), i=id?list.findIndex(x=>x.id===id):-1;
   const was=i>=0?list[i]:null;
-  const d=Object.assign({},was||{},{id:was?was.id:'c_'+uid(),n,amount,unit,form,sched,
-    rotate:form==='injection'&&!!o.rotate,si:was&&typeof was.si==='number'?was.si:-1,
+  const d=Object.assign({},was||{},{id:was?was.id:'c_'+uid(),n,amount,unit,uo:suppUo(unit,o.uo),amts:o.amts!==undefined?ta.amts:(was&&was.amts)||null,
+    food:o.food!==undefined?(SUPP_FOODS.includes(o.food)?o.food:''):(was&&was.food)||'',form,sched,
+    rotate:form==='injection'&&!!(o.rotate===undefined?was&&was.rotate:o.rotate),si:was&&typeof was.si==='number'?was.si:-1,
     stock:left==null?null:{left:Math.round(left*1000)/1000},note:String(o.note||'').slice(0,200),
     info:o.info!==undefined?o.info:(was?was.info||null:null),
     custom:true,g:'own',days:sched.kind==='train'?'train':'all',
@@ -309,6 +351,13 @@ function suppIngAmt(def,k){
   const r=def&&Array.isArray(def.ing)?def.ing.find(x=>x.k===k):null;return r?r.amt:null;
 }
 
+/* ---------- AI in this section: switched off (Ivan, 28 Dec) ----------
+   «Просто його вимкни, десь винеси … щоб при потребі його можна було включити. Але не видаляй повністю».
+   label: a supplement's label read from a photo. Off, nothing on the screens leads to it and the server refuses the route.
+   To turn it on, in this order: (1) put the words of docs/parked/supp-ai.md back into the privacy policy in its three
+   languages and into the AI consent, and let Ivan see them; (2) set `label` true here and in worker/supp-lookup.js
+   (test/worker-supp-label.test.js holds the two equal). */
+const SUPP_AI={label:false};
 /* ---------- a Supplement Facts panel, read by the AI ----------
    The worker (worker/supp-lookup.js, route ai/supp-label, Claude only) sends
    back the model's JSON as it is. It is believed only after this check, on
@@ -325,6 +374,7 @@ function suppLabelRead(text){
   if(a<0||b<=a)return null;
   let o;try{o=JSON.parse(s.slice(a,b+1))}catch(e){return null}
   if(!o||typeof o!=='object'||!Array.isArray(o.items))return null;
+  if(o.medicine===true)return{medicine:true,items:[]};   // a medicine's package is not read (Ivan, 24 Dec)
   const sure=typeof LABEL_SURE==='number'?LABEL_SURE:1;   // food-label.js loads first; without it every figure is to be checked
   const cf=v=>{const x=+v;return isFinite(x)?Math.max(0,Math.min(1,x)):1};
   const items=[];
@@ -342,7 +392,7 @@ function suppLabelRead(text){
   const svAmt=sv&&isFinite(+sv.amount)&&+sv.amount>0&&+sv.amount<100?+sv.amount:null;
   const serving=sv&&svAmt&&UNIT[sv.unit]?{amount:svAmt,unit:UNIT[sv.unit],g:isFinite(+sv.grams)&&+sv.grams>0&&+sv.grams<1000?+sv.grams:null}:null;
   const n=isFinite(+o.servings)&&+o.servings>0&&+o.servings<10000?Math.round(+o.servings):null;
-  const form=SUPP_FORMS.includes(o.form)?o.form:null;
+  const form=SUPP_FORMS_NEW.includes(o.form)?o.form:null;
   if(!items.length&&!nm)return null;
   const c=o.conf&&typeof o.conf==='object'?o.conf:{};
   return{name:nm||null,nameLow:!!nm&&cf(c.name)<sure,form,serving,servingLow:!!serving&&cf(c.serving)<sure,servings:n,items};
@@ -391,6 +441,84 @@ const suppHas=id=>suppMine().some(x=>x.id===id);
 const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||''));return m?(+m[1])*60+(+m[2]):null};
 const hmStr=m=>{m=((Math.round(m)%1440)+1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 /* The time it works best, from the person's own day. */
+/* ---------- one of the ready list, made the person's own (Ivan, 28 Dec) ----------
+   «Просто що має максимально бути кастомізовано». The entry in the stack carries what the person set, each a value:
+     name            their own name or the brand, '' for the list's
+     amount,unit,uo  their amount; null while the list's starting one stands (SUPPS start)
+     dose            the text typed before 28 Dec: read until an amount is set
+     times, amts     more than one hour a day, and an hour's own amount
+     days, wd        'all', 'train', or 'wd' with the weekdays 1–7
+     food            'with', 'without' or ''
+     note            their own words; it stays on this account and is never in a reminder
+   The whole stack is one answer between devices (SYNC_PICKS), so all of this travels with it. */
+const suppEntryOf=id=>suppMine().find(y=>y.id===id)||null;
+const suppStart=d=>{const y=suppYoung(d);return(y&&'start' in y?y.start:d&&d.start)||null};
+const suppName=id=>{const d=suppDef(id), x=d&&!d.custom?suppEntryOf(id):null;return x&&x.name?x.name:d?d.n:''};
+/* What is taken at hour k: {amount,unit,uo}, or null when it is not a figure. */
+function suppAmt(id,k){
+  const d=suppDef(id); if(!d)return null;
+  const o=d.custom?d:suppEntryOf(id)||{}, own=(o.amts||[])[k||0];
+  if(own)return own;
+  if(o.amount!=null)return{amount:+o.amount,unit:o.unit||'mg',uo:o.uo||''};
+  if(d.custom)return null;
+  if(o.dose)return suppAmtRead(o.dose);
+  const st=suppStart(d);return st&&st.a?{amount:st.a,unit:st.u,uo:''}:null;
+}
+/* A dose typed as text before 28 Dec, when it is one figure and a unit; nothing is guessed from anything else. */
+function suppAmtRead(s){
+  const m=/^\s*(\d+(?:[.,]\d+)?)\s*(мг|mg|мкг|mcg|µg|г|g|мо|iu|мл|ml)\s*$/i.exec(String(s||'')); if(!m)return null;   // cyr-ok the units as people typed them
+  const u=[[/^(мг|mg)$/i,'mg'],[/^(мкг|mcg|µg)$/i,'mcg'],[/^(г|g)$/i,'g'],[/^(мо|iu)$/i,'iu'],[/^(мл|ml)$/i,'ml']].find(x=>x[0].test(m[2]));
+  return{amount:+m[1].replace(',','.'),unit:u[1],uo:''};
+}
+/* An amount as typed: 2, 2.5, 2,5, 1/2, ½, 1½. null for empty, NaN for what is not a number. */
+function suppNum(v){
+  const s=String(v==null?'':v).replace(/[\s\u00a0]/g,'').replace(',','.').replace(/^(\d*)([½¼¾])$/,(m,a,f)=>String((+a||0)+{'½':.5,'¼':.25,'¾':.75}[f]));
+  if(!s)return null;
+  const q=/^(\d+)\/([1-9]\d*)$/.exec(s);
+  return q?q[1]/q[2]:/^\d*\.?\d+$|^\d+\.$/.test(s)?+s:NaN;
+}
+const suppChanged=id=>{const d=suppDef(id), x=suppEntryOf(id);return !!(x&&d&&!d.custom&&(x.name||x.amount!=null||x.dose||(x.times||[]).length>1||x.amts||x.food||x.days!==d.days||x.auto===false))};
+/* What is wrong with it, as suppCustomError says it, or ''. */
+function suppReadyError(o){
+  const a=o.amount;
+  if(a!=null&&!(isFinite(a)&&a>0&&a<100000))return'amount';
+  if(a!=null&&(!SUPP_UNITS.includes(o.unit)||(o.unit==='own'&&!suppUo('own',o.uo))))return o.unit==='own'?'uo':'amount';
+  if(!suppAmtsOk(o.amts))return'amount';
+  if(!(o.times||[]).length||o.times.some(x=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(x)))return'times';
+  if(o.days==='wd'&&!(o.wd||[]).length)return'days';
+  return'';
+}
+function suppReadySave(id,o){
+  if(suppReadyError(o))return false;
+  if(!suppHas(id))suppAdd(id);
+  const x=suppEdit().stack.find(y=>y.id===id); if(!x)return false;
+  const ta=suppTimesAmts(o.times,o.amts), follows=x.auto!==false&&ta.times.length===1&&ta.times[0]===suppIdeal(id);
+  Object.assign(x,{name:String(o.name||'').trim().slice(0,40),amount:o.amount==null?null:+o.amount,unit:o.amount==null?'':o.unit,uo:o.amount==null?'':suppUo(o.unit,o.uo),
+    times:ta.times,amts:ta.amts,time:ta.times[0],auto:follows,days:['train','wd'].includes(o.days)?o.days:'all',
+    wd:o.days==='wd'?[...new Set(o.wd.map(Number))].filter(n=>n>=1&&n<=7).sort():[],food:SUPP_FOODS.includes(o.food)?o.food:'',note:String(o.note||'').slice(0,200)});
+  if(o.amount!=null||o.dropDose)x.dose='';
+  return true;
+}
+/* The ready values back; the note is the person's and stays, and so does the reminder. */
+function suppReadyReset(id){
+  const d=suppDef(id), x=suppEdit().stack.find(y=>y.id===id); if(!d||!x)return;
+  Object.assign(x,{name:'',amount:null,unit:'',uo:'',dose:'',amts:null,times:[suppIdeal(id)],time:suppIdeal(id),auto:true,days:d.days,wd:[],food:''});
+}
+/* What of it a day adds up to, in `unit`, or null when its measure cannot be read as that: a spoon is never turned into
+   milligrams by a guess. */
+function suppAs(id,a,unit){return !a||!isFinite(a.amount)?null:a.unit==='iu'&&unit==='mcg'&&id==='vitd'?a.amount/SUPP_IU:suppIngIn(a.amount,a.unit,unit)}
+function suppDaySum(id,unit){
+  const x=suppEntryOf(id), n=x?suppSlots(x).length:1; let s=0;
+  for(let k=0;k<n;k++){const v=suppAs(id,suppAmt(id,k),unit);if(v==null)return null;s+=v}
+  return Math.round(s*1000)/1000;
+}
+/* A limit for a day that exists for one of the list, {max,unit}, or null. */
+function suppMax(id){
+  return id==='magnesium'?{max:SUPP_MG_UL,unit:'mg'}:id==='vitd'?{max:suppNoMax('vitd'),unit:'mcg'}:id==='iron'?{max:suppNoMax('iron'),unit:'mg'}:
+    id==='melatonin'&&!suppMinor()?{max:SUPP_NO.mel[0],unit:'mg'}:null;
+}
+/* Above it: {v,max,unit}; null when it is not, or when it cannot be compared. */
+function suppOver(id){const m=suppMax(id), v=m?suppDaySum(id,m.unit):null;return v!=null&&v>m.max?{v,max:m.max,unit:m.unit}:null}
 function suppIdeal(id,date){
   const d=suppDef(id), s=date?suppDayHours(suppState(),date):suppState(); if(!d)return'08:00';
   /* 00:00 is a real bedtime: `||` read it as missing and put "before bed" at 22:00. */
@@ -404,9 +532,8 @@ function suppIdeal(id,date){
   return hmStr(wake+45);                         // any: with breakfast, as a habit
 }
 function suppAdd(id){
-  const s=suppEdit(); if(!suppDef(id)||suppHas(id))return;
-  const d=suppDef(id);
-  s.stack.push({id,dose:d.dose,time:suppIdeal(id),days:d.days,auto:true});
+  const s=suppEdit(), d=suppDef(id); if(!d||d.old||suppHas(id)||!suppOffered(d))return;
+  s.stack.push({id,dose:'',amount:null,time:suppIdeal(id),days:d.days,auto:true});
 }
 function suppRemove(id){const s=suppEdit();s.stack=s.stack.filter(x=>x.id!==id)}
 function suppSet(id,o){
@@ -417,7 +544,7 @@ function suppSet(id,o){
   if(o.auto){x.auto=true;x.time=suppIdeal(id)}
 }
 /* Times that follow the anchors move when the anchors do. */
-function suppReanchor(){suppMine().forEach(x=>{const d=suppDef(x.id);if(x.auto!==false&&d&&!suppOwnClock(d))x.time=suppIdeal(x.id)})}
+function suppReanchor(){suppMine().forEach(x=>{const d=suppDef(x.id);if(x.auto!==false&&d&&!suppOwnClock(d)){x.time=suppIdeal(x.id);if(Array.isArray(x.times))x.times=[x.time]}})}
 
 /* Is it on the plan for this date? Training-day ones follow the week's plan
    (dayTargets' notion of a training day), so a rest day does not ask for
@@ -425,6 +552,7 @@ function suppReanchor(){suppMine().forEach(x=>{const d=suppDef(x.id);if(x.auto!=
 function suppDue(x,d){
   const def=suppDef(x.id);
   if(def&&def.custom&&def.sched)return suppDueSched(def.sched,d);
+  if(x.days==='wd')return(x.wd||[]).includes(new Date(d+'T12:00:00').getDay()||7);
   if(x.days!=='train')return true;
   return suppTrainDay(d);
 }
@@ -480,22 +608,29 @@ function suppMark(id,d,v){
     if(v==null)delete s.log[k][id];
     else s.log[k][id]=Math.max(0,Math.min(cap,before+(v?1:-1)));
   }else if(v==null)delete s.log[k][id]; else s.log[k][id]=!!v;
-  suppUsed(id,suppDoneCount(id,k)-before);
+  suppUsed(id,suppDoneCount(id,k)-before,k);
   /* A year is plenty to read a pattern from. */
   const cut=addDays(today(),-366);
   Object.keys(s.log).forEach(x=>{if(x<cut)delete s.log[x]});
 }
 /* A dose taken (+1) or put back (−1): the stock goes down or up by one dose,
    and an injection's site moves on or back. */
-function suppUsed(id,n){
+/* The amount of hour k against the entry's own one: 0.5 for half of it. 1 when it has none of its own or in another unit. */
+function suppShare(id,k){
+  const def=suppDef(id), a=((def&&def.amts)||[])[k]; if(!a||!def.amount)return 1;
+  const v=a.unit===def.unit&&a.uo===(def.uo||'')?a.amount:suppIngIn(a.amount,a.unit,def.unit);return v==null?1:v/def.amount;
+}
+function suppUsed(id,n,day){
   if(!n)return;
   const def=suppCustom().find(x=>x.id===id); if(!def)return;
   let changed=false;
   if(def.stock&&typeof def.stock.left==='number'){
-    const per=def.amount!=null&&!/^(caps|tabs|drops|scoops)$/.test(def.unit)?def.amount:(def.amount||1);
-    def.stock.left=Math.max(0,Math.round((def.stock.left-n*per)*1000)/1000);changed=true;
+    /* each hour takes its own amount off; n<0 puts the last ones back */
+    const was=suppDoneCount(id,day)-n, from=Math.min(was,was+n);
+    let sum=0;for(let k=0;k<Math.abs(n);k++)sum+=(def.amount||1)*suppShare(id,from+k);
+    def.stock.left=Math.max(0,Math.round((def.stock.left-Math.sign(n)*sum)*1000)/1000);changed=true;
   }
-  if(def.rotate&&def.form==='injection'){
+  if(def.rotate&&def.form==='injection'&&typeof suppOldOn==='function'&&suppOldOn()){
     /* si is the last site used (−1: none yet). Forward it wraps round the
        list; back from the first one it returns to "none yet". */
     const L=SUPP_SITES.length, v=(typeof def.si==='number'?def.si:-1)+n;
@@ -506,14 +641,14 @@ function suppUsed(id,n){
 }
 function suppNextSite(id){
   const def=suppCustom().find(x=>x.id===id);
-  if(!def||!def.rotate||def.form!=='injection')return null;
+  if(!def||!def.rotate||def.form!=='injection'||typeof suppOldOn!=='function'||!suppOldOn())return null;   // ends with the notice (domain/supp-safety.js)
   return SUPP_SITES[((typeof def.si==='number'?def.si:-1)+1)%SUPP_SITES.length];
 }
 /* How long the stock lasts: what is left, in doses a day on average over the
    schedule. As-needed has no average, so no estimate — only what is left. */
 const SUPP_LOW_DAYS=7;
 function suppPerDay(def,x){
-  const k=suppSlots(x).length, sc=def.sched; if(!sc||sc.kind==='prn')return null;
+  const k=suppSlots(x).reduce((s,tm,i)=>s+suppShare(def.id,i),0), sc=def.sched; if(!sc||sc.kind==='prn')return null;
   if(sc.kind==='every')return k/sc.every;
   if(sc.kind==='weekdays')return k*sc.days.length/7;
   if(sc.kind==='cycle')return k*sc.on/(sc.on+sc.off);
@@ -529,12 +664,11 @@ function suppStock(id){
 }
 /* A catalogue text that is a key (supp.cat.…) read in the language; anything
    else — the old Ukrainian literals, a dose the person typed — as it is. */
-const suppTx=v=>typeof v==='string'&&/^supp\.cat\.[A-Za-z]+$/.test(v)?t(v):v;
+const suppTx=v=>typeof v==='string'&&/^supp\.(cat|note)\.[A-Za-z0-9]+$/.test(v)?t(v):v;
 /* Upper limits for what a supplement adds (audit N13; Ivan, 15 Dec: «ок»):
-   magnesium from supplements 250 mg a day (EFSA; the US limit is 350 mg),
-   elemental iron 45 mg a day (US IOM) — over it only on a prescription.
+   magnesium from supplements 250 mg a day (EFSA; the US limit is 350 mg). Iron: SUPP_NO.
    @source S63 */
-const SUPP_MG_UL=250, SUPP_FE_UL=45;
+const SUPP_MG_UL=250;
 /* The largest milligram figure in a dose as typed: "200–400 мг" → 400. */
 function suppMgTop(s){
   const x=String(s||'').replace(/,/g,'.'), i=x.search(/\s*(мг|mg)/);   // мг or mg
@@ -542,42 +676,50 @@ function suppMgTop(s){
   const m=x.slice(0,i).match(/\d+(?:\.\d+)?/g);
   return m?Math.max.apply(null,m.map(Number)):null;
 }
+/* The dose on somebody's entry of the ready list, as typed or as the old list wrote it; the old list's own figure is not
+   shown to somebody under 18. */
+const SUPP_DOSE_OLD={'supp.cat.mgDose':1,'supp.cat.feDose':1};   // what the old list wrote as a key, still on entries from then
+const suppDoseOn=(d,v)=>v&&!(v===d.was&&suppMinor())?(SUPP_DOSE_OLD[v]?t(v):String(v)):'';
 /* The dose as the person reads it: "2 мг", "2,5 мг", "1 капс."; the old
-   free-text dose as it was typed; empty when left to the doctor. */
+   free-text dose as it was typed; empty when none was typed. */
+/* An amount with its unit, in the language. */
+const suppUnitText=(a,u,uo)=>t(SUPP_UNIT_N[u]||'supp.unitN.mg',{v:fmtNum(a,{maximumFractionDigits:3}),n:a,u:uo||''});
+const suppAmtText=a=>a?suppUnitText(a.amount,a.unit,a.uo):'';
 function suppDoseText(id){
   const def=suppDef(id); if(!def)return'';
-  if(!def.custom||def.unit==null){const x=suppMine().find(y=>y.id===id);return String(suppTx((x&&x.dose)||def.dose||''))}
-  if(def.amount==null)return'';
-  return t(SUPP_UNIT_N[def.unit],{v:fmtNum(def.amount,{maximumFractionDigits:3})});
+  if(def.custom&&def.unit!=null)return suppAmtText(suppAmt(id));
+  const x=suppEntryOf(id)||{}, own=(x.amts||[])[0]||(x.amount!=null?x:null);
+  return own?suppAmtText(own):suppDoseOn(def,x.dose)||(def.custom?'':suppStartText(def));
 }
+/* The amount of the ready list, as it stands before the person sets one. */
+function suppStartText(d){const s=suppStart(d);return s?(s.a?suppUnitText(s.a,s.u):t(s.k)):d.old?'':t('supp.sv.label')}
 
 /* ---------- what clashes ----------
-   Rules over the stack as chosen. Each says what and what to do, nothing
-   alarming: these are timing notes, not dangers. */
+   Facts about the ready-list entries chosen together: what is so, never what to do. The person's own entries are not
+   read here at all. */
 function suppNotes(){
   const s=suppState(), m=suppMine(), has=id=>m.find(x=>x.id===id), out=[];
   const bed=hm(s.bed)||1380;
   const caf=has('caffeine');
   /* Late is one rule with the food's caffeine (cafLate, domain/nutrients.js). */
-  if(caf){const t=hm(caf.time);if(cafLate(t,bed))out.push({k:'warn',id:'caffeine',t:'Кофеїн пізно',p:'Менше ніж за 8 годин до сну. Половина дози ще в крові, коли лягаєш: сон коротший і мілкіший. Тренуєшся ввечері — менша доза або без нього.'})}
+  if(caf){if(cafLate(hm(caf.time),bed))out.push({k:'warn',id:'caffeine',t:t('supp.note.cafLateT'),p:t('supp.note.cafLate')})}
   /* Rule E: the caffeine already drunk today, from the food log (caffeineDay),
      read by the same rule — said once, and only when the stack's own dose
      did not already say it. */
   const cl=typeof caffeineLate==='function'?caffeineLate(today()):null;
   if(cl&&cl.late&&!out.some(n=>n.id==='caffeine'))out.push({k:'warn',id:'caffeine',t:t('food.cafLateT'),p:t('food.cafLateFood',{last:cl.last,bed:cl.bed,h:CAF_SLEEP_GAP/60})});
-  if(has('zma')&&has('multi'))out.push({k:'warn',id:'zma',t:'Цинк двічі',p:'І ZMA, і мультивітаміни містять цинк. Разом легко вийти за 40 мг на день — перевір етикетки або прибери одне.'});
-  if(has('zma')&&has('magnesium'))out.push({k:'warn',id:'magnesium',t:'Магній двічі',p:'ZMA уже містить магній. Окремий магній поверх — зайве; лиши щось одне.'});
-  if(has('zma'))out.push({k:'cool',id:'zma',t:'ZMA без молочного',p:'Кальцій заважає засвоєнню цинку: не запивай молоком і не їж сир за 2 години до ZMA.'});
-  if(has('vitd')&&has('omega3'))out.push({k:'cool',id:'vitd',t:'D3 і омега-3 разом',p:'Обидва засвоюються з жиром — зручно приймати разом із найситнішим прийомом їжі.'});
-  if(has('creatine')&&has('caffeine'))out.push({k:'cool',id:'creatine',t:'Креатин і кофеїн',p:'Сумісні: давня теза, що кофеїн «гасить» креатин, на практиці не підтвердилась.'});
+  if(has('zma')&&has('multi'))out.push({k:'warn',id:'zma',t:t('supp.note.zn2T'),p:t('supp.note.zn2')});
+  if(has('zma')&&has('magnesium'))out.push({k:'warn',id:'magnesium',t:t('supp.note.mg2T'),p:t('supp.note.mg2',{ul:SUPP_MG_UL})});
+  if(has('zma'))out.push({k:'cool',id:'zma',t:t('supp.note.znCaT'),p:t('supp.note.znCa')});
+  if(has('vitd')&&has('omega3'))out.push({k:'cool',id:'vitd',t:t('supp.note.fatT'),p:t('supp.note.fat')});
+  if(has('creatine')&&has('caffeine'))out.push({k:'cool',id:'creatine',t:t('supp.note.creCafT'),p:t('supp.note.creCaf')});
   /* A dose kept from the old catalogue (200–400 mg) or typed above the
-     supplemental limit is said, with the limit; iron over its limit only on a
-     prescription (audit N13). The dose stays the person's. */
-  const mg=has('magnesium'), mgTop=mg&&suppMgTop(suppTx(mg.dose));
-  if(mgTop>SUPP_MG_UL)out.push({k:'warn',id:'magnesium',t:t('supp.note.mgUlT'),p:t('supp.note.mgUl',{mg:mgTop,ul:SUPP_MG_UL})});
-  const fe=has('iron'), feTop=fe&&suppMgTop(suppTx(fe.dose));
-  if(fe)out.push({k:feTop>SUPP_FE_UL?'warn':'cool',id:'iron',t:t('supp.note.feT'),p:t(feTop>SUPP_FE_UL?'supp.note.feOver':'supp.note.fe',{mg:feTop,ul:SUPP_FE_UL})});
-  if(has('ashwagandha'))out.push({k:'cool',id:'ashwagandha',t:'Ашваганда',p:'Якщо приймаєш ліки для щитоподібної, від тиску чи заспокійливі — спершу лікар.'});
+     supplemental limit is said, with the limit; for iron also to talk to a
+     doctor (audit N13). The dose stays the person's. */
+  const over=id=>suppOver(id)||(id==='magnesium'||id==='iron'?(v=>v>suppMax(id).max?{v,max:suppMax(id).max}:null)(suppMgTop(suppTx((has(id)||{}).dose))):null);
+  const mg=has('magnesium')&&over('magnesium'), fe=has('iron'), feO=fe&&over('iron');
+  if(mg)out.push({k:'warn',id:'magnesium',t:t('supp.note.mgUlT'),p:t('supp.note.mgUl',{mg:mg.v,ul:mg.max})});
+  if(fe)out.push({k:feO?'warn':'cool',id:'iron',t:t('supp.note.feT'),p:t(suppMinor()?(feO?'supp.note.feOverYoung':'supp.note.feYoung'):(feO?'supp.note.feOver':'supp.note.fe'),{mg:feO?feO.v:'',ul:suppNoMax('iron')})});
   return out;
 }
 
@@ -686,24 +828,86 @@ const SUPP_PLAN_DAYS=35;    // @source S283
 const SUPP_PLAN_NEXT=366;   // @source S283
 const SUPP_PLAN_MAX=2000;   // @source S283 — the server refuses more (worker/push.js SUPP_ITEMS_MAX)
 function suppSchedule(){
-  const out=[], seen={};
+  const out=[], seen={}, rem={}, remOf=id=>rem[id]||(rem[id]=suppRem(id));
   const day=function(d,only){
     const l=[];
     suppToday(d).forEach(function(x){
       if(only&&seen[x.id])return;
-      const def=suppDef(x.id);
-      const auto=x.auto!==false&&!suppOwnClock(def);
-      const slots=auto?[suppIdeal(x.id,d)]:suppSlots(x), done=suppDoneCount(x.id,d);
+      const r=remOf(x.id); if(!r.on||(r.until&&d<r.until))return;
+      const def=suppDef(x.id), slots=suppSlotsOn(x,d), done=suppDoneCount(x.id,d), z=suppSnz(x.id,d);
+      /* what differs from the rule of all (once more in an hour, the common switch for names) rides with the dose */
+      const own={};
+      if(!(r.repN===1&&r.rep===60))own.rep=[r.repN?r.rep:60,r.repN];
+      if(r.show)own.show=r.show;
       slots.forEach(function(tm,k){
         if(d>today())seen[x.id]=1;
-        l.push({date:d,time:tm,id:x.id,name:def.n,taken:slots.length===1?suppTaken(x.id,d)===true:k<done});
+        const o=z&&z.slot===tm?z:null;
+        l.push(Object.assign({date:o&&hm(o.at)<hm(tm)?addDays(d,1):d,time:o?o.at:tm,id:x.id,name:suppName(x.id),
+          taken:slots.length===1?suppTaken(x.id,d)!=null:k<done},own));       // a skip is an answer too: no second reminder
       });
     });
     if(out.length&&out.length+l.length>SUPP_PLAN_MAX)return false;
     out.push(...l); return true;
   };
   for(let i=0;i<SUPP_PLAN_DAYS;i++)if(!day(addDays(today(),i)))return out;
-  const later=()=>suppMine().some(x=>{const c=(suppDef(x.id)||{}).sched;return !seen[x.id]&&c&&c.kind!=='prn'&&c.kind!=='train'});
+  /* nothing in the plan yet: a rare schedule, or a pause that ends later. Its first day goes in ahead of time. */
+  const later=()=>suppMine().some(x=>{const c=(suppDef(x.id)||{}).sched, r=remOf(x.id);
+    return !seen[x.id]&&r.on&&(c?c.kind!=='prn'&&c.kind!=='train':!!r.until&&x.days!=='train')});
   for(let i=SUPP_PLAN_DAYS;i<SUPP_PLAN_NEXT&&later();i++)if(!day(addDays(today(),i),true))break;
   return out;
+}
+/* The hours of one day: a time that follows the person's day is worked out for that date. */
+function suppSlotsOn(x,d){return x.auto!==false&&!suppOwnClock(suppDef(x.id))?[suppIdeal(x.id,d)]:suppSlots(x)}
+
+/* ---------- the reminder of one entry (Ivan, 28 Dec) ----------
+   «Коли воно має прилітати, як воно має прилітати». ST.supps.rem[id] holds what the person decided for this entry, as
+   text, so that it is ONE answer and the later one wins between two devices (SYNC_FIELDS in data/sync.js):
+     on     reminds at all
+     show   what a locked phone shows: 'none' | 'name'; '' follows the common switch
+     rep    minutes until it is said again when the dose is not ticked
+     repN   how many times again: 0, 1 or 2, never more
+     until  quiet until this date, '' = not paused; the date comes and the reminders are back by themselves
+   Nothing here = as it always was: on, once more in an hour. */
+const suppRepMins=[10,30,60];
+const SUPP_REM0={on:true,show:'',rep:60,repN:1,until:''};   // @source S593
+function suppRemClean(o){
+  o=o&&typeof o==='object'?o:{};
+  const n=Math.round(+o.repN), show=['none','name'].includes(o.show)?o.show:'';
+  return{on:o.on!==false,show,rep:suppRepMins.includes(+o.rep)?+o.rep:SUPP_REM0.rep,
+    repN:o.repN==null||!(n>=0&&n<=2)?SUPP_REM0.repN:n,until:/^\d{4}-\d\d-\d\d$/.test(o.until||'')?o.until:''};
+}
+function suppRem(id){
+  const v=((ST.supps||{}).rem||{})[id]; let o=null;
+  if(typeof v==='string')try{o=JSON.parse(v)}catch(e){}
+  return suppRemClean(o);
+}
+function suppRemPut(id,o){
+  const c=suppRemClean(o); if(JSON.stringify(c)===JSON.stringify(suppRem(id)))return;
+  const s=suppEdit(); s.rem=s.rem&&typeof s.rem==='object'?s.rem:{}; s.rem[id]=JSON.stringify(c);
+}
+/* The common switch answers for all of them, on or off: what an entry said about names before it no longer counts. */
+function suppRemShowAll(){suppMine().forEach(x=>{const r=suppRem(x.id);if(r.show)suppRemPut(x.id,Object.assign(r,{show:''}))})}
+const suppPaused=id=>{const r=suppRem(id);return r.on&&r.until&&r.until>today()?r.until:''};
+
+/* ---------- later today ----------
+   ST.supps.snz[id] = "date|hour of the dose|hour to remind". It moves the reminder of that one dose, never its time. */
+function suppSnz(id,d){
+  const v=String(((ST.supps||{}).snz||{})[id]||'').split('|');
+  return v.length===3&&v[0]===(d||today())&&hm(v[1])!=null&&hm(v[2])!=null?{slot:v[1],at:v[2]}:null;
+}
+/* The dose waiting for an answer now: its hour, or null when there is none. */
+function suppWaiting(id,now){
+  const x=suppMine().find(y=>y.id===id), d=today();
+  if(!x||!suppDue(x,d)||suppTaken(id,d)!=null)return null;
+  const tm=suppSlotsOn(x,d)[suppDoneCount(id,d)], r=suppRem(id);
+  if(tm==null||!r.on||(r.until&&d<r.until))return null;
+  const n=now==null?new Date().getHours()*60+new Date().getMinutes():now;
+  return hm(tm)<=n?tm:null;
+}
+function suppSnooze(id,min,now){
+  const n=now==null?new Date().getHours()*60+new Date().getMinutes():now, tm=suppWaiting(id,n);
+  if(tm==null||!suppRepMins.includes(min))return null;
+  const s=suppEdit(), at=hmStr(n+min); s.snz=s.snz&&typeof s.snz==='object'?s.snz:{};
+  s.snz[id]=today()+'|'+tm+'|'+at;
+  return at;
 }

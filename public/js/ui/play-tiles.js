@@ -128,7 +128,7 @@ function pltNotes(r){
   const g=gpsState(), src=smoSource(), p=x=>'<p class="tiny muted">'+esc(x)+'</p>';
   return(g==='denied'?uiList([uiRow({raw:true,pic:uiPic('locate'),label:esc(t('ptile.gpsNone')),sub:esc(t('ptile.gpsHow')),chev:true,onclick:'gpsHelp()',attr:'id="plt_gps"'})]):'')+
     (g&&g!=='denied'?storeApp()?'':p(t(snowOn(r)?'ptile.snLocked':'ptile.gpsLocked')):['w','rpm','hr','kmh'].some(k=>plfHas(k,pltSrc(r,null))!=='')?'':p(t('cardio.bg')))+
-    (src&&!trnFrom(['hr'])?p(t('ptile.hrLater',{src:src})):'');
+    (src&&!trnFrom(['hr'])?'<p class="tiny muted">'+smoTxt('ptile.hrLater',{},{src:src})+'</p>':'');
 }
 function gpsHelp(){
   sheet('<h3>'+esc(t('ptile.gpsHow'))+'</h3><p class="muted">'+esc(t('ptile.gpsWhy'))+'</p>'+(storeApp()?'<p>'+esc(t('ptile.gpsApp'))+'</p>':'<p>'+esc(t('ptile.gpsIos'))+'</p><p>'+esc(t('ptile.gpsAnd'))+'</p>')+
@@ -195,7 +195,7 @@ function pltDraw(){
   });
   if(!edit)snowDraw(s);
   if(box.dataset.page==='extra'&&PLT_EXTRA&&PLT_EXTRA.draw)PLT_EXTRA.draw(r,o,s);
-  const x=pltStateOf(r), st=document.getElementById('plt_state'); if(st&&x){pltPut2(st.lastChild,x[1]);st.firstChild.className='trn-l '+x[0]}else if(!edit&&!!st!==!!x)return void renderBg();
+  const x=pltStateOf(r), st=document.getElementById('plt_state'); if(st&&x)pltStatePut(st,r,x);else if(!edit&&!!st!==!!x)return void renderBg();
   const h=document.getElementById('plt_hv'); if(h){const g=pltFig(h.dataset.id,s);pltPutH('plt_hv',g.n||'—');pltPut('plt_hs',g.n?pltBeside(h.dataset.id,s,g):t('ptile.noSignal'))}
   if(document.getElementById('plt_h_hr')){
     const v=plfVal('hr',s), m=hrOn(s.date).max, z=plfZones(s), top=Math.max(60,z.reduce((a,b)=>a+b,0)), on=v.v!=null;
@@ -208,7 +208,11 @@ function pltDraw(){
   document.querySelectorAll('.plt-bigs>[data-plt]').forEach(function(e){const i=e.id.slice(5),g=pltFig(e.dataset.plt,s);if(e.dataset.at!==g.at){e.dataset.at=g.at;document.getElementById('plt_bm'+i).innerHTML=pltMark(g.at)}pltPutH('plt_bv'+i,g.n||'—');pltPut('plt_bs'+i,g.n?g.sub:t('ptile.noSignal'))});
   if(o&&document.getElementById('plt_bt')){const w=plrWords(o);pltPutH('plt_bt',w.pl_big);pltPut('plt_bn',w.pl_name);pltPut('plt_br',w.pl_round)}
 }
-function pltPut2(e,v){if(e&&e.textContent!==v)e.textContent=v}
+/* Other words under the title are another width: the line is replaced and fades in where it stands, instead of its light and words sliding aside. */
+function pltStatePut(st,r,x){
+  if(st.lastChild.textContent===x[1]){st.firstChild.className='trn-l '+x[0];return}
+  st.outerHTML=pltState(r); document.getElementById('plt_state').classList.add('new');
+}
 
 /* ---------- while it runs: the pause at a stop, laps by distance, the dark ---------- */
 const pltAutoOn=k=>pltMoves(k)&&viewOf('ride.auto.'+plfKey(k),k==='ride'?'1':'0')==='1';

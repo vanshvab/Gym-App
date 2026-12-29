@@ -12,8 +12,8 @@
    in a plan run without a block ('steady'); a block week whose target did not
    move is the same case.
 
-   Real data: the owner's full Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv)
-   through the real importer — his own movements, loads and reps, and his gym's
+   The data: a full Hevy export (test/fixtures/made/hevy-full.csv)
+   through the real importer — its movements, loads and reps, and the gym's
    increments as the log shows them (exProfile). Expected values are by hand:
      · on target at an unchanged target: the same load, one rep more (RP above);
      · on target and the target falls a level: the load that leaves the new
@@ -45,14 +45,14 @@ let pass=0,fail=0;
 function t(name,fn){try{fn();pass++;console.log('PASS '+name)}catch(e){fail++;console.log('FAIL '+name+': '+e.message)}}
 const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+', want '+JSON.stringify(b))};
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8');
 
-/* A block of `weeks` on one of the owner's movements, started from his last real
+/* A block of `weeks` on one of the export's movements, started from its last
    top set (load and reps), the lifter landing exactly on each week's target. */
 function block(name,weeks){
   const A=boot();A.hevyImport(CSV);
   const ex=A.CAT.find(e=>e.name===name); ok(ex,'ASSUMPTION BROKEN: no '+name);
-  const p=A.lastPerf(ex.id); ok(p&&p.top&&p.top.w>0,'ASSUMPTION BROKEN: no real top set of '+name);
+  const p=A.lastPerf(ex.id); ok(p&&p.top&&p.top.w>0,'ASSUMPTION BROKEN: no top set of '+name);
   const rr=A.repRange(ex), lo=rr[0], hi=rr[1];
   const m=A.newMeso({name:'b',weeks,startRIR:3,endRIR:0,days:[{name:'d',slots:[{exId:ex.id,sets:3,repLow:lo,repHigh:hi}]}]});
   A.ST.mesos.push(m);m.active=true;
@@ -70,12 +70,12 @@ function block(name,weeks){
 t('Smith Machine Squat, 6-week block (RIR 3,3,2,2,1,0): week 2 keeps the load and asks for one more rep',()=>{
   const {out,first}=block('Smith Machine Squat',6);
   is(out.map(x=>x.tgt),[3,3,2,2,1,0],'the schedule: ');
-  /* his last real top set is the start: 100 kg × 10 (export, 8 Apr 2026 moved back) */
-  is([first.w,first.reps],[100,10],'ASSUMPTION BROKEN: the real top set ');
-  is([out[1].w,out[1].reps,out[1].k],[100,11,'steady'],'week 2, same target as week 1, landed on it: ');
+  /* the last top set is the start: 95 kg × 10 (export, 9 Apr 2026) */
+  is([first.w,first.reps],[95,10],'ASSUMPTION BROKEN: the top set ');
+  is([out[1].w,out[1].reps,out[1].k],[95,11,'steady'],'week 2, same target as week 1, landed on it: ');
 });
 
-t('every movement of the owner\'s with a block of 5, 6 and 8 weeks: no week repeats the set before it',()=>{
+t('every movement of the export with a block of 5, 6 and 8 weeks: no week repeats the set before it',()=>{
   const names=['Smith Machine Squat','Seated Cable Row','Dumbbell Bench Press','Seated Leg Curl','Incline Barbell Press','Overhead Cable Extension'];
   let weeks=0;
   names.forEach(n=>[5,6,8].forEach(W=>{

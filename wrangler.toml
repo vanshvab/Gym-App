@@ -128,6 +128,8 @@ GARMIN_TRAINING_ON = "0"
 # The two secrets are never vars, in both accounts (add --env legacy):
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+# PRO_WAIT_KEY, a SECRET of 32 characters or more: the owner can leave a plan for an address that has no account yet
+# (worker/give.js). Not set: that is off. It waits for its sentence in privacy.html.
 PRO_LAUNCH = "2026-12-25"
 # PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
 # shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
@@ -169,10 +171,11 @@ class_name = "RestTimer"
 tag = "v1-rest-timer"
 new_sqlite_classes = ["RestTimer"]
 
-# Every 15 minutes: supplement times and measurement reminders (worker/push.js runReminders). The worker
+# Every 5 minutes: the supplement times, and only those (worker/push.js runSupps). Every 15: everything else, the
+# measurement reminders among it (runReminders). The worker
 # decides per person, in their own time zone, whether this hour is the one.
 [triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 * * * *", "*/5 * * * *"]
 
 # ---------------------------------------------------------------------------
 # Transitional: the old account (the one with ukks-telegram-bot) still holds
@@ -265,6 +268,8 @@ GARMIN_TRAINING_ON = "0"
 # The two secrets are never vars, in both accounts (add --env legacy):
 #   npx wrangler secret put STRIPE_SECRET_KEY
 #   npx wrangler secret put STRIPE_WEBHOOK_SECRET
+# PRO_WAIT_KEY, a SECRET of 32 characters or more: the owner can leave a plan for an address that has no account yet
+# (worker/give.js). Not set: that is off. It waits for its sentence in privacy.html.
 PRO_LAUNCH = "2026-12-25"
 # PRO_SPLIT = "1": the free plan's limits hold from PRO_LAUNCH on also while nothing can be bought; "0", only once the
 # shop is open. Nobody is charged either way. PRO_LATER: items of Pro that are not finished: free, shown nowhere.
@@ -293,4 +298,4 @@ name = "REST"
 class_name = "RestTimer"
 
 [env.legacy.triggers]
-crons = ["*/15 * * * *"]
+crons = ["*/15 * * * *", "*/5 * * * *"]

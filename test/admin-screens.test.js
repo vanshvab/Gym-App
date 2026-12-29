@@ -26,9 +26,9 @@ async function t(n, f) { try { await f(); console.log('PASS ' + n); pass++; } ca
 function ok(c, m) { if (!c) throw new Error(m || 'not true'); }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m || '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)); }
 
-/* A synced copy made of the owner's real exports (as test/worker-admin-gate.test.js). */
+/* A synced copy made of a whole exports (as test/worker-admin-gate.test.js). */
 function realState() {
-  const csv = fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'hevy-ivan-anon.csv'), 'utf8').trim().split('\n').slice(1);
+  const csv = fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','hevy-nine.csv'), 'utf8').trim().split('\n').slice(1);
   const cells = l => { const o = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; };
   const MON = { Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06', Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12' };
   const by = {};
@@ -36,7 +36,7 @@ function realState() {
     const s = by[k] || (by[k] = { id: 'h' + Object.keys(by).length, date: yy + '-' + MON[mm] + '-' + dd.padStart(2, '0'), dayName: c[0], entries: [] });
     let e = s.entries.find(x => x.exId === c[4]); if (!e) s.entries.push(e = { exId: c[4], sets: [] });
     e.sets.push({ w: +c[9] || 0, reps: +c[10] || 0 }); });
-  const tape = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures', 'real', 'tape-ivan.json'), 'utf8'));
+  const tape = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'fixtures','made','tape.json'), 'utf8'));
   return { sessions: Object.values(by), profile: { ms: tape.ms, bw: [] }, food: { log: [] }, water: { log: {} } };
 }
 

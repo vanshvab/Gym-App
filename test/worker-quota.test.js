@@ -71,7 +71,7 @@ t('no more than 100 of one\'s own friend requests wait for an answer at once',as
    One account could post new workout ids without end, each up to 200 KB, and
    fill the database every account shares. The limits are worked out from
    the app's real sends: 40 sessions a call, each a few hundred bytes (the
-   real Hevy export in test/fixtures/real, 146 sessions, gives 0.2 KB each);
+   full Hevy export gives 0.2 KB each);
    a 5-year import is about 1,300–2,500 sessions in a day. */
 const WO=(id,payload,date)=>({id,date:date||'2026-12-08',title:'Legs',meso:'M1',week:1,duration_min:55,volume_kg:5000,sets:20,payload:payload||{stim:{quads:4,glutes:2},exercises:[{name:'Squat',sets:4},{name:'Leg press',sets:3}]}});
 const rows=(W,who)=>W.DB.db.prepare('SELECT COUNT(*) n FROM workouts WHERE user_id=?').get(who.id).n;

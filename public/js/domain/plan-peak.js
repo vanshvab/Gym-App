@@ -310,7 +310,7 @@ function peakBars(m,p,exId){
    (domain/activities.js: sleepState, rhrState, hrvState; S02, S40). Suggests,
    never blocks. Only their far level counts here — a short night (under 6 h,
    or 90 min under the usual) or HRV / resting pulse 2 SD from the usual: on
-   the owner's real Garmin years the near level (1 SD) marks 420 of 924 days,
+   years of watch data the near level (1 SD) marks almost every other day,
    and a test asked off every other morning, over a pulse 1 beat up, is noise.
    -> {bad, sleep (min)|null, rhr (bpm above usual)|null, hrv} */
 function peakReady(date){

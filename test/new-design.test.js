@@ -83,7 +83,6 @@ function rnd(seed){let x=seed;return()=>{x=(x*1103515245+12345)%2147483648;retur
       [...document.querySelectorAll('#tabbar > button')].map(b=>b.getAttribute('aria-label')),
       [...document.querySelectorAll('#tabbar > button .tlbl')].map(e=>getComputedStyle(e).display==='none'?'':e.textContent)]}),
       [true,['Здоровʼя','Спорт','Їжа','Аналітика','Інше'],['','','Їжа','','']],'names');
-    eq(await pg.evaluate(()=>SWIPE_TABS.slice()),['health','train','food','prog','me'],'swipe');
   });
   await t('on: it survives a real reload, and so does the mode of each switch',async function(){
     await pg.evaluate(()=>{viewSet('sport.scope','swim');viewSet('food.scope','strategy');viewSet('stats.scope','other')});

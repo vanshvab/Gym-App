@@ -1,6 +1,6 @@
 /* OVERHUMAN — the month a report is written about
 
-   Real data: the owner's own Hevy export, imported through the real adapter.
+   The data: a Hevy export (test/fixtures/made/hevy-full.csv), imported through the real adapter.
    Every expected value below is counted a second time in this file, straight
    from the imported sessions, or worked out from the calendar by hand — none
    of it is read off what the code returns.
@@ -47,8 +47,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
   throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 const A=boot();
-const csv=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
-ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the real Hevy adapter refused the real file');
+const csv=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
+ok(A.importCommit([A.importInspect('workouts.csv',csv)],{}),'the Hevy adapter refused the file');
 /* A block of minutes or kilometres with no muscle, as the catalogue books it (track dur / dist). */
 const BLOCK=en=>{const e=A.CAT.find(x=>x.id===en.exId);return !!e&&(e.track==='dur'||e.track==='dist')};
 const SS=A.ST.sessions.slice();
@@ -85,8 +85,8 @@ t('the totals are the month\'s own, counted again here',function(){
      not a warm-up, not marked odd, and with something on it — reps, seconds
      or kilometres, because a plank and a row are both sets that were done.
      Kilograms are weight × reps, and two dumbbells are two weights (Ivan, 23 Dec: «у тоннажі всюди рахувати обидві»);
-     the pairs of this month's own history, read off it by hand — its wrist curl is one dumbbell. */
-  const PAIR=['s_incline_dumbbell_curl','s_lateral_raise','s_hammer_curl','s_dumbbell_bench_press'];
+     the pairs of this month's history, read off it by hand — its wrist curl is one dumbbell. */
+  const PAIR=['s_incline_dumbbell_curl','s_lateral_raise','s_hammer_curl','s_dumbbell_bench_press','s_incline_dumbbell_press'];
   /* "Sets" leaves out a block of minutes or kilometres with no muscle, as the catalogue
      books it (Warm Up is minutes, track dur; audit T6); its kilograms are none anyway. */
   let sets=0, kg=0;

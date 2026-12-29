@@ -73,7 +73,10 @@ async function api(path,opts){
     /* Words the server refused (worker/moderation.js): one kind sentence, wherever they were typed. */
     const words={'text.sexual':'body.mod.text','text.abuse':'body.mod.abuse'}[e.code];
     if(words&&typeof t==='function')e.message=t(words);
-    e.data=data;throw e;
+    e.data=data;
+    /* Not known to be 18 (worker/age.js ageGate): the app asks the date, or stops (data/age.js). */
+    if(/^age\.(ask|under18)$/.test(e.code)){e.message=apiSay('age.ask.leadIn');if(sentAs&&CL().token===sentAs&&typeof ageSaid==='function')ageSaid(e.code)}
+    throw e;
   }
   return data;
 }

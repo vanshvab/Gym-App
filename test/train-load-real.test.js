@@ -1,8 +1,8 @@
-/* OVERHUMAN — P1 (B1 load) on the owner's real Garmin history
+/* OVERHUMAN — P1 (B1 load) on a Garmin history
 
-   Fixture: test/fixtures/real/garmin-ivan-anon.json — 770 activities and 938
-   days exactly as an import writes them, dates moved back 210 days.
-   Anchors as in the B1 check on this person's data: maximum heart rate 190 and
+   Fixture: test/fixtures/made/garmin.json — 580 activities and 942
+   days as an import writes them, made by scripts/make-fixture-garmin.js.
+   Anchors: maximum heart rate 190 and
    threshold 169, both typed (so not estimates); the resting pulse is what the
    app reads itself — the mean of the 30 mornings up to the activity's date
    (dailyAvg, one decimal).
@@ -24,7 +24,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js',
   'domain/activities.js','domain/endur-stats.js','domain/thresholds.js','domain/train-load.js'];
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 
 function boot(){
   const mem={};
@@ -65,47 +65,47 @@ const actOn=(date,type)=>{const l=A.ST.activities.filter(a=>a.date===date&&a.typ
 
 /* ---------- single sessions, by hand ---------- */
 load(true);
-t('a 22.7-min run (zones 87/478/774/23 s, rest 52.5) is 18.8',()=>{
-  /* rest: 30 mornings to 2025-07-28 sum to 1574 → 52.5; reserve 137.5
-     threshold x = 116.5/137.5 = 0.84727, w = 0.84727·0.64·e^1.62676 = 2.7584
-     watch base 196.34 (169 covered activities); mid-points 108.0 / 127.6 / 147.3 / 166.9
-     rates 20.32 / 36.18 / 60.03 / 95.33 per hour
-     (87·20.32 + 478·36.18 + 774·60.03 + 23·95.33) / 3600 = 67 717 / 3600 = 18.81 */
-  const r=A.loadOfAct(actOn('2025-07-28','run'));
-  is(r.src,'zones'); is(r.est,false); near(r.load,18.81);
+t('a 21.5-min run (zones 0/17/957/316 s, rest 53.4) is 23.9',()=>{
+  /* rest: 30 mornings to 2025-05-27 sum to 1603 → 53.4; reserve 136.6
+     threshold x = 115.6/136.6 = 0.84627, w = 0.84627·0.64·e^1.62483 = 2.7501
+     watch base 195.18 (396 covered activities); mid-points 107.3 / 126.9 / 146.4 / 165.9
+     rates 19.62 / 35.15 / 58.53 / 93.17 per hour
+     (17·35.15 + 957·58.53 + 316·93.17) / 3600 = 86 052 / 3600 = 23.90 */
+  const r=A.loadOfAct(actOn('2025-05-27','run'));
+  is(r.src,'zones'); is(r.est,false); near(r.load,23.90);
 });
-t('a 14.4-min ride (zones 92/377/159 s, rest 52.7) is 6.9',()=>{
-  /* rest: 1582/30 = 52.7; base 196.33 (168); rates 20.25 / 36.11 / 59.97
-     (92·20.25 + 377·36.11 + 159·59.97) / 3600 = 25 012 / 3600 = 6.95 */
-  const r=A.loadOfAct(actOn('2025-04-25','bike'));
-  is(r.src,'zones'); near(r.load,6.95);
+t('a 18.8-min ride (zones 991/137 s, rest 53.9) is 6.7',()=>{
+  /* rest: 1616/30 = 53.9; base 195.01 (433); rates 19.40 / 34.88
+     (991·19.40 + 137·34.88) / 3600 = 24 004 / 3600 = 6.67 */
+  const r=A.loadOfAct(actOn('2026-04-21','bike'));
+  is(r.src,'zones'); near(r.load,6.67);
 });
-t('a 75-min hard run (mostly zone 4, rest 50.8) is 108.9',()=>{
-  /* rest: 1525/30 = 50.8; base 195.93 (126); rates 20.71 / 36.47 / 60.01 / 94.66 / 145.03
-     (6·20.71 + 37·36.47 + 1085·60.01 + 3233·94.66 + 133·145.03) / 3600
-     = 391 917 / 3600 = 108.87 */
-  const r=A.loadOfAct(actOn('2025-01-05','run'));
-  is(r.src,'zones'); near(r.load,108.87);
+t('a 71-min hard run (zones 4 and 5, rest 55.0) is 131.6',()=>{
+  /* rest: 1650/30 = 55.0; base 195.15 (306); rates 58.08 / 93.03 / 144.40
+     (44·58.08 + 2747·93.03 + 1494·144.40) / 3600
+     = 473 843 / 3600 = 131.62 */
+  const r=A.loadOfAct(actOn('2025-02-09','run'));
+  is(r.src,'zones'); near(r.load,131.62);
 });
-t('a 6 h 53 min hike (rest 52.9) is 203.6, and a long easy day outweighs the hard run',()=>{
-  /* rest: 1588/30 = 52.9; base 195.84 (105); rates 20.01 / 35.73 / 59.38 / 94.40
-     (7385·20.01 + 10749·35.73 + 3191·59.38 + 124·94.40) / 3600
-     = 733 050 / 3600 = 203.62 */
-  const r=A.loadOfAct(actOn('2024-08-24','hike'));
-  is(r.src,'zones'); near(r.load,203.62);
-  ok(r.load>A.loadOfAct(actOn('2025-01-05','run')).load,'hike above the 75-min run');
+t('a 5 h 50 min hike (rest 56.8) is 121.3, and a long easy day outweighs a hard 42-min run',()=>{
+  /* rest: 1705/30 = 56.8; base 195.32 (74); rates 18.57 / 34.11 / 57.79
+     (17945·18.57 + 3027·34.11 + 4·57.79) / 3600
+     = 436 721 / 3600 = 121.34 */
+  const r=A.loadOfAct(actOn('2024-01-27','hike'));
+  is(r.src,'zones'); near(r.load,121.34);
+  ok(r.load>A.loadOfAct(actOn('2025-03-08','run')).load,'hike above the 41.7-min run');
 });
 
 /* ---------- anchors read off the history itself ---------- */
 t('nothing typed: max is the third highest of 24 months (two spikes left out), threshold 85 % of the reserve, marked an estimate',()=>{
   load(false);
-  /* maxima within 730 days of 2026-05-07, highest first: 202 (2024-06-06),
-     199 (2025-03-07), 192 (2025-01-25) → 192
-     rest: 30 mornings to 2026-05-07 sum to 1797 → 59.9
-     threshold: 59.9 + 0.85 · (192 − 59.9) = 172.185 */
-  const P=A.hrOn('2026-05-07','all');
-  is(P.max,192,'max'); is(P.rest,59.9,'rest'); near(P.thr,172.185,'thr',1e-9); is(P.est,true,'est');
-  is(A.loadOfAct(actOn('2025-07-28','run')).est,true,'a load on an estimated threshold says so');
+  /* maxima within 730 days of 2026-04-30, highest first: 203 (2024-07-13),
+     200 (2025-04-06), 194 (2025-03-08) → 194
+     rest: 30 mornings to 2026-04-30 sum to 1612 → 53.7
+     threshold: 53.7 + 0.85 · (194 − 53.7) = 172.955 */
+  const P=A.hrOn('2026-04-30','all');
+  is(P.max,194,'max'); is(P.rest,53.7,'rest'); near(P.thr,172.955,'thr',1e-9); is(P.est,true,'est');
+  is(A.loadOfAct(actOn('2025-05-27','run')).est,true,'a load on an estimated threshold says so');
   load(true);
 });
 
@@ -115,14 +115,14 @@ t('sex not answered: the same typed thresholds, but the Load from heart rate is 
      women 0.5·0.86·e^(0.835) / (0.85·0.86·e^(1.4195)) = 0.9911/3.0228 → 32.8 an hour
      so the default curve reads a woman about 8 % low: it must not pass as exact. */
   load(true); A.ST.profile.sex='';
-  const P=A.hrOn('2025-07-28','all');
+  const P=A.hrOn('2025-05-27','all');
   is(P.est,true,'est'); is(P.sex,'m','the curve used');
   const mid=P.rest+0.5*(P.max-P.rest), Q={rest:P.rest,max:P.max,thr:P.rest+0.85*(P.max-P.rest),sex:'m'};
   near(A.loadHr(60,mid,Q),30.04,'men at half the reserve',0.05);
   near(A.loadHr(60,mid,Object.assign({},Q,{sex:'f'})),32.79,'women at half the reserve',0.05);
-  is(A.loadOfAct(actOn('2025-07-28','run')).est,true,'a load from heart rate says it is an estimate');
+  is(A.loadOfAct(actOn('2025-05-27','run')).est,true,'a load from heart rate says it is an estimate');
   load(true);
-  is(A.hrOn('2025-07-28','all').est,false,'answered and typed: not an estimate');
+  is(A.hrOn('2025-05-27','all').est,false,'answered and typed: not an estimate');
 });
 
 /* ---------- the whole history ---------- */
@@ -181,7 +181,7 @@ t('Fitness and Fatigue on every day of 31 months match the 42/7-day walk',()=>{
     if(n>=42)near(r.fitness,F/(1-Math.exp(-n/42)),r.date+' fitness',1e-9); else is(r.fitness,null,r.date+' fitness before 42 days');
     if(n>=14)near(r.fatigue,T/(1-Math.exp(-n/7)),r.date+' fatigue',1e-9);
   });
-  is(n,938,'days from the first load to the end');
+  is(n,941,'days from the first load to the end');
 });
 t('the morning state at the end of the history is yesterday\'s Fitness − Fatigue, with a word',()=>{
   const st=A.loadState(FIX.to), y=A.loadSeries(A.addDays(FIX.to,-1),A.addDays(FIX.to,-1))[0];
@@ -189,7 +189,7 @@ t('the morning state at the end of the history is yesterday\'s Fitness − Fatig
   near(st.form,y.fitness-y.fatigue,'form',1e-9);
   near(st.formPct,(y.fitness-y.fatigue)/Math.max(y.fitness,20),'form %',1e-9);
   ok(['fresh','steady','building','tired'].indexOf(st.word)>=0,'word '+st.word);
-  is(st.ready,{days:938,need:42});
+  is(st.ready,{days:941,need:42});
 });
 t('reading the whole history writes nothing',()=>{
   const before=JSON.stringify(A.ST);

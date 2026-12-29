@@ -1,11 +1,11 @@
 /* OVERHUMAN — six things Health said that were not so (the review of 28 Dec 2026), read off the running app
 
-   The tape is Ivan's own (tape-ivan.json: 1 Nov, 7 Dec); the measuring day is Sunday, every week, as the app starts.
+   The tape is made/tape.json moved 15 days on (2 Nov, 7 Dec); the measuring day is Sunday, every week, as the app starts.
    Due dates by hand: the first Sunday from 7 − 3 = 4 days after the last one; more than two days past, the next Sunday
    from today.
      Mon 14 Dec: the tape 7 Dec + 4 = 11 → Sun 13 Dec, yesterday: due now.
      Mon 28 Dec, photos on 22 Dec: 26 → Sun 27 Dec, due now; the tape's 13 Dec is long past → Sun 3 Jan.
-   The watch is Ivan's real export moved to end yesterday.
+   The watch is a Garmin history moved to end yesterday.
      node test/health-says-true.test.js                                                                              */
 const fs=require('fs'),path=require('path');
 const {boot}=require('./probe.js');
@@ -13,9 +13,8 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m)}
 function is(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', want '+y)}
-const real=f=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real',f),'utf8'));
-const TAPE=real('tape-ivan.json').ms, G=real('garmin-ivan-anon.json');
-const DAY=864e5, iso=m=>new Date(m).toISOString().slice(0,10), CLOCK='2026-12-28', SH=Date.parse(CLOCK)-DAY-Date.parse(G.to);
+const read=(d,f)=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures',d,f),'utf8')), G=read('made','garmin.json');
+const DAY=864e5, iso=m=>new Date(m).toISOString().slice(0,10), TAPE=read('made','tape.json').ms.map(m=>Object.assign({},m,{date:iso(Date.parse(m.date)+15*DAY)})), CLOCK='2026-12-28', SH=Date.parse(CLOCK)-DAY-Date.parse(G.to);
 const DAYS=Object.fromEntries(Object.entries(G.days).map(([d,v])=>[iso(Date.parse(d)+SH),v]));
 const W={
   en:{low:'Not visible yet: the changes are smaller than the error. ',now:'It’s time for the next measurement.',next:'Next measurement — ',
@@ -33,7 +32,7 @@ const line=s=>s.replace(/\s+/g,' ');
       const P=await boot({lang,clock:clock+'T09:00:00',page:{viewport:{width:390,height:844}}});
       if(!P)throw new Error('no browser');
       await P.page.evaluate(o=>{ST.profile.ms=o.ms;ST.profile.sex='m';ST.profile.height=181;ST.profile.born=1995;ST.profile.bp=o.photos.map(d=>({date:d,poses:['front','side','back']}));
-        ST.profile.bfAi=[{id:'x',date:'2026-12-07',prev:'2026-11-01',src:'2026-12-07',lo:12,hi:17,pt:14,conf:'medium',comparable:true,trend:'leaner',poses:['front'],notes:[]}];
+        ST.profile.bfAi=[{id:'x',date:'2026-12-07',prev:'2026-11-02',src:'2026-12-07',lo:12,hi:17,pt:14,conf:'medium',comparable:true,trend:'leaner',poses:['front'],notes:[]}];
         ST.settings.bfAiOn=true;ST.settings.msRemind=true;save();TAB='health';NAV=[];render()},{ms:TAPE,photos});
       return P;
     };
@@ -79,7 +78,7 @@ const line=s=>s.replace(/\s+/g,' ');
             ys:[...s.querySelectorAll('path')].flatMap(p=>(p.getAttribute('d').match(/ [\d.-]+/g)||[]).map(Number))}})},{days:DAYS,per});
       is(r.length,6,'slides');
       const raw=(f,n)=>Object.keys(DAYS).sort().slice(-n).map(d=>f(DAYS[d])).filter(v=>v!=null), bb=raw(d=>d.bb&&d.bb.wake,per==='month'?30:90);
-      ok(Math.max(...bb)+0.12*(Math.max(...bb)-Math.min(...bb))>100,'ASSUMPTION BROKEN: his Body Battery never comes near 100');
+      ok(Math.max(...bb)+0.12*(Math.max(...bb)-Math.min(...bb))>100,'ASSUMPTION BROKEN: the Body Battery never comes near 100');
       const bad=[], must=(c,m)=>{if(!c)bad.push(m)};
       for(const s of r){must(s.ax.length>=2,s.k+': fewer than two marks');
         /* the plot: 10 from the top, 22 kept under it of 140 */

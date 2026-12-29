@@ -105,7 +105,7 @@ function sorePairs(k){
 
 /* The answer for one muscle, with the evidence behind it. Kept between draws
    (stMemo, core/store.js): it walks every session that trains the muscle and
-   every check-in, ~11 ms a muscle on the owner's 145 sessions, and the home
+   every check-in, ~11 ms a muscle on a year of sessions, and the home
    screen asks for it per muscle several times a draw (week-flow.js restH,
    soreness.js soreAskFor / soreTired). A copy goes out, so no caller can
    change what is kept. */

@@ -29,7 +29,7 @@ const MAIL = { RESEND_API_KEY: 're_test', MAIL_FROM: 'OVERHUMAN <no-reply@overhu
     const got = [];
     for (const email of ['kari.nordmann@example.no', 'kari.nordmann@example.com']) {
       is((await W.call('POST', 'auth/request', { email, lang: 'en' })).status, 200, 'the letter');
-      const r = await W.call('POST', 'auth/verify', { email, code: code() });
+      const r = await W.join(W.call('POST', 'auth/verify', { email, code: code(), date: 1 }));
       is(r.status, 200, 'signed in'); got.push(r.data.user.handle);
     }
     got.forEach(h => { ok(/^[a-z0-9_]{3,20}$/.test(h), 'not a nickname: ' + h); ok(!/kari|nordmann/.test(h), 'from the address: ' + h) });

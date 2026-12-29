@@ -385,18 +385,20 @@ const CAF_PRE_RX=/pre-?workout|pre-?train|предтрен|передтрен/i;
    Refused and said, never trimmed. @source S119 */
 const CAF_ODD=1200;
 const cafMgOk=v=>v!=null&&v!==''&&isFinite(+v)&&+v>0&&+v<=CAF_ODD;
-function cafSuppMg(id){
+function cafSuppMg(id,k){
   const def=typeof suppDef==='function'?suppDef(id):null; if(!def)return null;
   if(def.custom){
     /* caf is one serving; a dose of 2 scoops is two (suppServings, domain/supplements.js) */
-    if(cafMgOk(def.caf))return +def.caf*(typeof suppServings==='function'?suppServings(def):1);
+    if(cafMgOk(def.caf))return +def.caf*(typeof suppServings==='function'?suppServings(def)*suppShare(id,k):1);
     const n=String(def.n||'');
-    if(def.unit==='mg'&&CAF_SUPP_RX.test(n)&&!CAF_PRE_RX.test(n)&&cafMgOk(def.amount))return +def.amount;
+    if(def.unit==='mg'&&CAF_SUPP_RX.test(n)&&!CAF_PRE_RX.test(n)&&cafMgOk(def.amount))return +def.amount*suppShare(id,k);
     return null;
   }
   if(def.id!=='caffeine')return null;
-  const x=suppMine().find(function(y){return y.id===id});
-  const m=/(\d+(?:[.,]\d+)?)\s*(?:mg|мг)/i.exec(String((x&&x.dose)||def.dose||''));
+  /* the person's own amount, or the starting one of the list; only a weight says how much caffeine there is */
+  const x=suppMine().find(function(y){return y.id===id}), a=suppAmt(id,k), g=a?suppIngIn(a.amount,a.unit,'mg'):null;
+  if(a)return cafMgOk(g)?g:null;
+  const m=/(\d+(?:[.,]\d+)?)\s*(?:mg|мг)/i.exec(String((x&&x.dose)||''));
   const v=m?+m[1].replace(',','.'):null;
   return cafMgOk(v)?v:null;
 }
@@ -414,11 +416,11 @@ function cafSuppDoses(d){
   if(typeof suppMine!=='function')return[];
   const out=[];
   suppMine().forEach(function(x){
-    const mg=cafSuppMg(x.id); if(!mg)return;
+    if(!cafSuppMg(x.id))return;
     const n=suppDoneCount(x.id,d), slots=suppSlots(x), def=suppDef(x.id);
     for(let k=0;k<n;k++){
-      const tm=hm(slots[k]!=null?slots[k]:'');
-      out.push({id:'s:'+x.id+':'+k,sid:x.id,name:def.n,cat:!def.custom,mg:Math.round(mg),t:tm,src:'supp',k:null,shots:null});
+      const tm=hm(slots[k]!=null?slots[k]:''), mg=cafSuppMg(x.id,k)||0;
+      out.push({id:'s:'+x.id+':'+k,sid:x.id,name:suppName(x.id),cat:!def.custom&&!x.name,mg:Math.round(mg),t:tm,src:'supp',k:null,shots:null});
     }
   });
   return out;
@@ -445,7 +447,8 @@ function suppIntakeDay(d){
     const n=suppDoneCount(x.id,d); if(!n)return;
     const nm=String(def.n||'').trim().toLowerCase();
     if(nm&&names.some(function(e){return e===nm||e.indexOf(nm)>=0||nm.indexOf(e)>=0}))return;
-    const k=n*suppServings(def), g=function(key){return(suppIngAmt(def,key)||0)*k};
+    let shr=0;for(let i=0;i<n;i++)shr+=suppShare(x.id,i);
+    const k=shr*suppServings(def), g=function(key){return(suppIngAmt(def,key)||0)*k};
     const it={id:x.id,name:def.n,kcal:g('kcal'),p:g('protein'),c:g('carbs'),f:g('fat')};
     if(!(it.kcal||it.p||it.c||it.f))return;
     out.kcal+=it.kcal;out.p+=it.p;out.c+=it.c;out.f+=it.f;out.items.push(it);

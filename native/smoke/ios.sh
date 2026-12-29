@@ -19,6 +19,13 @@ IFS=$'\n'; node check-copy.js plant $(copies)
 rm -rf "$DATA/Library/WebKit"
 xcrun simctl launch "$DEV" "$ID"; sleep 20; xcrun simctl io "$DEV" screenshot out/3-storage-emptied.png
 node check-copy.js mark $(copies)
-xcrun simctl ui "$DEV" appearance light; xcrun simctl terminate "$DEV" "$ID"; xcrun simctl launch "$DEV" "$ID"; sleep 10
+xcrun simctl ui "$DEV" appearance light; xcrun simctl terminate "$DEV" "$ID"
+xcrun simctl launch --console-pty "$DEV" "$ID" > out/console.txt 2>&1 & sleep 25
 xcrun simctl io "$DEV" screenshot out/4-light-system.png
 xcrun simctl listapps "$DEV" | plutil -convert json -o - - | node -e 'const a=JSON.parse(require("fs").readFileSync(0))[process.argv[1]];console.log("name:",a.CFBundleDisplayName,"version:",a.CFBundleVersion);if(a.CFBundleDisplayName!=="OVERHUMAN")process.exit(1)' "$ID"
+# A busy machine opens the app tens of seconds later than a quiet one: wait for the answer itself, up to two minutes.
+STATE='"state" ?: ?"(ok|ask|denied|unsupported)"'
+for _ in $(seq 60); do grep -qaE "$STATE" out/console.txt && break; sleep 2; done
+# The page reached our own plugin for the watch and it answered (Watch/WatchPlugin.swift). A simulator has no watch to show anything on.
+grep -a 'WatchWorkouts' out/console.txt || { echo 'the page did not reach the watch plugin'; head -c 6000 out/console.txt; exit 1; }
+grep -aE "$STATE" out/console.txt || { echo 'the watch plugin did not answer'; head -c 6000 out/console.txt; exit 1; }
