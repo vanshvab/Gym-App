@@ -53,6 +53,7 @@ function viewFor(cur,ob){
     if(cur.screen==='checkin')return viewCheckin(cur.params);   // weight, tape, photos (ui/screen-checkin.js)
     if(cur.screen==='cafmore')return viewCafMore();   // every caffeine source (ui/screen-supps.js, Ivan 20 Dec)
     if(cur.screen==='phase')return viewPhase();
+    if(cur.screen==='racefuel')return viewRaceFuel();   // food for a start (ui/screen-racefuel.js)
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='learnMuscle')return lrnMuscle(cur.params.k);
     if(cur.screen==='learnJournal')return lrnJournal(cur.params.k);
