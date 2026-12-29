@@ -268,7 +268,7 @@ const gps=fix=>{
     await start('ride'); await run(3000);
     await E(()=>{GPSM.G=GPSM.G||{};GPSM.G.win=(GPSM.G.win||[]).concat([{lat:60.3913,lon:5.3221,acc:8,t:Date.now()}]);pltBeat()}); await run(600);
     for(let i=1;i<4;i++){await E(i=>{GPSM.G.win.push({lat:60.3913+i*0.0003,lon:5.3221,acc:8,t:Date.now()});pltBeat()},i); await run(300)}
-    eq(await E(()=>[!!document.querySelector('#view .plt-mapc .rlv-map'),document.querySelectorAll('#view .plt-mapc~.plts .plt').length>0,RL&&RL.key===smoRun().t0&&RL.pts.length>=3,
+    eq(await E(()=>[!!document.querySelector('#view .plt-mapc .rlv-map'),document.querySelectorAll('#view .plt-mapc~.plts .plt').length>0,RL&&RL.key===smoRun().t0&&gpsTrack().length>=3,
       [...document.querySelectorAll('.plt-dots [data-page]')].map(b=>b.dataset.page).slice(0,2).join(','),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),[true,true,true,'main,map',0],'map with tiles, the line kept, one screen high');
     await tap('.plt-dots [data-page="map"]'); await run(600);
     eq(await E(()=>[!!document.querySelector('#view .plt-mapp .rlv-map:not(.compact)'),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),[true,0],'the map alone');

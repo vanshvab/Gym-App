@@ -46,5 +46,28 @@ strings('voice',{
   powerHi:    ['Ease off a little.','Трохи легше.'],
   powerLo:    ['Push a little more.','Трохи сильніше.'],
   hrHi:       ['Heart rate is high. Ease off.','Пульс високий. Трохи легше.'],
-  hrLo:       ['Heart rate is low. A little harder.','Пульс низький. Трохи сильніше.']
+  hrLo:       ['Heart rate is low. A little harder.','Пульс низький. Трохи сильніше.'],
+  stepWarm:   ['Warm-up. {len} easy.','Розминка. {len} легко.'],
+  stepCool:   ['Cool-down. {len} easy.','Заминка. {len} легко.'],
+  lenLap:     ['Until you press Lap','До натискання «Коло»'],
+
+  /* the sheet: «Voice coach», opened from the row before the start and from the ride's menu (ui/voice-coach.js) */
+  title:      ['Voice coach','Голосовий тренер'],
+  on:         ['Voice','Голос'],
+  onSub:      ['Speaks while the screen is on','Каже вголос, поки екран увімкнений'],
+  off:        ['Off','Вимкнено'],
+  every:      ['How often','Як часто'],
+  everyKm:    ['Every {n} km','Кожен {n} км'],
+  km:         ['{n} km','{n} км'],
+  says:       ['What it says','Що каже'],
+  sPace:      ['Pace for the split','Темп за відрізок'],
+  sSpeed:     ['Speed for the split','Швидкість за відрізок'],
+  sTime:      ['Time','Час'],
+  sHr:        ['Heart rate','Пульс'],
+  sPower:     ['Power','Потужність'],
+  sSteps:     ['What now and what next','Що зараз і що далі'],
+  sAlerts:    ['“A bit fast” or “slow”','«Трохи швидко» чи «повільно»'],
+  sEvents:    ['Start, pause, finish','Старт, пауза, фініш'],
+  listen:     ['Hear an example','Послухати приклад'],
+  noVoice:    ['This phone cannot speak from a web page.','Цей телефон не вміє говорити зі сторінки.']
 });

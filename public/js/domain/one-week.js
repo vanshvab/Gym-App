@@ -116,6 +116,8 @@ function wkoRows(from,to){
         out.push(wkoPlan(e,'plan'));
       });
     }));
+    /* strength a run plan carries, once the person added it (domain/run-strength.js) */
+    if(typeof rsWkoRows==='function')rsWkoRows(from,to).forEach(r=>out.push(r));
     return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:a.id>b.id?1:0);
   });
 }

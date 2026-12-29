@@ -87,9 +87,9 @@ function voiceText(c){
     }).filter(Boolean).join(' ');
   }
   if(c.k==='step'){
-    const len=voiceLen(p.len), tg=p.work?voiceTarget(p):'';
+    const len=voiceLen(p.len)||t('voice.lenLap'), tg=p.work?voiceTarget(p):'';
     if(c.key==='voice.stepNext')return(p.work?t('voice.nextWork',{d:t('voice.secs',{n:p.left}),len:len}):t('voice.nextRest',{d:t('voice.secs',{n:p.left}),len:len}))+(tg?' '+tg:'');
-    if(!p.work)return t('voice.stepRest',{len:len});
+    if(!p.work)return p.kind==='warm'?t('voice.stepWarm',{len:len}):p.kind==='cool'?t('voice.stepCool',{len:len}):t('voice.stepRest',{len:len});
     return(c.key==='voice.stepLast'?t('voice.stepLast',{len:len}):t('voice.stepNow',{i:p.i,n:p.n,len:len}))+(tg?' '+tg:'');
   }
   if(c.k==='alert'){const tg=voiceTarget(p);return t(c.key)+(tg?' '+tg:'')}

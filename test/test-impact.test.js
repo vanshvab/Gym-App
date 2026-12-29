@@ -26,6 +26,12 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'impact-'));
+/* A page the trace must see has to be served from inside the repo, but never from public/: other tests on the same
+   machine walk public/ and one met such a folder as it was deleted (location.test.js, ENOENT on
+   public/__impact_serial__/index.html, PR 757, 29 Dec). .impact-tmp/ is ignored by git and walked by nobody; each run
+   takes a folder of its own. */
+const impactDir=n=>{const d=path.join(ROOT,'.impact-tmp');fs.mkdirSync(d,{recursive:true});return fs.mkdtempSync(path.join(d,n+'-'))};
+const rel=f=>path.relative(ROOT,f).split(path.sep).join('/');
 const GENV=Object.assign({},process.env,{GIT_AUTHOR_NAME:'t',GIT_AUTHOR_EMAIL:'t@t',GIT_COMMITTER_NAME:'t',GIT_COMMITTER_EMAIL:'t@t',
   GIT_CONFIG_COUNT:'1',GIT_CONFIG_KEY_0:'commit.gpgsign',GIT_CONFIG_VALUE_0:'false'});
 const git=(...a)=>execFileSync('git',a,{cwd:dir,encoding:'utf8',env:GENV,stdio:['ignore','pipe','pipe']});
@@ -246,11 +252,11 @@ srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chro
   await p.goto('http://localhost:'+srv.address().port+'/index.html');await p.waitForFunction('window.gotW===1');await b.close();srv.close();});`);
   const out=path.join(dir,'trace.txt');
   const T=path.join(ROOT,'scripts','trace');
-  /* The trace keeps only files under the repo: point it at this site as if it were public/. */
-  const pub=path.join(ROOT,'public','__impact_test__');fs.mkdirSync(pub,{recursive:true});
+  /* The trace keeps only files under the repo: serve this site from a folder of the repo's own (impactDir). */
+  const pub=impactDir('test'), S=rel(pub)+'/s.js';
   for(const f of ['s.js','quiet.js','w.js','index.html'])fs.copyFileSync(path.join(site,f),path.join(pub,f));
-  fs.writeFileSync(runner,fs.readFileSync(runner,'utf8').split(JSON.stringify(site)).join(JSON.stringify(ROOT+'/public'))
-    .replace("'/index.html'","'/__impact_test__/index.html'"));
+  fs.writeFileSync(runner,fs.readFileSync(runner,'utf8').split(JSON.stringify(site)).join(JSON.stringify(ROOT))
+    .replace("'/index.html'",JSON.stringify('/'+rel(pub)+'/index.html')));
   try{
     const r=spawnSync(process.execPath,[runner],{env:Object.assign({},process.env,{TRACE_OUT:out,
       NODE_OPTIONS:`--require ${T}/reads.cjs --require ${T}/coverage.cjs`}),encoding:'utf8',timeout:90000});
@@ -259,15 +265,15 @@ srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chro
     const {parseTrace}=require('../scripts/run-tests.js');
     const tr=parseTrace(lines);
     ok(tr.fns.complete,'coverage was not complete: '+lines.filter(l=>/^cov/.test(l)));
-    is(tr.fns.fn['public/__impact_test__/s.js'],['(loaded)','ran'],'the functions recorded as run');
-    ok(tr.fns.served.includes('public/__impact_test__/s.js'),'the script was not marked as served');
-    const Q='public/__impact_test__/quiet.js', W='public/__impact_test__/w.js', d={'test/x.test.js':tr.files};
+    is(tr.fns.fn[S],['(loaded)','ran'],'the functions recorded as run');
+    ok(tr.fns.served.includes(S),'the script was not marked as served');
+    const Q=rel(pub)+'/quiet.js', W=rel(pub)+'/w.js', d={'test/x.test.js':tr.files};
     is(tr.fns.fn[Q],['(loaded)'],'a script that was loaded and ran no function of its own');
     ok(!I.affected('test/x.test.js',{[Q]:['still']},d,tr.fns),'a change to a function of a script the page only loaded picked the test');
     ok(I.affected('test/x.test.js',{[Q]:['*']},d,tr.fns),'a change to what that script does at load did not pick the test');
     ok(tr.fns.served.includes(W)&&!tr.fns.fn[W],'the worker\'s script: served, and not watched by page coverage');
     ok(I.affected('test/x.test.js',{[W]:['work']},d,tr.fns),'a change to a function of the worker\'s script did not pick the test: nothing says it did not run');
-    ok(!lines.includes('public/__impact_test__/s.js'),'the tracer\'s own look-up was recorded as a read of the test');
+    ok(!lines.includes(S),'the tracer\'s own look-up was recorded as a read of the test');
   }finally{fs.rmSync(pub,{recursive:true,force:true})}
 });
 
@@ -277,14 +283,14 @@ srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chro
    (@serial) runs uncovered; its trace then counts whole files, so it is
    picked more often, never less. */
 t('a timing test (@serial) runs without coverage, and then counts by whole files',()=>{
-  const pub=path.join(ROOT,'public','__impact_serial__');fs.mkdirSync(pub,{recursive:true});
+  const pub=impactDir('serial'), S=rel(pub)+'/s.js';
   fs.writeFileSync(path.join(pub,'index.html'),'<script src="s.js"></script>');
   fs.writeFileSync(path.join(pub,'s.js'),'function ran(){return 1}\nfunction idle(){return 2}\nran();\n');
   const body=`
 const http=require('http'),fs=require('fs'),path=require('path');
-const srv=http.createServer((q,r)=>fs.readFile(path.join(${JSON.stringify(ROOT+'/public')},q.url.split('?')[0]),(e,d)=>{r.writeHead(e?404:200,{'content-type':q.url.endsWith('.js')?'text/javascript':'text/html'});r.end(d)}));
+const srv=http.createServer((q,r)=>fs.readFile(path.join(${JSON.stringify(ROOT)},q.url.split('?')[0]),(e,d)=>{r.writeHead(e?404:200,{'content-type':q.url.endsWith('.js')?'text/javascript':'text/html'});r.end(d)}));
 srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chromium.launch();const p=await b.newPage();
-  await p.goto('http://localhost:'+srv.address().port+'/__impact_serial__/index.html');
+  await p.goto('http://localhost:'+srv.address().port+${JSON.stringify('/'+rel(pub)+'/index.html')});
   console.log('covered:'+(typeof p.coverage.stopJSCoverage==='function'&&!!p.__ohCov));await b.close();srv.close();});`;
   const T=path.join(ROOT,'scripts','trace');
   const run=(name,head)=>{
@@ -301,12 +307,12 @@ srv.listen(0,async()=>{const {chromium}=require('playwright');const b=await chro
     ok(!timed.lines.some(l=>/^cov\t/.test(l)),'coverage lines in a timing test\'s trace: '+timed.lines.filter(l=>/^cov/.test(l)));
     const tt=parseTrace(timed.lines);
     ok(!tt.fns.complete,'a timing test must not claim complete coverage');
-    ok(tt.files.includes('public/__impact_serial__/s.js'),'the served script is still in its trace');
+    ok(tt.files.includes(S),'the served script is still in its trace');
     const deps={'test/timed.test.js':tt.files};
-    ok(I.affected('test/timed.test.js',{'public/__impact_serial__/s.js':['idle']},deps,tt.fns),'a change to a function it never ran still picks it: whole files');
+    ok(I.affected('test/timed.test.js',{[S]:['idle']},deps,tt.fns),'a change to a function it never ran still picks it: whole files');
     const plain=run('plain.js','/* not timed */\n');
     ok(/covered:true/.test(plain.stdout),'an ordinary test lost its coverage: '+plain.stdout);
-    is(parseTrace(plain.lines).fns.fn['public/__impact_serial__/s.js'],['(loaded)','ran'],'an ordinary test still records the functions that ran');
+    is(parseTrace(plain.lines).fns.fn[S],['(loaded)','ran'],'an ordinary test still records the functions that ran');
   }finally{fs.rmSync(pub,{recursive:true,force:true})}
 });
 

@@ -86,6 +86,12 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Tests: `trainer.test.js` (arithmetic), `trainer-walk.test.js` and `trainer-rides.test.js` (through the app, with `test/fake-trainer.js` under the real `phone-ble.js`).
 - Open: a real trainer (checklist in `docs/native.md`), the Bluetooth SIG's answer, a GPS source for the seconds, a gym set keeps no watts, treadmills only read.
 
+## 29 Dec: pedals and a trainer together (power match)
+- `TRN_MATCH` (S601), `trnMatchNew/Add/Of`, `trnMatched` in `domain/trainer.js`; joined in `trnBeat` (`TRNM.M`, one per pair of
+  trainer and meter). Nothing on screen changed. What waits for the native app: `docs/team/handoffs/store-app.md` § Sensors.
+- Tests: four in `trainer.test.js` (by hand: 220/200 → 1.1; 1 + 0.1 × (29/30)^30) and one ride in `trainer-walk.test.js`, where
+  `__fake.pmK = 1.1` makes the stand-in pedals read the trainer's watts / 1.1: 165 asked of the trainer, 150 on the pedals.
+
 ## 28 Dec: swimming in the plan (Ivan's yes, 05:13 UTC, to the picture swim-2026-12-28: «Все виглядає топ, публікуй»)
 - `STP_SPORTS` holds `'swim'`. Goals are `STP_SWIM` in km (750 m, 1.5, 1.9, 3.8; S473). A plan led by pace aims at the critical swim speed: `stpThr(sp)` gives the run's
   threshold pace or the swim's CSS, `stpAims(sp, by)` gives `STP_AIM.css`, and `prepEntry` writes the target as `css`. Fast work is `stpSwimSlot`, which makes 4–10 pieces of 100 m with 20 s rest (S474).
