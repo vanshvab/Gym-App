@@ -438,7 +438,7 @@ function counted(st, s) {
 }
 const TOOLS = [
   { name: 'get_overview', title: 'Overview',
-    description: 'Profile, goal, latest bodyweight, current training block (with the week it is in, counted by workouts as the app counts it), food targets, and how much data exists. Call first.',
+    description: 'Profile, goal, latest bodyweight, current training block (with the week it is in, counted by workouts as the app counts it), food targets, and how much data exists.',
     schema: { type: 'object', properties: {}, additionalProperties: false },
     run(st, a, x) {
       const p = st.profile || {}, ss = sessionsOf(st), bw = (p.bw || []).filter(b => b && DAY.test(b.date || '')).sort((a, b) => a.date < b.date ? 1 : -1);
