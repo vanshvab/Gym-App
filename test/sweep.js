@@ -33,8 +33,8 @@ const SAY_SEED="TAB='food';SAY={t:LANGUAGE()==='uk'?'два яйця, сир і 
 const SAY_HEAR="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='hear';SAYTIP={i:0,last:0,timer:0};SAYTIP.first=sayTipNow();";
 const SAY_ASK="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='note';SAY.img='img/recipes/salmon-mash-s.webp';";
 const SAY_CAM="TAB='food';SAY=null;NAV=[{screen:'say',params:{}}];sayEdit().on='cam';";
-const SAY_SCAN=SAY_ASK+"SAY.on='scan';SAY.note='fried in oil';";
-const SAY_PHOTO=SAY_ASK+"SAY.on='';SAY.note='fried in oil, half eaten';SAY.ph=[{names:['Rice, brown, cooked'],g:180,sure:.9},{names:['chicken breast, grilled'],g:130,sure:.9},{names:['cottage cheese','cheddar cheese'],g:30,sure:.4}];";
+const SAY_SCAN=SAY_ASK+"SAY.on='scan';SAY.note=LANGUAGE()==='uk'?'смажене на олії':'fried in oil';";
+const SAY_PHOTO=SAY_ASK+"SAY.on='';SAY.note=LANGUAGE()==='uk'?'смажене на олії, половину зʼїдено':'fried in oil, half eaten';SAY.ph=[{names:['Rice, brown, cooked'],g:180,sure:.9},{names:['chicken breast, grilled'],g:130,sure:.9},{names:['cottage cheese','cheddar cheese'],g:30,sure:.4}];";
 const SCREENS=[
   ...GY_SCREENS,
   ['pro',           "PROON=true;NAV=[{screen:'pro',params:{}}]"],      // OVERHUMAN Pro, signed out (ui/screen-pro.js)
@@ -378,6 +378,7 @@ const UK_ALLOWED=new Set([
   'HRV','Body','Battery',
   'OpenPowerlifting','openpowerlifting','org',   // whose competition data the strength score is read against, and its address (Analytics, 28 Dec)
   'GPS','Bluetooth',   // the same in every language: the phone's position and the sensors' radio (Sport, 28 Dec)
+  'Cloudflare',   // the company that turns speech into words, named in the question before the first recording (sayAsk)
   'Slopes',   // the ski app whose files the season on snow is filled from (smode.snFile)
   'ROUVY','Safari',  // the iPhone browser the install steps are for (ui/install-card.js)
   'Hammerhead','Karoo','MyWhoosh','Mac','Windows',  // where a planned workout is sent, and the computers its folder is on
