@@ -555,6 +555,8 @@ function stpAgain(p,change,x){
   const o={sport:sp,km:stpGk(p),ultra:stpUltra(p),raceId:String(p.race||'').slice(2),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:stpBusySwap(wkoBusy(sp,addDays(from,-1),c.date),x),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
+  /* a leg of a triathlon keeps its run off the bike (domain/multi-prep.js) */
+  if(p.multi)b.weeks=mspAgain(p,b.weeks);
   if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}
   /* a day behind keeps its number: where days were changed about, a coming one may have the same */
   const nums=past.map(s=>s.s);b.weeks[0].slots.forEach(s=>{while(nums.indexOf(s.s)>=0)s.s+=7});

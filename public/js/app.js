@@ -110,6 +110,8 @@ function viewFor(cur,ob){
     if(cur.screen==='seaAdd')return viewSeaAdd(cur.params);
     if(cur.screen==='splanFeel')return viewSplanFeel(cur.params);
     if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
+    if(cur.screen==='multi')return viewMulti(cur.params);              // one preparation for a triathlon (ui/screen-multi.js)
+    if(cur.screen==='multiSet')return viewMultiSet(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
     if(cur.screen==='recap')return viewRecap(cur.params);
     if(cur.screen==='recapList')return viewRecapList();
@@ -455,6 +457,7 @@ function render(){
   try{periodsAfterRender(now)}catch(e){}   // own dates keep what is typed (ui/screen-periods.js)
   try{profVisAfterRender(now)}catch(e){}   // the description and the pronouns keep what is typed (ui/screen-profvis.js)
   try{splanAfterRender(now)}catch(e){}   // a new plan keeps what is answered (ui/screen-start.js)
+  try{mspAfterRender(now)}catch(e){}     // a new triathlon preparation keeps what is answered (ui/screen-multi.js)
   try{bpCamSync(now)}catch(e){}       // the camera runs only on its own screen
   camGuard();                         // and any camera whose element is gone is off (ui/camera.js)
   try{kitFit()}catch(e){}
