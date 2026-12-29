@@ -7189,6 +7189,17 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .wx-h.on{background:color-mix(in srgb,var(--sport) 18%,transparent)}.wx-h.on svg{color:var(--sport)}.wx-h.on small{color:var(--fg)}.wx-h.warn svg,.wx-day.warn .k-ic{color:var(--warn)}
 .wx-foot .spl-note{margin:0}.wx-foot a{display:inline-block;padding:var(--sp-3) 0;line-height:20px;min-height:var(--tap);color:inherit}
 .spd-goal{padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--tile) 82%,var(--fg) 9%)}.spd-goal{position:relative}button.spd-goal{display:block;width:100%;border:0;font:inherit;color:inherit;text-align:left}button.spd-goal>b:first-child{padding-right:24px}button.spd-goal>svg:last-child{position:absolute;right:12px;top:14px;color:var(--fg-2)}.spd-goal>b{display:block;font-size:var(--fs-md);font-weight:600;line-height:1.35}.spd-goal>.cal-g{display:block;width:100%;margin-top:10px}.spd-goal>small{display:block;margin-top:8px;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
+/* Plan ahead on a sport (sportPlan, ui/screen-sport.js): the ready workouts as cards to swipe, the strip ends on Build your own */
+.pa-strip{display:flex;gap:var(--sp-2);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*var(--pad,18px)) var(--sp-2);padding:0 var(--pad,18px);scroll-padding-inline:var(--pad,18px)}
+.pa-strip::-webkit-scrollbar{display:none}
+.pa-c{flex:0 0 54%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:0;border-radius:var(--r);background:var(--tile);color:var(--fg);font:inherit;text-align:left}
+.pa-c b{font-size:var(--fs-md);font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pa-c small{font-size:var(--fs-sm);line-height:1.3;color:var(--fg-2)}
+.pa-c .cal-g{margin:auto 0 2px;padding-top:6px}
+.pa-c.pa-add{flex-basis:34%;align-items:center;justify-content:center;text-align:center}
+.pa-c.pa-add b{white-space:normal}
+.pa-add i{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ctl);color:var(--sport,var(--acc))}
+.dkp .pa-strip{margin:0 0 var(--sp-2);padding:0;scroll-padding-inline:0}.dkp .pa-c{flex-basis:calc((100% - 2*var(--sp-2))/3)}.dkp .pa-c.pa-add{flex-basis:calc((100% - 2*var(--sp-2))/4)}
 .spd-h{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-3);padding:0 var(--sp-1);margin-bottom:var(--sp-2)}.spd-h h3{margin:0;font-size:20px;font-weight:700}.spd-h span{font-size:14px;color:var(--fg-2)}
 #spdahead .card{margin:0;padding-block:var(--sp-1)}#spdahead .spl-r{margin:0;padding-block:12px}#spdahead .spl-r:first-child{background:none}
 .spd-ws{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:var(--sp-2)}.spd-w{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:10px 2px;border-radius:14px;color:var(--fg);background:var(--tile);font-variant-numeric:tabular-nums}
