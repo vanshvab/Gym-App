@@ -128,7 +128,7 @@ strings('year',{
   b_bmi:['For your height a weight under {kg} kg is already too low. End the cut at {kg} kg or higher.','Для твого зросту вага менша за {kg} кг уже замала. Закінчи сушку на {kg} кг або вище.'],
   b_lean:['Under {kg} kg body fat would drop below {n}%. End the cut at {kg} kg or higher.','Нижче {kg} кг відсоток жиру впаде нижче {n}%. Закінчи сушку на {kg} кг або вище.'],
   b_fat:['By the plan body fat is {n}% or more here, so a bulk is not planned from this weight.','За планом відсоток жиру тут {n}% або більше, тому масонабір від цієї ваги не планується.'],
-  b_long:['The cut would last {n} weeks in a row, and the limit is {max}. Shorten it or split it with maintenance.','Сушка триватиме {n} тижнів поспіль, а межа {max}. Скороти її або розділи підтримкою.'],
+  b_long:['The cut would last {n} weeks in a row, and the limit is {max}. Shorten it or split it with maintenance.',{one:'Сушка триватиме {n} тиждень поспіль, а межа {max}. Скороти її або розділи підтримкою.',few:'Сушка триватиме {n} тижні поспіль, а межа {max}. Скороти її або розділи підтримкою.',many:'Сушка триватиме {n} тижнів поспіль, а межа {max}. Скороти її або розділи підтримкою.',other:'Сушка триватиме {n} тижня поспіль, а межа {max}. Скороти її або розділи підтримкою.'}],
   b_soon:['Before the next cut, at least {need} weeks without one are needed.','Перед наступною сушкою потрібно щонайменше {need} тижнів без неї.'],
   b_year:['The plan holds up to {n} weeks from today. Shorten a period.','План вміщує до {n} тижнів від сьогодні. Скороти якийсь період.']
 });

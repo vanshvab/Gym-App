@@ -47,7 +47,7 @@ function trackKind(text){
   return m?(m[1]==='gpx'?'gpx':'tcx'):null;
 }
 const TRACK_MAKER=[/garmin/i,'Garmin',/wahoo/i,'Wahoo',/zwift/i,'Zwift',/polar/i,'Polar',/suunto/i,'Suunto',/coros/i,'COROS',/strava/i,'Strava',
-  /rouvy/i,'ROUVY',/mywhoosh/i,'MyWhoosh',/runkeeper/i,'Runkeeper',/komoot/i,'komoot',/hammerhead|karoo/i,'Hammerhead',/bryton/i,'Bryton'];
+  /rouvy/i,'ROUVY',/mywhoosh/i,'MyWhoosh',/runkeeper/i,'Runkeeper',/komoot/i,'komoot',/hammerhead|karoo/i,'Hammerhead',/bryton/i,'Bryton',/slopes/i,'Slopes'];
 function trackMaker(s){for(let i=0;i<TRACK_MAKER.length;i+=2)if(TRACK_MAKER[i].test(s))return TRACK_MAKER[i+1];return''}
 
 function tcxActivity(text){
@@ -69,7 +69,8 @@ function tcxActivity(text){
       trackKids(lap,'Track').forEach(tr=>trackKids(tr,'Trackpoint').forEach(p=>{
         const t=trackTime(trackKid(p,'Time')); if(t==null)return;
         const x=trackKid(p,'Extensions'), d=trackNum(trackKid(p,'DistanceMeters'));
-        l.recs.push({t:t,hr:trackNum(trackKid(trackKid(p,'HeartRateBpm'),'Value')),alt:trackNum(trackKid(p,'AltitudeMeters')),km:d==null?null:d/1000,
+        const at=trackKid(p,'Position');
+        l.recs.push({t:t,lat:trackNum(trackKid(at,'LatitudeDegrees')),lon:trackNum(trackKid(at,'LongitudeDegrees')),hr:trackNum(trackKid(trackKid(p,'HeartRateBpm'),'Value')),alt:trackNum(trackKid(p,'AltitudeMeters')),km:d==null?null:d/1000,
           cad:x&&trackDeep(x,'RunCadence')?trackNum(trackDeep(x,'RunCadence')):trackNum(trackKid(p,'Cadence')),pw:x?trackNum(trackDeep(x,'Watts')):null});
       }));
     });
@@ -90,7 +91,8 @@ function trackStep(a,b){
 }
 /* The words apps put in <type>; a number is what Strava wrote for years. @source S274 */
 const TRACK_SPORT=[[/e-?bik|ebike/i,'e_biking'],[/virtual.?rid/i,'cycling/virtual_activity'],[/cycl|bik|ride|^1$/i,'cycling'],[/trail.?run/i,'running/trail'],
-  [/run|jog|^9$/i,'running'],[/swim|^16$/i,'swimming'],[/hik|^4$/i,'hiking'],[/walk|^10$/i,'walking'],[/snowboard/i,'snowboarding'],[/ski/i,'cross_country_skiing']];
+  [/run|jog|^9$/i,'running'],[/swim|^16$/i,'swimming'],[/hik|^4$/i,'hiking'],[/walk|^10$/i,'walking'],[/snowboard/i,'snowboarding'],
+  [/(back.?country|touring|randonn).{0,3}ski|ski.{0,3}(touring|mountaineer)/i,'backcountry_skiing'],[/(cross.?country|nordic|classic|skat\w*).{0,3}ski|roller.?ski|xc.?ski/i,'cross_country_skiing'],[/ski/i,'alpine_skiing']];
 function trackSport(word){const w=String(word||'').trim();if(!w)return'';const f=TRACK_SPORT.find(x=>x[0].test(w));return f?f[1]:''}
 /* One <trk> is one activity; its segments are the stretches between pauses. A
    track with no times is a route to follow, not something anyone did: no `start`. */
@@ -108,7 +110,7 @@ function gpxActivity(text){
         if(isFinite(at.lat)&&isFinite(at.lon))prev=at;
         if(t==null)return;
         if(first==null)first=t; last=t;
-        l.recs.push({t:t,km:m/1000,alt:trackNum(trackKid(p,'ele')),hr:x?trackNum(trackDeep(x,'hr')):null,cad:x?trackNum(trackDeep(x,'cad')):null,
+        l.recs.push({t:t,lat:isFinite(at.lat)?at.lat:null,lon:isFinite(at.lon)?at.lon:null,km:m/1000,alt:trackNum(trackKid(p,'ele')),hr:x?trackNum(trackDeep(x,'hr')):null,cad:x?trackNum(trackDeep(x,'cad')):null,
           pw:x?trackNum(trackDeep(x,'PowerInWatts')||trackDeep(x,'power')||trackDeep(x,'watts')):null});
       });
       if(first!=null)sec+=Math.max(0,last-first);

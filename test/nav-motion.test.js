@@ -145,7 +145,7 @@ const sx=tr=>{const m=/translate3d\((-?[\d.]+)%/.exec(tr||'');return m?+m[1]:0};
       ok(sx(m.view[0].k[0].tr)===100,'opened from '+m.view[0].k[0].tr);
       ok(m.ghost.length&&sx(m.ghost[0].k[1].tr)===-30,'the page under goes to '+(m.ghost[0]&&m.ghost[0].k[1].tr));
       await A.settled();
-      m=await tapSee(pg,'#view .k-back');
+      m=await tapSee(pg,':is(#view,#pinhost) .k-back');
       ok(m.gz==='25'&&m.ghost.length&&sx(m.ghost[0].k[1].tr)===100,'the screen leaves to '+(m.ghost[0]&&m.ghost[0].k[1].tr)+', above the page and its header (z '+m.gz+')');
       ok(sx(m.view[0].k[0].tr)===-30&&m.view[0].k[1].tr==='none','the page returns from '+m.view[0].k[0].tr);
       await A.settled();

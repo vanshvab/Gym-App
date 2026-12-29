@@ -183,6 +183,7 @@ async function garminSync(force){
     }
     if(since!==(+ST.settings.garminAt||0)){ST.settings.garminAt=since;save()}
     if(n&&!force)renderBg();
+    await snowFiles();                                  // the runs of the days on snow that came with their totals alone
   }finally{GBUSY=false}
   return n;
 }

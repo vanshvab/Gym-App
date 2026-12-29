@@ -23,9 +23,12 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       if(o.plan)calPut({date:today()},stwFromTpl('endurance',sc));
       viewSet('sport.scope',sc==='swim'?'run':'gym');save();TAB='health';NAV=[];render();window.scrollTo(0,0)},[sc,o||{}]).then(()=>wait());
     /* A tap where a finger would land; what is not in sight is not tapped. */
+    /* A finger goes for what stands still. On a loaded machine a sheet or a tab can still be moving after any fixed wait,
+       and the press then landed where the row had been (CI, 28 Dec): the place is read until two reads agree. */
+    const still=async f=>{let was=JSON.stringify(await f()),now=null;for(let i=0;i<50;i++){await wait(60);now=await f();const j=JSON.stringify(now);if(j===was&&Array.isArray(now))return now;was=j}return now};
     const tap=async(sel,txt)=>{
-      const at=await ev(([s,x])=>{const e=[...document.querySelectorAll(s)].find(b=>b.offsetParent!==null&&((b.getAttribute('aria-label')||'')+' '+b.textContent).replace(/[\u00a0\u202f]/g,' ').includes(x||''));
-        if(!e)return'not there';const r=e.getBoundingClientRect(),x0=r.left+r.width/2,y0=r.top+r.height/2,h=document.elementFromPoint(x0,y0);return h&&(h===e||e.contains(h))?[x0,y0]:'not in sight at '+Math.round(r.top)},[sel,txt||'']);
+      const at=await still(()=>ev(([s,x])=>{const e=[...document.querySelectorAll(s)].find(b=>b.offsetParent!==null&&((b.getAttribute('aria-label')||'')+' '+b.textContent).replace(/[\u00a0\u202f]/g,' ').includes(x||''));
+        if(!e)return'not there';const r=e.getBoundingClientRect(),x0=r.left+r.width/2,y0=r.top+r.height/2,h=document.elementFromPoint(x0,y0);return h&&(h===e||e.contains(h))?[x0,y0]:'not in sight at '+Math.round(r.top)},[sel,txt||'']));
       must(Array.isArray(at),sel+' '+(txt||'')+': '+at);await p.mouse.click(at[0],at[1]);await wait();
     };
     const toSport=async sc=>{
@@ -34,8 +37,8 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       const tab=async()=>tap(await ev(()=>innerWidth>=1024)?'nav button, .tabbar button':'.tabbar button',lang==='en'?'Sport':'Спорт');
       await tab();
       for(let i=0;i<3&&await ev(()=>{const held=!!TSC_OPEN;tscClose(false);return held});i++){await wait();await tab()}
-      const seg=await ev(sc=>{const b=[...document.querySelectorAll('.seg button,.segslot button,[role=tab],[role=radio]')].find(e=>e.getClientRects().length&&((e.getAttribute('onclick')||'').includes("'"+sc+"'")||e.dataset.k===sc||e.dataset.v===sc));if(!b)return null;b.scrollIntoView({inline:'center',block:'nearest'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sc);
-      must(seg,'no mode '+sc+' in the switch');await wait(200);await p.mouse.click(seg[0],seg[1]);
+      await wait(200);const seg=await still(()=>ev(sc=>{const b=[...document.querySelectorAll('.seg button,.segslot button,[role=tab],[role=radio]')].find(e=>e.getClientRects().length&&((e.getAttribute('onclick')||'').includes("'"+sc+"'")||e.dataset.k===sc||e.dataset.v===sc));if(!b)return null;b.scrollIntoView({inline:'center',block:'nearest'});const r=b.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]},sc));
+      must(seg,'no mode '+sc+' in the switch');await p.mouse.click(seg[0],seg[1]);
       await p.waitForFunction(x=>TAB==='train'&&scopeOf('sport.scope',sportScopes(),'gym')===x&&(!STW_METRICS[x]||document.querySelector('#sportplan')),sc,{timeout:15000});await wait(500);   // the screen itself, then its slide
     };
     for(const [vw,vh] of [[320,568],[390,844],[1200,900]]){
@@ -81,6 +84,7 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
     await t('['+lang+'] built for another day: it opens on that day in the calendar, says both places, and stands on Sport under My workouts',async()=>{
       await sport('bike');await toSport('bike');await tap('#sport_build',w.build);
       await tap('.iconbtn',lang==='en'?'More options':'Ще');await tap('.sheet .k-row',lang==='en'?'Day':'День');await tap('.sheet .k-row',lang==='en'?'12 Dec':'12 груд');
+      await p.waitForFunction(x=>$('#view').textContent.replace(/\u00a0/g,' ').includes(x),lang==='en'?'Sat 12 December':'сб 12 грудня',{timeout:8000}).catch(()=>0);
       must((await ev(()=>$('#view').textContent)).replace(/\u00a0/g,' ').includes(lang==='en'?'Sat 12 December':'сб 12 грудня'),'the day is not in the header');await tap('.k-bar .k-btn',lang==='en'?'Add to calendar':'Додати в календар');
       is(await ev(()=>calList().map(x=>[x.date,x.sport,Math.round(stwTotals(x,x.date).sec/60)])),[['2026-12-12','bike',45]]);
       is([await top(),await ev(()=>calNav().at)],['cal','2026-12-12']);
@@ -93,7 +97,7 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       await tap('#sportplan .k-row',w.mine);is(await ev(()=>document.querySelectorAll('.sb-mine').length),1);
     });
     await t('['+lang+'] not kept: the message names only the day',async()=>{
-      await sport('run');await toSport('run');await tap('#sport_build',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait();
+      await sport('run');await toSport('run');await tap('#sport_build',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait(600);await tap('#sb_today',await ev(()=>t('cal.today')));await wait();
       must(!(await ev(()=>$('#island').textContent)).includes(lang==='en'?'My workouts':'Моїх'),'says it is in My workouts');is(await ev(()=>stwList().length),0);
     });
     await t('['+lang+'] a day chosen, the app stopped: the draft comes back with its steps and its day',async()=>{

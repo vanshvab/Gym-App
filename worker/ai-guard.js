@@ -58,6 +58,11 @@ export function guardLimits(env) {
     monthUsd: num(env.AI_MONTH_USD, 2),
     monthClaudeUsd: num(env.AI_MONTH_CLAUDE_USD, 1),
     monthOpenaiUsd: num(env.AI_MONTH_OPENAI_USD, 1),
+    /* speech (worker/voice.js), a UTC day: recordings of one account, of the owner while he checks it, and the neurons
+       of Workers AI all of them together may use. 10 000 a day are free; the rest is left for whatever else uses them. */
+    voiceDay: num(env.VOICE_DAY, 20),
+    voiceOwnerDay: 100,
+    voiceNeurons: num(env.VOICE_NEURONS_DAY, 8000),
     /* an account younger than this is new: its spending goes to the shared new-account pool */
     newDays: num(env.AI_NEW_DAYS, 7),
     newDayUsd: num(env.AI_NEW_DAY_USD, 5),
@@ -80,8 +85,9 @@ export function aiMonth(t) {
   return { from: Date.UTC(y, m, 1), next: Date.UTC(y, m + 1, 1) };
 }
 /* Whose bill a model is on. */
-export const aiVendor = model => (/^(gpt|chatgpt|o\d)/i.test(String(model || '')) ? 'openai' : 'claude');
-const vendorCap = (G, vendor) => (vendor === 'openai' ? G.monthOpenaiUsd : G.monthClaudeUsd);
+export const aiVendor = model => (/^(gpt|chatgpt|o\d)/i.test(String(model || '')) ? 'openai'
+  : /^@cf\//.test(String(model || '')) ? 'cloudflare' : /^azure-/.test(String(model || '')) ? 'azure' : 'claude');
+const vendorCap = (G, vendor) => (vendor === 'openai' ? G.monthOpenaiUsd : G.monthClaudeUsd);   // the same $1 at any other
 
 /* The three statements below add up one account's ledger rows of a month the
    same way (?1 user, ?2 from, ?3 next, ?4 vendor), written out whole so that
@@ -105,8 +111,40 @@ export async function aiSeat(env, row) {
                FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3) AS m
       WHERE m.own + ?9 <= ?13 AND m.total + ?9 <= ?14`
   ).bind(row.user, M.from, M.next, vendor, row.id, row.kind, row.at, row.model || '', row.usd, row.tier, row.job, row.fresh,
-    vendorCap(G, vendor) + EPS, G.monthUsd + EPS).run();
+    vendorCap(G, vendor) * (row.x || 1) + EPS, G.monthUsd * (row.x || 1) + EPS).run();
   return !!(r.meta && r.meta.changes === 1);
+}
+/* What Cloudflare asks for one neuron: $0.011 a thousand. */
+export const NEURON_USD = 0.011 / 1000;
+/* The seat of one recording (worker/voice.js): the account's month as above, and in the same statement its recordings
+   of this UTC day and everybody's neurons of it. The day is UTC because Workers AI starts its allowance again then.
+   null when the row was written, else { no: 'voice' | 'voiceall' | 'month', retry }. */
+export async function aiVoiceSeat(env, row, owner) {
+  const G = guardLimits(env), M = aiMonth(row.at), vendor = aiVendor(row.model), day = Math.floor(row.at / 86400e3) * 86400e3;
+  const most = owner ? G.voiceOwnerDay : G.voiceDay, cf = vendor === 'cloudflare' ? row.usd : 0;
+  const r = await env.DB.prepare(
+    `INSERT INTO ai_calls (id, user_id, kind, created_at, provider, model, tok_in, tok_out, usd, tier, job, fresh, vendor)
+     SELECT ?5, ?1, 'voice', ?6, 'reserved', ?7, 0, 0, ?8, ?9, NULL, ?10, ?4
+       FROM (SELECT COALESCE(SUM(usd), 0) AS total,
+                    COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own,
+                    COALESCE(SUM(CASE WHEN kind = 'voice' AND created_at >= ?11 THEN 1 ELSE 0 END), 0) AS n
+               FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3) AS m,
+            (SELECT COALESCE(SUM(usd), 0) AS usd FROM ai_calls WHERE vendor = 'cloudflare' AND created_at >= ?11) AS d
+      WHERE m.own + ?8 <= ?12 AND m.total + ?8 <= ?13 AND m.n < ?14 AND (?15 = 0 OR d.usd + ?15 <= ?16)`
+  ).bind(row.user, M.from, M.next, vendor, row.id, row.at, row.model, row.usd, row.tier, row.fresh, day,
+    vendorCap(G, vendor) + EPS, G.monthUsd + EPS, most, cf, G.voiceNeurons * NEURON_USD + EPS).run();
+  if (r.meta && r.meta.changes === 1) return null;
+  const retry = Math.max(1000, day + 86400e3 - Date.now());
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM ai_calls WHERE user_id = ?1 AND kind = 'voice' AND created_at >= ?2").bind(row.user, day).first();
+  if (((n && n.n) || 0) >= most) return { no: 'voice', retry };
+  const d = await env.DB.prepare("SELECT COALESCE(SUM(usd), 0) AS usd FROM ai_calls WHERE vendor = 'cloudflare' AND created_at >= ?1").bind(day).first();
+  if (cf && ((d && d.usd) || 0) + cf > G.voiceNeurons * NEURON_USD + EPS) {
+    await ownerAlert(env, 'voicecap', 'Voice: our own ceiling for the day is reached',
+      `Speech has used ${Math.round(((d && d.usd) || 0) / NEURON_USD)} neurons this UTC day, its ceiling is ${G.voiceNeurons} (VOICE_NEURONS_DAY). ` +
+      'Until 00:00 UTC people type instead; every other feature is served.');
+    return { no: 'voiceall', retry };
+  }
+  return aiMonthOver(env, row.user, row.at, row.model);
 }
 /* The same for a reservation moved to another model (the backup): the new
    price must fit beside everything else of the month the call began in. */
@@ -118,15 +156,15 @@ export async function aiSeatMove(env, row) {
                     COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own
                FROM ai_calls WHERE user_id = ?1 AND created_at >= ?2 AND created_at < ?3 AND id != ?5) AS m
                      WHERE m.own + ?6 <= ?9 AND m.total + ?6 <= ?10)`
-  ).bind(row.user, M.from, M.next, vendor, row.id, row.usd, row.model, row.tier, vendorCap(G, vendor) + EPS, G.monthUsd + EPS).run();
+  ).bind(row.user, M.from, M.next, vendor, row.id, row.usd, row.model, row.tier, vendorCap(G, vendor) * (row.x || 1) + EPS, G.monthUsd * (row.x || 1) + EPS).run();
   return !!(r.meta && r.meta.changes === 1);
 }
 /* The refusal for a month without room: { no:'month', retry, left }. `left` is
    the whole percent of the month still unspent (0 when it is used up; more
    when only this call is too dear for what is left), `retry` the ms until the
    next month. Ivan hears of an account that used its month up, once a month. */
-export async function aiMonthOver(env, user, at, model) {
-  const G = guardLimits(env), M = aiMonth(at), vendor = aiVendor(model), cap = vendorCap(G, vendor);
+export async function aiMonthOver(env, user, at, model, x) {
+  const G = guardLimits(env), M = aiMonth(at), vendor = aiVendor(model), k = x || 1, cap = vendorCap(G, vendor) * k;
   const s = await env.DB.prepare(
     `SELECT COALESCE(SUM(usd), 0) AS total,
             COALESCE(SUM(CASE WHEN COALESCE(vendor, 'claude') = ?4 THEN usd ELSE 0 END), 0) AS own
@@ -134,7 +172,7 @@ export async function aiMonthOver(env, user, at, model) {
   ).bind(user, M.from, M.next, vendor).first();
   const own = (s && s.own) || 0, total = (s && s.total) || 0;
   const part = (cap_, used) => (cap_ > 0 ? (cap_ - used) / cap_ : 0);
-  const left = Math.max(0, Math.floor(100 * Math.min(part(cap, own), part(G.monthUsd, total))));
+  const left = Math.max(0, Math.floor(100 * Math.min(part(cap, own), part(G.monthUsd * k, total))));
   if (!left) await ownerAlert(env, 'month:' + vendor + ':' + user, 'AI: one account used up its month',
     `Account ${user} has spent $${own.toFixed(4)} at ${vendor} (its cap is $${cap.toFixed(2)}) and $${total.toFixed(4)} in all ` +
     `(its cap is $${G.monthUsd.toFixed(2)}) this calendar month. Its AI calls wait for the next month; the app works on its rules. ` +

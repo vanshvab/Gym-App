@@ -28,7 +28,7 @@ const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','co
   'data/strings/coach.js','data/strings/cmp.js','data/strings/mus.js','data/strings/food.js','data/strings/supp.js',
   /* the card and its sheet, drawn as strings (no DOM: kit.js guards its listeners) */
   'ui/icons.js','ui/kit.js','ui/screen-supps.js'];
-const GARMIN=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','garmin-ivan-anon.json'),'utf8'));
+const GARMIN=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','garmin.json'),'utf8'));
 
 function boot(nowIso){
   const NOW=new Date(nowIso).getTime();
@@ -149,5 +149,9 @@ t('rule E, combined data: coffee from food and the pre-workout from Supplements 
   is(A.caffeineDay(DAY).mg,coffee+200);
   const back=JSON.parse(JSON.stringify(A.ST.supps.custom));
   is(back[0].ing,d.ing);is(back[0].srv,d.srv);
+});
+t('a photo of a medicine: nothing is read from it, whatever else the answer holds (Ivan, 24 Dec)',()=>{
+  const A=boot(DAY+'T12:00:00Z');
+  is(A.suppLabelRead('{"medicine":true,"name":"X","form":"tablet","serving":{"amount":1,"unit":"tablet"},"items":[{"k":"zinc","n":"Zinc","amt":10,"unit":"mg","sure":0.9}]}'),{medicine:true,items:[]});
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

@@ -81,15 +81,30 @@ function weekRecDay(m,w,now){
   const rec=muscleTiredness(now);
   /* A day whose movements the body blocks today goes behind one that can be trained (avoid.js). */
   const shut=i=>{const sl=m.days[i].slots||[];return typeof bodyBlocked==='function'&&sl.length?sl.filter(s=>bodyBlocked(s.exId)).length/sl.length:0};
-  let best=open[0], bestN=Infinity, bestT=[];
-  open.forEach(i=>{
+  /* The muscles tomorrow's long or hard run or ride, or a start of the next days, will need (domain/one-week.js
+     wkoAhead): a day that trains them goes behind one that does not, as a tired muscle does. */
+  const rn=typeof wkoRaceNear==='function'?wkoRaceNear():null, ah=typeof wkoAhead==='function'?wkoAhead():null,
+    kept=i=>{const mus=(ah?ah.mus:[]).concat(rn?rn.mus:[]);return dayMuscles(m,i).filter(k=>mus.indexOf(k)>=0)};
+  /* On the day of a start and the day before it no leg day is offered at all: only the days without legs stand to be
+     chosen, and where every open day has legs the gym rests (rest: true; planToday says so to the day card). */
+  const free=rn?open.filter(i=>!kept(i).length):open, rest=!!rn&&!free.length, pool=rest?open:free;
+  let best=pool[0], bestN=Infinity, bestT=[];
+  pool.forEach(i=>{
     const all=dayMuscles(m,i), tired=all.filter(k=>rec[k]),
-      share=(all.length?tired.length/all.length:0)+shut(i);
+      share=(all.length?(tired.length+kept(i).filter(k=>!rec[k]).length)/all.length:0)+shut(i);
     if(share<bestN){best=i;bestN=share;bestT=tired}
   });
   /* Why not the next day in plan order — said in one line on the home screen. */
   const first=open[0], because=best===first?[]:dayMuscles(m,first).filter(k=>rec[k]);
-  return{day:best,tired:bestT,passed:best===first?-1:first,because,sore:because.some(k=>rec[k]==='strong')};
+  /* ahead: what the legs are kept for, when the day passed over trains them (moved) or the day chosen still does (on) */
+  const moved=best!==first&&kept(first).length>kept(best).length, on=kept(best).length>0, what=rn?{date:rn.date,sport:rn.sport,kind:'race',mus:rn.mus}:ah;
+  return{day:best,tired:bestT,passed:best===first?-1:first,because,sore:because.some(k=>rec[k]==='strong'),rest:rest,ahead:what&&(moved||on)?Object.assign({moved:moved,on:on,rest:rest},what):null};
+}
+/* The gym rests today for a start: it is today or tomorrow and every day still open trains the legs. {date, sport, left: days
+   until the day after the start} or null. */
+function weekRaceRest(m,w){
+  const r=weekRecDay(m,w); if(!r.rest||!r.ahead)return null;
+  return{date:r.ahead.date,sport:r.ahead.sport,left:dayGap(today(),r.ahead.date)+1};
 }
 
 /* ---------- rest days ----------
@@ -101,9 +116,11 @@ const PLAN_REST={1:[1],2:[1,4],3:[1,3,5],4:[1,2,4,5],5:[1,2,4,5,6],6:[1,2,3,4,5,
 function planToday(m,w,now){
   const at=PLAN_REST[Math.min(7,Math.max(1,m.days.length))], k=m.days.length-openDays(m,w).length, day=at[Math.min(k,at.length-1)];
   const last=(ST.sessions||[]).reduce((a,s)=>s.mesoId===m.id&&s.date>a?s.date:a,'');
-  const work={day:day,rest:false,done:false,left:0};
+  /* a start today or tomorrow and only leg days open: a day of rest, until the day after the start (weekRaceRest) */
+  const d=now==null?today():iso(new Date(now)), rr=d===today()?weekRaceRest(m,w):null;
+  const work=rr?{day:day,rest:true,done:false,left:rr.left,race:rr}:{day:day,rest:false,done:false,left:0};
   if(!last)return work;
-  const d=now==null?today():iso(new Date(now)), gone=dayGap(last,d), prev=k?at[k-1]:at[at.length-1], gap=k?day-prev:7-prev+at[0];
+  const gone=dayGap(last,d), prev=k?at[k-1]:at[at.length-1], gap=k?day-prev:7-prev+at[0];
   if(gone<0||gone>=gap)return work;
   return{day:prev+gone,rest:true,done:gone===0,left:gap-gone};
 }

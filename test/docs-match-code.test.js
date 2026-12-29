@@ -269,6 +269,8 @@ function claims(doc) {
     'accounts.google.com': 'Google', 'appleid.apple.com': 'Apple', 'oauth2.googleapis.com': 'Google', 'api.nal.usda.gov': 'USDA',
     /* worker/gym-find.js: a gym search on the map, words only */
     'nominatim.openstreetmap.org': 'OpenStreetMap',
+    /* worker/weather.js: the forecast, a place rounded to 0.01 of a degree only */
+    'api.met.no': 'MET Norway',
     'api.hevyapp.com': 'Hevy', 'hevy.com': 'Hevy', 'api.cloudflare.com': 'Cloudflare',
     '*.openfoodfacts.org': 'Open Food Facts', 'images.openfoodfacts.org': 'Open Food Facts', 'cdn.jsdelivr.net': 'jsDelivr',
     /* the technique video, only after a tap on an exercise card (ui/exercise-video.js) */
@@ -282,6 +284,7 @@ function claims(doc) {
   const NOT_THIRD = {
     'overhuman.app': 'ourselves',
     'fdc.cache': 'a cache key for USDA answers, never fetched (worker/index.js)',
+    'weather.cache': 'a cache key for the forecasts, never fetched (worker/weather.js)',
     'gymfind.cache': 'a cache key for the map answers, never fetched (worker/gym-find.js)',
     'localhost': 'the origin of the Android app itself, let in to read our answers (worker/native.js)',
     'rest': 'the RestTimer Durable Object stub URL (worker/push.js)',
@@ -312,21 +315,22 @@ function claims(doc) {
     ok(born, 'the body-fat route no longer refuses minors: the pages\' 18+ promise has nothing under it');
     const days = CONST.SESSION_TTL / 864e5, mins = CONST.CODE_TTL / 60e3;
     const K = (WORKER.find(w => w.f === 'research.js').src.match(/RESEARCH_K\s*=\s*(\d+)/) || [])[1];
-    /* Since 15 Dec (Ivan: «переводь на 16+») two ages: the app is for AGE_MIN
-       and over; the body-fat route, and what goes with it, stays closed under
-       the age the route refuses (`born`). The pages say both. */
-    const min = (rd('public/js/domain/age-policy.js').match(/const AGE_MIN\s*=\s*(\d+)/) || [])[1];
-    ok(min, 'domain/age-policy.js no longer sets AGE_MIN: the pages\' minimum age has nothing under it');
+    /* Since 28 Dec one age (Ivan): the app is for AGE_ADULT and over. The phone and the server's one check hold the same
+       number, and so does the body-fat route (`born`). */
+    const min = (rd('public/js/domain/age-policy.js').match(/const AGE_ADULT\s*=\s*(\d+)/) || [])[1];
+    ok(min, 'domain/age-policy.js no longer sets AGE_ADULT: the pages\' minimum age has nothing under it');
+    is([(WORKER.find(w => w.f === 'age.js').src.match(/adult:\s*(\d+)/) || [])[1], born], [min, min], 'the server and the phone disagree about the age');
     const want = {
       'privacy.en': [days + ' days', mins + ' minutes', 'at least ' + K + ' people', min + ' or over', born + ' and over'],
       'privacy.uk': [days + ' днів', mins + ' хвилин', 'щонайменше ' + K + ' людей', 'від ' + min + ' років', 'з ' + born + ' років'],
-      'terms.en': [min + ' or over', 'until you are ' + born],
-      'terms.uk': ['з ' + min + ' років', 'до ' + born],
+      'terms.en': [min + ' or over'],
+      'terms.uk': ['з ' + min + ' років'],
       'privacy.nb': [days + ' dager', mins + ' minutter', 'minst ' + K + ' personer', 'fylt ' + min + ' år', 'over ' + born + ' år'],
-      'terms.nb': ['fylt ' + min + ' år', 'til du fyller ' + born],
+      'terms.nb': ['fylt ' + min + ' år'],
     };
     const bad = [];
     Object.keys(want).forEach(k => want[k].forEach(s => { if (SECT[k].indexOf(s) < 0) bad.push(k + ': "' + s + '"') }));
+    [['', 'aged ' + min + ' and over'], ['uk/', 'від ' + min + ' років'], ['no/', 'fylt ' + min + ' år']].forEach(([d, w]) => { if (rd('public/' + d + 'about.html').indexOf(w) < 0) bad.push(d + 'about: "' + w + '"') });
     is(bad, [], 'the code says, the page does not:');
   });
 

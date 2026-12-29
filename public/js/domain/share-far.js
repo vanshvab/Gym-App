@@ -9,6 +9,7 @@
      farList(kind)                      what a sport is compared with: [{id, d, g, max}]
      farPick(kind, km, seed, avoid)     one comparison {id, d, g, n, how} or null
      farOfActs(list)                    [kind, km] the sports of a period are held against, or null
+     farParts(list, kindOf)             [{k, km, inKm}] what those kilometres are made of, most first; inKm on a machine
 
    kind: 'run' | 'walk' | 'hike' | 'swim' | 'sum' (several sports together) | anything else (a ride, a row: the lines).
    Layer: domain. Numbers and ids; the words and pictures are the UI's.                                              */
@@ -21,7 +22,7 @@ const FAR_LINE={londonBrighton:76,osloLillehammer:134,osloBergen:304,londonParis
 const FAR_RACE={lap:.4,half:21.0975,marathon:42.195};
 /* A length of a 50 m pool, the Strait of Gibraltar, the English Channel at its narrowest, km. @source S447 */
 const FAR_SWIM={pool:.05,gibraltar:14.4,channel:33.8};
-/* The Øresund Bridge from end to end, km. @source S476 */
+/* The Øresund Bridge from end to end, km. @source S730 */
 const FAR_SPAN={oresund:7.845};
 /* Round the equator, to the Moon, km. @source S448 */
 const FAR_SPACE={equator:40075,moon:384400};
@@ -59,4 +60,15 @@ function farOfActs(list,kindOf){
   if(!ks.length)return null;
   const km=ks.reduce((s,k)=>s+by[k],0);
   return[ks.length===1?ks[0]:'sum',Math.round(km*10)/10];
+}
+/* What the kilometres are made of (Ivan, 28 Dec: was it ridden, walked, run, or pedalled on an indoor bike?):
+   each sport with its kilometres, most first, and how many of them a machine counted (a treadmill, an indoor bike),
+   by the same rule as farOfActs, so the parts add up to its total. */
+const FAR_INDOOR={treadmill:1,spin:1};
+function farParts(list,kindOf){
+  const by={};
+  (list||[]).forEach(a=>{const km=+(a&&a.dist)||0, k=kindOf(a);if(!(km>0)||k==='gym'||k==='snow'||k==='other')return;
+    const x=by[k]||(by[k]={k,km:0,inKm:0});x.km+=km;if(FAR_INDOOR[a.type])x.inKm+=km});
+  const r=v=>Math.round(v*10)/10;
+  return Object.keys(by).map(k=>({k,km:r(by[k].km),inKm:r(by[k].inKm)})).sort((a,b)=>b.km-a.km||(a.k<b.k?-1:1));
 }

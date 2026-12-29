@@ -9,9 +9,9 @@
    on the body). Now the connector imports the app's rules (domain/stimulus.js
    isWork/setRIR/e1rm, domain/load.js loadFrom/bwNearest, catalog.js BWF).
 
-   On the owner's real data — the Hevy export (test/fixtures/real/
-   hevy-ivan-full-anon.csv, 145 workouts) and his real weigh-ins
-   (hevy-bodyweight-anon.json) — synced to the real Worker over the real
+   On a year of training — a Hevy export (test/fixtures/made/
+   hevy-full.csv, 202 workouts) and nine weigh-ins
+   (bodyweight.json) — synced to the real Worker over the real
    schema and read back through Claude's own path (OAuth, tools/call):
      · every session of every exercise: the connector's e1rm_kg and work-set
        count equal the app's topSet(entry, date).e1rm and workSets(entry);
@@ -46,10 +46,10 @@ async function t(n,f){try{await f();pass++;console.log('PASS '+n)}catch(e){fail+
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 const r1=v=>Math.round(v*10)/10;
 
-/* The owner's real history and weigh-ins, in the app. */
+/* The history and the weigh-ins, in the app. */
 const A=bootApp();
-A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
-const WI=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8')).weighins;
+A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
+const WI=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8')).weighins;
 A.ST.profile.bw=[];WI.forEach(w=>A.addBW(w.kg,A.addDays(A.today(),-w.daysAgo)));
 const STATE=JSON.parse(JSON.stringify(A.ST));
 
@@ -90,8 +90,8 @@ A.ST.sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     MCP[ex]=r.history.filter(h=>h.exercise===nm(ex));
   }
 
-  await t('the real data is what the files hold: 145 workouts, 9 weigh-ins',async()=>{
-    ok(A.ST.sessions.length===145&&A.ST.profile.bw.length===9,A.ST.sessions.length+' workouts, '+A.ST.profile.bw.length+' weigh-ins');
+  await t('the history is what the files hold: 202 workouts, 9 weigh-ins',async()=>{
+    ok(A.ST.sessions.length===202&&A.ST.profile.bw.length===9,A.ST.sessions.length+' workouts, '+A.ST.profile.bw.length+' weigh-ins');
   });
 
   await t('every session of every exercise: the connector\'s 1RM and set count are the app\'s',async()=>{
@@ -102,7 +102,7 @@ A.ST.sessions.forEach(s=>(s.entries||[]).forEach(en=>{
       want.forEach((w,i)=>{rows++;const g=got[i];
         if(g.date!==w.date||g.sets!==w.sets||g.e1rm_kg!==w.e1rm)bad.push(ex+' '+w.date+': connector '+g.sets+' sets '+g.e1rm_kg+' kg, app '+w.sets+' sets '+w.e1rm+' kg')});
     });
-    ok(rows>500,'precondition: many real rows ('+rows+')');
+    ok(rows>500,'precondition: many rows ('+rows+')');
     ok(!bad.length,bad.length+' of '+rows+' rows disagree, e.g.\n   '+bad.slice(0,4).join('\n   '));
   });
 
@@ -110,7 +110,7 @@ A.ST.sessions.forEach(s=>(s.entries||[]).forEach(en=>{
     /* The catalogue's whole-bodyweight movements (catalog.js BWF = 1), written here by hand. */
     const WHOLE={s_pull_up:1,s_chin_up:1,s_dip:1,s_weighted_pull_up:1,s_weighted_chin_up:1,s_weighted_dip:1,s_triceps_dip:1,s_neutral_grip_pull_up:1,s_wide_grip_pull_up:1};
     const bwIds=Object.keys(APP).filter(ex=>WHOLE[ex]&&MCP[ex].some(h=>h.load_kg!=null));
-    ok(bwIds.length>0,'precondition: the real history has a pull-up or a dip ('+Object.keys(APP).filter(x=>/pull|chin|dip/.test(x)).join(', ')+')');
+    ok(bwIds.length>0,'precondition: the history has a pull-up or a dip ('+Object.keys(APP).filter(x=>/pull|chin|dip/.test(x)).join(', ')+')');
     const ex=bwIds[0], h=MCP[ex][0];
     const s=A.ST.sessions.find(x=>x.date===h.date&&x.entries.some(e=>e.exId===ex));
     /* Independent: the nearest weigh-in by whole days, from the fixture itself. */

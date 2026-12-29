@@ -202,7 +202,7 @@ function recapYear(y){
     const r=recapYRange(y), days=recapYDays(r), lifted=recapYLifted(r), rec=recapYRecords(r);
     const out={ym:y,year:true,range:r,days,lifted,lift:recapYLift(r),rec,mus:recapYMuscles(r),hour:recapYHour(r),sport:recapYSport(r),num:recapYNumbers(r,rec),me:recapYPrivate(r),ph:recapYPicks(r),shots:recapYShots(r).length,screens:[]};
     if(days)out.screens.push('ydays');
-    out.fact=lifted?recapFactOf(lifted.all,y):null;out.far=recapFarOf(recapActs(r.from,r.to),y);
+    out.fact=lifted?recapFactOf(lifted.all,y):null;out.fars=recapFarsOf(recapActs(r.from,r.to),y,(p=>({list:recapActs(p.from,p.to),id:String(+y-1)}))(recapYRange(String(+y-1))));out.far=out.fars[0]||null;
     if(lifted)out.screens.push('yvol');
     if(out.fact)out.screens.push('fact');
     if(out.lift)out.screens.push('ylift');
@@ -210,7 +210,7 @@ function recapYear(y){
     if(out.mus)out.screens.push('ymus');
     if(out.hour)out.screens.push('yhour');
     if(out.sport)out.screens.push('ysport');
-    if(out.far)out.screens.push('far');
+    out.screens.push(...recapFarKeys(out));
     if(out.num&&out.num.workouts>1)out.screens.push('ynum');
     if(out.me)out.screens.push('yme');
     if(out.ph.length)out.screens.push('yph');

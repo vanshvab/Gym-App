@@ -6,7 +6,7 @@
    V9 — the warning that unticked sets will not be saved was tiny grey text in
         the middle of the finish screen, far from Save.
 
-   Data: the owner's real, de-identified Hevy export (9 workouts) and the
+   Data: a Hevy export (9 workouts) and the
    shared lifter fixture, through the running app.
 
      node test/train-audit.test.js                                        */
@@ -16,7 +16,7 @@ const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 const is=(got,want,what)=>{if(JSON.stringify(got)===JSON.stringify(want)){pass++;console.log('PASS '+what)}
   else{fail++;console.log('FAIL '+what+' — got '+JSON.stringify(got)+', want '+JSON.stringify(want))}};
-const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.csv'),'utf8');
+const CSV=fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-nine.csv'),'utf8');
 
 (async()=>{
   for(const lang of ['uk','en']){
@@ -24,7 +24,7 @@ const CSV=fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-anon.
     const a=await boot({lang,seed:'none'});
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(0)}
     await a.page.evaluate(csv=>{importCommit([importInspect('workouts.csv',csv)],{});save()},CSV);
-    must(await a.value("ST.sessions.length")===9,'the real Hevy file should bring 9 workouts');
+    must(await a.value("ST.sessions.length")===9,'the Hevy file should bring 9 workouts');
     await a.screen("TAB='train';NAV=[]",'#nohist');
     is(await a.value("({start:!!document.querySelector('.card .ptitle'),tiles:!!document.querySelector('.bento'),n:/^9 /.test(document.querySelector('#nohist .k-sub').textContent)})"),
       {start:true,tiles:true,n:true},lang+': with no plan, an imported history shows on the training tab: 9 workouts and the tiles');

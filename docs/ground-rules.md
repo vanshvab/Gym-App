@@ -56,6 +56,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 3. Reminders for medicines and their "taken" marks are not read by the AI or by the readiness and food advice. The calories and
    caffeine of supplements still count in the day (Ivan, 20 Dec).
 4. A supplement card gives general information with its source, the same for everyone. Never matched to symptoms or tests.
+   It recommends nothing (Ivan, 28 Dec: «І рекомендації прибираємо»): what the thing is, one official limit or an amount from
+   studies said as such, no dose written on an entry, no "ideal" hour, no promised effect. Under 18 the figures of that age.
+   No offer, brand, shop, code or partner link in or beside the section.
 5. Ashwagandha and TUDCA leave the ready-made list. What people already recorded stays.
 6. Reminders must not depend on the app having been opened lately, and "off" and "deleted" must reach the server (#520).
 7. Fertile days and ovulation stay as an estimate, marked «Not for contraception» / «Не для контрацепції».
@@ -72,7 +75,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    diagnosis.
 2. Every AI answer is marked as made by AI.
 3. Off until the person agrees. Only what the feature needs is sent: no name, email, notes, medicines, diagnoses or cycle.
-4. Requests go to Anthropic only. Personal data is not used to train models.
+4. Requests go to Anthropic only. Personal data is not used to train models. One exception (Ivan, 28 Dec: «давай підключимо або Azure,
+   або Whisper», «підключаю під цей мікрофон Whisper»): a short recording of speech is turned into words by Whisper on Cloudflare, where
+   the app already runs. It has its own question, is kept nowhere, and nothing else goes there (`worker/voice.js`).
 5. **Nothing that came from a connected service goes to an AI**, nor does a figure it filled in on another workout. A person's gear
    and the distances added up for it go neither to an AI nor to a coach (Ivan, 24 Dec).
 6. A body photo goes to AI only for an adult who agreed to it, and is not kept after the reading.
@@ -86,8 +91,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    and really stops the processing.
 3. **A consent names every kind of data it covers.** When a feature adds a kind, the consent and the privacy page change in the
    same PR, and people who agreed before are asked again.
-4. Age: 16 and over. At 16–17 a parent's permission is needed; without it the data stays on the phone. Closed until 18:
-   `domain/age-policy.js`. The server decides for itself and never trusts the client. Do not ask for more documents than needed.
+4. Age: 18 and over (Ivan, 28 Dec). The date of birth is asked before an account is made; under 18 none is made and nothing
+   is kept. The one check is `ageGate` in `worker/age.js`: the server decides for itself and never trusts the client. The
+   calmer limits under 18 (`domain/age-policy.js`) stay as a net. Do not ask for more documents than needed.
 5. No outside scripts, no outside visit counter, no advertising networks (#519). Adding one is a decision for Ivan, and so are our
    own daily totals for Admin, which would hold nothing about a person.
 6. Ask for the least: no location in a request, no full trace on the server when a summary is enough.

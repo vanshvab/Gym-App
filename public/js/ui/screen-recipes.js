@@ -188,13 +188,14 @@ function rcpPickAt(){
    a sheet of its own (the scanner, the label, the form it fills). A part being added has its amount asked first, so
    it goes the way of every dish (rcPut). */
 function rcpPicking(){
+  if(typeof sayPicking==='function'&&sayPicking())return{k:-2,say:true};   // a food for a line that was said (ui/screen-say.js)
   const a=rcpPickAt(), k=a?a.o.pick:null, up=a&&NAV[a.i+1];
   if(k==null||k===-1)return null;
   return(up?up.screen==='search'&&up.params&&up.params.swap:SHEET)?{k:k}:null;
 }
 /* The scanner opened by anything else than the sheet is for the diary. */
 function rcpPickOver(){const a=rcpPickAt();if(a&&!NAV[a.i+1]&&a.o.pick!=null&&!SHEET)a.o.pick=null}
-function rcpPicked(f){const k=rcpPicking().k;(typeof k==='number'?rcpOwnPut:rcpPut)(k,f)}
+function rcpPicked(f){const w=rcpPicking(), k=w.k;if(w.say){sayPicked(f);return}(typeof k==='number'?rcpOwnPut:rcpPut)(k,f)}
 function rcpPut(base,f){
   while(NAV.length&&NAV[NAV.length-1].screen!=='rcp')NAV.pop();
   const p=rcpTop(); if(!p)return;
@@ -239,7 +240,7 @@ function viewRcp(p){
   const body=rcpHero(r)+
     '<div class="rcp-top"><h2 class="k-title">'+esc(rcpName(r.id))+'</h2><p class="rcp-sub">'+esc(rcpT('recipes.r.'+r.id+'.sub'))+'</p>'+
       '<p class="rcp-meta">'+icon('clock',16)+'<span>'+esc([rcpTime(r),rcpT('recipes.diff.'+recipeDiff(r)),recipeFails(r).length?'':rcpT('recipes.lm.'+r.level)].filter(Boolean).join(' · '))+'</span></p></div>'+
-    '<div class="rcp-card2">'+rcpNumbers(m,n,tags,"'"+r.id+"'")+'</div>'+
+    '<div class="rcp-card2">'+rcpNumbers(m,n,tags,"'"+r.id+"'")+'</div>'+rcpShopBtn(r.id,n)+
     '<div class="rcp-cook">'+uiList([rcpCookRow(r.id,cook)])+'</div>'+
     '<div class="rcp-block">'+rcpIngHead('edit',t('recipes.makeOwn'),"rcpMake('"+r.id+"')",'rcp_make')+
       uiList(r.items.map(function(x,i){return cook?rcpIngCook(x,n,i):rcpIng(x,n)}))+
@@ -445,7 +446,164 @@ function rcpWakeSync(){
   if(typeof document==='undefined')return;
   const p=rcpTop();
   if(document.hidden)RCPWL=null;
-  rcpWake(!!p&&rcpCooking(p.id)&&!document.hidden);
+  const shop=!NAV.length&&typeof TAB!=='undefined'&&TAB==='food'&&viewOf('food.scope','log')==='shop'&&rcpShopAwake();
+  rcpWake((!!p&&rcpCooking(p.id)||shop)&&!document.hidden);
 }
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',rcpWakeSync);
 
+/* ---------- the shopping list (Ivan, 28 Dec: «давай додавати її, виглядає прикольно») ----------
+   A recipe is put on the list from its page with the portions chosen there; the list (screen 'rshop') adds the same
+   foods of every recipe together, by the shop's sections, and a tap ticks what is bought (domain/recipe-rules.js). */
+function rcpShopBtn(id,n){
+  const has=recipeShopN(id);
+  const label=!has?t('recipes.shopAdd'):has===n?t('recipes.shopIn',{n:has}):t('recipes.shopUpdate',{n:n});
+  return'<button type="button" class="k-btn rcp-shop'+(has===n?' on':'')+'" id="rcp_shop" onclick="'+(has===n?'rcpShopOpen()':"rcpShopAdd('"+id+"')")+'">'+
+    icon(has===n?'check':'bag',18)+'<span>'+esc(label)+'</span></button>';
+}
+function rcpShopAdd(id){
+  const p=rcpTop(); if(!p)return;
+  recipeShopSet(id,rcpN(p));if(rcpFam())famPutRecipe(id,rcpN(p));haptic('success');render();
+  toast(t('recipes.shopAdded'),{kind:'ok',action:{label:t('recipes.shopTitle'),fn:rcpShopOpen}});
+}
+/* The list is the fourth mode of Food's switch, right after Recipes (Ivan, 28 Dec: «за рецептами зверху в слайдері»),
+   a list for the shop the way the best list apps keep one (Bring!, AnyList, Reminders): one field to add anything,
+   food or not, a box to tick, what is in the bag going down out of the way with an Undo, the shop's sections. */
+function rcpShopOpen(){NAV=[];TAB='food';viewSet('food.scope','shop');render();window.scrollTo(0,0)}
+function rcpShopRecipes(){NAV=[];TAB='food';viewSet('food.scope','recipes');render();window.scrollTo(0,0)}
+const RCP_GRP={veg:'veg',meat:'meat',dairy:'dairy',egg:'dairy',grain:'grain',potato:'grain',legume:'grain',fat:'fat'};
+const RCP_GRPS=['veg','meat','dairy','grain','fat','other','home'];
+const RCP_GRP_T={veg:'recipes.grp.veg',meat:'recipes.grp.meat',dairy:'recipes.grp.dairy',grain:'recipes.grp.grain',fat:'recipes.grp.fat',other:'recipes.grp.other',home:'recipes.grp.home'};
+function rcpShopGrp(it){
+  if(it.txt)return'home';
+  const b=it.base?baseById(it.base):it.own&&it.own.base?baseById(it.own.base):null;return(b&&RCP_GRP[b.cat])||'other';
+}
+const rcpShopFood=it=>it.own||(it.base?baseById(it.base):null);
+const rcpShopName=it=>it.txt||baseName(rcpShopFood(it));
+function rcpShopAmt(it){return it.n>0?t('recipes.pcs',{n:it.n}):it.g>0?t('recipes.grams',{g:fmtNum(Math.round(it.g))}):''}
+const rcpShopPic=it=>it.txt?uiPic('bag'):foodPic(rcpShopFood(it),32);
+function rcpShopRow(it,i){
+  const on=recipeGot(it.key), a=rcpShopAmt(it), c=it.base&&it.g>0&&!it.n?recipeCount(it.base,it.g):null;
+  const sub=[c?rcpT('recipes.u.'+c.word,{n:c.n}):'',it.from.map(rcpName).join(' · ')].filter(Boolean).join(' · ');
+  return'<div class="k-row rcp-ing rcp-ck rcp-shrow'+(on?' on':'')+'">'+
+    '<button type="button" class="rcp-tick" translate="no" aria-pressed="'+on+'" aria-label="'+esc(t('recipes.shopGot',{name:rcpShopName(it),amount:a||'—'}))+'" onclick="rcpShopGot('+i+',this)"><span class="rcp-box" aria-hidden="true">'+(on?icon('check',16):'')+'</span></button>'+
+    '<button type="button" class="rcp-shopit" onclick="go(\'shopitem\',{k:'+esc(JSON.stringify(it.key))+'})">'+
+      '<span class="k-pic">'+rcpShopPic(it)+'</span>'+
+      '<span class="k-main"><span class="k-label">'+(it.txt?'<span translate="no">'+usr(it.txt)+'</span>':fName(rcpShopFood(it)))+'</span>'+(sub?'<span class="k-sub">'+esc(sub)+'</span>':'')+'</span>'+
+      (a?'<b class="rcp-g num">'+esc(a)+'</b>':'')+'</button></div>';
+}
+function viewRcpShopTab(){
+  if(typeof famIn==='function'&&famIn())return viewFamShopTab();   // in a family, the family's list (ui/screen-family.js)
+  if(typeof famPollSync==='function')famPollSync(false);
+  const fam=typeof famEntry==='function'?famEntry():'';
+  const ids=recipeShopIds(), items=recipeShopItems();
+  setTimeout(rcpWakeSync,0);
+  const add='<button type="button" class="rcp-shopadd" onclick="rcpShopFind()">'+icon('plus',20)+'<span>'+esc(t('recipes.shopAddOwn'))+'</span></button>';
+  if(!items.length)return uiBlocks([fam,add,'<div class="rcp-none"><p class="sm muted">'+esc(t('recipes.shopEmpty'))+'</p>'+uiBtn(t('recipes.shopToRecipes'),'rcpShopRecipes()','')+'</div>',rcpShopAgainBlock()]);
+  const left=items.filter(function(x){return!recipeGot(x.key)}), bag=items.filter(function(x){return recipeGot(x.key)});
+  const groups=RCP_GRPS.map(function(g){return[g,left.filter(function(it){return rcpShopGrp(it)===g})]}).filter(function(x){return x[1].length});
+  const head='<p class="rcp-sub rcp-shopsum" role="status">'+esc(left.length?t('recipes.shopLeft',{left:left.length,all:items.length}):t('recipes.shopAllGot'))+'</p>';
+  const awake=uiList([uiRow({raw:true,cls:'rcp-cookrow',pic:icon('phoneUp',22),label:esc(t('recipes.shopAwake')),sub:esc(t('recipes.shopAwakeSub')),
+    end:'<button type="button" class="pp-sw" id="shop_awake" role="switch" aria-checked="'+rcpShopAwake()+'" aria-label="'+esc(t('recipes.shopAwake'))+'" onclick="rcpShopAwakeSet()"><i class="sw" aria-hidden="true"></i></button>'})]);
+  const recipes=ids.length?'<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.shopRecipes'))+'</h3>'+uiList(ids.map(function(id){
+    const n=recipeShopN(id), name=rcpName(id);
+    return uiRow({raw:true,cls:'rcp-shoprc',label:esc(name),sub:esc(t('recipes.portions',{n:n})),
+      end:'<span class="istep"><button type="button" aria-label="'+esc(t('recipes.less'))+'"'+(n<=1?' disabled':'')+' onclick="rcpShopStep(\''+id+'\',-1,this)">'+icon('minus',18)+'</button><i></i>'+
+        '<button type="button" aria-label="'+esc(t('recipes.more'))+'"'+(n>=RCP_MAX?' disabled':'')+' onclick="rcpShopStep(\''+id+'\',1,this)">'+icon('plus',18)+'</button></span>'+
+        '<button type="button" class="iconbtn plain" aria-label="'+esc(t('recipes.shopDrop',{name:name}))+'" onclick="rcpShopDrop(\''+id+'\')">'+icon('trash',20)+'</button>'});
+  }))+'</div>':'';
+  return uiBlocks([head,fam,add].concat(
+    groups.map(function(x){return'<div class="rcp-block"><h3 class="sectitle">'+esc(t(RCP_GRP_T[x[0]]))+'</h3>'+uiList(x[1].map(function(it){return rcpShopRow(it,items.indexOf(it))}))+'</div>'}),
+    bag.length?['<div class="rcp-block rcp-bag"><h3 class="sectitle">'+esc(t('recipes.shopBagT',{n:bag.length}))+'</h3>'+uiList(bag.map(function(it){return rcpShopRow(it,items.indexOf(it))}))+'</div>']:[],
+    [recipes,awake,'<div class="k-stack endact">'+uiBtn(t('recipes.shopClear'),'rcpShopClear()','')+'</div>']));
+}
+/* Recent lines and what the person usually eats, each back on the list with one tap: under an empty list, and in the
+   search before anything is typed. */
+function rcpShopAgainBlock(){
+  const r=shopRecent(), u=shopUsual();
+  const plus=function(js,name){return'<button type="button" class="iconbtn plain" aria-label="'+esc(t('recipes.shopPut',{name:name}))+'" onclick="'+js+'">'+icon('plus',20)+'</button>'};
+  return'<div class="k-stack">'+(r.length?'<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.shopRecent'))+'</h3>'+uiList(r.map(function(x){
+      const it={key:x.key,base:x.b,own:x.f,txt:x.t,g:x.g,n:x.n};
+      return uiRow({raw:true,pic:rcpShopPic(it),label:x.t?'<span translate="no">'+usr(x.t)+'</span>':fName(rcpShopFood(it)),sub:esc(rcpShopAmt(it)),end:plus('rcpShopAgain('+esc(JSON.stringify(x.key))+')',rcpShopName(it))});
+    }))+'</div>':'')+
+    (u.length?'<div class="rcp-block"><h3 class="sectitle">'+esc(t('recipes.shopUsual'))+'</h3>'+uiList(u.map(function(x){
+      const b=baseById(x.base);
+      return uiRow({raw:true,pic:foodPic(b,32),label:fName(b),sub:esc(t('recipes.shopUsualSub',{n:x.n,g:fmtNum(x.g)})),end:plus("rcpShopUsualAdd('"+x.base+"',"+x.g+")",baseName(b))});
+    }))+'</div>':'')+'</div>';
+}
+function rcpShopDone(name){haptic('tap');renderBgOr();toast(t('recipes.shopPutDone',{name:name}),{kind:'ok'})}
+const renderBgOr=()=>{if(NAV.length&&NAV[NAV.length-1].screen==='search')searchTyped();else render()};
+function rcpShopUsualAdd(b,g){const f=baseById(b);if(!f)return;if(rcpFam())famPut(f,g);else shopAdd(f,g);rcpShopDone(baseName(f))}
+function rcpShopAgain(k){if(rcpFam()){const r=shopRecs()[k];if(r&&r.t)famPutText(r.t);else if(r&&(r.b||r.f))famPut(r.b?baseById(r.b):r.f,r.g);rcpShopDone(r?r.t||baseName(r.b?baseById(r.b):r.f):'');return}shopAgain(k);const it=recipeShopItems().find(function(x){return x.key===k});rcpShopDone(it?rcpShopName(it):'')}
+/* The screen kept on while the list is open, if the person wants it in the shop (a view choice: it travels nowhere). */
+const rcpShopAwake=()=>viewOf('shop.awake',0)===1;
+function rcpShopAwakeSet(){viewSet('shop.awake',rcpShopAwake()?0:1);haptic('tap');render()}
+/* The search of the list: anything typed can go on as it is (paper, soap); foods of the catalogue match as in the food
+   search; before typing, the recent lines and the usual foods. A tap puts it on and the search stays for the next one. */
+function rcpShopFind(){openSearch('shop')}
+/* In a family, what is put on goes on the family's list (ui/screen-family.js). */
+const rcpFam=()=>typeof famIn==='function'&&famIn();
+let SHOPHITS=[];
+searchDef('shop',{
+  title:function(){return t('recipes.shopAddTitle')},
+  placeholder:function(){return t('recipes.shopAddPh')},
+  focus:true,
+  body:function(q){
+    q=String(q||'').trim(); SHOPHITS=[];
+    if(!q)return(shopRecent().length||shopUsual().length?rcpShopAgainBlock():'')||'<p class="sm muted">'+esc(t('recipes.shopAddHint'))+'</p>';
+    const has={}; (rcpFam()?famLines().filter(function(x){return x.on&&!x.got}).map(function(x){return{key:x.id}}):recipeShopItems()).forEach(function(it){has[it.key]=1});
+    SHOPHITS=baseFind(q).filter(function(x){return!x.more}).slice(0,12);
+    const free=uiList([uiRow({raw:true,pic:uiPic('plus'),label:esc(t('recipes.shopAddText',{text:q})),onclick:'rcpShopText()'})]);
+    return free+(SHOPHITS.length?uiList(SHOPHITS.map(function(f,i){
+      const on=!!has[shopKeyOf(f)];
+      return uiRow({raw:true,pic:foodPic(f,32),label:fName(f),sub:on?esc(t('recipes.shopOnList')):'',onclick:on?'':'rcpShopHit('+i+')',
+        end:on?'<span class="rcp-g">'+icon('check',18)+'</span>':'<span class="rcp-g" aria-hidden="true">'+icon('plus',20)+'</span>'});
+    })):'');
+  }
+});
+function rcpShopText(){const q=searchNow();if(!String(q).trim())return;if(rcpFam())famPutText(q);else shopAddText(q);const i=$('#sq');if(i){i.value='';try{i.focus({preventScroll:true})}catch(e){}}rcpShopDone(String(q).trim())}
+function rcpShopHit(i){const f=SHOPHITS[i];if(!f)return;if(rcpFam())famPut(f,0);else shopAdd(f,0);rcpShopDone(baseName(f))}
+/* One line of the list: how much, in grams or pieces, beyond what the recipes need. */
+function viewShopItem(){
+  const p=NAV[NAV.length-1].params||{}, k=p.k, it=recipeShopItems().find(function(x){return x.key===k});
+  if(!it)return navDropDead(/^shopitem$/);
+  const m=shopMine().find(function(x){return x.key===k}), pcs=!!(m&&m.n), mine=m?(pcs?m.n:m.g):0, rec=it.g-(m&&!pcs?m.g:0);
+  const unit=uiHidden('si_u',pcs?'n':'g');
+  const body='<div class="k-stack">'+
+    (rec>0?'<p class="sm muted rcp-p">'+esc(t('recipes.shopFromRcp',{g:fmtNum(Math.round(rec))}))+'</p>':'')+
+    fdPadField('si_q',t(rec>0?'recipes.shopMore':'recipes.shopHowMuch'),mine?fmtNum(mine):'','uiDirty(this)')+unit+
+    uiChips([['g',t('recipes.shopUnitG')],['n',t('recipes.shopUnitN')]],pcs?'n':'g','rcpShopUnit')+
+    (it.mine?uiList([uiRow({raw:true,cls:'rcp-wrap',pic:uiPic('trash'),label:esc(t('recipes.shopOff')),onclick:'rcpShopOff('+esc(JSON.stringify(k))+')'})]):'')+'</div>';
+  setTimeout(function(){uiFormDraft('shopitem:'+k,'#view')},0);
+  return uiScreen({title:rcpShopName(it),compact:true,body:body,bar:'<button type="button" class="k-btn primary k-idle" data-save onclick="rcpShopItemSave()">'+esc(t('recipes.shopSave'))+'</button>'});
+}
+function rcpShopUnit(u){
+  const h=$('#si_u'); if(!h)return; h.value=u;
+  [].forEach.call(document.querySelectorAll('#view .k-chips .k-chip'),function(c,i){const on=(i===0?'g':'n')===u;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});
+  uiDirty(h);
+}
+function rcpShopItemSave(){
+  const k=(NAV[NAV.length-1].params||{}).k, it=recipeShopItems().find(function(x){return x.key===k}); if(!it)return;
+  const q=decNum(($('#si_q')||{}).value)||0, u=($('#si_u')||{}).value==='n'?'n':'g';
+  const m=shopMine().find(function(x){return x.key===k});
+  shopMineSet(k,{on:q>0||!!m?1:0,b:it.base,f:it.base?null:it.own,t:it.txt||'',g:u==='g'&&q>0?Math.round(q):0,n:u==='n'&&q>0?Math.round(q):0});
+  uiFormDone('shopitem:'+k);haptic('success');navBack();
+}
+function rcpShopOff(k){
+  confirmSheet(t('recipes.shopOffQ'),'',t('recipes.shopDropOk'),function(){shopMineSet(k,{on:0});uiFormDone('shopitem:'+k);navBack()});
+}
+/* A tick puts the line in the bag at the bottom; the toast offers it back, as a tap by mistake is easy in a shop. */
+function rcpShopGot(i,el){
+  const it=recipeShopItems()[i]; if(!it)return;
+  const on=!recipeGot(it.key); recipeGotSet(it.key,on); haptic('tap'); render();
+  if(on)toast(t('recipes.shopInBag',{name:rcpShopName(it)}),{action:{label:t('recipes.shopUndo'),fn:function(){recipeGotSet(it.key,false);render()}}});
+}
+function rcpShopStep(id,d,el){
+  const n=recipeShopN(id)+d; if(n<1||n>RCP_MAX)return;
+  recipeShopSet(id,n);haptic('tap');uiKeep(el,render);
+}
+function rcpShopDrop(id){
+  confirmSheet(t('recipes.shopDropQ'),t('recipes.shopDropBody',{name:rcpName(id)}),t('recipes.shopDropOk'),function(){recipeShopSet(id,0);render()});
+}
+function rcpShopClear(){
+  confirmSheet(t('recipes.shopClearQ'),t('recipes.shopClearBody'),t('recipes.shopClearOk'),function(){recipeShopClear();render()});
+}

@@ -2,7 +2,7 @@
 
 Ivan, 13 Dec 22:20: «we have one lousy option — not stylish, not pretty, not convenient». Asked for (A) the Hevy-style
 radar of six groups and (C) the Design Lead's best idea ((B) the rose dropped at 22:24). Wave 2 (14 Dec): mockups only,
-no code shipped; screens were sent to the coordinator on 13 Dec (Ivan's real Hevy history, 145 workouts, SE/13/Pro Max ×
+no code shipped; screens were sent to the coordinator on 13 Dec (a full Hevy history, SE/13/Pro Max ×
 en/uk × light/dark, week and year, a group opened).
 
 Both draw the SAME numbers: `distSets()` for the period and `distShape(…,'group')` (domain/distribution.js) — each

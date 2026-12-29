@@ -3,8 +3,8 @@
      node test/fixtures/any-file/make.js <dir>          writes them to <dir>
    Ivan, 21 Dec: «Excel та всі інші типи документів повинні приймати, з TXT, там, я не
    знаю, EPUB, що завгодно». Nothing here stands in for an export nobody has seen: every
-   table is the first workout of the de-identified real Hevy export
-   (test/fixtures/real/hevy-ivan-anon.csv), and every piece of prose is the real program
+   table is the first workout of the made Hevy export
+   (test/fixtures/made/hevy-nine.csv), and every piece of prose is the real program
    test/import-fixtures.js reads (PROGRAM), put into each container the way the format's
    own specification lays it out:
      .docx  ECMA-376 (word/document.xml, w:tbl / w:tr / w:tc / w:p)
@@ -22,8 +22,8 @@ const {parseCSV}=(()=>{const c={};vm.createContext(c);
   vm.runInContext(fs.readFileSync(path.join(ROOT,'public/js/domain/imports.js'),'utf8').split('/* ---------- a workbook')[0]+';this.parseCSV=parseCSV',c);return c})();
 const {PROGRAM}=require('../../import-fixtures.js');
 
-/* the first workout of the real export: its header and its sets */
-const CSV=fs.readFileSync(path.join(ROOT,'test/fixtures/real/hevy-ivan-anon.csv'),'utf8');
+/* the first workout of the export: its header and its sets */
+const CSV=fs.readFileSync(path.join(ROOT,'test/fixtures/made/hevy-nine.csv'),'utf8');
 const ALL=parseCSV(CSV,',');
 const HEAD=ALL[0], FIRST=ALL.slice(1).filter(r=>r[0]===ALL[1][0]&&r[1]===ALL[1][1]);
 const TABLE=[HEAD].concat(FIRST);

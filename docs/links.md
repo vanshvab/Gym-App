@@ -56,6 +56,23 @@ Polar and Hammerhead count in the free plan's limit of connected services (`work
 
 What each agreement asks, and what must be done before each is switched on: `docs/legal/connection-terms.md`.
 
+## What each gives for a day on snow (looked up 28 Dec 2026; nothing here is switched on)
+
+A link that hands over the .FIT needs no work of its own: the file goes through `fitActivity` → `snowOf` and the runs fill (docs/GARMIN.md, "Days on snow").
+
+| Service | What it officially gives | Read in | Terms |
+|---|---|---|---|
+| Wahoo | the .FIT of each workout (built, off) | its documentation, 23 Dec | no third parties |
+| Polar | the .FIT of each exercise (built, off) | its documentation, 23 Dec | `docs/legal/connection-terms.md` |
+| Hammerhead | the .FIT of each ride (built, off); a cycling computer, so no snow is expected | its documentation, 23 Dec | the same |
+| Suunto | a notice with the user name and workout id, then the .FIT is asked for (apizone.suunto.com/faq) | a search extract of its FAQ | partner agreement; not read |
+| COROS | partner access after review; a workout push and the .FIT; the documentation is given after approval | search extracts, partly of third parties | not read |
+| intervals.icu | not looked at: its site is closed to this session | — | not read |
+| Apple Health | for downhill skiing and snowboarding a `distanceDownhillSnowSports` sample at the end of each run, and an event whose metadata has the top speed and the descent of the run (developer.apple.com, "Receiving downhill skiing and snowboarding data") | a search extract | needs the store app |
+| Health Connect | not looked at | — | needs the store app |
+
+The shape for the store apps' health link, when it is built: one run = `{at, s, down, v}`, seconds from the start of the workout; the workout = `{type, gtype, date, t, dur, down, vmax, runs}`. It joins the same import and the same rule of one record a day.
+
 ## Not done yet
 
 - Sending a planned workout to Wahoo and Hammerhead. Routes are postponed (Ivan, 24 Dec).

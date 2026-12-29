@@ -21,7 +21,7 @@
      - Closing stops every track and takes the stream off every <video>
        (srcObject = null), so nothing keeps a reference to a live camera.
 */
-const CAM_OWNERS={scan:'scanvideo',bpcam:'bpvid'};
+const CAM_OWNERS={scan:'scanvideo',bpcam:'bpvid',meal:'sy_vid'};
 let CAM={stream:null,owner:null,gen:0,videos:[],paused:null};
 
 function camStopStream(s){try{if(s)s.getTracks().forEach(function(t){t.stop()})}catch(e){}}
@@ -66,6 +66,7 @@ function camResume(){
   const was=CAM.paused; CAM.paused=null;
   if(!was||!document.getElementById(CAM_OWNERS[was]))return;
   if(was==='scan'&&typeof startScan==='function')startScan();
+  if(was==='meal'&&typeof sayCamOn==='function')sayCamOn();
   if(was==='bpcam'&&typeof render==='function')render();
 }
 if(typeof document!=='undefined'){

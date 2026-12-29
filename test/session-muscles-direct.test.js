@@ -8,14 +8,14 @@
    rpstrength.com) — the indirect work is already inside the numbers — and
    every other place in the app compares direct sets only (training.js).
 
-   Real data: the owner's full Hevy export (test/fixtures/real/hevy-ivan-full-anon.csv,
-   dates moved back 210 days) through the real importer. The expected numbers are
+   The data: a year's Hevy export (test/fixtures/made/hevy-full.csv)
+   through the real importer. The expected numbers are
    counted here by a separate rule — every done, non-warm-up, non-odd set of an
    exercise whose catalogue primary muscle is the muscle — not with volumeOf().
 
-   Week of 22 Dec 2025 (moved dates), the last workout of it (28 Dec, "Weak
-   Points") opened as the running one: triceps 17 direct sets that week against a
-   table MRV of 18 — inside it. The old sheet said 24 and "past MRV".
+   Week of 23 Feb 2026, its last workout opened as the running one: triceps 18
+   direct sets that week against a table MRV of 18 — at it, not past it. With the
+   8 sets of help added in, the old sheet said 26 and "past MRV".
 
      node test/session-muscles-direct.test.js                               */
 const fs=require('fs'),path=require('path'),vm=require('vm');
@@ -43,8 +43,8 @@ const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 
 const A=boot();
-A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
-ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: the real export imports 145 workouts');
+A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
+ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: the export imports 202 workouts');
 
 /* The separate rule: direct work sets per muscle over a list of sessions. */
 const work=x=>!!(x&&x.done&&!x.warm&&!x.odd&&(x.reps>0||x.sec>0||x.km>0));
@@ -71,21 +71,21 @@ function direct(ss){
 const asDraft=s=>Object.assign(JSON.parse(JSON.stringify(s)),{id:'draft-'+s.id,imp:null});
 const weekOf=ws=>A.ST.sessions.filter(s=>s.date>=ws&&s.date<A.addDays(ws,7));
 
-t('the week of 22 Dec 2025: triceps 17 direct sets, inside its MRV of 18 — not "past MRV"',()=>{
-  const ss=weekOf('2025-12-22').sort((a,b)=>a.date<b.date?-1:1);
-  is(ss.map(s=>s.date),['2025-12-22','2025-12-25','2025-12-26','2025-12-28'],'the real week: ');
+t('the week of 23 Feb 2026: triceps 18 direct sets, not over its MRV of 18 — not "past MRV"',()=>{
+  const ss=weekOf('2026-02-23').sort((a,b)=>a.date<b.date?-1:1);
+  is(ss.map(s=>s.date),['2026-02-23','2026-02-24','2026-02-27','2026-03-01'],'the week: ');
   const last=ss[ss.length-1], d=asDraft(last);
   A.ST.sessions.splice(A.ST.sessions.indexOf(last),1);
   try{
     const want=direct(ss);
-    is(want.triceps,17,'independent count: ');
+    is(want.triceps,18,'independent count: ');
     const row=A.sessMuscleRows(d).find(r=>r.k==='triceps');
     ok(row,'no triceps row');
-    is([row.after,row.mrv,row.over],[17,18,false],'triceps row (after, mrv, over): ');
+    is([row.after,row.mrv,row.over],[18,18,false],'triceps row (after, mrv, over): ');
   }finally{A.ST.sessions.push(last)}
 });
 
-t('every real week: each row\'s week figure is its direct sets, and "over" is direct sets past MRV',()=>{
+t('every week: each row\'s week figure is its direct sets, and "over" is direct sets past MRV',()=>{
   const mondays={};A.ST.sessions.forEach(s=>{mondays[A.weekStart(s.date)]=1});
   let rows=0;
   Object.keys(mondays).sort().forEach(ws=>{
@@ -105,7 +105,7 @@ t('every real week: each row\'s week figure is its direct sets, and "over" is di
 t('the help a muscle gets as a helper is kept, apart: triceps from the week\'s presses',()=>{
   /* Half a set for each set in which the muscle assists (training.js, Pelland et al. 2024) —
      shown beside, never added into the landmark comparison. */
-  const ss=weekOf('2025-12-22'), last=ss.sort((a,b)=>a.date<b.date?-1:1)[ss.length-1];
+  const ss=weekOf('2026-02-23'), last=ss.sort((a,b)=>a.date<b.date?-1:1)[ss.length-1];
   const ind={};ss.forEach(s=>s.entries.forEach(en=>{const e=A.exById(en.exId);if(!e||!A.exCountsVolume(e))return;
     const n=rowSets(en.sets,s,work);(e.sec||[]).forEach(k=>{if(e.pri.indexOf(k)<0)ind[k]=(ind[k]||0)+n*0.5})}));
   A.ST.sessions.splice(A.ST.sessions.indexOf(last),1);

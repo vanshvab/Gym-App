@@ -20,7 +20,7 @@
    Injection site rotation: the next site after "abdomen left" is "abdomen right". */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
-const FILES=['core/dates.js','core/store.js','core/lang.js','core/private.js','data/strings/supp.js','domain/supplements.js'];
+const FILES=['core/dates.js','core/store.js','core/lang.js','core/private.js','data/strings/supp.js','domain/supplements.js','domain/supp-safety.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,navigator:{languages:['uk-UA']},

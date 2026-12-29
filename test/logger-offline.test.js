@@ -52,7 +52,7 @@ async function wire(page){
   });
 }
 const signIn=page=>page.evaluate(()=>{CL().token='t';CL().user={id:1,email:'lifter@example.com',handle:'lifter'};
-  CL().consent={sync:{granted:true,at:Date.now(),v:'1'}};save()});
+  CL().consent={sync:{granted:true,at:Date.now(),v:CONSENT_V.sync}};save()});
 async function quiet(page){
   for(let i=0;i<200;i++){
     if(!inflight&&!(await page.evaluate(()=>!!(SYNCING||(typeof PULSEBUSY!=='undefined'&&PULSEBUSY)))))return;

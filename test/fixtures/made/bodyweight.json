@@ -1,0 +1,41 @@
+{
+ "source": "Made by scripts/make-fixture-body.js: the weigh-ins of a person who does not exist, each as days before the last one.",
+ "weighins": [
+  {
+   "daysAgo": 0,
+   "kg": 77.2
+  },
+  {
+   "daysAgo": 8,
+   "kg": 78.6
+  },
+  {
+   "daysAgo": 10,
+   "kg": 79.5
+  },
+  {
+   "daysAgo": 11,
+   "kg": 79.1
+  },
+  {
+   "daysAgo": 14,
+   "kg": 80.2
+  },
+  {
+   "daysAgo": 16,
+   "kg": 79.9
+  },
+  {
+   "daysAgo": 17,
+   "kg": 80.8
+  },
+  {
+   "daysAgo": 19,
+   "kg": 80.6
+  },
+  {
+   "daysAgo": 75,
+   "kg": 81.9
+  }
+ ]
+}

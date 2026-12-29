@@ -5,14 +5,14 @@
    weighing daily, twelve for someone weighing every fourth day. Expenditure
    is the trend's change over a window, so when the weighing rhythm changed
    inside the window the two ends lagged differently and the difference read
-   as weight change. On the owner's real weigh-ins the trend sat at 84.78 kg
-   while the last three were 85.4, 84.4 and 82.6.
+   as weight change. On the weigh-ins of this file the old trend sits at 79.13 kg
+   while the last three are 79.5, 78.6 and 77.2.
 
    Expected values, worked out here without the app:
      - the trend: a daily series (the weigh-in on its day, a straight line
        between two, the last one held), then t += 0.25 × (value − t) a day;
-       on the real fixture that is 83.26 kg (also by a separate Python script
-       during the audit);
+       on the fixture (made/bodyweight.json) that is 77.74 kg (also by a
+       separate Python script);
      - the property: a true weight known exactly — steady −0.7 kg a week —
        weighed in eight rhythms with 0.5 kg of scale noise; the trend's change
        over the 28 days must match the true change (−2.8 kg) within 0.1 kg on
@@ -40,7 +40,7 @@ let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
-const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-bodyweight-anon.json'),'utf8'));
+const FIX=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures','made','bodyweight.json'),'utf8'));
 
 /* The independent trend: pts = [{d: days ago, kg}], returns the trend at day 0. */
 function mine(pts){
@@ -56,12 +56,12 @@ function mine(pts){
 function put(A,pts){A.ST.profile.bw=[];pts.forEach(x=>A.ST.profile.bw.push({date:A.addDays(A.today(),-x.d),kg:x.kg}));
   A.ST.profile.bw.sort((a,b)=>a.date<b.date?1:-1)}
 
-t('the owner\'s real weigh-ins: the trend today is the daily, interpolated one — 83.26 kg, among the last weigh-ins, not 84.78',()=>{
+t('the made-up weigh-ins: the trend today is the daily, interpolated one — 77.74 kg, among the last weigh-ins, not 79.13',()=>{
   const A=boot(), pts=FIX.weighins.map(w=>({d:w.daysAgo,kg:w.kg}));
   put(A,pts);
   const got=A.trendAt(A.trendSeries(120),A.today());
-  is(Math.round(mine(pts)*100)/100,83.26,'by hand');
-  is(got,83.26,'the app');
+  is(Math.round(mine(pts)*100)/100,77.74,'by hand');
+  is(got,77.74,'the app');
 });
 
 t('a daily weigher: exactly the per-weigh-in trend it replaced, every day for 90 days',()=>{

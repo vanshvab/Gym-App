@@ -1,0 +1,9 @@
+summits-no.json — the named mountains and peaks of Norway.
+
+Data: GeoNames (https://www.geonames.org/), licensed under Creative Commons Attribution 4.0
+(CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Taken from GeoNames' own dump,
+NO.zip (https://download.geonames.org/export/dump/NO.zip), on 22 December 2026.
+
+Changed by OVERHUMAN: only mountains and peaks (feature codes MT and PK) are kept, each with its
+name, coordinates (rounded to 0.0001 degree) and height where GeoNames has one; places known only to
+a whole minute of arc are marked. Built by docs/redesign/summits-data.py.

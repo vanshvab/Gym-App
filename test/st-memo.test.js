@@ -1,13 +1,13 @@
 /* OVERHUMAN — reads kept between draws (stMemo / stMemoOf, core/store.js)
 
-   Why: on the owner's real history (770 watch activities, 938 days) the Food
+   Why: on a long history (hundreds of watch activities, years of days) the Food
    tab's strip of 42 days asked each day's kind of training, and every answer
    walked 7 weeks of activities again — 42 × the load of the same weeks, 220 ms
    of a 265 ms draw on a phone at 4× CPU slowdown (claude/qa/perf-2026-12-11.md).
    Health walked every session's best sets on each draw the same way.
 
-   What is held, on test/fixtures/real/garmin-ivan-anon.json (dates moved
-   forward so the history ends yesterday, as on the phone) and the real
+   What is held, on test/fixtures/made/garmin.json (dates moved
+   forward so the history ends yesterday, as on the phone) and the
    measurement export:
    - every kept answer is the answer worked out afresh, and no edit leaves a
      stale one behind, whichever way it arrives: a save, a list that grew
@@ -25,9 +25,9 @@ const ROOT=path.join(__dirname,'..','public','js');
 const DT=fs.readFileSync(path.join(__dirname,'domain.test.js'),'utf8');
 const FILES=eval(DT.slice(DT.indexOf('const FILES=')+12,DT.indexOf('];',DT.indexOf('const FILES='))+1))
   .concat(['domain/thresholds.js','domain/train-load.js']);
-const REAL=path.join(__dirname,'fixtures','real');
-const FIX=JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-const MEAS=fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8');
+const MADE=path.join(__dirname,'fixtures','made');
+const FIX=JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+const MEAS=fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8');
 
 /* The clock the page reads, movable: the next-day case moves it. */
 let NOW=Date.now();
@@ -73,12 +73,12 @@ function load(){
   A.ST.sessions.push({id:'s1',date:A.addDays(A.today(),-3),entries:[]});   // a recent session: the strip has a schedule
 }
 const strip=()=>{const out=[];for(let i=34;i>=-7;i--)out.push(A.dayTargets(A.addDays(A.today(),-i)));return out};
-const fresh=()=>{const out={};for(let i=34;i>=-7;i--){const d=A.addDays(A.today(),-i),ws=A.weekStart(d);out[d]=A.fuelWeekKindsCalc(ws)[d]}return out};
+const fresh=()=>{const out={};for(let i=34;i>=-7;i--){const d=A.addDays(A.today(),-i),ws=A.weekStart(d);out[d]=A.fuelWeekKindsCalc(ws)[d].kind}return out};
 const kept=()=>{const out={};for(let i=34;i>=-7;i--){const d=A.addDays(A.today(),-i);out[d]=A.dayKindOf(d)}return out};
 
-t('the fixture is what it says: 770 activities, 938 days ending yesterday, 43 weigh-ins',()=>{
+t('the fixture is what it says: 580 activities, 942 days ending yesterday, 41 weigh-ins',()=>{
   load();
-  is(A.ST.activities.length,770); is(Object.keys(A.ST.daily).length,938); is(BW.length,43);
+  is(A.ST.activities.length,580); is(Object.keys(A.ST.daily).length,942); is(BW.length,41);
   is(Object.keys(A.ST.daily).sort().pop(),A.addDays(A.today(),-1),'last day');
 });
 
@@ -152,7 +152,7 @@ t('a planned day passes: tomorrow\'s training becomes yesterday\'s rest when not
   ok(!A.ST.activities.some(a=>a.date===tm),'precondition: nothing on that day');
   is(A.fuelWeekKinds(ws)[tm],'train','ahead: the plan says train');
   const was=NOW; NOW+=2*DAY;
-  try{ is(A.fuelWeekKinds(ws)[tm],A.fuelWeekKindsCalc(ws)[tm]); is(A.fuelWeekKinds(ws)[tm],'rest','passed with no load: rest') }
+  try{ is(A.fuelWeekKinds(ws)[tm],A.fuelWeekKindsCalc(ws)[tm].kind); is(A.fuelWeekKinds(ws)[tm],'rest','passed with no load: rest') }
   finally{ NOW=was }
 });
 
@@ -175,7 +175,7 @@ t('third-highest maximum of 24 months, for every activity date: as the rule says
 
 t('the weigh-in nearest a date, for every day of the history: as the rule says',()=>{
   load();
-  const ref=date=>{let best=BW[0],bd=Infinity;BW.forEach(x=>{const g=Math.abs(Date.parse(x.date)-Date.parse(date));if(g<bd){bd=g;best=x}});return best.kg};
+  const ref=date=>{let best=BW[0],bd=Infinity;BW.forEach(x=>{const g=Math.abs(Date.parse(x.date+'T00:00:00')-Date.parse(date+'T00:00:00'));if(g<bd){bd=g;best=x}});return best.kg};
   const first=BW[BW.length-1].date;
   for(let d=A.addDays(first,-20);d<=A.today();d=A.addDays(d,3))is(A.bwOn(d),ref(d),d);
   A.ST.profile.bw.unshift({date:A.today(),kg:70}); A.save();

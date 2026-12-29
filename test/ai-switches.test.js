@@ -6,7 +6,7 @@
 
    Expected (from his words, not read off the code):
      - Settings itself has the AI row and it opens the AI screen;
-     - each of the eight features has its own switch there; a tap on it flips that one alone, for good (a reload);
+     - each of the seven features has its own switch there; a tap on it flips that one alone, for good (a reload);
      - switching everything off asks first: nothing changes until an answer, and pulling the sheet away changes nothing;
      - «Turn off everywhere» withdraws the consent and keeps each feature's own answer;
      - «Keep the recommended three» leaves on exactly programs and files, a label, a supplement by name;
@@ -30,14 +30,14 @@ async function wire(page,W){
   });
 }
 const SIGNIN=u=>`CL().token=${JSON.stringify(u.token)};CL().user={handle:${JSON.stringify(u.handle)},name:${JSON.stringify(u.handle)}};`;
-const EIGHT=['bodyfat','draft','explain','import','label','supp','swap','weekly'];
+const SEVEN=['bodyfat','draft','explain','import','label','swap','weekly'];
 
 async function run(lang){
   const W=await H.boot({net:async()=>{throw new Error('network unavailable in tests')}});
   const a=W.user('anna','Anna');
   const p=await boot({wire:pg=>wire(pg,W),lang,seed:'lifter',state:SIGNIN(a)+"ST.profile.born=1990;ST.profile.bday='1990-05-05';ST.profile.sex='m';ST.settings.bfAiOn=false;ST.settings.aiImport=null;"});
   if(!p)return null;
-  const o={}, pg=p.page;pg.setDefaultTimeout(8000);const ev=s=>pg.evaluate(s);
+  const o={}, pg=p.page;pg.setDefaultTimeout(8000);pg.setDefaultNavigationTimeout(30000);const ev=s=>pg.evaluate(s);
   const row=(k,s)=>'#view .acc-ai[data-feat="'+k+'"] '+(s||'[role="switch"]');
   const on=()=>ev("[...document.querySelectorAll('#view .acc-ai [role=\"switch\"][aria-checked=\"true\"]')].map(e=>e.closest('.acc-ai').dataset.feat).sort()");
   const master=()=>ev("document.querySelector('#view .swrow[onclick^=\"accAiAllS\"]').getAttribute('aria-checked')");
@@ -47,7 +47,7 @@ async function run(lang){
   await ev("consentLoad&&consentLoad()");await pg.waitForFunction("CL().consent&&CL().consent.ai&&CL().consent.ai.granted");
 
   await open();
-  o.eight=await ev("[...document.querySelectorAll('#view .acc-ai')].map(e=>e.dataset.feat).sort()");
+  o.seven=await ev("[...document.querySelectorAll('#view .acc-ai')].map(e=>e.dataset.feat).sort()");
   o.start=await on();
   /* the knob stands at the right when on, at the left when off */
   o.knob=await ev("['swap','import'].map(k=>new DOMMatrix(getComputedStyle(document.querySelector('#view .acc-ai[data-feat=\"'+k+'\"] .sw'),'::after').transform).e>0)");
@@ -65,7 +65,7 @@ async function run(lang){
   o.ask=[await asked(),await master(),await on()];
   await ev("closeSheet()");await pg.waitForTimeout(400);o.dismissed=[await master(),await on()];
 
-  /* keep the recommended: import was never allowed, so its own question comes, then exactly three are on */
+  /* keep the recommended: import was never allowed, so its own question comes, then exactly two are on */
   await tap('#view .swrow[onclick^="accAiAllS"]');await tap('#scrim #aikeep');
   await pg.waitForSelector('#scrim [onclick^="piConsentYes"]');o.keptBefore=await on();
   await tap('#scrim [onclick^="piConsentYes"]');await pg.waitForTimeout(500);
@@ -87,16 +87,16 @@ async function run(lang){
 (async()=>{
   const all=await Promise.all(['en','uk'].map(async l=>[l,await run(l)]));
   if(!all[0][1]){console.log('SKIP: no Playwright');console.log('0 passed, 0 failed');return}
-  const six=EIGHT.filter(k=>k!=='bodyfat'&&k!=='import'), five=six.filter(k=>k!=='swap'), three=['import','label','supp'];
+  const five=SEVEN.filter(k=>k!=='bodyfat'&&k!=='import'), four=five.filter(k=>k!=='swap'), two=['import','label'];
   all.forEach(([l,o])=>{const n=s=>s+' ('+l+')';
-    t(n('Settings has the AI row, and the screen a switch for each of the eight'),()=>is([o.eight,o.start],[EIGHT,six]));
+    t(n('Settings has the AI row, and the screen a switch for each of the seven'),()=>is([o.seven,o.start],[SEVEN,five]));
     t(n('the knob stands where the answer is'),()=>is(o.knob,[true,false]));
-    t(n('a switch flips its own feature alone; the name opens what it sends'),()=>is([o.flipped,o.detail],[five,'accDet swap']));
+    t(n('a switch flips its own feature alone; the name opens what it sends'),()=>is([o.flipped,o.detail],[four,'accDet swap']));
     t(n('reading programs and body photos are never allowed unread'),()=>is([o.importAsks,o.bodyOpens],[true,'accDet bodyfat false']));
-    t(n('everything off asks first, and closing the question changes nothing'),()=>is([o.ask,o.dismissed],[[true,'true',five],['true',five]]));
-    t(n('keep the recommended leaves exactly three, after a reload too'),()=>is([o.keptBefore,o.kept,o.keptReload],[['label','supp'],['true',three],['true',three]]));
+    t(n('everything off asks first, and closing the question changes nothing'),()=>is([o.ask,o.dismissed],[[true,'true',four],['true',four]]));
+    t(n('keep the recommended leaves exactly two, after a reload too'),()=>is([o.keptBefore,o.kept,o.keptReload],[['label'],['true',two],['true',two]]));
     t(n('off everywhere: the account says no, every switch off and held'),()=>is([o.off,o.account],[['false',[],true],0]));
-    t(n('on again: no question, and each answer as it was'),()=>is(o.back,[false,'true',three]));
+    t(n('on again: no question, and each answer as it was'),()=>is(o.back,[false,'true',two]));
     t(n('nothing broke on the page'),()=>is(o.errors,[]));
   });
   console.log(pass+' passed, '+fail+' failed');process.exit(fail?1:0);

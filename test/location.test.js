@@ -23,7 +23,7 @@ function domain(){
   vm.createContext(ctx);
   for(const f of ['public/js/data/tz-country.js','public/js/domain/geo.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f});
-  vm.runInContext('globalThis.__g={locRows,locTzCountry,locCc,locDue,locVerdict,locKm,locNearest,locFind,locSetPlace,locClear,locGuess,locChecked,locPrefSet,'+
+  vm.runInContext('globalThis.__g={locRows,locTzCountry,locCc,locDue,locVerdict,locKm,locNearest,locFind,locPlaces,locSetPlace,locClear,locGuess,locChecked,locPrefSet,'+
     'locPlace,locPref,localOffersOn,locShared,locCoachAnswer,locSummary,LOC_RECHECK_MS,LOC_RETRY_MS,get ST(){return ST},set ST(v){ST=v}}',ctx);
   const G=ctx.__g; G.saves=()=>saves; return G;
 }
@@ -81,6 +81,29 @@ t('the city search: the start of a word first, the country already chosen first,
   is(G.locFind(CITIES,'kyiv','',1).map(c=>c[1]),['Kyiv']);
   is(G.locFind(CITIES,'trom','NO',1).map(c=>c[1]),['Tromsø'],'ø without the accent typed');
   is(G.locFind(CITIES,'','NO',5),[],'nothing typed, nothing found');
+});
+
+/* Ivan, 23 Dec, on the maps search: «європа, норвегія». "Bess" gave Algeria, the USA and Russia. Distances by the haversine
+   formula from the rows' own coordinates; the coordinates are the towns' published ones. */
+const PLACES=(q,at,n)=>{const G=domain();return G.locPlaces(CITIES,q,at,'NO',n||3).map(c=>c[1]+' '+c[4])};
+const OSLO={lat:59.91,lon:10.75}, NEWYORK={lat:40.71,lon:-74.01};
+t('a place on the map, nobody\'s location known: Norway, then the rest of Europe, then the others',()=>{
+  is(PLACES('bergen',null).slice(0,3),['Bergen NO','Bergen NL','Bergen DE']);
+  is(PLACES('boston',null),['Boston GB','Boston Spa GB','Boston US'],'Boston in the USA is fourteen times bigger');
+  is(PLACES('sandn',null)[0],'Sandnes NO');
+  ok(!PLACES('bess',null).some(x=>/ (DZ|US)$/.test(x)),'Algeria or the USA above Europe: '+PLACES('bess',null));
+});
+t('a place on the map, the person in Norway: nearest first, and none outside Europe above a European one',()=>{
+  const G=domain(), r=G.locPlaces(CITIES,'bess',OSLO,'NO',3), d=r.map(c=>G.locKm(OSLO.lat,OSLO.lon,c[2],c[3]));
+  is(r.length,3); ok(d[0]<=d[1]&&d[1]<=d[2],'not nearest first: '+d); is(r[0][1],'Bessancourt');
+  is(PLACES('boston',OSLO)[0],'Boston GB','the full name before Boston Spa, which is nearer');
+  is(PLACES('lima',OSLO)[2],'Lima PE','a capital typed in full is not crowded out by Limal and Limavady');
+});
+t('a place on the map, the person outside Europe: what is near them first',()=>{
+  is(PLACES('boston',NEWYORK)[0],'Boston US'); is(PLACES('bess',NEWYORK)[0],'Bessemer US');
+  is(PLACES('bergen',NEWYORK,2),['Bergen US','Bergen NO']);
+  /* Ceuta is in Spain's rows and in Africa: from Málaga, 36.72 -4.42, Morocco's Tétouan at 35.57 -5.37 is 154 km away. */
+  is(PLACES('tetouan',{lat:36.72,lon:-4.42})[0],'Tétouan MA');
 });
 
 /* Ivan, 15 Dec: «я не можу обрати місто Восс чи будь-яке інше місто. Воно обирає лише Берген, Осло,
@@ -192,25 +215,55 @@ t('reading writes nothing',()=>{
   is(G.saves(),n,'a read saved');
 });
 
-/* Static: the position is asked for in one place, on a tap, and never watched. */
-t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js, and no watchPosition anywhere',()=>{
-  const files=[];
-  (function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);
-    if(fs.statSync(p).isDirectory()){if(f!=='vendor')walk(p)}else if(f.endsWith('.js'))files.push(p)}})(path.join(ROOT,'public','js'));
-  const watch=[], get=[];
-  for(const f of files){const s=fs.readFileSync(f,'utf8'),r=path.relative(path.join(ROOT,'public','js'),f);
-    if(/watchPosition/.test(s))watch.push(r);
-    const n=(s.match(/getCurrentPosition\(/g)||[]).length; if(n)get.push(r+':'+n)}
-  is(watch,[],'watchPosition');
+/* Static: the position is asked for once in one place, on a tap; it is watched in one place, only while a route is followed.
+   Ivan, 24 Dec 2026, GPS only from Start to Finish: «GPS ДОЗВОЛЕНО лише від «Почати» до «Завершити», місце лишається на
+   телефоні: не на сервер, не друзям, не в ШІ.» */
+const files=[];
+(function walk(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);
+  if(fs.statSync(p).isDirectory()){if(f!=='vendor')walk(p)}else if(/\.(js|html)$/.test(f))files.push(p)}})(path.join(ROOT,'public'));
+const code=f=>fs.readFileSync(f,'utf8').replace(/\/\*[^]*?\*\//g,''), rel=f=>path.relative(path.join(ROOT,'public','js'),f);
+const PLACE=code(path.join(ROOT,'public/js/data/place-source.js')), ROUTE=code(path.join(ROOT,'public/js/ui/screen-routes.js')), MAPV=code(path.join(ROOT,'public/js/ui/map-view.js'));
+/* one top-level function of a file, whole */
+const fn=(s,name)=>{const m=new RegExp('^(?:async )?function '+name+'\\(.*$','m').exec(s); if(!m)throw new Error('no function '+name); return /\}\s*(\/\/.*)?$/.test(m[0])&&(m[0].match(/\{/g)||[]).length===(m[0].match(/\}/g)||[]).length?m[0]:s.slice(m.index,s.indexOf('\n}',m.index)+2)};
+const inside=(s,call)=>{const out=[];for(const m of s.matchAll(/^(?:async )?function (\w+)\(/gm)){const b=fn(s,m[1]).replace(/^(?:async )?function \w+\(/,'');const n=b.split(call).length-1;if(n)out.push(m[1]+':'+n)}
+  is(out.reduce((n,x)=>n+ +x.split(':')[1],0),s.split(call).length-1-(s.match(new RegExp('function '+call.replace(/\W/g,'\\$&'),'g'))||[]).length,call+' also stands outside a function');return out.sort()};
+
+t('a route is watched in one file, by one call, and the way to stop it is given back with it; the only other watcher is a workout outdoors',()=>{
+  const watch=[], clear=[];
+  for(const f of files){const s=code(f);for(let i=s.split('watchPosition').length;i>1;i--)watch.push(rel(f));for(let i=s.split('clearWatch').length;i>1;i--)clear.push(rel(f))}
+  is(watch.sort(),['data/gps.js','data/place-source.js'],'who watches (data/gps.js: a workout outdoors, which keeps no place; held by gps-live.test.js)'); is(clear.sort(),['data/gps.js','data/place-source.js','ui/play-tiles.js'],'who stops it (ui/play-tiles.js: the workout GPS asked again)');
+  const on=[],off=[], src=vm.runInNewContext(PLACE+';PLACE_SRC',{navigator:{geolocation:{watchPosition:()=>{on.push(1);return 41},clearWatch:id=>{off.push(id)}}}});
+  const stop=src.watch(()=>{},()=>{}); is([on.length,off.length],[1,0]); stop(); is(off,[41],'stopping does not clear the watch');
+});
+t('it starts from "Start" only, once the safety text is agreed to, and ends at "Finish" and with the screen',()=>{
+  is(files.filter(f=>/PLACE_SRC\b/.test(code(f))).map(rel).sort(),['data/place-source.js','ui/screen-routes.js'],'who knows the source');
+  is(inside(ROUTE,'PLACE_SRC.watch('),['rtAsk:1']); is(inside(ROUTE,'rtAsk('),['rtBeat:1','rtBegin:1'],'who begins the watch, or asks again');
+  is(inside(ROUTE,'rtBegin('),['rtGo:1','rtSafeYes:1'],'who starts'); files.filter(f=>rel(f)!=='ui/screen-routes.js').forEach(f=>ok(!/\b(rtBegin|rtAsk|rtSafeYes)\b/.test(code(f)),rel(f)+' starts it'));
+  ok(/if\(rtSafeOk\(\)\)rtBegin\(id,c\);else go\('trailSafe'/.test(fn(ROUTE,'rtGo')),'Start does not ask for the safety text'); ok(/trailSafe=\{v:RT_SAFE_V,at:stampAt\(\)\};save\(\);.*rtBegin\(/.test(fn(ROUTE,'rtSafeYes')),'the answer is not kept');
+  ok(/^function rtBeat\(\)\{\s*const G=RT_GO; if\(!G\|\|!G\.at\)return;/.test(fn(ROUTE,'rtBeat')),'the beat asks with no route followed');
+  const end=fn(ROUTE,'rtEnd'); ok(/if\(G\.w\)G\.w\(\)/.test(end)&&/clearInterval\(G\.beat\)/.test(end)&&/mapForget\(\)/.test(end),'the end does not stop the watch');
+  ok(/function\(\)\{rtEnd\(\);back\(\)\}/.test(fn(ROUTE,'rtStop')),'Finish does not end it'); ok(/if\(now!=='trailGo'\)rtEnd\(\)/.test(fn(ROUTE,'routesAfterRender')),'leaving does not end it');
+  ok(/NOT_RESUMABLE=\[[^\]]*'trailGo'/.test(fs.readFileSync(path.join(ROOT,'public/js/core/resume.js'),'utf8')),'the app opens on it by itself');
+});
+t('nothing where the position goes is saved or sent',()=>{
+  const way=['rtBegin','rtEnd','rtPanel','rtPut','rtCentre','rtMoved','rtMark','rtBeat','rtAsk'].map(n=>fn(ROUTE,n)).concat(['mapWent','mapAcc','mapMe','mapForget'].map(n=>fn(MAPV,n)),PLACE).join('\n');
+  const bad=way.match(/\b(fetch|save|saveUI|api|sendBeacon|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|mapKv\w*|trackPut|postMessage|console|viewSet|ST|NAV|CL)\b/g); is(bad,null,'on the way of the position');
+  const reads=ROUTE.split('RT_GO').length-1, own=['rtStop','rtBegin','rtEnd','rtPanel','rtCentre','rtMoved','rtMark','rtBeat','rtAsk','rtAwake','viewTrailGo','routesAfterRender'].reduce((n,f)=>n+fn(ROUTE,f).split('RT_GO').length-1,0);
+  is(reads-own,1,'RT_GO is read elsewhere too (1: where it is declared)'); files.filter(f=>rel(f)!=='ui/screen-routes.js').forEach(f=>ok(!/\bRT_GO\b/.test(code(f)),rel(f)+' reads RT_GO')); is(files.filter(f=>/\bMAPME\b/.test(code(f))).map(rel),['ui/map-view.js'],'who reads the mark');
+});
+t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js',()=>{
+  const get=[];
+  for(const f of files){const n=(fs.readFileSync(f,'utf8').match(/getCurrentPosition\(/g)||[]).length; if(n)get.push(rel(f)+':'+n)}
   is(get,['ui/screen-location.js:1']);
   /* and the one call is reached only from the button's handler */
   const ui=fs.readFileSync(path.join(ROOT,'public','js','ui','screen-location.js'),'utf8');
   /* since 22 Dec also where a gym is linked to a place, and where the start of a workout looks which linked gym is near
-     (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three and no other */
+     (Ivan: «прив'язувати локацію до залів… автоматично вибирається першим оцей зал»): these three, and
+     the weather of a workout outdoors, for the person who asked for it here or let it (Ivan, 28 Dec; ui/weather.js), and no other */
   is((ui.match(/locPosition\(\)/g)||[]).length,1,'called once in ui/screen-location.js (locGpsWork)');
-  is((ui.match(/function locPosition\(exact\)/g)||[]).length,1,'defined once');
-  const calls={};files.forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
-  is(calls,{'screen-gyms.js':2,'screen-location.js':1},'who asks where the phone is');
+  is((ui.match(/function locPosition\(exact,fresh\)/g)||[]).length,1,'defined once');
+  const calls={};files.filter(f=>f.endsWith('.js')).forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
+  is(calls,{'screen-gyms.js':2,'screen-location.js':1,'weather.js':2},'who asks where the phone is');
   ok(!/locGps\(|locPosition\(/.test(ui.slice(ui.indexOf('async function locOnOpen'))),'the check on app open reaches the Geolocation API');
 });
 

@@ -54,7 +54,8 @@ const ROOT=path.join(__dirname,'..','public','js');
 
 /* Not display text addressed to anyone: search input, not output. */
 /* food-kind.js and food-base.js keywords are search input matched against food names, never printed as an address to the reader. */
-const SKIP=new Set(['domain/exercise-names.js','domain/exercise-search.js','data/i18n.js','domain/food-kind.js']);
+const SKIP=new Set(['domain/exercise-names.js','domain/exercise-search.js','data/i18n.js','domain/food-kind.js',
+  'data/food-say.js']);   // the last: words a person may say about a meal, matched and never shown
 
 /* Words that end like a masculine past tense and are not one. Exact words,
    lower case. */
@@ -88,7 +89,6 @@ const CASES=[
   {frag:'зал обирається сам',word:'сам',why:'subject: зал'},
   {frag:'Надрив, розтягнення',word:'надрив',why:'a noun: a tear. The -ив rule cannot tell a noun from a verb'},
   {frag:'мʼяз ще не відновився',word:'відновився',why:'subject: мʼяз'},
-  {frag:'які додав саме цей файл',word:'додав',why:'subject: файл'},
   {frag:'те, що додав саме файл',word:'додав',why:'subject: файл'},
   {frag:'те, що цей файл замінив',word:'замінив',why:'subject: файл'},
   {frag:'як минув день',word:'минув',why:'subject: день ("How was your day", ui/screen-finish.js wellBlock)'},

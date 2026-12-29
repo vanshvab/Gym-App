@@ -87,12 +87,18 @@ async function main(part){
         return await J({rev:acct.rev,updated_at:acct.updated_at});
       }
       if(p==='pulse')return await J({requests:0,unread:++unread,invites:0,last:null});
+      /* The family this phone holds is the one the server knows. An empty answer means "no family any more": one that
+         arrived late took the next family screen away before its field was tapped (nd-fam-item, CI, 28 Dec). */
+      if(p==='family'&&m==='GET'){
+        const k=await pg.evaluate(()=>{const k=famKeep();return{fam:k.fam||null,incoming:k.incoming||[],max:k.max||5}}).catch(()=>null);
+        return k?await J(k):undefined;      // the page is closed: the walk is over, nobody waits for the answer
+      }
       return await J({});
     }finally{inflight--}
   });
   /* Signed in, sync consented, and the account seeded from this device. */
   await pg.evaluate(()=>{CL().token='t';CL().user={id:1,email:'lifter@example.com',handle:'lifter'};
-    CL().consent={sync:{granted:true,at:Date.now(),v:'1'}};save()});
+    CL().consent={sync:{granted:true,at:Date.now(),v:CONSENT_V.sync}};save()});
   const idle=async()=>{
     for(let i=0;i<60;i++){
       const busy=await pg.evaluate(()=>!!(SYNCING||PULSEBUSY||(typeof GBUSY!=='undefined'&&GBUSY)));
@@ -117,6 +123,7 @@ async function main(part){
   };
 
   const open=async go=>{
+    await pg.waitForFunction(()=>typeof FAMBUSY==='undefined'||!FAMBUSY);   // an answer about the screen before is in
     await pg.evaluate(function(go){
       if(typeof SHEET!=='undefined'&&SHEET)closeSheet();
       if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -180,7 +187,7 @@ async function main(part){
      Health. The background runs between the typing and
      the tap on Record; then the page is reloaded for real. */
   /* The sweep's cycle screens gave this person a cycle (sweep.js CYCLE_ON:
-     13 real period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
+     13 period starts), and since the cycle's own consent (#222, 21 Dec) every start asks
      whether the account may keep it too, in a sheet over the screen. The
      reload in the cases below is such a start: left unanswered, the question
      opened over Health and the tap on the weight field met the sheet (CI red

@@ -39,8 +39,8 @@
                    keyboard comes up with the screen (the food search: Ivan,
                    20 Dec, kept tapping what sat next to a field he could
                    hardly see). Called inside the tap, as iOS requires.
-       tool      — optional {icon, label(), onclick}: a button in the field's
-                   own right slot while the field is empty; the ✕ takes the
+       tool      — optional {icon, label(), onclick, when()}, or a list of
+                   them: buttons in the field's own right slot while the field is empty; the ✕ takes the
                    same slot once there is text, so the field keeps its width.
        foot()    — optional: what stands under the list (a tray of what is
                    picked); empty takes no room.
@@ -95,14 +95,14 @@ function viewSearch(p){
              there is text. pointerdown is cancelled so the field keeps the
              focus and the keyboard stays up. */
           /* One slot at the field's right edge. With a tool (the food search's
-             barcode) the tool stands in it while the field is empty and the ✕
+             microphone and barcode) the tools stand in it while the field is empty and the ✕
              once there is text: the two share the cell, so the field never
              changes width (test/search-steady.test.js). */
           '<span class="srchslot">'+
           '<button type="button" class="srchclr'+(q?'':' off')+'" onpointerdown="event.preventDefault()" onclick="searchClear()" '+
             'aria-label="'+esc(t('a11y.searchClear'))+'"'+(q?'':' aria-hidden="true" tabindex="-1"')+'>'+icon('close',18)+'</button>'+
-          (d.tool?'<button type="button" class="srchtool'+(q?' off':'')+'" onclick="'+esc(d.tool.onclick)+'" '+
-            'aria-label="'+esc(d.tool.label())+'"'+(q?' aria-hidden="true" tabindex="-1"':'')+'>'+icon(d.tool.icon,22)+'</button>':'')+
+          (d.tool?'<span class="srchtools'+(q?' off':'')+'">'+[].concat(d.tool).filter(function(x){return!x.when||x.when()}).map(function(x){
+            return'<button type="button" class="srchtool" onclick="'+esc(x.onclick)+'" aria-label="'+esc(x.label())+'"'+(q?' aria-hidden="true" tabindex="-1"':'')+'>'+icon(x.icon,22)+'</button>'}).join('')+'</span>':'')+
           '</span>'+
         '</label>'+
       '</div>'+
@@ -162,7 +162,8 @@ function searchClrSync(q){
     if(v){b.removeAttribute('aria-hidden');b.removeAttribute('tabindex')}
     else{b.setAttribute('aria-hidden','true');b.tabIndex=-1}};
   on($('.srchclr'),!!q);
-  on($('.srchtool'),!q);
+  const w=$('.srchtools'); if(w)w.classList.toggle('off',!!q);
+  document.querySelectorAll('.srchtool').forEach(function(b){on(b,!q)});
 }
 /* The list was dragged while the field had the focus: the keyboard goes down. */
 function searchDrag(){

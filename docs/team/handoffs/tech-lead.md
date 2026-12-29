@@ -12,6 +12,17 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - Looked at, nothing to take: a11y-lint, typing-survives ×4 and layout-lint ×6 have one short fixed wait each; their time is the work itself. NOT the screen-stability and layout-stability families: they measure frames. 1,613 `waitForTimeout` in test/ in all.
 - a11y-lint is `@serial` since 28 Dec: beside three other browsers it never ended inside its limit on CI (killed after ~14 min, then 470 s alone, on main's full runs too; two shards met the 25-minute job limit, PRs 692 and 696). Its limit is seeded from `scripts/ci-weights.json`, still 271 s from 24 Dec; refreshing that file is test machinery (every open PR runs the whole suite until main's next full run), so do it in a quiet hour. Splitting it by screens would let it share a machine again, but its baseline check ("fixed but still listed") needs all four passes of a screen in one part.
 
+## 28 Dec — the copy's question names its whole list (Ivan said yes to it and its privacy text, 28 Dec)
+- `domain/copy-list.js` says which field of the snapshot is in which group of the question; `test/copy-names-all.test.js` fails on a field in none.
+  A new field: put it in a group, and if its words do not cover it, change them and the privacy page and raise `CONSENT_V.sync`
+  (`data/consent.js`), which asks everyone again.
+- The number in `worker/admin.js` `syncConsentV` is not the next version of this question: it belongs to a wording that says the owner can open the
+  copy on request, and is set together with it (`test/worker-admin-gate.test.js`).
+- Merge with `pr/store-consent-1224`: both change `CONSENT_V`, `consentRead` and the consent tests.
+- The safety screen before the first workout (Ivan said yes, 28 Dec): `ui/safety.js` `safetyFirst(run)` stands at the head of every
+  function that begins a workout; `test/safety-first.test.js` finds a new one without it, and a new writer of a draft or a running clock.
+  Other words in substance: raise `SAFETY_V`, and everyone is asked again at their next workout.
+
 ## 28 Dec — ci: a pull request runs the tests of its own change, on as many machines as they need (Ivan: «Щось надто довго ці перевірки тривають … Покращ, оптимізуй. Зроби професійним», «під кожну фічу різні перевірки»)
 - Measured first (242 runs, 25–27 Dec): 155 of 158 pull-request runs were the whole suite (834 files, ~164 machine-minutes, ten shards); the account runs 20 jobs at once (GitHub Free), so two pull requests filled it and the rest queued: median 30 min from push to verdict, 60–90 on the night of 27 Dec, the one-line job `ci` itself waited up to 24 min for a machine. 50 cancelled runs had burned 18 % of the machine time.
 - Why everything ran: (a) the change was counted from the impact map's commit, so main's own merges counted as the pull request's; (b) `public/index.html` (136 of the last 250 merges), `data/strings/` (129), test helpers, app.js, core, kit, sync, worker and every `shared` file meant the whole suite by name; (c) a red main saved no map; (d) ten shards always, for one test too.
@@ -256,3 +267,10 @@ Area: architecture, worker/API, sync, CI, `scripts/ship.sh` and the merge queue 
 - Known limits with an older version still open on another phone: a mark it took off the same day it was made comes back
   once (it leaves no `injBack`), and so does an illness deleted there ("I'm better" is heard); a new mark made there can still be lost to a
   later list, as before.
+
+## 28 Dec — a first sign-in keeps the account's answers (`syncFillIn`, `syncApply`)
+- The phone remembered its own decisions from before the sign-in (`CL().dec`) and the next push put them over the account's:
+  every row of SYNC_DECISIONS, not the phase alone. A phone joining an account now forgets them as the account's copy lands.
+- A decision the account keeps without a time is taken whole; a time (`stamps`) comes from the phone only with an answer the
+  phone gave; a phone with nothing but a setting or a tick on it is merged, not overwritten.
+- `test/sync-first.test.js` walks the three tables themselves. The phones it and `sync-marks` use: `test/sync-phones.js`.

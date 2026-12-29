@@ -155,7 +155,7 @@ The complaint: one illness or missed week breaks a plan, and a hard workout cann
 
 ## 3. Sources, and what the person sees without them
 
-The owner's archive (`test/fixtures/real/garmin-ivan-anon.json`): 543 rides, all with heart rate, 541 with heart-rate
+The owner's archive (`test/fixtures/made/garmin.json`): 543 rides, all with heart rate, 541 with heart-rate
 zones, **11 with power, all indoor**. Without a power meter is the main path, not an edge case.
 
 | Feature | Needs | No power meter | No Garmin | Too little data |

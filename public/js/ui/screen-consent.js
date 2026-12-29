@@ -12,14 +12,13 @@ let CONSENTTRY=0;                     // waits for another sheet to close, a few
 function consentAsk(next0){
   if(!signedIn())return;
   const c=CL().consent; if(!c)return;                 // not read from the account yet
-  /* Under 16 nothing more is asked (ui/screen-age.js); the age itself is asked
-     first, once the account's answer is known to be missing (null, not undefined). */
-  if(typeof ageBlocked==='function'&&ageBlocked()){CONSENTQ=null;return}
-  /* Asked only when no date of birth is known: a date in the profile answers it (data/age.js ageLoad). */
-  const ageAsk=CL().age===null&&!(typeof BORN==='function'&&BORN())&&typeof ageQHtml==='function';
+  /* Under 18 nothing more is asked, and the date of birth, when it is not known, is asked first, on a screen of its own
+     that comes back here (ui/screen-age.js). */
+  if(typeof ageBlocked==='function'&&(ageBlocked()||ageDue())){CONSENTQ=null;return}
+  const ageAsk=false;
   /* Then, for whoever keeps a cycle: keep it with the account too, its own explicit yes
      (core/private.js, privAskDue — not again within 30 days of "not now"). */
-  const next=ageAsk?'age':c.sync===null?'sync':(c.ai===null?'ai':(typeof privAskDue==='function'&&privAskDue()?'cycle':null));
+  const next=ageAsk?'age':c.sync===null||syncAskAgain()?'sync':(c.ai===null?'ai':(typeof privAskDue==='function'&&privAskDue()?'cycle':null));
   if(!next){CONSENTQ=null;if(next0&&SHEET)closeSheet();return}
   /* Another sheet is open (a link opened at sign-in, a friend request): the
      question waits for it rather than replacing it. Ours is known by what is on screen: a
@@ -28,7 +27,7 @@ function consentAsk(next0){
   const mine=CONSENTQ&&/data-consent=/.test(String(SHEET||''));
   if(SHEET&&!mine&&!next0){if(CONSENTTRY++<20)setTimeout(consentAsk,1500);return}
   CONSENTQ=next;
-  sheet(next==='age'?ageQHtml():consentHtml(next));
+  sheet(consentHtml(next));
 }
 /* Each question's keys, written out whole (test/strings.test.js reads them). */
 const CONSENT_K={
@@ -36,22 +35,45 @@ const CONSENT_K={
   cycle:['consent.cycle.title','consent.cycle.lead','consent.cycle.what','consent.sync.where','consent.cycle.never','consent.cycle.stay','consent.cycle.yes','consent.cycle.no'],
   gear:['consent.gear.title','consent.gear.lead','consent.gear.what','consent.sync.where','consent.gear.never','consent.gear.undo','consent.cycle.yes','consent.cycle.no'],
   ai:['consent.ai.title','consent.ai.lead','consent.ai.what','consent.ai.who','consent.ai.without',null,'consent.ai.yes','consent.ai.no']};
+const CONSENT_COPY={train:['consent.copy.train','consent.copy.trainT'],injury:['consent.copy.injury','consent.copy.injuryT'],watch:['consent.copy.watch','consent.copy.watchT'],
+  body:['consent.copy.body','consent.copy.bodyT'],food:['consent.copy.food','consent.copy.foodT'],prof:['consent.copy.prof','consent.copy.profT'],you:['consent.copy.you','consent.copy.youT']};
+/* An icon in the hue of the area it belongs to (also ui/safety.js). */
+const cnIcon=(ic,hue)=>'<span class="k-ic'+(hue?' cn-'+hue:'')+'" aria-hidden="true">'+icon(ic,20)+'</span>';
+/* Everything the copy holds (domain/copy-list.js). Asked again: what the older list did not name comes first. */
+function consentCopyList(again){
+  const rows=f=>COPY_GROUPS.filter(f).map(function(g){const x=CONSENT_COPY[g.k];
+    return uiRow({raw:true,cls:'wk-wrap',pic:cnIcon(g.ic,g.hue),label:esc(t(x[0])),sub:esc(t(x[1])),attr:'data-copy="'+g.k+'"'})});
+  return again?uiList(rows(g=>g.fresh),t('consent.copy.new'))+uiList(rows(g=>!g.fresh),t('consent.copy.rest')):uiList(rows(()=>true),t('consent.sync.what'));
+}
 function consentHtml(kind){
-  const k=CONSENT_K[kind];
-  return'<div class="cnsheet" data-consent="'+kind+'">'+uiStack(
-    '<h3>'+esc(t(k[0]))+'</h3>',
-    '<p class="sm">'+esc(t(k[1]))+'</p>',
-    '<p class="sm cnfact">'+esc(t(k[2]))+'</p>',
+  const k=CONSENT_K[kind], sync=kind==='sync', again=sync&&syncAskAgain();
+  return'<div class="cnsheet" data-consent="'+kind+'"'+(again?' data-again':'')+'>'+uiStack(
+    '<h3>'+esc(t(again?'consent.sync.againTitle':k[0]))+'</h3>',
+    '<p class="sm">'+esc(t(again?'consent.sync.again':k[1]))+'</p>',
+    sync?consentCopyList(again):'<p class="sm cnfact">'+esc(t(k[2]))+'</p>',
     '<p class="sm cnfact">'+esc(t(k[3]))+'</p>',
     '<p class="tiny dim">'+esc(t(k[4]))+'</p>',
     k[5]?'<p class="tiny dim">'+esc(t(k[5]))+'</p>':'',
-    uiBtn(t(k[6]),"consentAnswer('"+kind+"',true,this)",'primary',' data-yes'),
-    uiBtn(t(k[7]),"consentAnswer('"+kind+"',false,this)",'',' data-no'),
-    '<a class="tiny cnlink" href="/privacy.html" target="_blank" rel="noopener">'+esc(t('consent.privacy'))+'</a>')+'</div>';
+    '<a class="tiny cnlink" href="/privacy.html" target="_blank" rel="noopener">'+esc(t('consent.privacy'))+'</a>')+
+    '<div class="cnacts">'+uiBtn(t(k[6]),"consentAnswer('"+kind+"',true,this)",'primary',' data-yes')+
+    uiBtn(t(k[7]),"consentAnswer('"+kind+"',false,this)",'',' data-no')+'</div></div>';
+}
+/* A no that takes back a yes deletes the account's copy, so the phone first takes whatever of it is not here yet: a phone
+   just signed in may hold nothing. False when that could not be done, and then nothing is deleted. */
+async function consentCopyHere(){
+  if(!consentOk('sync'))return true;
+  await syncNow(true);
+  if(!consentOk('sync'))return true;          // withdrawn on another device meanwhile
+  const r=await api('state');
+  return !(r&&r.rev)||r.rev===CL().rev;
 }
 async function consentAnswer(kind,yes,el){
   /* "Not now" to the cycle is not a withdrawal of the copy: only its date is kept, on this phone. */
   if(kind==='cycle'&&!yes){privAskLater();CONSENTQ=null;closeSheet();return}
+  if(kind==='sync'&&!yes){
+    let here=false; try{here=await uiBusy(el,consentCopyHere)}catch(e){}
+    if(!here){toast(t('consent.sync.wait'),{kind:'warn'});return}
+  }
   try{await uiBusy(el,()=>consentSet(kind,yes))}
   catch(e){toast(t('consent.fail'),{kind:'warn'});return}
   CONSENTQ=null;

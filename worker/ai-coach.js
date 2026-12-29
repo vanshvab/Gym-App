@@ -170,7 +170,8 @@ export function numbersIn(s) {
 
 export function weeklyPrompt(d) {
   const lang = d.lang === 'en' ? 'English' : 'Ukrainian, plain everyday words, informal "ти", gender-neutral (no past-tense verbs that show gender)';
-  return 'You write the weekly report of a strength-training app for a natural lifter (Renaissance Periodization / Jeff Nippard approach). ' +
+  return 'You write the weekly report of a strength-training app for a natural lifter (training in blocks: weekly sets per muscle between a minimum and a maximum, reps in reserve, a planned deload). '+
+    'Never name a coach, a brand, another app or a method called after them. ' +
     'The app\'s rules counted everything below and made the decisions; you never add a number, never estimate, never change a decision.\n' +
     'Facts: sessions done vs planned; weight = trend kg at week end and a week before, pace kg/week over 21 days, target pace of the phase; ' +
     'food = mean kcal and protein g vs targets; volume = direct sets per muscle vs MEV (minimum) and MRV (maximum); ' +
@@ -336,7 +337,8 @@ export function draftBody(b) {
 
 export function draftPrompt(d) {
   const lang = d.lang === 'en' ? 'English' : 'Ukrainian';
-  return 'Design week 1 of a hypertrophy mesocycle for a natural lifter, Renaissance Periodization / Jeff Nippard style. ' +
+  return 'Design week 1 of a hypertrophy mesocycle for a natural lifter: weekly sets per muscle between a minimum and a maximum, reps in reserve, a planned deload. '+
+    'Never name a coach, a brand, another app or a method called after them. ' +
     'The app will run 4 accumulation weeks (sets rise each week, RIR 3 down to 0) and a deload itself; you write only week 1.\n' +
     'Goal: ' + d.goal + '. Days per week: ' + d.days + '. Minutes per session: ' + d.min + ' (about 3 minutes per working set). ' +
     'Level: ' + d.level + '. Priority muscles (more sets, first in the session, trained 3+ times a week if days allow): ' + JSON.stringify(d.prio) + '.\n' +

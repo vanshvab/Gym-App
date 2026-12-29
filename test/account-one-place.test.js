@@ -20,7 +20,7 @@
    that one control and no Sign out. */
 const path = require('path');
 const { boot, must } = require('./probe.js');
-const { SCREENS, SHEETS, CREW_SCREENS, CREW_SHEETS, LINT_CLOCK } = require('./layout-lint.test.js');
+const { SCREENS, SHEETS, CREW_SCREENS, CREW_SHEETS, LINT_CLOCK, AGE_OFF } = require('./layout-lint.test.js');
 
 let pass = 0, fail = 0;
 const T = [];
@@ -66,8 +66,8 @@ function FIND(root) {
         await pg.evaluate(a => {
           if (typeof closeSearch === 'function' && typeof SEARCH_ID !== 'undefined' && SEARCH_ID) try { closeSearch() } catch (e) { }
           if (SHEET) closeSheet();
-          ST.settings.lang = 'en'; ST.settings.newDesign = a.nd; eval(a.sign + a.go); if (!a.sheet) render();
-        }, { go: S.go, sheet, nd, sign: SIGN });
+          ST.settings.lang = 'en'; ST.settings.newDesign = a.nd; eval(a.off + a.sign + a.go); if (!a.sheet) render();
+        }, { go: S.go, sheet, nd, sign: SIGN, off: AGE_OFF });
         if (sheet && !(await pg.$('#scrim .sheet'))) continue;
         await pg.waitForTimeout(sheet ? 80 : 120);
         got = await pg.evaluate(o => Object.assign(window.__FIND(document.querySelector(o) || document.getElementById('view')),
@@ -78,7 +78,7 @@ function FIND(root) {
       if (sheet) await pg.evaluate(() => { if (SHEET) closeSheet() });
       if (!got) continue;
       /* keyed by the screen drawn, not the lint's name for the walk: two walks of one screen are one place */
-      const k = (nd ? 'new ' : 'old ') + (sheet ? S.id : S === AGE ? 'age under' : got.screen);
+      const k = (nd ? 'new ' : 'old ') + (sheet ? S.id : S === AGE || S.id === 'age-stopped' ? 'age under' : got.screen);
       if (got.out) where.out[k] = Math.max(where.out[k] || 0, got.out);
       if (got.del) where.del[k] = Math.max(where.del[k] || 0, got.del);
     }

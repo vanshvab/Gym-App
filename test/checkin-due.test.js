@@ -5,7 +5,7 @@
    "due" only on the eighth day, so on the seventh the Strategy tile counted
    7 of 7 and read "in 0 days" with nothing due. By hand: last check-in on
    4 Dec, clock on 11 Dec → 7 days → due; on 5 Dec → 6 days → not due.
-   The lifter is the owner's real history (test/real-nutrition.js).
+   The lifter is the one of test/real-nutrition.js.
 
      node test/checkin-due.test.js                                            */
 const {lifter}=require('./real-nutrition.js');

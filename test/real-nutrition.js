@@ -1,20 +1,19 @@
-/* OVERHUMAN — the owner's real history booted into the nutrition engine, for the
-   nutrition regression tests (claude/qa/algo-audit-nutrition.md).
+/* OVERHUMAN — a year of training, watch and scale data booted into the nutrition
+   engine, for the nutrition regression tests (claude/qa/algo-audit-nutrition.md).
 
-   Everything comes from test/fixtures/real/ and goes through the app's own
-   importers: the full Hevy export (145 workouts) through hevyImport, the Garmin
-   history as the state holds it after an import, and the weigh-ins of the Hevy
-   measurement export. The fixtures keep their de-identified dates (all moved back
-   by the same 210 days), so the clock is frozen on a fixture date instead of
-   moving the data. The person is a man, 181 cm (as test/day-floor.test.js);
-   no year of birth, so the resting formula takes the population age of 30.
+   Everything comes from test/fixtures/made/ (files written by scripts/make-fixture-*.js
+   in the format of the exports) and goes through the app's own importers: the Hevy
+   export through hevyImport, the watch history as the state holds it after an import,
+   and the weigh-ins of the measurement export. The clock is frozen on a day of the
+   files. The person is a man, 176 cm; no year of birth, so the resting formula takes
+   the population age of 30.
 
    lifter(day, o)  → the domain API at 15:30 on `day`, Europe/Oslo
      o.goal         profile.goal and the phase ('cut' by default, recommended rate)
      o.phaseStart   the phase's first day (default 35 days before `day`)
 */
 const fs=require('fs'),path=require('path'),vm=require('vm');
-const ROOT=path.join(__dirname,'..','public','js'), REAL=path.join(__dirname,'fixtures','real');
+const ROOT=path.join(__dirname,'..','public','js'), MADE=path.join(__dirname,'fixtures','made');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'domain/exercise-names.js','domain/exercise-search.js','domain/exercise-detail.js','domain/load.js','domain/stimulus.js','domain/meso.js',
   'domain/session.js','domain/validate.js','domain/records.js','domain/training.js','domain/distribution.js','domain/food.js','domain/diet.js',
@@ -44,18 +43,18 @@ function boot(nowIso,lang){
 const MON={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
 /* [date, kg] of every weigh-in in the Hevy measurement export */
 function weighins(){
-  return fs.readFileSync(path.join(REAL,'hevy-measures-anon.csv'),'utf8').trim().split('\n').slice(1).map(l=>{
+  return fs.readFileSync(path.join(MADE,'hevy-measures.csv'),'utf8').trim().split('\n').slice(1).map(l=>{
     const m=/^"(\d+) (\w+) (\d+),[^"]*",([\d.]*)/.exec(l); if(!m||!m[4])return null;
     return[m[3]+'-'+String(MON[m[2]]).padStart(2,'0')+'-'+String(m[1]).padStart(2,'0'),+m[4]];
   }).filter(Boolean);
 }
-const GARMIN=()=>JSON.parse(fs.readFileSync(path.join(REAL,'garmin-ivan-anon.json'),'utf8'));
-const HEVY=()=>fs.readFileSync(path.join(REAL,'hevy-ivan-full-anon.csv'),'utf8');
+const GARMIN=()=>JSON.parse(fs.readFileSync(path.join(MADE,'garmin.json'),'utf8'));
+const HEVY=()=>fs.readFileSync(path.join(MADE,'hevy-full.csv'),'utf8');
 
 function lifter(day,o){
   o=o||{};
   const A=boot(day+'T15:30:00',o.lang);
-  const P=A.ST.profile;P.sex='m';P.height=181;
+  const P=A.ST.profile;P.sex='m';P.height=176;
   P.bw=[];weighins().forEach(([d,kg])=>{if(d<=day)A.addBW(kg,d)});
   A.ST.activities=GARMIN().acts.filter(a=>a.date<=day);
   A.hevyImport(HEVY());

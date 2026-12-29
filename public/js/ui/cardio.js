@@ -8,17 +8,32 @@
 /* The names written out as whole keys, so the strings test sees each one used. */
 const CARDIO_NAME={treadmill:'cardio.n.treadmill',bike:'cardio.n.bike',elliptical:'cardio.n.elliptical',stairs:'cardio.n.stairs',row:'cardio.n.row',
   airbike:'cardio.n.airbike',skierg:'cardio.n.skierg',jumprope:'cardio.n.jumprope',run:'cardio.n.run',trail:'cardio.n.trail',ride:'cardio.n.ride',
-  walk:'cardio.n.walk',hike:'cardio.n.hike',pool:'cardio.n.pool',openwater:'cardio.n.openwater'};
+  walk:'cardio.n.walk',hike:'cardio.n.hike',snowboard:'cardio.n.snowboard',ski:'cardio.n.ski',pool:'cardio.n.pool',openwater:'cardio.n.openwater'};
 const CARDIO_GO={treadmill:'cardio.go.treadmill',bike:'cardio.go.bike',elliptical:'cardio.go.elliptical',stairs:'cardio.go.stairs',row:'cardio.go.row',
   airbike:'cardio.go.airbike',skierg:'cardio.go.skierg',run:'cardio.go.run',walk:'cardio.go.walk',pool:'cardio.go.pool'};
 const CARDIO_WHERE={gym:'cardio.gym',home:'cardio.home',out:'cardio.out',pool:'cardio.pool'};
 const CARDIO_MODE_GO={run:'cardio.startRun',bike:'cardio.startBike',swim:'cardio.startSwim',other:'cardio.startOther'};   // other: every machine and outdoors to choose from (Ivan, 28 Dec)
 const cardioName=k=>t(CARDIO_NAME[k]);
 /* The figure on the machine; outdoors the sport's own figure, drawn in its colour already. */
-const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim'};
+const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim',snowboard:'snow',ski:'snow'};
+const cardioSrc=k=>{const s=CARDIO_SPORT_PIC[k];return s?['/img/sport/'+s,'/img/sport/light/'+s]:['/img/eq/cardio/'+k,'/img/eq/cardio/'+k+'-l']};
 function cardioImg(k,cls){
-  const s=CARDIO_SPORT_PIC[k], src=s?['/img/sport/'+s,'/img/sport/light/'+s]:['/img/eq/cardio/'+k,'/img/eq/cardio/'+k+'-l'];
+  if(k==='snowboard')return'<span class="cd-emo" aria-hidden="true">🏂</span>';      // the figure of snow is a skier
+  const s=CARDIO_SPORT_PIC[k], src=cardioSrc(k);
   return['dk','lt'].map((x,i)=>'<img class="'+(cls||'sp-img')+' pic-'+x+(s?'':' cd-hue')+'" src="'+src[i]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()">').join('');
+}
+/* The pictures of every kind, asked for once in a quiet moment after the app opens and only in the theme that is on, so the list
+   opens with them. They came only when the list was opened, and again after every new version (Ivan, 28 Dec: «дуже довго
+   грузиться, підгружає фотографії»); sw.js now keeps them. */
+let CDPICS=null;
+function cardioPicsAhead(){
+  if(CDPICS)return; CDPICS=[];                          // held, or the browser lets them go and asks the server again
+  setTimeout(function(){
+    if((navigator.connection||{}).saveData)return;
+    const lt=getComputedStyle(document.documentElement).getPropertyValue('--pic-dk').trim()==='none', src=new Set();
+    CARDIO.forEach(c=>{const s=cardioSrc(c.k);src.add(s[lt?1:0]+'.webp')});
+    src.forEach(u=>{const i=new Image();i.decoding='async';i.src=u;CDPICS.push(i)});
+  },1500);
 }
 const cardioFig=k=>'<span class="cd-fig"'+sportAttr(cardioDef(k).fam)+' aria-hidden="true">'+cardioImg(k,'cd-img')+'</span>';
 const cardioHead=(k,sub)=>'<div class="cd-head">'+cardioFig(k)+'<div><b>'+esc(cardioName(k))+'</b><span class="sm muted">'+esc(sub)+'</span></div></div>';
@@ -34,6 +49,7 @@ function cardioOpen(o){
   /* A sport's Start goes straight to the start, with the kind last chosen there (outdoors at first), as Strava and Apple's Workout do;
      the kind is changed on that same screen (store screens, 28 Dec). The pick list stays one tap away. */
   else if(one.length>1)go('cready',Object.assign({},o,{k:cardioPicked(o.mode).k,pick:1}));
+  else if(o.plan&&!o.k&&!plrCan(calGet(o.plan)))go('calItem',{id:o.plan});
   else go('cstart',Object.assign(o.mode?{mode:o.mode}:{},o.plan?{plan:o.plan}:{},o.put?{put:o.put}:{}));   // plan: a workout of the calendar started now; put: one of the library, written when its clock starts
 }
 const cardioTscLabel=()=>t(smoRun()&&smoRun().c?'cardio.running':'cardio.start');
@@ -65,7 +81,7 @@ function cardioPicked(mode){
 }
 function cardioPick(mode,k){viewSet(cardioPickKey(mode),k);haptic('tap');render()}
 /* The kind changed from the start screen: chosen, and back to that start. */
-function cardioRePick(mode,k){viewSet(cardioPickKey(mode),k);haptic('tap');back()}
+function cardioRePick(mode,k){const up=NAV[NAV.length-2];if(up&&up.params)up.params.k=k;viewSet(cardioPickKey(mode),k);haptic('tap');back()}
 function cardioPlaceSet(p){viewSet('cardio.place',p);render()}
 function viewCardioStart(p){
   const mode=p&&cardioOf(p.mode).length?p.mode:'', all=mode?cardioOf(mode):cardioAt(cardioPlaceNow()), on=cardioPicked(mode).k;
@@ -80,6 +96,7 @@ function viewCardioStart(p){
 /* Started from a menu while a gym workout is open that has this machine still to do: it is that set. */
 function cardioLink(p){
   if(p.draft)return{draft:p.draft,ex:p.ex};
+  if(p.plan||p.put)return{};                            // a planned workout is that plan done, not a set of the gym's
   const d=ST.draft; if(!d)return{};
   const en=(d.entries||[]).find(e=>{const c=cardioOfEx(exById(e.exId));return c&&c.k===p.k&&!e.pain&&e.sets.some(s=>!s.done)});
   return en?{draft:d.id,ex:en.exId}:{};
@@ -91,42 +108,58 @@ function cardioKcalWay(){
   return EA_HR[SEX()]&&ageNow()>=EA_HR.ADULT?'cardio.byHr':'cardio.byTime';
 }
 function viewCardioReady(p){
-  p=p||{}; const many=p.pick&&p.mode&&cardioOf(p.mode).length>1, d=(p.pick&&p.mode?cardioPicked(p.mode):cardioDef(p.k))||CARDIO[0], k=d.k, src=smoSource(), link=cardioLink(Object.assign({},p,{k:k})), way=cardioKcalWay();
+  p=p||{}; const x=plrOf(p), mode=x?plrMode(x):p.mode, many=x?!mode||cardioOf(mode).length>1:p.pick&&p.mode&&cardioOf(p.mode).length>1, d=(p.pick&&p.mode?cardioPicked(p.mode):cardioDef(p.k))||CARDIO[0], k=d.k, src=smoSource(), link=cardioLink(Object.assign({},p,{k:k})), way=cardioKcalWay();
   const from=(l,v,sub,name)=>uiRow({raw:true,label:esc(t(l)),sub:sub?esc(sub):'',end:v?'<span class="k-value"'+(name?' translate="no"':'')+'>'+esc(v)+'</span>':''});
-  return uiScreen({title:t('cardio.before'),body:'<div class="k-stack cd-ready">'+cardioHead(k,t(link.draft?'cardio.into':CARDIO_WHERE[cardioWhere(k,p.mode)]))+
-      (many?uiList([uiRow({raw:true,pic:uiPic(smoIc(p.mode)),label:esc(t('cardio.kind')),value:cardioName(k),chev:true,attr:'id="cd_kind"',
+  return uiScreen({title:t('cardio.before'),body:'<div class="k-stack cd-ready">'+(x?plrHead(x)+uiList([uiRow({raw:true,pic:cardioFig(k),label:esc(cardioName(k)),sub:esc(t(CARDIO_WHERE[cardioWhere(k,p.mode)])),
+        attr:'id="cd_kind"',chev:many,onclick:many?"go('cstart',{mode:'"+mode+"',ready:1})":''})])+(x.src==='stw'?sportIn(x.sport,calSteps(x)):''):
+        cardioHead(k,t(link.draft?'cardio.into':CARDIO_WHERE[cardioWhere(k,p.mode)])))+
+      (many&&!x?uiList([uiRow({raw:true,pic:uiPic(smoIc(p.mode)),label:esc(t('cardio.kind')),value:cardioName(k),chev:true,attr:'id="cd_kind"',
         onclick:"go('cstart',{mode:'"+p.mode+"',ready:1})"})]):'')+
+      (k==='pool'?'<div class="k-group"><div class="k-sec">'+esc(t('swplay.len'))+'</div>'+swimPoolSeg()+'</div>':'')+
+      (p.draft?'':plrOffer(p.mode||d.mode,k,x))+
       uiList([src?uiRow({raw:true,pic:uiPic('watch'),label:'<span translate="no">'+esc(src)+'</span>',sub:esc(garminRowSub()),value:t('cardio.afterSync'),onclick:"go('garmin')"}):
-        uiRow({raw:true,pic:uiPic('watch'),label:esc(t('cardio.watch')),sub:esc(t('cardio.watchNo')),end:'<span class="cd-connect">'+esc(t('cardio.connect'))+'</span>',onclick:'connectOpen()'})],t('cardio.conn'))+
+        uiRow({raw:true,pic:uiPic('watch'),label:esc(t('cardio.watch')),sub:esc(t('cardio.watchNo')),end:'<span class="cd-connect">'+esc(t('cardio.connect'))+'</span>',onclick:'connectOpen()'}),trnRow(d),pltReadyRow(d)].filter(Boolean),t('cardio.conn'))+
       uiList([from('cardio.time',t('cardio.phone')),
-        from('cardio.hr',src?t('cardio.hrFrom',{src:src}):t('cardio.atEnd'),'',!!src),
-        from('cardio.kcal',way==='cardio.noKcal'?'':t(way),way==='cardio.byTime'?t('cardio.needProfile'):way==='cardio.noKcal'?t(way):''),
-        d.dist?from('cardio.distance',t(d.disp?'cardio.photoAtEnd':'cardio.atEnd')):''].filter(Boolean),t('cardio.from'))+
+        trnFrom(['hr'])?from('cardio.hr',trnFrom(['hr']),'',true):from('cardio.hr',src?t('cardio.hrFrom',{src:src}):t('cardio.atEnd'),'',!!src),
+        d.mode==='bike'&&trnFrom(['ftms','power'])?from('trn.power',trnFrom(['ftms','power']),'',true):'',
+        d.mode==='bike'&&way!=='cardio.noKcal'&&trnFrom(['ftms','power'])?from('cardio.kcal',t('trn.byPower')):from('cardio.kcal',way==='cardio.noKcal'?'':t(way),way==='cardio.byTime'?t('cardio.needProfile'):way==='cardio.noKcal'?t(way):''),
+        d.dist?from('cardio.distance',gpsOut(k)&&gpsWanted()&&gpsCan()?t('ptile.gps'):t(d.disp?'cardio.photoAtEnd':'cardio.atEnd')):''].filter(Boolean),t('cardio.from'))+
       (d.disp?uiList([uiRow({raw:true,pic:uiPic('camera'),label:esc(t('cardio.photo')),sub:esc(t('cardio.photoReady')),chev:true,onclick:"cardioFinished('"+k+"')",attr:'id="cd_after"'})]):'')+'</div>',
     bar:cardioBtn(k,t('cardio.begin'),"cardioBegin('"+k+"')",'cd_start')});
 }
 /* Finished on the machine already, with nothing started here: straight to the result, its figures from the display. */
 function cardioFinished(k){cardioBegin(k,true)}
 function cardioBegin(k,over){
+  if(safetyFirst(()=>cardioBegin(k,over)))return;       // before anything is written, the calendar's entry included
   const p=Object.assign({},NAV.length?NAV[NAV.length-1].params||{}:{});
   if(p.put&&!p.plan&&!smoRun())p.plan=calPutNow(p.put)||undefined;   // a workout of the library: on today only now that it starts (ui/screen-cal.js)
   if(!smoRun()&&!(over?cardioAfter:cardioStart)(k,Object.assign({at:cardioWhere(k,p.mode),plan:p.plan},cardioLink(Object.assign({},p,{k:k})))))return;
+  if(p.plan)sndCtx();                                  // inside the tap: iOS lets the steps' beeps begin only here
   haptic('success'); while(NAV.length&&/^c(start|ready)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   openRun();                                           // Back from the session is the page it was started from
 }
 
 /* ---------- the clock and the result ---------- */
-function cardioTurn(){const r=smoRun();if(!r)return;if(r.tp)cardioGo();else cardioPause();haptic('tap');render()}
+function cardioTurn(){const r=smoRun();if(!r)return;const on=!r.tp;if(on)cardioPause();else cardioGo();pltPauseSay(on);render()}  // heard and felt (ui/play-tiles.js)
 function viewCardioRun(r){
   const k=r.c.k, d=cardioDef(k), src=smoSource(), a=smoHM(r.c.s0||r.t0);
   if(r.t1)return cardioDone(r);
+  const o=plrNow(); if(o)return swimIs(r)&&!o.pos.end?viewSwim(r,o):viewPlay(r,o);          // it follows a workout: step by step (ui/step-play.js)
+  if(/^(bike|run|swim)$/.test(d.mode)||pltAny(pltSrc(r,null)))return viewFree(r);   // the figures there are and the laps: time alone too (Ivan, 28 Dec: «Взагалі немає нічого»)
   return uiScreen({title:cardioName(k),body:sportIn(d.fam,'<div class="k-stack smorun">'+
       '<p class="sm muted">'+esc(t(r.tp?'cardio.paused':'cardio.time'))+'</p>'+
       '<b class="num smoclock" id="sr_clock" role="timer" aria-live="off">'+esc(smoClock(r))+'</b>'+
-      uiTiles([{label:t('cardio.hr'),value:'—',sub:t(src?'cardio.afterSync':'cardio.atEnd')},{label:t('smode.started'),value:a,sub:t(CARDIO_WHERE[r.c.at]||'cardio.gym')}])+
+      trnLive(r,null)+
+      uiTiles([trnLive(r,null)?null:{label:t('cardio.hr'),value:'—',sub:t(src?'cardio.afterSync':'cardio.atEnd')},{label:t('smode.started'),value:a,sub:t(CARDIO_WHERE[r.c.at]||'cardio.gym')}].filter(Boolean))+
       '<p class="tiny muted">'+esc(t('cardio.bg'))+'</p></div>'+
       (ST.draft?uiList([uiRow({raw:true,pic:sportPic('gym'),label:esc(t('cardio.toWorkout')),chev:true,onclick:'openLog()',attr:'id="cd_gym"'})]):'')),
     bar:uiBtn(t(r.tp?'cardio.go':'cardio.pause'),'cardioTurn()','grow',' id="cd_pause"')+uiBtn(t('cardio.finish'),'smoStopNow()','primary grow',' id="sr_stop"')});
+}
+/* A workout's own bar: Pause alone while it runs, the way on and Finish once it stands still or its plan is done. */
+function cardioRunBar(r,d,stop){
+  const main=' primary cd-go', a=sportAttr(d.fam);
+  return pltBtn(r.tp?'play':'pause',uiBtn(t(r.tp?'cardio.go':'cardio.pause'),'cardioTurn()','grow'+(stop&&!r.tp?'':main),(stop&&!r.tp?'':a)+' id="cd_pause"'))+
+    (stop?uiBtn(t('cardio.finish'),'smoStopNow()','grow'+(r.tp?'':main),(r.tp?'':a)+' id="sr_stop"'):'');
 }
 /* The watch has the same session already: its record stays, this one adds nothing. A set of the open workout is always
    written (sessBlocks counts it once), and a gym recording of the watch is not this run. */
@@ -136,11 +169,12 @@ function cardioTyped(d){
   const n=cardioNum('sr_dist'), r=smoRun(), m=cardioNum('sr_min'), disp=cardioDisp();
   /* the field shows minutes; left as it was filled, the seconds behind it are kept */
   const exact=[cardioSec(r),disp&&disp.sec].find(s=>s>0&&cardioMin(s)===cardioMin(m*60));
-  return{sec:exact||Math.round(m*60),disp:disp,dist:d.mode==='swim'?n/1000:n,hr:Math.round(cardioNum('sr_hr')),elev:Math.round(cardioNum('sr_elev')),
+  const swum=swimIs(r)?swimSum(r):null, sec=(exact||Math.round(m*60))+(+(($('#sr_adj')||{}).value)||0);
+  return{sec:sec,pool:d.k==='pool'?swimPool():0,laps:swum&&swum.laps.length>1?swum.laps:null,disp:disp,dist:d.mode==='swim'?n/1000:n,hr:Math.round(cardioNum('sr_hr')),elev:Math.round(cardioNum('sr_elev')),
     rpe:+(($('#sr_rpe')||{}).value||0),note:String(($('#sr_note')||{}).value||'').trim()};
 }
 function cardioDone(r){
-  const k=r.c.k, d=cardioDef(k), sec=cardioSec(r), a=smoHM(r.c.s0||r.t0), w=cardioWatch(r), head=cardioHead(k,t('smode.todayW')+', '+a);
+  const k=r.c.k, d=cardioDef(k), sec=cardioSec(r), a=smoHM(r.c.s0||r.t0), w=cardioWatch(r), m=trnMeans(r), head=cardioHead(k,t('smode.todayW')+', '+a);
   if(w)return uiScreen({title:t('cardio.done'),body:'<div class="k-stack">'+head+
       '<div class="card"><b class="sm">'+esc(t('smode.fromWatch'))+'</b><p class="sm muted">'+esc(t('smode.matched',{src:garminSrc(w.dev),a:w.t,b:smoHM(new Date(w.date+'T'+w.t+':00').getTime()+w.dur*60000)}))+'</p></div>'+
       uiList([smoActRow(w,sportOfAct(w))])+'</div>',bar:uiBtn(t('smode.done'),'cardioKeepWatch()','primary grow',' id="sr_done"')});
@@ -148,18 +182,18 @@ function cardioDone(r){
      the time the clock knows has no field of its own until the pencil is tapped. */
   const line=(l,id)=>'<div class="cd-line" id="'+id+'r"><span class="cd-what"><span>'+esc(t(l))+'</span><span class="sm muted" id="'+id+'s"></span></span><b class="num" id="'+id+'" aria-live="polite"></b></div>';
   const fld=(id,l,mode,v)=>uiField({id:id,label:t(l),value:v,place:id==='sr_min'?'':t('cardio.optional'),mode:mode,oninput:'uiDirty(this);cardioCalc()'});
-  return uiScreen({title:t('cardio.done'),body:'<div class="k-stack smoform cd-done">'+
-      sportIn(d.fam,'<section class="card cd-sum">'+head+
-        '<div class="cd-big"><b class="num smoclock" id="cd_time" aria-label="'+esc(t('cardio.time'))+'"></b><button type="button" class="iconbtn plain" id="cd_minedit" aria-label="'+esc(t('cardio.timeEdit'))+'" onclick="cardioMinOpen()">'+icon('edit',20)+'</button></div>'+
-        line('cardio.kcal','cd_kcal')+(d.dist&&d.mode!=='swim'?line('cardio.speed','cd_speed'):'')+'</section>')+
+  return uiScreen({compact:d.mode==='swim',title:t(d.mode==='swim'?'swplay.done':'cardio.done'),body:'<div class="k-stack smoform cd-done">'+
+      (d.mode==='swim'?sportIn(d.fam,'<div class="k-stack sw-fin">'+swimFin(r)+'</div>'):'')+sportIn(d.fam,'<section class="card cd-sum">'+head+
+        (d.mode==='swim'?'':'<div class="cd-big"><b class="num smoclock" id="cd_time" aria-label="'+esc(t('cardio.time'))+'"></b><button type="button" class="iconbtn plain" id="cd_minedit" aria-label="'+esc(t('cardio.timeEdit'))+'" onclick="cardioMinOpen()">'+icon('edit',20)+'</button></div>')+
+        line('cardio.kcal','cd_kcal')+(d.dist&&d.mode!=='swim'?line('cardio.speed','cd_speed'):'')+trnDoneRows(r)+snowDoneRows(r)+'</section>')+
       (d.disp?uiHidden('sr_disp','')+'<div id="cd_disp"></div>':'')+
       '<div id="cd_min"'+(sec?' hidden':'')+'>'+fld('sr_min','cardio.timeMin','decimal',sec?decBox(cardioMin(sec)):'')+'</div>'+
-      (d.dist?fld('sr_dist',d.mode==='swim'?'cardio.distM':'cardio.distKm','decimal'):'')+
-      fld('sr_hr','cardio.hrAvg','numeric')+(d.elev?fld('sr_elev','cardio.climb','numeric'):'')+
+      (d.dist&&d.mode!=='swim'?fld('sr_dist','cardio.distKm','decimal',m.km?decBox(m.km):''):'')+
+      fld('sr_hr','cardio.hrAvg','numeric',m.hr||'')+(d.elev?fld('sr_elev','cardio.climb','numeric'):'')+
       '<div class="k-group"><div class="k-sec">'+esc(t('smode.rpe'))+'</div>'+smoRpeChips('sr')+'<p class="tiny muted">'+esc(t('smode.rpeHint'))+'</p></div>'+
       uiField({id:'sr_note',label:t('smode.note'),place:t('smode.notePh')})+
       '<div class="k-stack endact">'+uiBtn(t('smode.discard'),'smoDiscard()','ghost',' id="sr_discard"')+'</div></div>',
-    bar:uiBtn(t('smode.save'),'cardioSaveRun()','primary grow',' id="sr_save"')});
+    bar:d.mode==='swim'?uiBtn(t('smode.save'),'cardioSaveRun()','primary grow cd-go sw-back',sportAttr(d.fam)+' id="sr_save"'):uiBtn(t('smode.save'),'cardioSaveRun()','primary grow',' id="sr_save"')});
 }
 const cardioSpeed=f=>f.dist&&f.sec?Math.round(f.dist/(f.sec/3600)*10)/10:0;
 function cardioMinOpen(){const b=document.getElementById('cd_min');if(!b)return;b.hidden=false;b.dataset.open='1';$('#sr_min').focus()}
@@ -170,10 +204,10 @@ function cardioCalc(){
   const d=cardioDef(r.c.k), f=cardioTyped(d), kg=eaWeight(today()), bmr=kg?bmrEstimate(kg):0;
   document.getElementById('cd_time').textContent=f.sec?fmtClock(f.sec):'—';
   if(!f.sec)document.getElementById('cd_min').hidden=false;
-  document.getElementById('cd_minedit').hidden=!document.getElementById('cd_min').hidden;
+  if(d.mode==='swim')swimCalc(r,f);else document.getElementById('cd_minedit').hidden=!document.getElementById('cd_min').hidden;
   const x=bmr&&f.sec?eaActKcal(cardioRecord(r,f),kg,bmr/1440):null;
   box.textContent=x?t('cardio.kcalV',{n:fmtNum(Math.round(x.kcal))}):'—';
-  document.getElementById('cd_kcals').textContent=x?t(x.src==='hr'?'cardio.byHr':'cardio.byTime'):kg?'':t('cardio.noKcal');
+  document.getElementById('cd_kcals').textContent=x?t(x.src==='power'?'trn.byPower':x.src==='hr'?'cardio.byHr':'cardio.byTime'):kg?'':t('cardio.noKcal');
   const sp=document.getElementById('cd_speed');
   if(sp){const v=cardioSpeed(f);sp.textContent=v?t('cardio.kmhV',{n:fmtNum(v)}):'—'}   // the line is always there: one that came with the first digit pushed the field from under the finger
 }
@@ -185,12 +219,14 @@ function cardioSaveRun(){
   if(f.dist/(Math.max(60,f.sec)/3600)>(d.mode==='bike'?120:45)){toast(t('cardio.badDist'),{kind:'warn'});$('#sr_dist').focus();return}
   /* Not started here, so the watch is looked at once the length is known. */
   const w=cardioSec(r)||cardioSlot(r)?null:smoOverlap(cardioT0(r,f.sec),r.t1);
-  if(w&&w.type!=='strength'){if(f.disp)w.disp=f.disp;uiFormDone('srun:'+r.t0);toast(t('cardio.watchHas'),{kind:'ok'});smoRunClear();navBack();return}
+  if(w&&w.type!=='strength'){if(f.disp)w.disp=f.disp;if(r.c.plan)calFact(r.c.plan,{k:'act',id:w.id});trnRecEnd(r,trnFillWatch(w,r));uiFormDone('srun:'+r.t0);toast(t('cardio.watchHas'),{kind:'ok'});smoRunClear();navBack();return}
   const to=cardioSave(f,cardioName(d.k));
+  trnRecEnd(r,to==='act');
   uiFormDone('srun:'+r.t0); toast(t(to==='set'?'cardio.inWorkout':'smode.saved'),{kind:'ok'}); navBack();
 }
 function cardioKeepWatch(){
   const r=smoRun(), w=r&&cardioWatch(r); if(w&&r.c.plan)calFact(r.c.plan,{k:'act',id:w.id});
+  if(w&&trnFillWatch(w,r))trnRecEnd(r,true);
   smoKeepWatch();
 }
 

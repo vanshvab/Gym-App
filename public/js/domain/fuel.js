@@ -11,10 +11,11 @@
         long   endurance > 240 min                        part 9   8–12 g/kg
       (Burke, Hawley, Wong, Jeukendrup 2011, J Sports Sci 29(S1):S17 — the g/kg
       ranges; the parts 3:5:7:9 sit inside them.)
-      A day gone is what happened. A day to come is what is planned: the week's
-      training plan (weekTrainPlan — habit or the person's marks) says whether
-      it trains, and the median load of that weekday over the last six weeks
-      says how hard. While the load model is not loaded (`loadDays` absent) the
+      A day gone is what happened. A day to come is what is planned: the
+      workouts that stand in the plan for it (domain/one-week.js) by their
+      Load and minutes, and beside them the week's training plan
+      (weekTrainPlan — habit or the person's marks) with the median load of
+      that weekday over the last six weeks; the harder of the two. While the load model is not loaded (`loadDays` absent) the
       plan alone decides: train or rest, as before.
 
    2. THE SPLIT (§4.2) — the week's carbohydrate (7 × the day's goal) is shared
@@ -77,33 +78,67 @@ const fuelMedian=a=>{const s=a.slice().sort((x,y)=>x-y),n=s.length;return n?(n%2
 /* The kind of each day of the week starting `ws`. Kept between draws
    (stMemo, core/store.js): the Food tab's day strip asks it for every one of
    its 42 days, and each answer walks 7 weeks of activities and sessions. */
-function fuelWeekKinds(ws){return Object.assign({},stMemo('fuelWeekKinds',[ws],function(){return fuelWeekKindsCalc(ws)}))}
+function fuelWeekKinds(ws){const r=fuelWeekWhy(ws), o={};Object.keys(r).forEach(function(d){o[d]=r[d].kind});return o}
+/* Each day with where its kind comes from: {kind, src, min, load}.
+     done    what happened on it                    plan    what stands in the plan for it (domain/one-week.js)
+     missed  a day behind whose planned workout was not done: it keeps the kind it had that morning, so the target a
+             person ate to does not fall after the fact, and the days ahead do not jump
+     habit   the usual of that weekday over six weeks, strength, runs, rides and swims alike
+     mark    the person's own mark for the day       none    nothing known: a rest day
+   min: minutes of endurance work behind it, load: the Load. */
+function fuelWeekWhy(ws){return stMemo('fuelWeekWhy',[ws],function(){return fuelWeekKindsCalc(ws)})}
 function fuelWeekKindsCalc(ws){
-  const plan=weekTrainPlan(ws), t=today(), out={};
-  const hasLoad=typeof loadDays==='function';
+  const plan=weekTrainPlan(ws), t=today(), out={}, ill=(typeof WKO_ON==='object'&&WKO_ON.ill)&&typeof illNow==='function'&&!!illNow();
+  const hasLoad=typeof loadDays==='function', sw=typeof WKO_ON==='object'?WKO_ON:{}, one=sw.food&&typeof wkoWeek==='function'?wkoWeek(ws):null;
   let L={};
   if(hasLoad){
     try{L=loadDays(addDays(ws,-7*FUEL.WEEKS),addDays(ws,6))||{}}catch(e){L={}}
   }
-  const loadOn=d=>L[d]&&isFinite(+L[d].total)?+L[d].total:0;
+  const loadOn=d=>L[d]&&isFinite(+L[d].total)?+L[d].total:0, mark=d=>typeof planMark==='function'?planMark(d):null;
+  /* what the rows of a day ask for: {n, load, known, min} */
+  const ask=(d,st)=>{const o={n:0,load:0,known:true,min:0};if(one){const D=one.days.find(x=>x.date===d);(st==='missed'?D.missed:D.rows.filter(r=>r.st!=='done')).forEach(function(r){o.n++;if(r.load!=null&&isFinite(r.load))o.load+=r.load;else o.known=false;if(FUEL_ENDUR[r.sport])o.min+=r.min||0})}return o};
+  /* a week with a run, ride or swim in its plan: the plan says when those are, and habit only speaks for strength */
+  const led=!!one&&one.days.some(x=>x.rows.concat(x.missed).some(r=>r.st!=='done'&&r.st!=='likely'&&FUEL_ENDUR[r.sport]));
   for(let i=0;i<7;i++){
     const d=addDays(ws,i), end=fuelEndurMin(d);
     const done=fuelKindOf(hasLoad?loadOn(d):null,end);
-    let k;
+    let k, src='none', min=end, load=loadOn(d);
     if(d<t){
-      k=done||(plan[d]?'train':'rest');
+      k=done||(plan[d]?'train':'rest');if(done&&done!=='rest'||plan[d])src='done';
+      const M=ask(d,'missed');
+      if(M.n){const was=fuelKindOf(M.known&&hasLoad?M.load:null,M.min)||'train';if(FUEL_ORDER.indexOf(was)>FUEL_ORDER.indexOf(k)){src='missed';min=M.min;load=M.load}k=fuelMax(k,was)}
     }else{
       let want=plan[d]?'train':'rest';
-      if(plan[d]&&hasLoad){
-        const past=[];for(let w=1;w<=FUEL.WEEKS;w++)past.push(loadOn(addDays(d,-7*w)));
-        want=fuelMax('train',fuelKindOf(fuelMedian(past),0)||'train');
+      src=mark(d)!==null?'mark':plan[d]?'habit':'none';
+      const past=[], mins=[];for(let w=1;w<=FUEL.WEEKS;w++){past.push(loadOn(addDays(d,-7*w)));mins.push(fuelEndurMin(addDays(d,-7*w)))}
+      if(plan[d]&&hasLoad)want=fuelMax('train',fuelKindOf(fuelMedian(past),0)||'train');
+      /* the usual run, ride or swim of this weekday, where no plan says when they are and the day is not marked as rest
+         (docs/brain-spec.md 4.1: with no plan, the middle of this weekday over six weeks) */
+      if(sw.food&&!led&&mark(d)!==false){
+        const hm=fuelMedian(mins), hk=hm>0?fuelKindOf(hasLoad?fuelMedian(past):null,hm)||'train':'rest';
+        if(FUEL_ORDER.indexOf(hk)>FUEL_ORDER.indexOf(want)){want=hk;src='habit';min=hm;load=fuelMedian(past)}
       }
+      /* what stands in the plan for the day comes first: the run, ride or swim of a plan to a start, an entry of the
+         calendar, the gym day on its likely date — read from the one week every module reads. A day the person marked
+         as rest stays theirs. */
+      const P=mark(d)===false?null:ask(d,'ahead');
+      if(P&&P.n){
+        const pk=fuelKindOf(P.known&&hasLoad?P.load:null,P.min)||'train';
+        if(FUEL_ORDER.indexOf(pk)>=FUEL_ORDER.indexOf(want)){src='plan';min=P.min;load=P.load}
+        want=fuelMax(want,pk);
+      }
+      /* an illness that still lasts is one stop for every module (domain/ill.js illNow; check 5 point 5: food gave a
+         training day on 14 of 30 ill days): until the person says they are better no coming day is fed as a workout
+         that will not be done. What is done all the same counts as done. */
+      if(ill){want='rest';src='ill';min=0;load=0}
       k=done?fuelMax(done,want):want;
+      if(done&&FUEL_ORDER.indexOf(done)>=FUEL_ORDER.indexOf(want)&&done!=='rest'){src='done';min=end;load=loadOn(d)}
     }
-    out[d]=k;
+    out[d]={kind:k,src:src,min:min,load:load};
   }
   return out;
 }
+function fuelDayWhy(d){return fuelWeekWhy(weekStart(d))[d]}
 function dayKindOf(d){return fuelWeekKinds(weekStart(d))[d]}
 
 /* Shares `mean × parts.length` grams between days in proportion to `parts`,

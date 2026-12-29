@@ -142,12 +142,12 @@ t('the coach does not send a strong person to add more easy sets without saying 
 });
 
 /* ---------- real data ---------- */
-t('the real imported gym history (anonymised fixture) counts exactly as before, with its RIR and with it taken away',()=>{
+t('an imported gym history (a year of it) counts exactly as before, with its RIR and with it taken away',()=>{
   const own=ss=>{const o={};ss.forEach(s=>s.entries.forEach(en=>{const ex=A.exById(en.exId);if(!ex||!A.exCountsVolume(ex))return;
     A.dropFold(en.sets.filter(A.isWork),s).forEach(x=>{const n=1+Math.min(1,(x.mini||[]).length*0.5);ex.pri.forEach(k=>{o[k]=(o[k]||0)+n})})}));return o};
   [false,true].forEach(bare=>{
-    fresh(0); A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv'),'utf8'));
-    ok(A.ST.sessions.length===145,'ASSUMPTION BROKEN: 145 workouts');
+    fresh(0); A.hevyImport(fs.readFileSync(path.join(__dirname,'fixtures','made','hevy-full.csv'),'utf8'));
+    ok(A.ST.sessions.length===202,'ASSUMPTION BROKEN: 202 workouts');
     A.ST.profile.bw=[{date:'2026-05-01',kg:80}];
     if(bare)A.ST.sessions.forEach(s=>s.entries.forEach(e=>e.sets.forEach(x=>{x.rir='';x.fail=false})));
     A.save();

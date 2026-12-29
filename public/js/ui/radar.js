@@ -148,28 +148,37 @@ function radarFit(label,n,W,fs){
   return g;
 }
 
-/* `cur` and `prev` are what distShape() returned; `names` the two periods. */
-function radarSvg(cur,prev,mode,names){
+/* Nothing at all is drawn at a small ring round the centre, not at the centre
+   itself, where the card brings its own period (x.hub, Analytics): with two
+   groups at the very centre the figure folded into a spike and looked broken
+   (Ivan's photo of 28 Dec). The ring is part of the scale, zero is on it, and
+   every value keeps its share of the way from it to the edge. */
+const RADAR_HUB=.14;
+/* `cur` and `prev` are what distShape() returned; `names` the two periods.
+   x: {hub, fmt: how a number is said, plain: no verdict in the spoken label}. */
+function radarSvg(cur,prev,mode,names,x){
+  x=x||{};
   const n=cur.length;
   if(n<3)return'';
   const rel=radarRel(cur,prev), W=radarW();
   const label=cur.map(function(a){return radarLines(radarName(a.k,mode),mode)});
   const g=radarFit(label,n,W,RADAR_FONT[mode]||RADAR_FONT.group);
   const fs=g.fs, R=g.R, w=W, h=g.h, cx=w/2, cy=h/2;
+  const hub=x.hub?RADAR_HUB:0, val=v=>R*(hub+(1-hub)*v), flat=!cur.some(function(a){return a.n>0});
   const at=(j,r)=>[cx+Math.cos(radarAng(j,n))*r, cy+Math.sin(radarAng(j,n))*r];
   const poly=rs=>radarPath(rs.map(function(r,j){return at(j,r)}));
 
-  let s='<svg class="rdr" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+uiAttr(radarAlt(cur,mode,prev,names))+'">';
-  [0.25,0.5,0.75,1].forEach(function(k){
-    s+='<path d="'+poly(cur.map(function(){return R*k}))+'" class="rdrring'+(k===1?' edge':'')+'"/>';
+  let s='<svg class="rdr'+(hub?' tap':'')+(hub&&flat?' solo':'')+'" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+uiAttr(radarAlt(cur,mode,prev,names,x))+'">';
+  (hub?[0]:[]).concat([0.25,0.5,0.75,1]).forEach(function(k){
+    s+='<path d="'+poly(cur.map(function(){return val(k)}))+'" class="rdrring'+(k===1?' edge':'')+'"/>';
   });
   cur.forEach(function(_,j){
-    const p=at(j,R);
-    s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+radarR1(p[0])+'" y2="'+radarR1(p[1])+'" class="rdrspoke"/>';
+    const p=at(j,R), z=at(j,R*hub);
+    s+='<line x1="'+radarR1(z[0])+'" y1="'+radarR1(z[1])+'" x2="'+radarR1(p[0])+'" y2="'+radarR1(p[1])+'" class="rdrspoke"/>';
   });
   /* The period before underneath, quieter: grey, a thinner edge. */
-  if(prev&&prev.length)s+='<path d="'+poly(rel.prev.map(function(x){return R*x}))+'" class="rdrprev"/>';
-  s+='<path d="'+poly(rel.cur.map(function(x){return R*x}))+'" class="rdrnow"/>';
+  if(prev&&prev.length)s+='<path d="'+poly(rel.prev.map(val))+'" class="rdrprev"/>';
+  if(!hub||!flat)s+='<path d="'+poly(rel.cur.map(val))+'" class="rdrnow"/>';
   /* The names at the vertices: top and bottom centred, the rest hanging off
      their own side so nothing crosses the chart. */
   cur.forEach(function(a,j){
@@ -178,23 +187,50 @@ function radarSvg(cur,prev,mode,names){
       '" x="'+radarR1(q.x)+'" y="'+radarR1(q.y)+'" text-anchor="'+q.anc+'">'+
       label[j].map(function(x,i){return i?'<tspan x="'+radarR1(q.x)+'" dy="'+lh+'">'+esc(x)+'</tspan>':esc(x)}).join('')+'</text>';
   });
+  if(hub)RADAR_SEE={cur:cur,prev:prev&&prev.length?rel.prevN:null,mode:mode,fmt:x.fmt,cx:cx,cy:cy,sel:-1,
+    p:cur.map(function(_,j){return at(j,val(rel.cur[j]))}),q:cur.map(function(_,j){return at(j,val(rel.prev[j]))})};
   return s+'</svg>';
 }
+/* A corner tapped, in Analytics: its numbers take the legend's place, beside the same two colours, and its two points
+   are marked; the same corner again, or the middle, puts the legend back. Nothing is drawn anew and nothing moves. The
+   chart is a picture to VoiceOver (its label says every number) and each corner has its row in the list below. */
+let RADAR_SEE=null;
+function radarCorner(svg,x,y){
+  const S=RADAR_SEE, key=document.querySelector('#rdrcard .rdrkey'); if(!S||!key)return;
+  const b=svg.getBoundingClientRect(), k=b.width/svg.viewBox.baseVal.width, dx=(x-b.left)/k-S.cx, dy=(y-b.top)/k-S.cy, n=S.cur.length;
+  const j=Math.hypot(dx,dy)<18?-1:((Math.round((Math.atan2(dy,dx)+Math.PI/2)/(2*Math.PI)*n)%n)+n)%n;
+  if(S.key==null)S.key=key.innerHTML;
+  S.sel=j===S.sel?-1:j;
+  svg.querySelectorAll('.rdrdot').forEach(function(e){e.remove()});
+  svg.querySelectorAll('.rdrname').forEach(function(e,i){e.classList.toggle('on',i===S.sel)});
+  if(S.sel<0){key.innerHTML=S.key;return}
+  const a=S.cur[S.sel], dot=(p,c)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    e.setAttribute('cx',p[0]);e.setAttribute('cy',p[1]);e.setAttribute('r',5);e.setAttribute('class','rdrdot'+c);svg.appendChild(e)};
+  if(S.prev)dot(S.q[S.sel],' was');
+  if(!svg.classList.contains('solo'))dot(S.p[S.sel],'');
+  key.innerHTML='<b>'+esc(radarName(a.k,S.mode))+'</b><span><i class="now"></i>'+esc(S.fmt(a.n))+'</span>'+(S.prev?'<span><i class="was"></i>'+esc(S.fmt(S.prev[S.sel]))+'</span>':'');
+}
+if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('click',function(e){
+  const s=e.target&&e.target.closest&&e.target.closest('#rdrcard svg.rdr');if(s&&RADAR_SEE)radarCorner(s,e.clientX,e.clientY);
+});
+/* "This week: 8 sets. Last week: 24 sets." */
+const radarVs=(nm,x,y,fmt)=>{const f=fmt||(n=>t('dist.sets',{n:n}));return'<p class="rdrvs">'+esc(t('dist.vsLine',{a:nm[0],x:f(x),b:nm[1],y:f(y)}))+'</p>'};
 /* What the chart says, for a reader who cannot see it: the axes that need
    something, in the order the list shows them, then each period by name with
    the sets of every axis — the picture is those two lists side by side. */
-function radarAlt(cur,mode,prev,names){
+function radarAlt(cur,mode,prev,names,x){
+  const fmt=x&&x.fmt||(n=>t('dist.sets',{n:n}));
   const bad=cur.filter(function(a){return a.state==='none'||a.state==='below'||a.state==='low'||a.state==='slow'});
   const over=cur.filter(function(a){return a.state==='above'});
   const part=[];
   if(bad.length)part.push(t('dist.altLow',{v:bad.map(function(a){return radarLow(radarName(a.k,mode))}).join(', ')}));
   if(over.length)part.push(t('dist.altHigh',{v:over.map(function(a){return radarLow(radarName(a.k,mode))}).join(', ')}));
-  let h=part.length?t('dist.alt')+' '+part.join(' '):t('dist.alt')+' '+t('dist.altAll');
+  let h=x&&x.plain?'':part.length?t('dist.alt')+' '+part.join(' '):t('dist.alt')+' '+t('dist.altAll');
   const nm=radarNames(names), rel=radarRel(cur,prev);
-  const list=ns=>cur.map(function(a,j){return t('dist.altItem',{g:radarName(a.k,mode),sets:t('dist.sets',{n:ns[j]})})}).join(', ');
+  const list=ns=>cur.map(function(a,j){return t('dist.altItem',{g:radarName(a.k,mode),sets:fmt(ns[j])})}).join(', ');
   h+=' '+t('dist.altPer',{p:nm[0],list:list(cur.map(function(a){return a.n}))});
   if(prev&&prev.length)h+=' '+t('dist.altPer',{p:nm[1],list:list(rel.prevN)});
-  return h;
+  return h.trim();
 }
 /* The two periods' names for the legend; a caller that does not say gets the
    plain "this period / the period before". */
@@ -206,25 +242,35 @@ const radarWeekNames=now=>now?[t('dist.leg.thisWeek'),t('dist.leg.lastWeek')]:[t
 /* ---------- the card ----------
    o: {dir, ind, prev, weeks, title, names}. `dir` and `ind` are weekly sets
    per muscle (distSets); `prev` is the period before, direct sets only;
-   `names` the two periods as the legend says them. */
+   `names` the two periods as the legend says them.
+   vol: Analytics, where the period and what is counted are chosen (musVolProg)
+   — {plain, at, was, fmt, note, empty, bal}. `plain`: what is drawn is not
+   direct sets of every workout, so nothing is held against MEV / MRV: a row
+   says the number and what it was, and gives no verdict. */
 function radarCard(o){
-  const mode=radarMode();
-  const cur=distShape(o.dir,o.ind,mode,o.hip,o.all);
+  const mode=radarMode(), X=o.vol||{};
+  RADAR_SEE=null;
+  const cur=distShape(o.dir,o.ind,mode,o.hip,o.all,o.vol?o.prev:null);
   /* The period before is drawn only when there was training in it. An empty
      one draws a shape collapsed into the middle and a legend promising a
      comparison that is not on the chart. */
   const had=o.prev&&Object.keys(o.prev).some(function(k){return o.prev[k]>0});
   const prev=had?distShape(o.prev,null,mode):[];
+  if(X.at)cur.forEach(function(a){a.n=X.at(a.mus)});             // a workout with chest and back is one workout for the group
+  if(X.was)prev.forEach(function(a){a.n=X.was(a.mus)});
+  const wasN={}; prev.forEach(function(a){wasN[a.k]=a.n});
+  const nm=radarNames(o.names);
   const chips=uiChips([['group',t('dist.modeGroup')],['muscle',t('dist.modeMuscle')]],mode,'radarSetMode');
-  const rows=cur.slice().sort(function(a,b){return a.pos-b.pos}).map(function(a){return radarRows(a,mode)});
-  const bal=radarBalHTML(o.dir), nm=radarNames(o.names);
+  const rows=cur.slice().sort(function(a,b){return X.plain?b.n-a.n:a.pos-b.pos}).map(function(a){return radarRows(a,mode,o.vol&&{x:X,nm:nm,was:had?wasN[a.k]||0:null})});
+  const bal=X.plain?'':radarBalHTML(o.dir), few=o.vol&&cur.length<3;
   return(o.title?'<div class="k-sec">'+esc(o.title)+'</div>':'')+
     '<div class="k-list rdrcard" id="rdrcard">'+
-      '<div class="rdrbox">'+radarSvg(cur,prev,mode,nm)+'</div>'+
+      '<div class="rdrbox">'+(few?'<p class="k-sub rdrnote">'+esc(t('dist.fewAxes'))+'</p>':radarSvg(cur,prev,mode,nm,o.vol&&{hub:true,fmt:X.fmt,plain:X.plain}))+'</div>'+
       /* The legend replaces the old "Rings: MEV, MAV, MRV · dashed" line: the
          drawing has neither any more (Ivan, 14 Dec, variant A). */
-      '<div class="rdrkey"><span><i class="now"></i>'+esc(nm[0])+'</span>'+
-        (prev.length?'<span><i class="was"></i>'+esc(nm[1])+'</span>':'')+'</div>'+
+      (few?'':'<div class="rdrkey"'+(o.vol?' role="status"':'')+'>'+(X.empty?'':'<span><i class="now"></i>'+esc(nm[0])+'</span>')+
+        (prev.length?'<span><i class="was"></i>'+esc(X.empty?t('dist.vsAlone',{p:nm[1]}):nm[1])+'</span>':'')+'</div>')+
+      (X.note?'<p class="k-sub rdrnote">'+esc(X.note)+'</p>':'')+
       (o.weeks>1?'<p class="k-sub rdrnote">'+esc(t('dist.perWeek'))+'</p>':'')+
     '</div>'+
     chips+
@@ -249,24 +295,26 @@ function radarTap(k){
 
 /* One axis: the row, and under it — when it is open — a line per muscle with
    its own numbers and what to do about them. */
-function radarRows(a,mode){
-  const open=RADAR_OPEN===a.k, name=radarName(a.k,mode);
+function radarRows(a,mode,V){
+  const P=V&&V.x.plain, open=RADAR_OPEN===a.k, name=radarName(a.k,mode);
   /* The row carries the direct sets, which is what the radius is drawn from.
      The indirect half-sets are inside, on the muscle they belong to: beside
      the group total they only made the number too long to read. */
-  const sets=t('dist.sets',{n:a.n});
+  const sets=P?V.x.fmt(a.n):t('dist.sets',{n:a.n});
   const one=mode==='muscle'||a.parts.length===1;
   const word=one?t(RADAR_ST[a.state]):t(RADAR_GR[a.state]);
   /* The weakest muscle is named only where the word is about a muscle that
      needs something. "All in the growth zone · traps" points at a muscle with
      nothing wrong with it. */
   const point=a.state==='none'||a.state==='below'||a.state==='low'||a.state==='slow'||a.state==='above';
-  const sub='<span class="wk-'+radarTone(a.state)+'">'+esc(word)+'</span>'+
+  const sub=P?(V.was!=null?esc(V.nm[1]+': '+V.x.fmt(V.was)):''):'<span class="wk-'+radarTone(a.state)+'">'+esc(word)+'</span>'+
     (one?' · '+esc(t('dist.range',{lo:a.parts[0].mev,hi:a.parts[0].mrv}))
         :(point?' · '+esc(radarLow(mnIn(a.worst))):''));
   let h=uiRow({label:esc(name),sub:sub,raw:true,cls:'rdrrow'+(open?' on':''),
     end:'<span class="wk-num">'+esc(sets)+'</span>',onclick:"radarTap('"+esc(a.k)+"')"});
-  if(open)h+='<div class="rdrdet">'+a.parts.map(function(x){
+  if(open)h+='<div class="rdrdet">'+(V&&!P&&V.was!=null?radarVs(V.nm,a.n,V.was):'')+(P?a.parts.slice().sort(function(x,y){return y.n-x.n}):a.parts).map(function(x){
+    if(P)return'<p class="rdrmus"><b>'+esc(mnIn(x.k))+'</b> <span class="num">'+esc(V.x.fmt(x.n))+'</span>'+
+      (V.x.was?' <span class="k-sub">'+esc(V.nm[1]+': '+V.x.fmt(V.x.was([x.k])))+'</span>':'')+'</p>';
     return'<p class="rdrmus"><b>'+esc(mnIn(x.k))+'</b> <span class="num">'+esc(t('dist.ofRange',{v:x.n,lo:x.mev,hi:x.mrv}))+'</span>'+
       (x.ind>0?' <span class="k-sub">'+esc(t('dist.indirect',{v:x.ind}))+'</span>':'')+
       '<span class="rdradv">'+esc(tr(vcAdvice(x.k,x.n,x.ind,x.hip,ST.mesos.find(function(o){return o.active}),x.all)))+'</span></p>';

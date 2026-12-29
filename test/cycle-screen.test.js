@@ -5,12 +5,12 @@
    можливість." and "Може є сенс додати в more?". Each test is named after
    what a person sees. Two histories:
 
-   - the real de-identified Period Calendar file through the real reader,
+   - the Period Calendar fixture (a made-up person) through the real reader,
      clock 10 May 2026. Worked by hand from its dates: the cycles that ENDED
-     in the year before 10 May are 21 Apr→4 Jun 2025 = 44, then 39, 32, 34, 33,
-     61, 50, 37 and 17 Mar→25 Apr 2026 = 39 (the one ending 21 Apr 2025 is 384
-     days back, outside the year). Shortest 32, longest 61, difference 29 > 9:
-     irregular. Sorted 32 33 34 37 39 39 44 50 61, median 39 > 38: infrequent.
+     in the year before 10 May are 3 May→2 Jun 2025 = 30, then 45, 45, 56, 51,
+     43, 38 and 7 Mar→21 Apr 2026 = 45 (the one ending 3 May 2025 is 372
+     days back, outside the year). Shortest 30, longest 56, difference 26 > 9:
+     irregular. Sorted 30 38 43 45 45 45 51 56, median 45 > 38: infrequent.
    - a steady history written through the app's own writer (addPeriod):
      5 Jan, 2 Feb, 2 Mar, 31 Mar, 27 Apr, 25 May 2026 — gaps 28 28 29 27 28.
      Clock 1 Jun: day 8. Usual length 28, so the next first day is 22 Jun (shown 20–24 Jun: ±2, the narrowest range),
@@ -36,17 +36,17 @@ async function periods(){
   vm.runInContext(['core/dates.js','core/lang.js','data/strings/cycle.js','core/private.js','data/zip.js','domain/cycle.js','data/cycle-import.js']
     .map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+';globalThis.__r=cyiRead;',ctx);
   const SQL=await initSqlJs({locateFile:f=>path.join(ROOT,'vendor','sqljs-1.17.0',f)});
-  const r=await ctx.__r(fs.readFileSync(path.join(__dirname,'fixtures','real','period-calendar-deidentified.pc')),{sql:SQL});
+  const r=await ctx.__r(fs.readFileSync(path.join(__dirname,'fixtures','made','period-calendar.pc')),{sql:SQL});
   return r.periods;
 }
 const seedFile=P=>`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(true);
-  ${JSON.stringify(P)}.forEach(function(p){addPeriod(p.start);if(p.end)PRIV.ends[p.start]=p.end});PRIV.ends['2026-04-25']='2026-04-29';psave();`;
+  ${JSON.stringify(P)}.forEach(function(p){addPeriod(p.start);if(p.end)PRIV.ends[p.start]=p.end});PRIV.ends['2026-04-21']='2026-04-25';psave();`;
 const STEADY=['2026-01-05','2026-02-02','2026-03-02','2026-03-31','2026-04-27','2026-05-25'];
 const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(true);${JSON.stringify(STEADY)}.forEach(function(d){addPeriod(d)});psave();`;
 
 (async()=>{
   const P=await periods();
-  ok(P.length===58&&P[P.length-1].start==='2026-04-25','fixture: 58 periods, the last on 25 Apr 2026');
+  ok(P.length===57&&P[P.length-1].start==='2026-04-21','fixture: 57 periods, the last on 21 Apr 2026');
   let pr=await boot({lang:'en',seed:'lifter',clock:'2026-05-10T09:00:00',state:seedFile(P)});
   if(!pr){console.log('SKIP no browser');console.log('\n0 passed, 1 failed');process.exit(1)}
   const pg=pr.page;
@@ -75,7 +75,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   await test('the Cycle tile in More says the day and opens the screen; Back is More',async()=>{
     await entry('More tile',"TAB='me'",".metile[onclick=\"go('cycle')\"]");
     await pg.evaluate(()=>{NAV=[];TAB='me';render()});await pg.waitForTimeout(150);
-    has(await pr.textOf(".metile[onclick=\"go('cycle')\"]"),/Cycle\s+Day 16/);
+    has(await pr.textOf(".metile[onclick=\"go('cycle')\"]"),/Cycle\s+Day 20/);
   });
   await test('Settings opens the Cycle screen, and Back is Settings again',async()=>{
     await pg.evaluate(()=>{if(SHEET)closeSheet();NAV=[];TAB='me';render();setSheet();go('setHealth')});await pg.waitForTimeout(250);
@@ -94,45 +94,45 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   });
   await test('a day in the month grid opens that day\'s log',async()=>{
     await pg.evaluate(()=>{NAV=[{screen:'cycle'}];render()});await pg.waitForTimeout(200);
-    await pg.click('.cyc[onclick="cycleLog(\'2026-04-27\')"]');await pg.waitForTimeout(300);
-    ok(await pr.value("CYD")==='2026-04-27','the log is not for 27 Apr: '+await pr.value('CYD'));
+    await pg.click('.cyc[onclick="cycleLog(\'2026-04-23\')"]');await pg.waitForTimeout(300);
+    ok(await pr.value("CYD")==='2026-04-23','the log is not for 23 Apr: '+await pr.value('CYD'));
     ok(await pg.$('#scrim .cydays'),'no day log open');
     await pg.evaluate(()=>closeSheet());
   });
-  await test('cycles of 32 to 61 days: the likely fertile days are drawn hatched and called approximate, with the numbers why',async()=>{
+  await test('cycles of 30 to 56 days: the likely fertile days are drawn hatched and called approximate, with the numbers why',async()=>{
     await pg.evaluate(()=>{NAV=[{screen:'cycle'}];render()});await pg.waitForTimeout(200);
     const hero=(await pr.textOf('.cyhero')).replace(/\u00a0/g,' ');
-    has(hero,/day 16 of \d+/);
+    has(hero,/day 20 of \d+/);
     /* the line's length, the Cycle tile and the "Usual length" row are one number, the forecast's (an open item in
-       docs/team/handoffs/cycle.md is why it is not the 39 of the median) */
-    const L=hero.match(/day 16 of (\d+)/)[1];
+       docs/team/handoffs/cycle.md is why it is not the 45 of the median) */
+    const L=hero.match(/day 20 of (\d+)/)[1];
     has(hero,new RegExp('Usual\\s+'+L+'\\s+days'));
     has(await pr.value(`document.querySelector('.k-screen').innerText`),new RegExp('Usual length\\s+'+L+' days'));
     has(hero,/Irregular cycle/);
-    has(hero,/15–40\s+days to your period/);          // 10 May to 25 May and to 19 Jun (11 early to 14 late: test/cycle-import.test.js)
-    has(hero,/expected 25 May\s?–\s?19 Jun/);
-    has(hero,/Shortest–longest\s+32–61\s+days/);
-    has(hero,/most likely around 5 Jun/);
+    has(hero,/16–37\s+days to your period/);          // 10 May to 26 May and to 16 Jun (9 early to 12 late: test/cycle-import.test.js)
+    has(hero,/expected 26 May\s?–\s?16 Jun/);
+    has(hero,/Shortest–longest\s+30–56\s+days/);
+    has(hero,/most likely around 4 Jun/);
     has(hero,/Fertile, approximate/);
     hasnt(hero,/phase/i);
-    /* 22 Dec: 25 Apr + 41 = 5 Jun; ovulation on cycle day 41.3 − 12.4 = 29 = 23 May; the six days 18 to 23 May, never the full marks */
+    /* 22 Dec: 21 Apr + 44 = 4 Jun; ovulation on cycle day 44.5 − 12.4 = 32 = 22 May; the six days 17 to 22 May, never the full marks */
     const ap=await pg.$$eval('.cyc.wa',a=>a.map(x=>+x.querySelector('b').textContent));
-    ok(JSON.stringify(ap)==='[18,19,20,21,22,23]','the hatched days: '+JSON.stringify(ap));
-    ok((await pg.$$('.cyc.oa')).length===1&&(await pg.$$('.cyc.oa.e')).length===0,'23 May is the one likely ovulation, two days before the expected range opens on 25 May');
+    ok(JSON.stringify(ap)==='[17,18,19,20,21,22]','the hatched days: '+JSON.stringify(ap));
+    ok((await pg.$$('.cyc.oa')).length===1&&(await pg.$$('.cyc.oa.e')).length===0,'22 May is the one likely ovulation, four days before the expected range opens on 26 May');
     ok(!(await pg.$('.cyc.w,.cyc.o')),'a fertile day is drawn as a steady one');
     await pg.click('.cycal [onclick="cycleHiddenSheet()"]');await pg.waitForTimeout(250);
-    has(await pr.textOf('#scrim .cytext'),/Your cycles last 32–61 days[\s\S]*around 23 May/);
+    has(await pr.textOf('#scrim .cytext'),/Your cycles last 30–56 days[\s\S]*around 22 May/);
     await pg.evaluate(()=>closeSheet());
     /* the forecast itself holds no phase name and no window for an irregular history (audit C1): nothing to draw by mistake */
     const p=await pr.value("JSON.stringify([cycleNow().p.phase,cycleNow().p.fertile,cycleNow().p.irregular])");
     ok(p==='["cycle",null,true]','the forecast changed: '+p);
     has(await pr.value(`document.querySelector('.k-screen').innerText`),/Not for contraception/);
   });
-  await test('"Worth mentioning to a doctor" shows the numbers: shortest 32, longest 61, 29 days apart; usual 39 over 38',async()=>{
+  await test('"Worth mentioning to a doctor" shows the numbers: shortest 30, longest 56, 26 days apart; usual 45 over 38',async()=>{
     await pg.click('[onclick="cycleDocSheet()"]');await pg.waitForTimeout(250);
     const s=await pr.textOf('#scrim .cytext');
-    has(s,/shortest cycle was 32 days and your longest 61: a difference of 29 days\. A difference of more than 9 days/);
-    has(s,/The middle cycle of your last year is 39 days: half were shorter, half longer\. Cycles longer than 38 days/);
+    has(s,/shortest cycle was 30 days and your longest 56: a difference of 26 days\. A difference of more than 9 days/);
+    has(s,/The middle cycle of your last year is 45 days: half were shorter, half longer\. Cycles longer than 38 days/);
     has(s,/This is not a diagnosis/);
     await pg.evaluate(()=>closeSheet());
   });
@@ -142,7 +142,7 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
     await pg.evaluate(()=>cyClearDay('2026-05-03'));await pg.waitForTimeout(200);
     await pg.reload();await pg.waitForTimeout(800);
     const r=await pr.value("[PRIV.periods.indexOf('2026-05-03'),PRIV.days['2026-05-03']||null,PRIV.periods.length]");
-    ok(r[0]<0&&r[1]===null&&r[2]===58,'after the reload: '+JSON.stringify(r));
+    ok(r[0]<0&&r[1]===null&&r[2]===57,'after the reload: '+JSON.stringify(r));
   });
   await pr.close();
 
@@ -170,10 +170,10 @@ const seedSteady=`ST.profile.sex='f';ST.settings.newDesign=true;save();setCycle(
   await pr.close();
 
   /* Ivan, 14 Dec: "Криво, все вилазить за шейпи". On the smallest iPhone, in
-     Ukrainian (the longer words), a history last logged 233 days ago and one
-     in its day 16: no text cut off, nothing past the edge of the shape that
+     Ukrainian (the longer words), a history last logged 237 days ago and one
+     in its day 20: no text cut off, nothing past the edge of the shape that
      holds it, every day badge and calendar day centred in its box. */
-  for(const [clock,st] of [['2026-05-10T09:00:00','day 16'],['2026-12-14T09:00:00','233 days unlogged']]){
+  for(const [clock,st] of [['2026-05-10T09:00:00','day 20'],['2026-12-14T09:00:00','237 days unlogged']]){
     pr=await boot({lang:'uk',seed:'lifter',clock,state:seedFile(P),page:{viewport:{width:375,height:667}}});
     await test('nothing spills out of its shape on iPhone SE in Ukrainian ('+st+'): Health tile, Cycle screen, More tile',async()=>{
       const bad=[];

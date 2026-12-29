@@ -1,19 +1,19 @@
 /* OVERHUMAN — choosing what comes out of a Garmin archive.
 
-   Ivan imported his export and ended up with nothing. The recording shows
-   exactly what happened, and nothing in it was his mistake.
+   A person imported a Garmin export and ended up with nothing. The recording shows
+   exactly what happened, and nothing in it was the person's mistake.
 
-   The sheet read his archive correctly: 770 activities, 938 nights of
+   The sheet read the archive correctly: all the activities, all the nights of
    sleep, HRV, resting heart rate, Body Battery, readiness and load. Beside
    each sat a pill reading "Беру" — the current state, in the first person,
-   shaped exactly like a button. He tapped both to choose them. Both turned
-   off. The summary changed from "Запишу — активностей: 770, днів сну й
-   відновлення: 938" to "Нового тут немає", and underneath, in place of the
-   import button, the app told him:
+   shaped exactly like a button. The person tapped both to choose them. Both turned
+   off. The summary changed from "Запишу — активностей: N, днів сну й
+   відновлення: M" to "Нового тут немає", and underneath, in place of the
+   import button, the app said:
 
        "Усе, що є в цьому файлі, уже імпортовано. Записувати нічого."
 
-   Of 938 nights it held none of. He pressed "Добре", which is what that
+   Of the nights in the file it held none of. He pressed "Добре", which is what that
    sentence leaves a person to press, and three weeks of data went nowhere.
 
    Two faults, and the second is the worse one: a control that reads as a
@@ -84,7 +84,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
   t('and is offered as a switch, never as a word that reads like a command',function(){
     ok(!a.pills.some(function(x){return /^(Беру|Не беру)$/.test(x)}),
       'the first-person pill is back: '+a.pills.join(', '));
-    ok(!/Не беру/.test(a.txt),'"Не беру" is on the screen again — that is the tap that cost him his data');
+    ok(!/Не беру/.test(a.txt),'"Не беру" is on the screen again — that is the tap that cost the data');
   });
   t('a category the archive does not contain is not offered at all',function(){
     is(a.switches.length,1,'a switch was drawn for something with nothing in it: '+
@@ -103,7 +103,7 @@ function is(a,b,m){if(a!==b)throw new Error((m||'')+' got '+JSON.stringify(a)+' 
     ok(!off.on,'the switch did not move');
     ok(/вимкнено/.test(off.txt),'it does not say that everything is switched off: '+off.txt);
     ok(!/уже імпортовано/.test(off.txt),
-      'it still tells him the archive is already imported, which is the sentence that lost him 938 nights');
+      'it still tells him the archive is already imported, which is the sentence that lost the nights');
   });
   t('and does not offer "Добре" as the way out of a choice he can undo',function(){
     ok(!off.buttons.some(function(x){return x==='Добре'}),

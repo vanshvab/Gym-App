@@ -24,7 +24,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
 
 (async function(){
-  const W=await H.boot(), db=W.DB.db;
+  const W=await H.boot({gate:false}), db=W.DB.db;      // the limits under the 18+ door (test/adults-only.test.js), by themselves
   const olena=W.user('olena','Olena'), marko=W.user('marko','Marko'), sofia=W.user('sofia','Sofia'), petro=W.user('petro','Petro');
   const teen=W.user('teen','Teen',{born:2010}), blocked=W.user('blocked','Blocked');
   const friends=async(a,b)=>{await W.call('POST','friends/request',{handle:b.handle},a);await W.call('POST','friends/respond',{handle:a.handle,accept:true},b)};

@@ -16,7 +16,7 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function ok(c,m){if(!c)throw new Error(m||'not true')}
 function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||'')+' got '+JSON.stringify(a)+' want '+JSON.stringify(b))}
 const PHONE={viewport:{width:390,height:844},isMobile:true,hasTouch:true};
-const HEVY=path.join(__dirname,'fixtures','real','hevy-ivan-full-anon.csv');
+const HEVY=path.join(__dirname,'fixtures','made','hevy-full.csv');
 
 /* What the form "Block draft" gave for these answers before it was replaced (commit 6bca6dc83, the same taps in it):
    exercise, sets, reps from, reps to. */
@@ -160,13 +160,13 @@ const TILE={bulk:'muscle',cut:'lose',maintain:'recomp'};
 
   /* ---------- the first run ---------- */
   const B=await open({onboarded:false}), b=B.page;
-  await t('the history after a real Hevy export says the 145 workouts that are in it and their first and last day',async()=>{
+  await t('the history after a Hevy export says the 202 workouts that are in it and their first and last day',async()=>{
     await b.evaluate(()=>{NAV=[];obnGo('import')});await b.setInputFiles('#imp_f',HEVY);
     await b.waitForSelector('#scrim button[onclick="importGo()"]',{timeout:20000});await b.click('#scrim button[onclick="importGo()"]');
     await b.waitForFunction(()=>ST.sessions.length>0,null,{timeout:20000});await b.waitForTimeout(500);
     await b.evaluate(()=>{closeSheet();NAV=[];render()});
-    const r=await b.evaluate(()=>[document.querySelector('.lk-n').textContent,onboard().at,document.querySelector('.lk-hero').textContent]);is(r.slice(0,2),['145','import']);
-    ok(/1 трав\. 25\s*–\s*6 трав\. 26/.test(r[2]),r[2])});
+    const r=await b.evaluate(()=>[document.querySelector('.lk-n').textContent,onboard().at,document.querySelector('.lk-hero').textContent]);is(r.slice(0,2),['202','import']);
+    ok(/14 квіт\. 25\s*–\s*26 квіт\. 26/.test(r[2]),r[2])});
   const C=await open({onboarded:false}), c=C.page;
   await t('the first run, «Ще точніше» answered: the same plan as the old form, opened in the editor and started',async()=>{
     await c.evaluate(()=>[...document.querySelectorAll('.fs-quiet button')].find(x=>/'goal'/.test(x.getAttribute('onclick'))).click());

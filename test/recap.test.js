@@ -57,9 +57,9 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
 
   await t('every figure of the month is the one worked out by hand',async()=>{
     const r=await R();
-    is(r.screens,['gym','weeks','fact','far','rec','mus','wt','sleep','end'],'the screens');
-    /* 5 + 5 km of running and 1 km of swimming = 11 km, past the end of the 7.845 km Øresund Bridge (S476) */
-    is([r.far.kind,r.far.km,r.far.f.id,r.far.f.how],['sum',11,'oresund','over'],'the month\'s kilometres');
+    /* By hand: 5 + 5 km of runs are 25 laps of 400 m, near no place; the 1 km swim is 20 lengths of 50 m. One screen each. */
+    is(r.screens,['gym','weeks','fact','far','far1','rec','mus','wt','sleep','end'],'the screens');
+    is(r.fars.map(x=>[x.kind,x.km,x.f.id,x.f.n]),[['run',10,'lap',25],['swim',1,'pool',20]],'the distances');
     is([r.gym.n,r.gym.prev,r.acts.length],[4,2,3],'workouts, November, other sport');
     is([r.rec.n,r.rec.prev],[2,0],'exercises with a record');
     is(r.rec.dates,['2026-12-08','2026-12-15'],'the days the records came');
@@ -143,7 +143,8 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await ev(()=>{NAV=[{screen:'weekly',params:{from:'2026-12-07'}}];render()});is(await ev(()=>[...document.querySelectorAll('.wk-step')].map(b=>b.disabled)),[false,false]);
   });
   await t('the weeks keep quiet: no weight under 18, no figure from three days of food or two nights, no screen for one week alone',async()=>{
-    await with_("ST.profile.born=2010",async()=>{is((await R()).weeks.map(x=>x.kg),[null,null,null,null]);await wk('recap.wkm','kg');const s=await show('weeks');ok(!/kg|weight/i.test(s)&&/sets in the week/.test(s),'a weight: '+s);await wk('recap.wkm','sets')});
+    /* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */
+    await with_("window.ageBlocked=()=>false;ST.profile.born=2010",async()=>{is((await R()).weeks.map(x=>x.kg),[null,null,null,null]);await wk('recap.wkm','kg');const s=await show('weeks');ok(!/kg|weight/i.test(s)&&/sets in the week/.test(s),'a weight: '+s);await wk('recap.wkm','sets')});
     await with_("ST.food.log=ST.food.log.slice(0,3);delete ST.daily['2026-12-16']",async()=>{const w=(await R()).weeks;is([w[0].kcal,w[2].sleep],[null,null]);ok(!/Kcal/.test(await show('weeks')),'a figure no week has')});
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02');ST.activities=[];ST.daily={};ST.profile.bw=[]",async()=>{const r=await R();is(r.weeks,null);ok(!r.screens.includes('weeks'))});
     await with_("ST.activities.forEach(a=>{a.date=addDays(a.date,14)})",async()=>{const s=(await ev(()=>viewSet('recap.wk','2026-12-21')),await show('weeks'));must(/21/.test(s));await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-21')",async()=>ok(/\+2 other workouts/.test(await show('weeks')),'a week of other sport without the gym says nothing of it'));await wk('recap.wk','')});
@@ -177,8 +178,8 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     await with_("delete ST.daily['2026-12-16']",async()=>ok(!(await R()).screens.includes('sleep'),'15 nights of 31 made a sleep screen'));
     await with_("ST.profile.bw=ST.profile.bw.filter(b=>b.date==='2026-12-03')",async()=>ok((await R()).wt===null,'one weigh-in made a weight line'));
     await with_("ST.sessions=ST.sessions.filter(s=>s.date<'2026-12-02')",async()=>ok((await R()).mus===null,'one trained week judged the muscles of a month'));
-    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','weeks','fact','far','rec','mus','end']);await open();
-      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),7,'segments')});
+    await with_("ST.daily={};ST.profile.bw=[];ST.food.log=[]",async()=>{is((await R()).screens,['gym','weeks','fact','far','far1','rec','mus','end']);await open();
+      is(await ev(()=>document.querySelectorAll('.rc-seg i').length),8,'segments')});
   });
   const BARE="ST.sessions=[];ST.activities=[];ST.daily={};ST.profile.bw=[];ST.food.log=[];";
   await t('a month of food alone tells the food; a month of runs alone counts the runs; an empty month offers nothing',async()=>{
@@ -188,10 +189,11 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
       const s=await show('gym');ok(/^.*1 workout in the month 1.run\./.test(s.replace(/\u00a0/g,' ')),s);is(await ev(()=>document.querySelectorAll('.rc-t.on').length),1,'the run on the calendar')});
     await with_(BARE,async()=>{is([(await R()).screens,await ev(()=>recapDue()),await ev(()=>recapMonths())],[[],null,[]]);
       await ev(()=>{TAB='prog';NAV=[];render()});ok(!await pg.$('.rcopen'),'a card for an empty month');
-      await ev(()=>{NAV=[{screen:'recap',params:{ym:'2026-12'}}];render()});ok(await pg.$('#view .k-back'),'an empty month has no way back')});
+      await ev(()=>{NAV=[{screen:'recap',params:{ym:'2026-12'}}];render()});ok(await pg.$(':is(#view,#pinhost) .k-back'),'an empty month has no way back')});
   });
   await t('someone under 18 sees no weight: not in the story, the numbers or the picture',async()=>{
-    await with_("ST.profile.born=2010",async()=>{must(await ev(()=>ageMinorNow()),'the profile is not read as a minor');
+    /* An account under 18 is stopped (adults-only.test.js); here the calmer limits under that screen are seen to hold by themselves. */
+    await with_("window.ageBlocked=()=>false;ST.profile.born=2010",async()=>{must(await ev(()=>ageMinorNow()),'the profile is not read as a minor');
       const r=await R();is(r.wt,null);ok(!/weight/i.test(await show('wt')),'the food screen names weight');
       ok(!await ev(()=>/kg\b/.test(JSON.stringify(recapShareSpec(recapMonth('2026-12'),['wt'],'post').items))),'weight in the picture');
       await ev(()=>{NAV=[];go('recapShare',{ym:'2026-12'})});ok(!await ev(()=>/recapTogWt/.test(document.querySelector('#view').innerHTML)),'a weight switch is offered')});
@@ -277,10 +279,10 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     }
   });
   await t('VoiceOver: every screen has its place, its picture in words and named buttons; the ends do not step past',async()=>{
-    for(const k of['gym','weeks','fact','far','rec','mus','wt','sleep','end']){await show(k);
+    for(const k of['gym','weeks','fact','far','far1','rec','mus','wt','sleep','end']){await show(k);
       const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img],.rcs .rc-wk')||{getAttribute:()=>null}).getAttribute('aria-label'),
         no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length,l:document.querySelector('.rc-tap.l').disabled,r:document.querySelector('.rc-tap.r').disabled}));
-      ok(/^Screen \d of 9$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
+      ok(/^Screen \d+ of 10$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
   });
   /* Ivan, 28 Dec: the drawn animals with a true fact in the monthly report too. December by hand, weight × reps of the working sets:
      1st 60×8×8 + 20×8×3 = 4,320; 8th 62.5×8×8 + 480 = 4,480; 15th 4,000 + 22×6×3 = 4,396; 22nd 62.5×10×8 + 480 = 5,480; 18,676 kg. */

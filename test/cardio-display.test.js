@@ -58,6 +58,7 @@ await t('a picture of something else comes back as empty, prose as no shape',asy
 const P=await boot({lang:'en',seed:'lifter',clock:'2026-12-27T18:42:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true}});
 if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}
 const pg=P.page, E=(f,a)=>pg.evaluate(f,a), tap=s=>pg.click(s), val=s=>pg.inputValue(s);
+  const fin=async()=>{if(!await E(()=>document.getElementById('sr_stop')))await tap('#cd_pause');await tap('#sr_stop')};   // Finish stands beside a paused clock (the look of 28 Dec)
 /* the network's place only: the request the app makes is recorded, the answer is what the server test above returned */
 const stub=v=>E(v=>{window.__sent=[];if(!window.__api){window.__api=api}window.api=function(p,o){if(p!=='import/structure')return window.__api(p,o);window.__sent.push(o.body);
   return v.wait?new Promise(k=>{window.__go=()=>k(v.r)}):Promise.resolve(v.r)}},v);
@@ -68,7 +69,7 @@ const later=min=>E(m=>{const r=smoRun(),d=m*60000;r.t0-=d;r.c.s0-=d;cardioWrite(
 const shoot=async sel=>{const [c]=await Promise.all([pg.waitForEvent('filechooser'),tap(sel||'#cd_photo')]);await c.setFiles(JPGF);await pg.waitForTimeout(400)};
 
 await t('after the treadmill: the photo fills time, distance and average pulse, shows every figure, and the machine\'s 434 kcal are not counted',async()=>{
-  await clean(); await stub(good); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(33); await tap('#sr_stop'); await shoot();
+  await clean(); await stub(good); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(33); await fin(); await shoot();
   is(await E(()=>window.__sent.map(b=>[b.kind,b.images.length,/^data:image\/jpeg/.test(b.images[0]),Object.keys(b).length])),[['display',1,true,2]],'only the picture is sent');
   is([await val('#sr_min'),await val('#sr_dist'),await val('#sr_hr')],['32.2','4.989','142']);
   const txt=(await pg.textContent('#cd_disp'))+''; if(/32:10/.test(txt))throw new Error('the time stands in its field and is said again'); for(const w of ['1.5 %','163 bpm','4,210','Not counted','Read by AI'])if(txt.indexOf(w)<0)throw new Error('no '+w+' in '+txt);
@@ -77,7 +78,7 @@ await t('after the treadmill: the photo fills time, distance and average pulse, 
   await E(()=>actDetail(safeId(acts()[0].id))); if(!/From the display/.test(await pg.textContent('#view')))throw new Error('the page of the run does not show the display');
 });
 await t('what the person typed stays; a pulse that is not an average is shown, not taken as one',async()=>{
-  await clean(); await stub({r:{ok:true,value:{kind:'display',sec:1200,dist:3,hr:151}}}); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(21); await tap('#sr_stop');
+  await clean(); await stub({r:{ok:true,value:{kind:'display',sec:1200,dist:3,hr:151}}}); await E(()=>cardioOpen({k:'treadmill'})); await tap('#cd_start'); await later(21); await fin();
   await pg.fill('#sr_dist','3.3'); await shoot(); is([await val('#sr_min'),await val('#sr_dist'),await val('#sr_hr')],['20','3.3','']);
 });
 await t('nothing was started here: the photo alone makes the workout, and it began 32 minutes ago',async()=>{
@@ -115,8 +116,8 @@ await t('without the person\'s yes nothing is sent: the question comes first',as
   is(await E(()=>[/AI/.test(document.querySelector('#scrim').textContent),window.__sent.length]),[true,0]); await E(()=>closeSheet());
 });
 await t('no photo where there is no display: outdoors, the pool, a rope',async()=>{
-  const seen=[]; for(const k of ['run','ride','pool','openwater','jumprope','treadmill']){await clean(); await E(k=>cardioOpen({k:k}),k); const a=await E(()=>!!document.getElementById('cd_after')); await tap('#cd_start'); await later(5); await tap('#sr_stop');
-    seen.push([k,a,await E(()=>!!document.getElementById('cd_photo'))])}
+  const seen=[]; for(const k of ['run','ride','pool','openwater','jumprope','treadmill']){await clean(); await E(k=>cardioOpen({k:k}),k); const a=await E(()=>!!document.getElementById('cd_after')); await tap('#cd_start'); await later(5); if(!await E(()=>!!document.getElementById('sr_stop')))await tap('#cd_pause'); await fin();   // with laps on the screen Finish comes once it stands still
+        seen.push([k,a,await E(()=>!!document.getElementById('cd_photo'))])}
   is(seen,[['run',false,false],['ride',false,false],['pool',false,false],['openwater',false,false],['jumprope',false,false],['treadmill',true,true]]);
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

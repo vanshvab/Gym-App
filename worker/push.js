@@ -11,6 +11,7 @@
 
    A push that comes back 404/410 means the phone dropped the subscription
    (app removed, permission withdrawn): the row is deleted, nothing retried. */
+import { ageGate } from './age.js';
 import { once } from './lib/db.js';
 import { recs } from './input.js';
 
@@ -178,6 +179,7 @@ export async function notify(env, userId, msg, origin) {
     await pushTables(env);
     const { results } = await env.DB.prepare('SELECT * FROM push_subs WHERE user_id = ?1').bind(userId).all();
     if (!results || !results.length) return;
+    if (await ageGate(env, userId) === 'age.under18') return;       // 18 and over: the app is stopped, so it does not call
     const st = await env.DB.prepare('SELECT * FROM push_settings WHERE user_id = ?1').bind(userId).first();
     let hour = 12; try { if (st) hour = localNow(st.tz).hour; } catch (e) {}
     const g = gate(st, msg.kind, hour);
@@ -276,9 +278,9 @@ export async function saveReminder(env, userId, b) {
     .bind(userId, kind, b.on ? 1 : 0, b.due, hour, tz).run();
   return true;
 }
-function localNow(tz) {
+function localNow(tz, at) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
-    .formatToParts(new Date()).map(x => [x.type, x.value]));
+    .formatToParts(at ? new Date(at) : new Date()).map(x => [x.type, x.value]));
   return { date: p.year + '-' + p.month + '-' + p.day, hour: +p.hour, minute: +p.minute };
 }
 const measureMsg = (sends) => ({
@@ -308,9 +310,9 @@ export async function runReminders(env, origin) {
 
 /* ---------- supplements ----------
    The app sends the next 35 days of its plan (an older one: seven), each item already on the
-   days it is due and marked when taken. Every quarter of an hour the cron
-   sends what is due in the person's own time zone: at its time, and once
-   more an hour later if it is still not ticked. Items at the same minute go
+   days it is due and marked when taken. Every five minutes the cron
+   sends what is due in the person's own time zone: at its time, and again if it
+   is still not ticked: once more an hour later, or as the entry says (rep). Items at the same minute go
    out as one notification.
    What a person takes is health data, and a notification is read on a locked
    phone by whoever is near: it names nothing until the person asks for the
@@ -326,7 +328,7 @@ async function suppTables(env) {
 /* More doses than this are refused, never cut: a plan cut short is a reminder that
    does not come and nobody is told. The app ends its plan at a whole day before it. */
 const SUPP_ITEMS_MAX = 2000;
-/* The cron reads every plan every quarter of an hour, so a dose at the same hour on
+/* The cron reads every plan every five minutes, so a dose at the same hour on
    many days is one record: its first day, and in `days` a 1 for each day from it on
    which it is due. A dose of one day is written as it always was, and reads the same. */
 const dayNo = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5);
@@ -349,23 +351,53 @@ export async function saveSupps(env, userId, b) {
   /* Turned off, the reminder keeps nothing: neither the names nor the times. */
   const items = !b.on ? [] : recs(b.items, SUPP_ITEMS_MAX).filter(x =>
     /^\d{4}-\d\d-\d\d$/.test(x.date) && /^\d\d:\d\d$/.test(x.time)).map(x => ({
-      date: x.date, time: x.time, id: String(x.id).slice(0, 40), taken: !!x.taken,
-      ...(b.names === true ? { name: nameIn(x.name, 40), show: true } : {}) }));
+      date: x.date, time: x.time, taken: !!x.taken,
+      ...(repOf(x.rep) ? { rep: repOf(x.rep) } : {}),
+      /* `show: false` is one entry the person keeps nameless while others are named: it is a time and nothing that says
+         which entry it is. */
+      ...(b.names === true && x.show !== false ? { id: String(x.id).slice(0, 40), name: nameIn(x.name, 40), show: true } : {}) }));
   await env.DB.prepare(`INSERT INTO supp_plans (user_id,on_,tz,items,sent) VALUES (?1,?2,?3,?4,'{}')
     ON CONFLICT(user_id) DO UPDATE SET on_=?2, tz=?3, items=?4, sent=CASE WHEN ?2=1 THEN supp_plans.sent ELSE '{}' END`).bind(userId, b.on ? 1 : 0, tz, JSON.stringify(foldDays(items))).run();
   return true;
 }
+/* When a dose is said again if nobody ticked it: [minutes, how many times], never more than twice. */
+function repOf(v) {
+  if (!Array.isArray(v)) return null;
+  const m = Math.round(+v[0]), n = Math.round(+v[1]);
+  return m >= 10 && m <= 60 && n >= 0 && n <= 2 ? [m, n] : null;
+}
 const minOf = t => { const m = /^(\d\d):(\d\d)$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
-/* Which items to send now: due today, not taken, at their time or an hour
-   after, not sent for that slot yet. Pure, for the tests. */
-function suppDueNow(items, sent, L) {
+/* Which items to send now: not taken, at their time and again as their own rule
+   says (an hour later, once, when they have none), not sent for that slot yet.
+   A dose of late evening may be said again after midnight, so yesterday's are
+   read too. P is the same clock 25 minutes ago: when it was put forward in
+   between, the last word of a dose from the skipped hour still comes. Pure,
+   for the tests. */
+const dayOf = n => new Date(n * 864e5).toISOString().slice(0, 10);
+function suppDueNow(items, sent, L, P) {
+  /* A dose is known by its entry when it goes with its name and by its hour when it goes without. When that changes during
+     the day (names switched on or off, an app of an earlier version sent the plan), what was said under the other key was
+     said: a key counts for this dose when nothing of the plan as it stands owns it. */
+  const ids = new Set((items || []).map(x => x.id).filter(Boolean)), bare = new Set((items || []).filter(x => !x.id).map(x => x.time));
+  const rule = m => m === '' || /^\d+x\d$/.test(m);
+  const said = (d, x, c) => Object.keys(sent).some(k => { const [kd, m, tm, kc] = k.split('|');
+    return kd === d && tm === x.time && kc === c && (x.id ? rule(m) && !bare.has(x.time) : !rule(m) && !ids.has(m)); });
+  const wall = v => dayNo(v.date) * 1440 + v.min, win = P ? Math.max(25, wall(L) - wall(P)) : 25;
   const out = [];
   (items || []).forEach(x => {
-    if (!onDay(x, L.date) || x.taken) return;
-    const t = minOf(x.time); if (t == null) return;
-    [[0, 'a'], [60, 'b']].forEach(([off, k]) => {
-      const key = L.date + '|' + x.id + '|' + x.time + '|' + k;
-      if (L.min >= t + off && L.min < t + off + 25 && !sent[key]) out.push({ x, key, again: k === 'b' });
+    const t = minOf(x.time); if (t == null || x.taken) return;
+    const [every, times] = repOf(x.rep) || [60, 1];
+    [L.date, dayOf(dayNo(L.date) - 1)].forEach(d => {
+      if (!onDay(x, d)) return;
+      const since = wall(L) - dayNo(d) * 1440 - t;
+      /* the latest one its time has come for: two never go out together */
+      for (let n = times; n >= 0; n--) {
+        if (since < n * every) continue;
+        /* nameless doses of one minute are one push; a rule of its own keeps a repeat of its own */
+        const key = d + '|' + (x.id || (x.rep ? x.rep.join('x') : '')) + '|' + x.time + '|' + 'abc'[n];
+        if (since < n * every + (n === times ? win : 25) && !sent[key] && !said(d, x, 'abc'[n])) out.push({ x, key, again: n > 0 });
+        break;
+      }
     });
   });
   return out;
@@ -374,7 +406,7 @@ function suppDueNow(items, sent, L) {
    for them, and all of them or none. Each name was sent in both languages
    (or as the person typed it), so the reader gets the title and every name
    in the language they read the app in at the moment it goes out. */
-function suppMsg(due, date) {
+function suppMsg(due, date, tail) {
   const seen = {}, names = [];
   if (due.every(d => d.x.show === true)) due.forEach(d => { if (!seen[d.x.id]) { seen[d.x.id] = 1; names.push(d.x.name); } });
   /* Without names it says what kind of moment this is, for a supplement and a medicine alike, and what to do (Ivan, 27 Dec:
@@ -382,21 +414,25 @@ function suppMsg(due, date) {
   const again = due.every(d => d.again), quiet = !names.length;
   return { kind: 'supp',
     title: again ? L('Ще не відмічено', 'Not ticked yet') : quiet ? L('Твоя доза турботи про себе', 'Your dose of self-care') : L('Час прийняти', 'Time to take'),
-    body: !quiet ? namesL(names) : L('Не забудь прийняти й відмітити.', "Don't forget to take it and tick it off."), tag: 'supp-' + date + '-' + due[0].x.time, url: '/?open=supps' };
+    body: !quiet ? namesL(names) : L('Не забудь прийняти й відмітити.', "Don't forget to take it and tick it off."), tag: 'supp-' + date + '-' + due[0].x.time + (tail || ''), url: '/?open=supps' };
 }
 export async function runSupps(env, origin) {
   await suppTables(env);
   const { results } = await env.DB.prepare('SELECT * FROM supp_plans WHERE on_=1').all();
   for (const r of results || []) {
-    let Ln; try { const n = localNow(r.tz); Ln = { date: n.date, min: n.hour * 60 + n.minute }; } catch (e) { continue; }
+    let Ln, was; try { const at = t => { const n = localNow(r.tz, t); return { date: n.date, min: n.hour * 60 + n.minute }; }, t = Date.now(); Ln = at(t); was = at(t - 25 * 60e3); } catch (e) { continue; }
     let items = [], sent = {};
     try { items = JSON.parse(r.items); sent = JSON.parse(r.sent || '{}'); } catch (e) { continue; }
-    const due = suppDueNow(items, sent, Ln);
+    const due = suppDueNow(items, sent, Ln, was);
     if (!due.length) continue;
-    await notify(env, r.user_id, suppMsg(due, Ln.date), origin);
+    /* An entry kept nameless goes out by itself, beside the named ones, so neither changes how the other reads. */
+    const named = due.filter(d => d.x.show === true), rest = due.filter(d => d.x.show !== true);
+    if (named.length) await notify(env, r.user_id, suppMsg(named, Ln.date), origin);
+    if (rest.length) await notify(env, r.user_id, suppMsg(rest, Ln.date, named.length ? '-n' : ''), origin);
     due.forEach(d => { sent[d.key] = 1; });
-    /* Only today's keys are worth keeping. */
-    Object.keys(sent).forEach(k => { if (!k.startsWith(Ln.date)) delete sent[k]; });
+    /* Only the keys of today and yesterday are worth keeping. */
+    const y = dayOf(dayNo(Ln.date) - 1);
+    Object.keys(sent).forEach(k => { if (k.slice(0, 10) < y) delete sent[k]; });
     await env.DB.prepare('UPDATE supp_plans SET sent=?1 WHERE user_id=?2').bind(JSON.stringify(sent), r.user_id).run();
   }
 }
