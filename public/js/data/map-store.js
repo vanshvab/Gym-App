@@ -203,7 +203,7 @@ function trackErase(who){try{localStorage.setItem(TRACK_GONE,String(who))}catch(
 /* All of them, and what was worked out from them. everyone: every owner's on this phone ("Clear everything"). */
 async function trackWipe(everyone){
   await trackSettle().catch(()=>{}); const keys=(await mapKeys()).map(String);
-  await trackCut(everyone?keys.filter(k=>/^(trk|exp)\//.test(k)||k===TRACK_OWN):trackOf(keys,photoOwner()));
+  await trackCut((everyone?keys.filter(k=>/^(trk|exp)\//.test(k)||k===TRACK_OWN):trackOf(keys,photoOwner())).concat(keys.filter(k=>k==='trk-live')));      // the way of a workout still running (data/gps.js)
 }
 /* A workout somebody deleted takes its track with it (ST.extGone, domain/activities.js). */
 async function trackSweep(gone){const g={};(gone||[]).forEach(x=>{g[x]=1});for(const id of await trackIds())if(g[id])await trackDel(id)}
