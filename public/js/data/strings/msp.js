@@ -60,6 +60,9 @@ strings('msp',{
   /* the plan */
   weekT:     ['This week','Цей тиждень'],
   weekF:     ['First week','Перший тиждень'],
+  plansT:    ['Plan of each sport','План кожного виду'],
+  brickSub:  ['Brick, straight off the ride','Брік, одразу після вело'],
+  brickSubA: ['Brick, straight after the swim','Брік, одразу після плавання'],
   weekH:     ['{h} h in all','Разом {h} год'],
   weekLeg:   [{one:'{n} session, {h} h',other:'{n} sessions, {h} h'},{one:'{n} тренування, {h} год',few:'{n} тренування, {h} год',many:'{n} тренувань, {h} год',other:'{n} тренування, {h} год'}],
   brick:     ['{day}: run {min} min straight off the ride','{day}: {min} хв бігу одразу після вело'],

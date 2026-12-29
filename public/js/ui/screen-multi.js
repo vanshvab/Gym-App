@@ -63,7 +63,7 @@ function viewMulti(){
   const M=mspOn();
   if(!M)return mspWrap({title:t('msp.qDist'),body:'<div id="mspform" class="spl-set">'+mspChoose()+'</div>'});
   return mspWrap({title:mspRaceName(M.kind,M.dist),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('msp.stop'))+'" onclick="mspStopAsk()">'+icon('more',20)+'</button>',
-    body:mspHero(M)+mspWeek(M)+mspWhy(M)});
+    body:mspHero(M)+mspToday(M)+mspDaysWeek(M)+mspWeek(M)+mspWhy(M)});
 }
 /* The figure of the race: its own mannequin once it is in the image set (img/sport-big/tri|du|aqua.webp), else the runner. */
 const MSP_FIG=['tri','du','aqua'];
@@ -72,6 +72,30 @@ function mspHero(M){
   const p=M.plans[0], n=dayGap(today(),M.date), w=n>=14, v=w?Math.round(n/7):n;
   return'<div class="spl-hero"><img src="'+mspFigure(M.kind)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(M.name||mspRaceName(M.kind,M.dist))+'</h2>'+(M.name?'<p>'+esc(mspRaceName(M.kind,M.dist))+'</p>':'')+'<p>'+esc(splDate(M.date))+'</p>'+
     (n>0?'<b>'+v+'</b><p>'+esc(t(w?'splan.weeks':'splan.days',{n:v}).replace(/^\d+\s*/,''))+'</p>':'<p class="spl-big">'+esc(t(n?'splan.past':'splan.today'))+'</p>')+'</div>';
+}
+/* Today, as each sport's own page has it (ui/sport-day-card.js): the first sport with a workout today, with its Start; on a
+   day with none, the card of the sport whose next workout comes first. */
+function mspToday(M){
+  const T=today(), order=(mspRace(M.kind,M.dist)||[]).map(x=>x[0]).filter((s,j,a)=>a.indexOf(s)===j);
+  const has=sp=>calItems(T,T,sp).some(i=>i.plan&&i.plan.prep&&M.plans.some(p=>p.id===i.plan.prep.id)&&i.st!=='skipped');
+  const next=sp=>{const l=calItems(T,M.date,sp).filter(i=>i.plan&&i.plan.prep&&M.plans.some(p=>p.id===i.plan.prep.id)&&i.st!=='skipped');return l.length?l[0].date:'9'};
+  const sp=order.find(has)||order.slice().sort((a,b)=>next(a)<next(b)?-1:1)[0], D=sp&&typeof sportDay==='function'?sportDay(sp):null;
+  return D?D.html:'';
+}
+/* The week by days: every workout of every sport in date order, each in its sport's hue, with the brick named. */
+function mspDaysWeek(M){
+  const T=today(), rows=[], i=stpWeekOf(M.plans[0],T);
+  M.plans.forEach(function(p){
+    const sp=p.sports[0], w=p.weeks[stpWeekOf(p,T)]; if(!w)return;
+    stpWeek(p,w).forEach(function(r){
+      const s=r.slot, x=r.x, st=x?calStatus(x):'';
+      rows.push({date:r.date,o:s.d,html:splRow({date:r.date,sport:sp,pic:splBars(splProf(s),'var(--sport)'),name:splSlotName(s,sp),
+        sub:s.brick?t(s.brick==='swim'?'msp.brickSubA':'msp.brickSub'):mspSp(sp),v:splHM(s.min),v2:spdKmOf(s.km,sp),ok:st==='done'||st==='more',go:x?"go('calItem',{id:"+calArg(x.id)+"})":''})});
+    });
+  });
+  rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
+  const h=t(T<M.plans[0].from?'msp.weekF':'msp.weekT'), sum=t('msp.weekH',{h:fmtNum(mspWeekHours(M.plans,i))});
+  return'<div class="card spl-wk"><div class="spl-hd"><h3>'+esc(h)+'</h3><span>'+esc(sum)+'</span></div>'+rows.map(r=>r.html).join('')+'</div>';
 }
 /* One row a sport: its plan's size and this week's sessions and hours, opening that sport's own plan page; then the brick. */
 function mspWeek(M){
@@ -87,7 +111,7 @@ function mspWeek(M){
   if(j>=0){const w=run.weeks[j], s=w.slots.find(x=>x.brick&&addDays(w.from,x.d)>=T), d=addDays(w.from,s.d), day=j===stpWeekOf(run,T)?fmtDate(d,{weekday:'long'}):splDate(d);
     b=t(s.brick==='swim'?'msp.brickA':'msp.brick',{day:day,min:s.min})}
   rows.push(uiRow({raw:true,pic:uiPic('repeat'),label:esc(t('msp.brickT')),sub:esc(b),cls:'wk-wrap',chev:true,onclick:'mspBrickInfo()'}));
-  return uiList(rows,t(T<M.plans[0].from?'msp.weekF':'msp.weekT')+' · '+t('msp.weekH',{h:fmtNum(mspWeekHours(M.plans,i))}));
+  return uiList(rows,t('msp.plansT'));
 }
 function mspBrickInfo(){const M=mspOn();sheet('<h3>'+esc(t('msp.brickT'))+'</h3><p class="anp">'+esc(t(M&&M.kind==='aqua'?'msp.brickIA':'msp.brickI'))+'</p>')}
 function mspWhy(M){
