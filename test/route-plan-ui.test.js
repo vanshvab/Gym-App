@@ -25,7 +25,7 @@ const A={lat:59.9258,lon:10.7605}, START=[59.9258,10.7605];
   if(!P){console.log('SKIP: playwright is not installed here');process.exit(1)}
   const p=P.page, ev=(f,a)=>p.evaluate(f,a);
   await ev(()=>{window.__geo=0;const g=navigator.geolocation,a=g.getCurrentPosition.bind(g),w=g.watchPosition.bind(g);g.getCurrentPosition=(...x)=>{window.__geo++;return a(...x)};g.watchPosition=(...x)=>{window.__geo++;return w(...x)};
-    window.__said=[];speechSynthesis.speak=u=>window.__said.push(u.text)});
+    window.__said=[];speechSynthesis.speak=u=>{window.__said.push(u.text);setTimeout(()=>u.onend&&u.onend({}),50)}  /* like the phone's: it ends, and says so */});
   await t('the start is "My location", and the phone is not asked where it is while planning (Ivan, 24 Dec: GPS only from Start to Finish)',async()=>{
     await ev(()=>{TAB='train';NAV=[];RP=null;rpOpen('bike')}); await p.waitForSelector('.rt-plan');
     ok((await ev(()=>document.querySelector('.rt-plan').innerText)).includes('Моє місце'),'no My location');
