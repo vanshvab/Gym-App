@@ -379,14 +379,16 @@ function viewProg(){
   h+='<div class="sectitle">Аналіз</div>'+
      coachNotes(c,{empty:'<div class="card"><p class="muted sm" style="margin:0">Поки нема що сказати: мало даних.</p></div>'});
 
+  /* What is trained now by default; the whole history behind one tap. A summary first: how many are rising,
+     holding, falling or too new to tell, and the first few rows; the whole list opens on a tap and stays open
+     (viewOf 'prog.exOpen'). Drawn inside #progex so a tap redraws this part alone (uiKeep).
+     Right under the analysis, above the volume (usability review, 29 Dec): «how is my bench going» is the question
+     asked most, and the row to My strength sat four screens down, under the volume, the chart and the period table. */
+  h+='<div class="sectitle">'+esc(t('prog.title'))+'</div>'+sfcOpenRow()+'<div id="progex">'+progExHTML()+'</div>';
   h+=progVolBlock();
   h+='<div class="sectitle">Динаміка</div><div class="card" id="progtrend">'+progTrendHTML()+'</div>';
   h+=progTrendMusBlock();
 
-  /* What is trained now by default; the whole history behind one tap. A summary first: how many are rising,
-     holding, falling or too new to tell, and the first few rows; the whole list opens on a tap and stays open
-     (viewOf 'prog.exOpen'). Drawn inside #progex so a tap redraws this part alone (uiKeep). */
-  h+='<div class="sectitle">'+esc(t('prog.title'))+'</div>'+sfcOpenRow()+'<div id="progex">'+progExHTML()+'</div>';
 
   const fa=failAudit(28);
   if(fa.tot)h+='<div class="sectitle">Сети до відмови · 28 днів</div><div class="card">'+
