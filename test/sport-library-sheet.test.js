@@ -15,14 +15,16 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     const errs=[];pg.on('pageerror',e=>errs.push(e.message));
     const run=sc=>E(sc=>{closeSheet();ST.cal={};ST.stw=[];ST.settings.sportRun='';save();viewSet('sport.scope',sc);NAV=[];setTab('train');render();scrollTo(0,0)},sc);
     const top=()=>E(()=>NAV.map(x=>x.screen).join('>'));
-    const ready=async n=>{await pg.click('#sportplan .k-row');await pg.click('.cal-tpl:nth-child('+n+')')};
+    /* with no plan a bike, run or swim page opens on today's ready workout (#779): its Start is #spdstart, named by its aria-label,
+       and the ready ones are behind «All» (#sportplan_all, #787), which opens the same library the first row did */
+    const ready=async n=>{await pg.click('#sportplan_all');await pg.click('.cal-tpl:nth-child('+n+')')};
 
     await t('['+lang+'] the page leads with what is done now: Start, then logging, then planning ahead, then the week',async()=>{
       for(const sc of ['bike','run','swim','other']){
         await run(sc);
-        const y=await E(()=>['#cd_entry','#sportlog','#sportplan','.calb'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top):null}));
+        const y=await E(()=>['#spdstart,#cd_entry','#sportlog','#sportplan','.calb'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top):null}));
         if(y.some(v=>v==null)||y.join()!==y.slice().sort((a,b)=>a-b).join())throw new Error(sc+': '+y);
-        eq(await E(()=>document.querySelectorAll('#view .k-btn.primary').length),1,sc+': one main button');
+        eq(await E(()=>document.querySelectorAll('#view .k-btn.primary,#view .btn.primary').length),1,sc+': one main button');
       }
     });
     await t('['+lang+'] a ready workout is looked at first: nothing is planned until a day is chosen, and Tomorrow puts it on tomorrow',async()=>{
@@ -32,7 +34,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       eq(await E(()=>calList().map(x=>[x.date,x.sport,x.stw])),[['2026-12-29','run','tpl:threshold']]);eq(await top(),'cal');
     });
     await t('['+lang+'] what is already in the calendar says so, in the list and on its card',async()=>{
-      await E(()=>{NAV=[];render()});await pg.click('#sportplan .k-row');
+      await E(()=>{NAV=[];render()});await pg.click('#sportplan_all');
       eq(await E(()=>[...document.querySelectorAll('.cal-tpl .cal-on')].map(e=>e.textContent)),[W.onCal]);
       await pg.click('.cal-tpl:nth-child(3)');eq(await E(()=>document.querySelector('.sheet .cal-on').textContent),W.onCal);
     });
@@ -56,7 +58,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       eq(await E(()=>[calList().length,smoRun().c.plan===calList()[0].id]),[1,true]);await E(()=>{smoRunClear();NAV=[];render()});
     });
     await t('['+lang+'] every week for 4 weeks holds for Start now too',async()=>{
-      await run('run');await pg.click('#sportplan .k-row');await E(()=>calAddRep(4));await pg.click('.cal-tpl:nth-child(1)');
+      await run('run');await pg.click('#sportplan_all');await E(()=>calAddRep(4));await pg.click('.cal-tpl:nth-child(1)');
       if(!await E(()=>!!document.querySelector('#calw_rep')))throw new Error('the weeks are not said on the card');
       await pg.click('#calw_now');await pg.click('#cd_kind');await pg.click('.cd-tile[data-k="run"]');await pg.click('#cd_start');
       eq(await E(()=>calList().map(x=>x.date).sort()),['2026-12-28','2027-01-04','2027-01-11','2027-01-18']);await E(()=>{smoRunClear();NAV=[];render()});
@@ -98,7 +100,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await t('['+lang+'] Start is never offered for a plan done, waiting to be matched, skipped, of tomorrow, or while a session runs',async()=>{
       const gen=lang==='en'?'Start a ride':'Почати вело';
       const look=async(make,why)=>{await run('bike');const id=await E(make);await pg.waitForTimeout(150);
-        const b=await pg.textContent('#cd_entry');if(!b.startsWith(gen)&&!/·/.test(b))throw new Error(why+': page Start reads '+b);
+        const b=await E(()=>{const e=document.querySelector('#spdstart,#cd_entry');return e.getAttribute('aria-label')||e.textContent});if(!b.startsWith(gen)&&!/·/.test(b))throw new Error(why+': page Start reads '+b);
         if(id){await E(id=>{go('calItem',{id})},id);if(await E(()=>!!document.querySelector('#calitem_go')))throw new Error(why+': its page offers Start')}
         await E(()=>{smoRunClear&&ST.settings.sportRun&&smoRunClear();NAV=[];render()})};
       await look(()=>{const e=calPut({date:today()},stwFromTpl('endurance','bike'));addAct({type:'bike',dist:20,dur:50,date:today()});calFact(e.id,{k:'act',id:acts()[0].id});save();render();return e.id},'done');
