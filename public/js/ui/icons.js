@@ -10,6 +10,7 @@
    icon(name,size,_,strong) returns the markup; an unknown name renders
    nothing rather than a broken box.                                        */
 const ICON={
+  panel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',   // a side bar folded or open (ui/desktop.js deskLdFold)
 "expand": "<path d=\"M15 3h6v6\" /> <path d=\"m21 3-7 7\" /> <path d=\"m3 21 7-7\" /> <path d=\"M9 21H3v-6\" />",
 "plPace": "<path d=\"m5 6 6 6-6 6M13 6l6 6-6 6\" />",
 "plRoad": "<path d=\"M8 4 4 20M16 4l4 16M12 5v3M12 11v3M12 17v3\" />",

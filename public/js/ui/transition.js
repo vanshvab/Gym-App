@@ -92,6 +92,7 @@ function ntBegin(wasScreen,wasTab,depth,nowScreen){
   /* Somewhere else: a slide still running ends here, whoever moved. */
   ntFinish();
   if(typeof barUndock==='function')barUndock();
+  if(typeof deskLdSame==='function'&&deskLdSame())return null;   // a computer's list and page: the list stays, the page changes in place (ui/desktop.js)
   const v=V();
   if(!ntByHand()||!v||typeof v.animate!=='function')return null;
   if(ntCalm())return {kind:'fade',d:0,ghost:null,scope:!!k.scope};
