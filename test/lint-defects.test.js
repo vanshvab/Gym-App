@@ -23,7 +23,7 @@ const {A11Y}=require('./a11y-lint.test.js');
 const ON="ST.settings.newDesign=true;NAV=[];";
 const CASES=[
   {n:'«Почати вело» (Sport · Bike; the main button since 28 Dec, «Скласти тренування» before): the main button keeps its text and loses its fill',
-   theme:'dark', go:ON+"viewSet('sport.scope','bike');TAB='train'", find:"#sportgo button.primary", fault:'fill'},
+   theme:'dark', go:ON+"viewSet('sport.scope','bike');TAB='train'", find:"#spdstart, #sportgo button.primary", fault:'fill'},   // with no plan the page's Start is today's ready workout's (#spdstart, #779)
   {n:'«+ Додати їжу» (Food): the main button keeps its dark text and loses its fill',
    theme:'dark', go:ON+"viewSet('food.scope','log');TAB='food'",
    find:"[...document.querySelectorAll('#view button.primary')].find(b=>/Додати їжу|Add food/.test(b.textContent))", js:true, fault:'fill'},
