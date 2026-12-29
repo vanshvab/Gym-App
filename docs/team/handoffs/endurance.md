@@ -294,3 +294,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 - On 40012546 and cef2507e a draft save between fixture reset and opening the next run restored 9:00 before invalid input. Leaving the old editor before reset keeps the new run at 4:15. The test now checks that starting value too. No product code changed.
 - Recovery goes first. Check CI on the fix and then on main before resuming #622 and #623. The trainer row in #621 remains a disabled announcement.
+- 29 Dec, gear OPENED (GEAR_OPEN=true) on Ivan's yes to opening and to the privacy paragraph (privacy.html en/uk/no: gear in
+  the account, gear photos + rain log on the phone, AI table row). A part from its photo: POST /api/ai/gear
+  (worker/gear-scan.js) takes {image, of} only (legal check of 29 Dec: Strava 5.3/5.10, nothing from a service to an AI), its
+  own consent ai.gear v1 (AI_ASKED), answers {parts:[{kind,brand,model,speeds,size,sure}], need:'label'|''}; several products
+  → the person picks; no model → asks for the label. Tested on a mocked reply only: a live run on the 33 shop photos of
+  29 Dec (project files) is still to do once a key is at hand. Things and parts carry `brand` beside `name`; bike part
+  `derailleur`. ground-rules AI 5 changed the same day.
+

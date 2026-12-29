@@ -24,7 +24,7 @@
    each with its own default. For running and hiking the shoes are the main thing. The bindings stay a part of the board. */
 
 const GEAR_KINDS={
-  bike:     {sports:['bike'],            parts:['chain','cassette','chainring','crank','groupset','drive','pads','tyre','cable','fork','saddle','other'], care:['lube','rotate','service','check','other']},
+  bike:     {sports:['bike'],            parts:['chain','cassette','chainring','crank','derailleur','groupset','drive','pads','tyre','cable','fork','saddle','other'], care:['lube','rotate','service','check','other']},
   runshoes: {sports:['run','treadmill'], parts:['insole','other'],            care:['check','other']},
   hikeshoes:{sports:['hike','walk'],     parts:['insole','other'],            care:['proof','check','other']},
   snowboard:{sports:['snowboard'],       parts:['binding','other'],           care:['wax','edge','service','check','other']},
@@ -221,7 +221,7 @@ const gearShelf=()=>gearAll('part').filter(x=>!x.out&&!gearGet(gearHost(x)));
    A groupset is a part like any other, and the drivetrain parts may belong to it: `set` is the groupset's id, '' for none.
    Moving the groupset to another bike moves what belongs to it in the same breath, each keeping its own distance.
    «велосипед 1, 2 і групсет 1, 2 на ньому … кожен групсет ти налаштовуєш окремо». */
-const GEAR_SET_KINDS=['chain','cassette','chainring','crank','drive'];
+const GEAR_SET_KINDS=['chain','cassette','chainring','crank','derailleur','drive'];
 const gearSetOf=id=>gearAll('part').filter(x=>!x.out&&x.set===id&&gearHost(x)===gearHost(gearGet(id)||{}));
 /* The parts waiting their turn for a thing: taken off it last, not retired, on nothing now.
    «3 різні чейн … спочатку чейн 1, потім чейн 2, потім чейн 3, а потім знову чейн 1». */
@@ -274,11 +274,12 @@ const gearBase=b=>{const o={};GEAR_BASE.forEach(k=>{o[k]=gearNum((b||{})[k])});r
 const gearSports=l=>(Array.isArray(l)?l:[]).filter((s,i,a)=>Object.prototype.hasOwnProperty.call(ACT,s)&&a.indexOf(s)===i);
 const gearEvery=e=>e&&GEAR_MEASURES.indexOf(e.m)>=0&&gearNum(e.v)?{m:e.m,v:e.v}:null;
 const gearText=s=>String(s==null?'':s).trim();
-/* A new thing, by the person's own name for it. from: the day it was first used, '' when not said. The id, or null. */
+/* A new thing, by the person's own name for it, and its maker (brand, '' when not said; Ivan, 29 Dec: «бренд і назва», any number of
+   each kind). from: the day it was first used, '' when not said. The id, or null. */
 function gearAdd(p){
   const K=p&&Object.prototype.hasOwnProperty.call(GEAR_KINDS,p.kind)&&GEAR_KINDS[p.kind], from=p&&p.from?gearWhen(p.from):'';
   if(!K||!gearText(p.name)||from===null)return null;
-  return gearPut([{id:uid(),k:'thing',off:false,made:Date.now(),kind:p.kind,name:gearText(p.name),pic:p.pic||'',note:gearText(p.note),from:from.slice(0,10),
+  return gearPut([{id:uid(),k:'thing',off:false,made:Date.now(),kind:p.kind,brand:gearText(p.brand),name:gearText(p.name),pic:p.pic||'',note:gearText(p.note),from:from.slice(0,10),
     base:gearBase(p.base),sports:gearSports(p.sports||K.sports),out:''}])[0];
 }
 /* A part on a thing. from: a day or a moment, now when left out, '' for since the thing was new. */
@@ -289,7 +290,7 @@ function gearAddPart(g,p){
   /* queue: a part waiting its turn, a second chain beside the one on the bike. It has been on this bike for no time, so it
      stands in the bike's queue with nothing counted yet. */
   const w=gearNow(), on=p.queue?{g:g,from:w,to:w}:{g:g,from:from,to:''};
-  return gearPut([{id:uid(),k:'part',off:false,made:Date.now(),kind:p.kind,name:gearText(p.name),on:[on],base:gearBase(p.base),out:'',was:'',set:p.queue?'':set}])[0];
+  return gearPut([{id:uid(),k:'part',off:false,made:Date.now(),kind:p.kind,brand:gearText(p.brand),name:gearText(p.name),on:[on],base:gearBase(p.base),out:'',was:'',set:p.queue?'':set}])[0];
 }
 /* The usual parts of a new bike, all at once: the kinds left ticked. since: they have been on it from the start, so what
    the bike did before the app is theirs too. Their ids. */
@@ -308,6 +309,7 @@ function gearEdit(id,p){
   const x=gearGet(id); if(!x||!p)return false;
   const o=Object.assign({},x), has=k=>p[k]!==undefined;
   if(has('name')){if(x.k==='thing'&&!gearText(p.name))return false;o.name=gearText(p.name)}
+  if(x.k!=='care'&&has('brand'))o.brand=gearText(p.brand);
   if(x.k!=='care'&&has('base'))o.base=gearBase(p.base);
   if(x.k==='thing'){
     if(has('from')){const w=p.from?gearWhen(p.from):'';if(w===null)return false;o.from=w.slice(0,10)}

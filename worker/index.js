@@ -15,6 +15,7 @@ import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLabelRoute } from './supp-lookup.js';
 import { mealRoute, MEAL } from './meal.js';
+import { gscanRoute, GSCAN } from './gear-scan.js';
 import { voiceRoute, voiceSeen, VOICE } from './voice.js';
 import { gymFindRoute } from './gym-find.js';
 import { weatherRoute } from './weather.js';
@@ -1047,6 +1048,8 @@ const AI_DEP = { aiAsk, aiHash: s => aiHash(s), aiProviders, json, bad };
 const BODY_AI_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, aiCost, ageOf: (env, id) => accountAge(env, id, stateProfile), consentGranted, consentNote };
 /* A meal from a photo or a sentence (worker/meal.js). */
 const MEAL_DEP = { aiAsk, aiAskImage, aiImageParts, json, bad, ageOf: (env, id) => accountAge(env, id, stateProfile) };
+/* A part of the person's gear from its photo (worker/gear-scan.js). */
+const GSCAN_DEP = { aiAskImage, aiImageParts, json, bad, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* Speech (worker/voice.js) runs on Cloudflare, not on Anthropic, but in the same ledger. */
 const VOICE_DEP = { json, bad, aiTables, aiReserve, aiSettle, aiRelease, ageOf: (env, id) => accountAge(env, id, stateProfile) };
 /* SHA-256 of whatever is being asked about, for the cache key. */
@@ -1840,6 +1843,8 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'ai/supp-lookup', auth: 'user', handler: async ({ env }) => json({ off: true, reason: 'gone' }) },
   /* which foods are on a photo or in a sentence, and about how many grams: names and grams only (worker/meal.js) */
   { method: 'POST', path: 'ai/meal', auth: 'user', max: MEAL.bodyMax, handler: async ({ env, body, me }) => mealRoute(env, me, body, MEAL_DEP) },
+  /* which part of the person's gear is on a photo: words only, the photo alone goes (worker/gear-scan.js) */
+  { method: 'POST', path: 'ai/gear', auth: 'user', max: GSCAN.bodyMax, handler: async ({ env, body, me }) => gscanRoute(env, me, body, GSCAN_DEP) },
   /* a short recording → its words; nothing of it is kept (worker/voice.js) */
   { method: 'POST', path: 'ai/voice', auth: 'user', max: VOICE.bodyMax, handler: async ({ env, body, me }) => voiceRoute(env, me, body, VOICE_DEP) },
   /* a supplement's label from a photo, Claude only (worker/supp-lookup.js) */

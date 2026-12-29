@@ -17,8 +17,8 @@ const RIDES=REAL.filter(a=>a.type==='bike').slice(-9), OLD=RIDES.slice(0,8), LAS
 const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('+JSON.stringify(OLD.map((a,i)=>Object.assign({},a,{id:'o'+i,date:'2026-10-0'+(i+1)})))+');';
 
 (async()=>{
-  const off=await phone(PUT);
-  await t('closed until the consent text has its yes: no row in Manage, no screen, nothing on a workout, and nothing written',async()=>{
+  const off=await phone('GEAR_OPEN=false;'+PUT);
+  await t('closed by its switch: no row in Manage, no screen, nothing on a workout, and nothing written',async()=>{
     is(await off.page.evaluate(()=>[GEAR_OPEN,gearRow('bike'),gearActRows(ST.activities.find(a=>a.id==='o1'))]),[false,'','']);
     is(await off.page.evaluate(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render();const row=!!document.querySelector('.gr-in');go('gear');const scr=!!document.querySelector('.gr');NAV=[];render();return[row,scr,JSON.stringify(ST.gear)]}),[false,false,'{}']);
   });

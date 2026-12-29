@@ -20,11 +20,12 @@
    what such a thing usually gives (GEAR_USUAL, sources S741), and its reminder offers the low end with one tap; nothing is
    filled in by itself, and the app never says a thing is worn or safe. A photo stays on the phone it was taken on; the record says only that there is one.
 
-   GEAR_OPEN: off until the new consent and privacy texts have Ivan's yes. Off means no row, no route, nothing on a workout. */
-let GEAR_OPEN=false;             // let: the sweep (test/sweep.js) opens it to measure the screens; nothing in the app writes it
+   GEAR_OPEN: on since Ivan's yes of 29 Dec to opening gear («Да, відкриваємо, звісно») and to its privacy paragraph («Так, можна
+   публікувати»). Off means no row, no route, nothing on a workout. */
+let GEAR_OPEN=true;              // let: a test may close it to see that nothing shows; nothing in the app writes it
 
 const GR_KIND={bike:'gear.kBike',trainer:'gear.kTrainer',runshoes:'gear.kRun',hikeshoes:'gear.kHike',snowboard:'gear.kBoard',ski:'gear.kSki',bikeshoes:'gear.kBikeShoe',snowboots:'gear.kSnowBoot',other:'gear.kOther'};
-const GR_PART={chain:'gear.pChain',crank:'gear.pCrank',cassette:'gear.pCassette',chainring:'gear.pRing',groupset:'gear.pGroup',drive:'gear.pDrive',pads:'gear.pPads',tyre:'gear.pTyre',cable:'gear.pCable',
+const GR_PART={chain:'gear.pChain',crank:'gear.pCrank',derailleur:'gear.pDerail',cassette:'gear.pCassette',chainring:'gear.pRing',groupset:'gear.pGroup',drive:'gear.pDrive',pads:'gear.pPads',tyre:'gear.pTyre',cable:'gear.pCable',
   fork:'gear.pFork',saddle:'gear.pSaddle',insole:'gear.pInsole',binding:'gear.pBinding',skin:'gear.pSkin',cleat:'gear.pCleat',other:'gear.pOther'};
 const GR_CARE={check:'gear.cCheck',rotate:'gear.cRotate',calib:'gear.cCalib',lube:'gear.cLube',service:'gear.cService',wax:'gear.cWax',edge:'gear.cEdge',proof:'gear.cProof',other:'gear.cOther'};
 const GR_IC={bike:'bike',trainer:'bike',runshoes:'run',hikeshoes:'hike',snowboard:'ski',ski:'ski',bikeshoes:'footsteps',snowboots:'footsteps',other:'other'};
@@ -44,7 +45,7 @@ const grTop=()=>NAV.length?NAV[NAV.length-1]:null;
 const grP=()=>{const e=grTop();if(!e.params)e.params={};return e.params};
 const grJs=(fn,...a)=>fn+'('+a.map(x=>typeof x==='number'?x:"'"+String(x).replace(/[^\w|:.-]/g,'')+"'").join(',')+')';
 const grGo=(scr,o)=>"go('"+scr+"',{"+Object.keys(o||{}).map(k=>k+":'"+safeId(o[k])+"'").join(',')+'})';
-const grLabel=x=>x.name||t((x.k==='thing'?GR_KIND:x.k==='part'?GR_PART:GR_CARE)[x.kind]||'gear.kOther');
+const grLabel=x=>[x.brand,x.name].filter(Boolean).join(' ')||t((x.k==='thing'?GR_KIND:x.k==='part'?GR_PART:GR_CARE)[x.kind]||'gear.kOther');
 const grSport=k=>tr((ACT[k]||ACT.other).n);
 /* A figure in the measure it is counted in: whole days and times, distance to a tenth while it is short. */
 const grN=(v,m)=>m==='km'?(v<100?Math.round(v*10)/10:Math.round(v)):m==='h'?(v<10?Math.round(v*10)/10:Math.round(v)):Math.round(v);
@@ -108,7 +109,7 @@ function grDefSay(x){
 const grCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function grThingRow(x){
   const u=gearUsed(x.id), m=grMain(x.kind,u);
-  return uiRow({pic:grPic(x),raw:true,label:'<span translate="no">'+esc(x.name)+'</span>',sub:esc(x.out?t('gear.retiredOn',{date:grDay(x.out)}):grCap(grDefSay(x))||t(GR_KIND[x.kind])),end:grBig(u[m],m),chev:true,onclick:grGo('gearItem',{id:x.id})});
+  return uiRow({pic:grPic(x),raw:true,label:'<span translate="no">'+esc(grLabel(x))+'</span>',sub:esc(x.out?t('gear.retiredOn',{date:grDay(x.out)}):grCap(grDefSay(x))||t(GR_KIND[x.kind])),end:grBig(u[m],m),chev:true,onclick:grGo('gearItem',{id:x.id})});
 }
 /* Workouts no thing was chosen for and no file names one: of the kinds of sport this thing is for, or any thing in use. */
 function grLoose(x){
@@ -295,7 +296,7 @@ function viewGearEdit(p){
   const k0=x?x.kind:'bike', kind=grVal('gr_kind',k0), K=GEAR_KINDS[kind], b=x&&x.base||{}, snow=GR_SNOW[kind], B=[], tile=k=>[k,GR_KIND[k],GR_IC[k]];
   let h='';
   if(!x)h+=uiHidden('gr_kind',k0)+'<div class="k-group">'+grGrid('gr_kind',kind,GR_MAIN.map(tile))+'<div class="k-sec">'+esc(t('gear.kFoot'))+'</div>'+grGrid('gr_kind',kind,GR_FOOT.map(tile),1)+'</div>';
-  h+=grField('gr_name',t('gear.name'),x?x.name:'',{max:GR_NAME_MAX,ph:t('gear.namePh')});
+  h+=grTwo(grField('gr_brand',t('gear.brand'),x?x.brand||'':'',{max:GR_NAME_MAX,ph:t('gear.brandPh')}),grField('gr_name',t('gear.name'),x?x.name:'',{max:GR_NAME_MAX,ph:t('gear.namePh')}));
   h+='<div class="k-stack">'+grTwo(snow?grField('gr_days',t('gear.baseDays'),grNumV(b.days),{mode:'numeric',ph:'0',max:6}):grField('gr_km',t('gear.baseKm'),grNumV(b.km),{mode:'decimal',ph:'0',max:8}),grField('gr_h',t('gear.baseH'),grNumV(b.h),{mode:'decimal',ph:'0',max:7}))+grNote(t('gear.baseSub'))+'</div>';
   h+=grField('gr_from',t('gear.from'),x?x.from:'',{type:'date',max:today()});
   B.push('<div class="k-stack gr-form">'+h+'</div>');
@@ -323,7 +324,7 @@ function gearSave(){
   if(!V.gr_name.trim()){document.getElementById('gr_name').focus();toast(t('gear.namePh'),{kind:'warn'});return}
   const d=grNum(snow?'gr_days':'gr_km'), h=grNum('gr_h'); if(d==null)return void grStop(snow?'gr_days':'gr_km',t('gear.badNum')); if(h==null)return void grStop('gr_h',t('gear.badNum'));
   if(from&&!gearWhen(from))return void grStop('gr_from',t('gear.badDate'));
-  const o={kind:kind,name:V.gr_name.trim(),from:from,base:Object.assign({},x&&x.base,snow?{days:d}:{km:d},{h:h})}, fid=grFormId();
+  const o={kind:kind,brand:(V.gr_brand||'').trim(),name:V.gr_name.trim(),from:from,base:Object.assign({},x&&x.base,snow?{days:d}:{km:d},{h:h})}, fid=grFormId();
   if(V.gr_sp)o.sports=grPicks(V.gr_sp);
   if(x){gearEdit(id,o);uiFormDone(fid);grDone();return}
   const ev=kind==='bike'?null:grEveryRead(); if(ev===false)return;
@@ -400,7 +401,7 @@ function gearPartSheet(id){
 const grMoveTo=x=>gearThings().filter(y=>y.id!==gearHost(x)&&GEAR_KINDS[y.kind].parts.indexOf(x.kind)>=0&&(x.kind!=='other'||y.kind===((gearGet(x.on[x.on.length-1].g)||{}).kind)));
 function gearMoveSheet(id){
   const x=gearGet(id); if(!x)return;
-  sheet('<div class="gr"><h3>'+esc(t('gear.moveOn'))+'</h3>'+uiList(grMoveTo(x).map(y=>uiRow({pic:grPic(y),raw:true,label:'<span translate="no">'+esc(y.name)+'</span>',sub:esc(t(GR_KIND[y.kind])),onclick:grJs('gearMoveDo',id,y.id)})))+'</div>');
+  sheet('<div class="gr"><h3>'+esc(t('gear.moveOn'))+'</h3>'+uiList(grMoveTo(x).map(y=>uiRow({pic:grPic(y),raw:true,label:'<span translate="no">'+esc(grLabel(y))+'</span>',sub:esc(t(GR_KIND[y.kind])),onclick:grJs('gearMoveDo',id,y.id)})))+'</div>');
   hydratePhotos();
 }
 function gearMoveDo(id,g){
@@ -411,8 +412,9 @@ function gearMoveDo(id,g){
 function viewGearPart(p){
   const x=p&&p.id?gearGet(p.id):null, g=x?gearGet(x.on[x.on.length-1].g):gearGet(p&&p.g); if(p&&p.id?!x||x.k!=='part':!g)return grGone();
   const kinds=g?GEAR_KINDS[g.kind].parts:[], k0=x?x.kind:kinds[0], kind=grVal('gr_kind',k0), snow=g&&GR_SNOW[g.kind], b=x&&x.base||{}, B=[];
-  let h=''; if(!x)h+=uiHidden('gr_kind',k0)+grGrid('gr_kind',kind,kinds.map(k=>[k,GR_PART[k]]));
-  h+=grField('gr_name',t('gear.name'),x?x.name:'',{max:GR_NAME_MAX,ph:t(kind==='other'?'gear.namePh':'gear.partNote')});
+  let h=''; if(!x&&g&&!snow)B.push(grScanRow());
+  if(!x)h+=uiHidden('gr_kind',k0)+grGrid('gr_kind',kind,kinds.map(k=>[k,GR_PART[k]]));
+  h+=grTwo(grField('gr_brand',t('gear.brand'),x?x.brand||'':'',{max:GR_NAME_MAX,ph:t('gear.brandPh')}),grField('gr_name',t('gear.name'),x?x.name:'',{max:GR_NAME_MAX,ph:t(kind==='other'?'gear.namePh':'gear.partNote')}));
   h+=snow?grField('gr_days',t('gear.baseDays'),grNumV(b.days),{mode:'numeric',ph:t('gear.swapPh'),max:6}):grField('gr_km',t('gear.baseKm'),grNumV(b.km),{mode:'decimal',ph:t('gear.swapPh'),max:8});
   if(!x)h+=grField('gr_from',t('gear.partFrom'),today(),{type:'date',max:today()})+grNote(t('gear.partFromS'));
   const gs=!x&&g&&GEAR_SET_KINDS.indexOf(kind)>=0?gearParts(g.id).now.find(y=>y.kind==='groupset'):null, inS=gs&&grVal('gr_set',gs.id)!=='-';
@@ -425,15 +427,76 @@ function viewGearPart(p){
   if(x)B.push(uiList([uiRow({pic:uiPic('trash'),raw:true,label:esc(t('gear.del')),onclick:grJs('gearDel',x.id)})]));
   return grScr(grHue(g),{title:t(x?'gear.partSet':'gear.partNew'),bar:grSave('gearPartSave()')},B).replace('<div class="gr">','<div class="gr" id="grform">');
 }
+/* ---------- a part from its photo (worker/gear-scan.js) ----------
+   Ivan, 29 Dec: a photo of a Shimano RD-U4000 or a SRAM code is read, and the part fills itself in. Only the photo goes, drawn
+   again small without its place and time; the answer only fills the form, and the person saves or changes it. Asked once,
+   by its own question, like food from a photo (data/ai-feat.js AI_ASKED). */
+let GRSCAN=false;                // a photo is being read
+function grScanRow(){
+  return uiList([uiRow({cls:'gr-scan',pic:'<span class="k-ic" aria-hidden="true">'+icon(GRSCAN?'clock':'scan',20)+'</span>',raw:true,label:esc(t('gear.scan')),
+    sub:GRSCAN?uiWaitIn(t('gear.scanWait')):esc(t('gear.scanSub')),chev:!GRSCAN,onclick:GRSCAN?'':'grScan()'})]);
+}
+function grScan(){
+  if(!signedIn())return void toast(t('gear.scanSign'),{kind:'warn'});
+  if(typeof aiAllOff==='function'&&aiAllOff())return void toast(t('gear.scanAiOff'),{kind:'warn'});
+  if(!aiFeatOn('gear'))return void grScanAsk();
+  grScanPick();
+}
+function grScanAsk(){
+  sheet('<div class="syas"><h3>'+esc(t('gear.scanAskT'))+'</h3><ul>'+[['camera','gear.scanAsk1'],['pin','gear.scanAsk2'],['edit','gear.scanAsk3']].map(function(x){return'<li>'+icon(x[0],22)+'<span>'+esc(t(x[1]))+'</span></li>'}).join('')+'</ul>'+
+    '<details class="symore"><summary>'+esc(t('gear.scanMore'))+icon('down',16)+'</summary><p>'+esc(t('gear.scanAskB'))+'</p></details>'+
+    uiStack(uiBtn(t('gear.scanYes'),'grScanYes()','primary',' id="gr_scyes"'),uiBtn(t('gear.scanNo'),'closeSheet()','ghost'))+'</div>');
+}
+function grScanYes(){aiFeatSet('gear',true);closeSheet();grScanPick()}
+function grScanPick(){
+  const i=document.createElement('input');i.type='file';i.accept='image/'+'*';i.setAttribute('capture','environment');i.hidden=true;
+  i.onchange=function(){const f=i.files&&i.files[0];i.remove();if(f)grScanRead(f)};
+  document.body.appendChild(i);i.click();
+}
+const GR_SCAN_PX=1568, GR_SCAN_SURE=.6;   // the photo's longer side; under this the answer is said to need a look
+/* The kind of thing the part is for: the one other word that goes with the photo. */
+const grScanOf=()=>{const g=gearGet(grP().g);return g?g.kind:'other'};
+async function grScanRead(f){
+  let img; try{const b=await photoShrink(f,GR_SCAN_PX,.82);img=await new Promise(function(res,rej){const r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(b)})}
+  catch(e){return void toast(t('gear.photoBad'),{kind:'warn'})}
+  const keep=grFields(); GRSCAN=true; GRLIVE=keep; render();
+  let r; try{r=await api('ai/gear',{method:'POST',body:{image:img,of:grScanOf()}})}catch(e){r={off:true,reason:/^(offline|unreachable|timeout)$/.test(e&&e.code)?'net':'down'}}
+  GRSCAN=false;
+  const cur=Object.assign({},keep,grFields()), L=r&&!r.off&&Array.isArray(r.parts)?r.parts:null;
+  GRLIVE=cur;renderBg();
+  if(!L||!L.length){haptic('bad');return void toast(t(!L?(r&&r.reason==='net'?'gear.scanNet':r&&r.reason==='limit'?'gear.scanLimit':'gear.scanDown'):'gear.scanNone'),{kind:'warn'})}
+  GRSCANL=L;
+  if(L.length>1)return void grScanWhich();
+  grScanUse(0,r.need==='label');
+}
+let GRSCANL=null;                // what the photo held, while the person picks one
+/* The name the form takes: maker, model, the variant marked on the box, the speeds. */
+const grScanName=p=>[p.model,p.size].filter(Boolean).join(' ')+(p.speeds?' · '+t('gear.speeds',{n:p.speeds}):'');
+/* Several different products on one photo: which one is this part. */
+function grScanWhich(){
+  const L=GRSCANL||[];
+  sheet('<div class="gr"><h3>'+esc(t('gear.scanWhich'))+'</h3>'+uiList(L.map(function(p,i){return uiRow({raw:true,label:esc([p.brand,grScanName(p)].filter(Boolean).join(' ')||t(GR_PART[p.kind]||'gear.pOther')),sub:esc(t(GR_PART[p.kind]||'gear.pOther')),chev:true,onclick:'grScanPickIt('+i+')'})}))+'</div>');
+}
+function grScanPickIt(i){closeSheet();grScanUse(i,false)}
+function grScanUse(i,label){
+  const p=(GRSCANL||[])[i]; GRSCANL=null; if(!p)return;
+  const g=gearGet(grP().g), kinds=g?GEAR_KINDS[g.kind].parts:[], cur=grFields(), name=grScanName(p);
+  if(kinds.indexOf(p.kind)>=0)cur.gr_kind=p.kind;
+  if(p.brand)cur.gr_brand=p.brand.slice(0,GR_NAME_MAX);
+  if(p.model&&name)cur.gr_name=name.slice(0,GR_NAME_MAX);
+  GRLIVE=cur;render();
+  if(label||!p.model){haptic('tap');return void toast(t('gear.scanLabel'),{kind:'warn'})}
+  haptic('ok');toast(t(p.sure<GR_SCAN_SURE?'gear.scanCheck':'gear.scanDone'),{kind:p.sure<GR_SCAN_SURE?'warn':'ok'});
+}
 function gearPartSave(){
   const p=grP(), x=p.id?gearGet(p.id):null, V=grFields(), f=V.gr_days!=null?'gr_days':'gr_km', n=grNum(f), kind=x?x.kind:V.gr_kind, fid=grFormId();
   if(kind==='other'&&!V.gr_name.trim())return void grStop('gr_name',t('gear.namePh'));
   if(n==null)return void grStop(f,t('gear.badNum'));
   const base=Object.assign({},x&&x.base,f==='gr_days'?{days:n}:{km:n});
-  if(x){gearEdit(x.id,{name:V.gr_name,base:base});uiFormDone(fid);grDone();return}
+  if(x){gearEdit(x.id,{brand:V.gr_brand||'',name:V.gr_name,base:base});uiFormDone(fid);grDone();return}
   if(V.gr_from&&!gearWhen(V.gr_from))return void grStop('gr_from',t('gear.badDate'));
   const ev=grEveryRead(); if(ev===false)return;
-  const id=gearAddPart(p.g,{kind:kind,name:V.gr_name,from:V.gr_from,base:base,set:V.gr_set&&V.gr_set!=='-'?V.gr_set:'',queue:V.gr_q==='1'}); if(!id)return;
+  const id=gearAddPart(p.g,{kind:kind,brand:V.gr_brand||'',name:V.gr_name,from:V.gr_from,base:base,set:V.gr_set&&V.gr_set!=='-'?V.gr_set:'',queue:V.gr_q==='1'}); if(!id)return;
   if(ev)gearAddCare(id,{kind:'check',every:ev});
   uiFormDone(fid);grDone();
 }
@@ -489,7 +552,7 @@ function grOld(){
 function viewGearOld(){
   const o=grOld(); if(!o)return grGone();
   const x=o.x, b=x.base||{}, was=GR_SNOW[x.kind]?b.days>0?grSay(b.days,'days'):'':b.km>0?grSay(b.km,'km'):b.h>0?grSay(b.h,'h'):'', every=o.list.length&&o.list.every(r=>o.on.indexOf(r.key)>=0), B=[];
-  B.push(uiList([uiRow({pic:grPic(x),raw:true,label:'<span translate="no">'+esc(x.name)+'</span>',sub:esc(t('gear.oldTo')),chev:true,onclick:'gearOldTo()'})]));
+  B.push(uiList([uiRow({pic:grPic(x),raw:true,label:'<span translate="no">'+esc(grLabel(x))+'</span>',sub:esc(t('gear.oldTo')),chev:true,onclick:'gearOldTo()'})]));
   if(o.years.length>1)B.push(uiSeg({id:'gry',label:t('gear.oldYear'),cur:o.year,act:'gearOldYear({v})',items:o.years.map(y=>[y,y])}));
   if(was&&o.list.length)B.push('<div class="card">'+grNote(t('gear.oldBase',{name:x.name,v:was}))+'</div>');
   if(!o.list.length)B.push('<div class="card"><p class="sm muted">'+esc(t('gear.oldEmpty'))+'</p></div>');
@@ -510,7 +573,7 @@ function gearOldAll(){
 }
 function gearOldTo(){
   const cur=grOld(); if(!cur)return;
-  sheet('<div class="gr"><h3>'+esc(t('gear.oldTo'))+'</h3>'+uiList(gearThings().map(y=>uiRow({pic:grPic(y),raw:true,label:'<span translate="no">'+esc(y.name)+'</span>',sub:esc(t('gear.noGearN',{n:grLoose(y).length})),end:grTick(y.id===cur.x.id),onclick:grJs('gearOldPick',y.id)})))+'</div>');
+  sheet('<div class="gr"><h3>'+esc(t('gear.oldTo'))+'</h3>'+uiList(gearThings().map(y=>uiRow({pic:grPic(y),raw:true,label:'<span translate="no">'+esc(grLabel(y))+'</span>',sub:esc(t('gear.noGearN',{n:grLoose(y).length})),end:grTick(y.id===cur.x.id),onclick:grJs('gearOldPick',y.id)})))+'</div>');
   hydratePhotos();
 }
 function gearOldPick(id){const p=grP();p.g=id;p.on=null;p.y='';p.n=0;closeSheet();render()}
@@ -534,7 +597,7 @@ function viewGearFile(){
 }
 function gearFileSheet(i){
   const a=grNames()[i]; if(!a)return;
-  sheet('<div class="gr"><h3>'+esc(t('gear.fileWhat',{name:a.name}))+'</h3>'+uiList(gearThings().concat(gearThings({out:true})).map(y=>uiRow({pic:grPic(y),raw:true,label:'<span translate="no">'+esc(y.name)+'</span>',sub:esc(t(GR_KIND[y.kind])),end:a.g===y.id?grTick(1):'',onclick:'gearFileSay('+i+",'"+y.id+"')"}))
+  sheet('<div class="gr"><h3>'+esc(t('gear.fileWhat',{name:a.name}))+'</h3>'+uiList(gearThings().concat(gearThings({out:true})).map(y=>uiRow({pic:grPic(y),raw:true,label:'<span translate="no">'+esc(grLabel(y))+'</span>',sub:esc(t(GR_KIND[y.kind])),end:a.g===y.id?grTick(1):'',onclick:'gearFileSay('+i+",'"+y.id+"')"}))
     .concat(uiRow({pic:uiPic('close'),raw:true,label:esc(t('gear.fileNot')),end:a.g===''?grTick(1):'',onclick:'gearFileSay('+i+",'')"}),uiRow({pic:uiPic('plus'),raw:true,label:esc(t('gear.add')),onclick:"closeSheet();go('gearEdit')"})))+'</div>');
   hydratePhotos();
 }
@@ -549,7 +612,7 @@ function gearActRows(a){
   const row=function(slot){
     const x=gearOf(a,slot), l=gearFor(r.type,slot), ask=!slot&&r.how==='ask'; if(!x&&!l.length&&!ask)return'';
     const u=x&&gearUsed(x.id), m=x&&grMain(x.kind,u);
-    return uiRow({cls:'gr-act',pic:x?grPic(x):'<span class="k-ic" aria-hidden="true">'+grIcon(slot?'footsteps':'other',20)+'</span>',raw:true,label:x?'<span translate="no">'+esc(x.name)+'</span>':esc(t('gear.actNone')),
+    return uiRow({cls:'gr-act',pic:x?grPic(x):'<span class="k-ic" aria-hidden="true">'+grIcon(slot?'footsteps':'other',20)+'</span>',raw:true,label:x?'<span translate="no">'+esc(grLabel(x))+'</span>':esc(t('gear.actNone')),
       sub:esc(x?t(slot?'gear.actFoot':'gear.actMain',{v:grSay(u[m],m)}):ask?t('gear.actFile',{name:r.file}):t(slot?'gear.pickNoneF':'gear.pickNone')),chev:true,onclick:"gearPick('"+safeId(a.id)+"','"+slot+"')"});
   }, rows=[row(''),row('foot')].filter(Boolean);
   return rows.length?uiList(rows):'';
@@ -557,7 +620,7 @@ function gearActRows(a){
 function gearPick(aid,slot){
   const a=actGet(aid), r=a&&gearRide(a); if(!r)return;
   const cur=slot?r.foot:r.g, d=gearDefault(r.type,slot), l=gearFor(r.type,slot), now=cur&&!l.some(y=>y.id===cur)?gearGet(cur):null, bike=l.length&&l.every(y=>y.kind==='bike');
-  const opt=(y,on)=>{const u=gearUsed(y.id), v=grSay(u[grMain(y.kind,u)],grMain(y.kind,u));return uiRow({pic:grPic(y),raw:true,attr:'aria-pressed="'+on+'"',label:'<span translate="no">'+esc(y.name)+'</span>',sub:esc(d&&d.id===y.id?t('gear.pickDef',{v:v}):v),end:grTick(on),onclick:"gearPickIt('"+aid+"','"+y.id+"','"+slot+"')"})};
+  const opt=(y,on)=>{const u=gearUsed(y.id), v=grSay(u[grMain(y.kind,u)],grMain(y.kind,u));return uiRow({pic:grPic(y),raw:true,attr:'aria-pressed="'+on+'"',label:'<span translate="no">'+esc(grLabel(y))+'</span>',sub:esc(d&&d.id===y.id?t('gear.pickDef',{v:v}):v),end:grTick(on),onclick:"gearPickIt('"+aid+"','"+y.id+"','"+slot+"')"})};
   sheet('<div class="gr"><h3>'+esc(t(slot?'gear.pickFoot':bike?'gear.pickBike':'gear.pickMain'))+'</h3>'+uiList((now?[now]:[]).concat(l).map(y=>opt(y,y.id===cur)).concat(
     uiRow({pic:uiPic('minus'),raw:true,attr:'aria-pressed="'+!cur+'"',label:esc(t(slot?'gear.pickNoneF':'gear.pickNone')),end:grTick(!cur),onclick:"gearPickIt('"+aid+"','','"+slot+"')"})))+'<p class="gr-nt gr-foot">'+esc(t('gear.pickOnly'))+'</p></div>');
   hydratePhotos();
@@ -575,7 +638,7 @@ function gearStartRow(type,slot){
 }
 function gearStartPick(type,slot){
   const d=gearDefault(type,slot), l=gearFor(type,slot);
-  const opt=y=>{const u=gearUsed(y.id), m=grMain(y.kind,u), on=!!d&&d.id===y.id;return uiRow({pic:grPic(y),raw:true,attr:'aria-pressed="'+on+'"',label:'<span translate="no">'+esc(y.name)+'</span>',sub:esc(grSay(u[m],m)),end:grTick(on),onclick:"gearStartIt('"+type+"','"+y.id+"','"+slot+"')"})};
+  const opt=y=>{const u=gearUsed(y.id), m=grMain(y.kind,u), on=!!d&&d.id===y.id;return uiRow({pic:grPic(y),raw:true,attr:'aria-pressed="'+on+'"',label:'<span translate="no">'+esc(grLabel(y))+'</span>',sub:esc(grSay(u[m],m)),end:grTick(on),onclick:"gearStartIt('"+type+"','"+y.id+"','"+slot+"')"})};
   sheet('<div class="gr"><h3>'+esc(t(slot?'gear.pickFoot':'gear.pickMain'))+'</h3>'+uiList(l.map(opt).concat(uiRow({pic:uiPic('minus'),raw:true,attr:'aria-pressed="'+!d+'"',label:esc(t(slot?'gear.pickNoneF':'gear.pickNone')),end:grTick(!d),onclick:"gearStartIt('"+type+"','','"+slot+"')"})))+'<p class="gr-nt gr-foot">'+esc(t('gear.startNote'))+'</p></div>');
   hydratePhotos();
 }
