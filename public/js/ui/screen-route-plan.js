@@ -87,6 +87,7 @@ async function rpKeep(btn,go1){
   const row=routePack(r); row.st=P.r.steps;      // the turns with their streets, for the voice on the way (kept on the phone with the route)
   try{await uiBusy(btn,()=>mapOwnPut(row))}catch(e){toast(t('trails.addBad'),{kind:'warn'});return}
   trailSet(row.id,{own:true},row); haptic('ok');
+  rideRouteSet(row,r.pts);      // the next ride follows it (ui/ride-route.js; the ride's pages read routeForRide)
   RP=null; NAV.pop();
   if(go1)rtGo(row.id,''); else{toast(t('rplan.kept'),{kind:'ok'});rtShow(row.id,'')}
 }
