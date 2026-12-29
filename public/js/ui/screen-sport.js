@@ -63,12 +63,14 @@ function viewEndur(sc){
   /* Form and Fitness stand right under what is done today, on every sport the same: under the card of a plan's day, else under Start
      (Ivan, 28 Dec, of the form and fatigue chart: «Воно має бути»; they stood under the history, 1500 px down). */
   const form=sc==='other'?'':formTiles(sc);
-  if(day)parts.push(form,...day.more);
-  if(day&&day.free)parts.push(sportProgs(sc));
+  /* a day with no programme is laid out as the page without one, its card on top: Start, then the tiles under it (form-up) */
+  if(day&&!day.free)parts.push(form,...day.more);
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),day?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,pd),calBlock(sc));
+  parts.push(sportGo(sc,day),day&&!day.free?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,pd),calBlock(sc),
+    /* the programmes of a day with no programme stand under the open week, so building a workout and the week stay in reach (Ivan, 24 Dec) */
+    day&&day.free?sportProgs(sc):'');
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');

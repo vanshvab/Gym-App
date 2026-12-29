@@ -49,8 +49,9 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
         const seen=await ev(()=>[...document.querySelectorAll('#sportplan .k-btn,#sportplan .k-row')].map(e=>{const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return[(e.querySelector('.k-label')||e).textContent.replace(/\u00a0/g,' '),!!h&&e.contains(h)]}));
         /* on the smallest phone (320 × 568) today's own card and what is done now fill the screen; planning ahead is the next thing a
            thumb scrolls to (28 Dec: Start first, as the best apps do). Everywhere else it is in sight. */
-        const tight=vw===320&&!!o.plan, need=[[w.ready,true]].concat(o.mine?[[w.mine,true]]:[]).concat([[w.build,true]]).slice(0,tight?0:3);is(seen.slice(0,need.length),need,'in sight');
-        is(await ev(()=>{const e=document.querySelector('#sportgo .k-btn'),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!h&&e.contains(h)}),true,'what is done now is in sight');
+        /* a day with no programme has today's card too (sport-day-card.js sportFree, Ivan 29 Dec), so it counts as a plan's day here */
+        const tight=vw===320&&(!!o.plan||await ev(()=>!!document.getElementById('spdcard'))), need=[[w.ready,true]].concat(o.mine?[[w.mine,true]]:[]).concat([[w.build,true]]).slice(0,tight?0:3);is(seen.slice(0,need.length),need,'in sight');
+        is(await ev(()=>{const e=document.querySelector('#spdstart')||document.querySelector('#sportgo .k-btn'),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!h&&e.contains(h)}),true,'what is done now is in sight');
         /* the order (Ivan, 28 Dec: «як це роблять найкращі застосунки»): today, what is done now, planning ahead, the open week, the week in figures, the last ones; "coming" is far below */
         const pos=await ev(()=>['.cal-head','#sportgo','#sportplan','.calb','.k-tiles:not([data-x])','.actlist'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):null}).concat([...document.querySelectorAll('.ndsoon b')].map(e=>e.getBoundingClientRect().top+scrollY).pop()));
         const y=pos.filter(v=>v!=null);is(y,y.slice().sort((a,b)=>a-b),'order');must(o.plan?pos[0]!=null:pos[0]==null,'today');
@@ -94,6 +95,7 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       must((await ev(()=>$('#view').textContent)).includes(await ev(()=>calName(calList()[0]))),'not seen in the calendar');
       await ev(()=>navBack());await wait();is(await top(),'','Back leads to Sport');
       must(/1/.test(await ev(()=>[...document.querySelectorAll('#sportplan .k-row')][1].textContent)),'My workouts does not count it');
+      await ev(()=>document.querySelector('#sportplan').scrollIntoView({block:'center'}));await wait();   // today's card stands above it (29 Dec)
       await tap('#sportplan .k-row',w.mine);is(await ev(()=>document.querySelectorAll('.sb-mine').length),1);
     });
     await t('['+lang+'] not kept: the message names only the day',async()=>{
@@ -120,12 +122,12 @@ const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',l
       await p.setViewportSize({width:390,height:844});
     });
     await t('['+lang+'] the arrows walk the week, This week returns, and Full calendar opens the month of this sport',async()=>{
-      await sport('run');await toSport('run');await tap('.calb .cal-nav .iconbtn:last-child');is((await cells()).map(x=>x.d.slice(8)).join(),'14,15,16,17,18,19,20');
+      await sport('run');await toSport('run');await ev(()=>document.querySelector('.calb').scrollIntoView({block:'center'}));await wait();await tap('.calb .cal-nav .iconbtn:last-child');is((await cells()).map(x=>x.d.slice(8)).join(),'14,15,16,17,18,19,20');
       await ev(()=>document.querySelector('.calb').scrollIntoView({block:'center'}));await tap('.calb .k-btn',lang==='en'?'This week':'Цей тиждень');is((await cells())[0].d,'2026-12-07');
       await tap('.calb .k-btn',lang==='en'?'Full calendar':'Увесь календар');is([await top(),await ev(()=>[calView(),viewOf('cal.scope','')])],['cal',['m','run']]);await ev(()=>navBack());is(await ev(()=>calView()),'w','the kept view');
     });
     await t('['+lang+'] a tap on a day: its workout opens, an empty day ahead builds one for it, two workouts ask which, and Back returns to them',async()=>{
-      await sport('bike');await toSport('bike');await ev(()=>window.scrollTo(0,200));await tap('.calb-c[data-d="2026-12-11"]');is([await top(),await ev(()=>[SB.sport,sbDate()])],['calEdit',['bike','2026-12-11']]);
+      await sport('bike');await toSport('bike');await ev(()=>document.querySelector('.calb').scrollIntoView({block:'center'}));await wait();await tap('.calb-c[data-d="2026-12-11"]');is([await top(),await ev(()=>[SB.sport,sbDate()])],['calEdit',['bike','2026-12-11']]);
       await ev(()=>sbSave());await wait();is(await top(),'cal');await ev(()=>navBack());await wait();is(await top(),'');
       await ev(()=>document.querySelector('.calb').scrollIntoView({block:'center'}));await tap('.calb-c[data-d="2026-12-11"]');is([await top(),await ev(()=>calGet(calNav().id).date)],['calItem','2026-12-11']);
       await ev(()=>{navBack();calPut({date:'2026-12-11'},stwFromTpl('vo2','bike'));render()});await wait();await ev(()=>document.querySelector('.calb').scrollIntoView({block:'center'}));await tap('.calb-c[data-d="2026-12-11"]');
