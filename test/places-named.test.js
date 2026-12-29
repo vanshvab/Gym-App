@@ -14,7 +14,7 @@ let pass=0,fail=0;
 function ok(c,n,why){if(c){pass++;console.log('PASS '+n)}else{fail++;console.log('FAIL '+n+(why?': '+why:''))}}
 
 /* Paths of other programs, and of this app's own menus opened in place. */
-const FOREIGN={'wsend.zwift2':'folders of Zwift','wsend.garmin2':'folders of a Garmin watch','garmin.sendNoPerm':'the Garmin Connect app',
+const FOREIGN={'wsend.zMac1':'folders of Zwift on a Mac','wsend.zWin2':'folders of Zwift on Windows','wsend.garmin2':'folders of a Garmin watch','garmin.sendNoPerm':'the Garmin Connect app',
   'imp.numbersBad':'the menu of Numbers','access.d.osNote':'the iPhone\'s own Settings','recipes.srcRaw':'the ⋯ menu of a dish'};
 /* The plan's card leaves More once Pro is paid (28 Dec); the letters about a subscription name the same path
    (worker/billing-mail.js), so the wording is changed in both places together, not here. */

@@ -1,12 +1,13 @@
 /* OVERHUMAN — "Send to…": a planned workout as a file for another app or device (Ivan, 22 Dec: «давай додамо»)
    The person picks the place, never the format. The files themselves are domain/workout-file.js; this file asks,
    says what to do with the file there, and hands it over. Spec: docs/team/specs/bike.md 2.7.
-   Where the instructions come from (read 23 Dec 2026): Zwift support "Custom Workouts" (its Windows folder moved, the
-   forum says, so both are named); ROUVY support "Workouts in ROUVY"; Hammerhead support, workouts in the Dashboard.
+   Where the instructions come from (read 23 Dec 2026): Zwift support "Custom Workouts"
+   (support.zwift.com/en_us/custom-workouts-ryGOTVEPs, read again 29 Dec 2026: the Mac and Windows steps, restart, 64 KB);
+   ROUVY support "Workouts in ROUVY"; Hammerhead support, workouts in the Dashboard.
    MyWhoosh and the Garmin folder: guides of other people, no page of their makers was found. */
 /* Names of products are the same in every language. */
 const WS_TO=[
-  {id:'zwift',ext:'zwo',name:()=>'Zwift',how:['wsend.zwift1','wsend.zwift2','wsend.zwift3']},
+  {id:'zwift',ext:'zwo',name:()=>'Zwift',how:['wsend.zwift1'],mac:['wsend.zMac1','wsend.zMac2','wsend.zMac3'],win:['wsend.zWin1','wsend.zWin2','wsend.zWin3'],after:'wsend.zwift3'},
   {id:'rouvy',ext:'zwo',name:()=>'ROUVY',how:['wsend.rouvy1','wsend.rouvy2']},
   {id:'karoo',ext:'zwo',name:()=>'Hammerhead Karoo',how:['wsend.karoo1','wsend.karoo2']},
   {id:'mywhoosh',ext:'zwo',name:()=>'MyWhoosh',how:['wsend.mywhoosh1','wsend.mywhoosh2']},
@@ -16,8 +17,20 @@ const wsFor=sport=>sport==='bike'?WS_TO:sport==='run'||sport==='swim'?WS_TO.filt
 /* The pool a swim is swum in: the watch counts its lengths. */
 const wsPool=()=>WOF_POOLS.find(v=>v===+viewOf('send.pool',WOF_POOLS[0]))||WOF_POOLS[0];
 /* What the other app itself writes on its buttons and folders stays as it is there: a page translator leaves it alone. */
-const WS_THEIRS=/Custom Workouts|Import from file|Hammerhead Dashboard|Export to MyWhoosh|Add Workout|%LocalAppData%|Workouts|NewFiles|Riders Portal/g;
+const WS_THEIRS=/Custom Workouts|Open Logs Folder|Finder|Documents|Custom|Import from file|Hammerhead Dashboard|Export to MyWhoosh|Add Workout|%LocalAppData%|Workouts|NewFiles|Riders Portal/g;
 const wsHow=k=>esc(t(k)).replace(WS_THEIRS,m=>'<span translate="no">'+m+'</span>');
+/* Zwift support: "Files larger than 64 KB are only available on the computer used for import." */
+const WS_ZWIFT_KB=64;
+/* Zwift's own steps (Ivan, 29 Dec: «зробити дві кнопки»): a computer, its folder on a Mac and on Windows, then a restart.
+   Sending straight into Zwift waits for its Training API, so that button stands, switched off, and says so. */
+function wsZwift(){
+  const ol=ks=>'<ol class="ws-how">'+ks.map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>';
+  return'<p>'+wsHow('wsend.zwift1')+'</p>'+
+    '<div class="k-group"><div class="k-sec">'+esc(t('wsend.zMac'))+'</div>'+ol(WS_TO[0].mac)+'</div>'+
+    '<div class="k-group"><div class="k-sec">'+esc(t('wsend.zWin'))+'</div>'+ol(WS_TO[0].win)+'</div>'+
+    '<p>'+wsHow('wsend.zwift3')+'</p>';
+}
+const wsZwiftKb=f=>{const kb=Math.max(1,Math.ceil(new Blob([f.data]).size/1024));return esc(t(kb>WS_ZWIFT_KB?'wsend.zBig':'wsend.zSize',{n:WS_ZWIFT_KB,v:kb}))+' '};
 /* A Garmin that has its place under "Send to watch" (ui/watch-send.js wtCable) is not named here a second time. */
 const wsHere=x=>wtCable(x)?wsFor(x.sport).filter(p=>p.id!=='garmin'):wsFor(x.sport);
 function wsRow(x){
@@ -58,10 +71,12 @@ function wsPlace(id,pid,from){
     if(f.err==='unfit')out.push(uiBtn(t('wsend.garmin'),'wsPlace('+calArg(id)+",'garmin')",'primary'));
     if(f.err==='thr')out.push(uiBtn(t('wsend.setThr'),"closeSheet();go('thrEdit',{kind:'"+safeId(f.need)+"',sc:'"+safeId(x.sport)+"'})",'primary'));
   }else{
-    out.push('<ol class="ws-how">'+(x.sport==='swim'?p.how.slice(0,2).concat('wsend.garminSwim'):p.how).map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>');
+    if(p.id==='zwift')out.push(wsZwift());
+    else out.push('<ol class="ws-how">'+(x.sport==='swim'?p.how.slice(0,2).concat('wsend.garminSwim'):p.how).map(k=>'<li>'+wsHow(k)+'</li>').join('')+'</ol>');
     if(x.sport==='swim')out.push('<div class="k-group"><div class="k-sec">'+esc(t('wsend.pool'))+'</div>'+uiChips(WOF_POOLS.map(v=>[v,t('wsend.poolM',{v:v})]),wsPool(),'wsPoolSet')+'</div>');
-    out.push('<p class="sm muted">'+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+(f.stairs?esc(t('wsend.stairs'))+' ':'')+esc(t('wsend.copy'))+(p.id==='garmin'?' '+esc(t('wsend.garminMac')):'')+'</p>');
-    out.push(uiBtn(t(wsShares(f)?'wsend.share':'wsend.save'),'wsGo('+calArg(id)+",'"+p.id+"')",'primary'));
+    out.push('<p class="sm muted">'+(p.id==='zwift'?wsZwiftKb(f):'')+(p.ext==='zwo'?esc(thr?t('wsend.thr',{v:fmtNum(thr)}):t('wsend.thrNo'))+' ':'')+(f.stairs?esc(t('wsend.stairs'))+' ':'')+esc(t('wsend.copy'))+(p.id==='garmin'?' '+esc(t('wsend.garminMac')):'')+'</p>');
+    out.push(uiBtn(t(p.id==='zwift'?wsShares(f)?'wsend.zShare':'wsend.zSave':wsShares(f)?'wsend.share':'wsend.save'),'wsGo('+calArg(id)+",'"+p.id+"')",'primary'));
+    if(p.id==='zwift')out.push(uiBtn(t('wsend.zDirect'),'void(0)','ghost ws-soon',' disabled aria-disabled="true"'));
   }
   if(back)out.push(back);
   sheet('<h3>'+esc(p.name())+'</h3>'+uiStack(out.join('')));
