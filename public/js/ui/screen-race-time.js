@@ -71,7 +71,7 @@ function viewRaceTime(q){
     const L=rtTrend(sp,km,o);
     if(L.length>=3)blocks.push('<div class="card"><h3>'+esc(t('rtime.trendT'))+'</h3>'+rtcTrend(L)+'<p class="sm muted">'+esc(rtcTrendSay(L))+'</p></div>');
   }
-  blocks.push(uiList([uiRow({raw:true,pic:uiPic('info'),label:esc(t('rtime.how')),chev:true,onclick:"rtcHow('"+sp+"')"})]));
+  blocks.push(uiList([uiRow({raw:true,pic:uiPic('note'),label:esc(t('rtime.how')),chev:true,onclick:"rtcHow('"+sp+"')"})]));
   return uiScreen({title:t('rtime.title'),body:sportIn(sp,uiBlocks(blocks))});
 }
 function rtcSportSet(v){viewSet('rtime.sport',v);render()}
