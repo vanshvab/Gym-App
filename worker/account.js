@@ -71,6 +71,7 @@ export const ERASE = [
   ['families',         "UPDATE families SET owner_id = (SELECT o.user_id FROM family_members o WHERE o.family_id = families.id AND o.user_id != ?1 ORDER BY o.joined_at LIMIT 1) WHERE owner_id = ?1 AND EXISTS (SELECT 1 FROM family_members o WHERE o.family_id = families.id AND o.user_id != ?1)"],
   ['families',         'DELETE FROM families WHERE owner_id = ?1'],
   ['family_items',     "UPDATE family_items SET by_id = 'erased', got_by = CASE WHEN got_by = ?1 THEN NULL ELSE got_by END, also = CASE WHEN also = ?1 THEN NULL ELSE also END WHERE by_id = ?1 OR got_by = ?1 OR also = ?1"],
+  ['family_live',      'DELETE FROM family_live WHERE user_id = ?1'],
   ['family_members',   'DELETE FROM family_members WHERE user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],

@@ -37,6 +37,7 @@ import { reactRoute, reactionsFor } from './reactions.js';
 import { replyTarget, editText, msgEdit, msgDelete, msgExtra } from './messages.js';
 import { competeRoute } from './compete.js';
 import { familyRoute } from './family.js';
+import { liveRoute } from './live.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
@@ -1725,6 +1726,11 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'family/cancel', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/remove', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/leave', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
+  /* where you are now, for the family you pick, Start to Finish only (worker/live.js; off until Ivan's yes) */
+  { method: 'GET', path: 'live', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
+  { method: 'POST', path: 'live/start', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
+  { method: 'POST', path: 'live/at', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
+  { method: 'POST', path: 'live/stop', auth: 'user', handler: async ({ env, p, method, body, me }) => liveRoute(env, me, p, method, body) },
   { method: 'GET', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   { method: 'POST', path: 'family/list', auth: 'user', handler: async ({ env, url, p, method, body, me }) => familyRoute(env, me, p, method, body, url, FAMILY_DEP) },
   /* the profile as others see it, and what its owner shows (worker/profile.js, Ivan 27 Dec) */

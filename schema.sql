@@ -361,6 +361,12 @@ CREATE TABLE IF NOT EXISTS family_items (family_id TEXT NOT NULL, id TEXT NOT NU
 CREATE TABLE IF NOT EXISTS family_log (family_id TEXT NOT NULL, at INTEGER NOT NULL, user_id TEXT NOT NULL, kind TEXT NOT NULL,
   item_id TEXT, name TEXT, g REAL);
 CREATE INDEX IF NOT EXISTS idx_family_log_f ON family_log(family_id, at);
+-- Where a person is now, for the members of their family they picked, Start to Finish of one recorded workout only
+-- (worker/live.js; off until Ivan's yes). Deleted at Finish or stop, and 24 h after Start at the latest.
+CREATE TABLE IF NOT EXISTS family_live (user_id TEXT PRIMARY KEY, family_id TEXT NOT NULL, to_ids TEXT NOT NULL,
+  sport TEXT NOT NULL, started_at INTEGER NOT NULL, at INTEGER NOT NULL, km REAL NOT NULL DEFAULT 0, s INTEGER NOT NULL DEFAULT 0,
+  pts TEXT NOT NULL DEFAULT '[]');
+CREATE INDEX IF NOT EXISTS idx_family_live_f ON family_live(family_id);
 CREATE TABLE IF NOT EXISTS invite_reminded (invite_id TEXT PRIMARY KEY, at INTEGER NOT NULL);
 
 -- Pooled, anonymous research (worker/research.js); also created on first use.
