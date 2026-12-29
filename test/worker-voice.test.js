@@ -94,6 +94,8 @@ async function stand(env,o){
   await t('the switch off: nobody has it but the owner, and the phone is told so',async()=>{
     const T=await stand({VOICE_ON:'0'}), u=await T.yes(T.W.user('fay','Fay')), o=await T.yes(T.W.owner('ivan','Ivan'));
     is((await T.say(u)).data,{off:true,reason:'unset'});is((await T.W.call('GET','pulse',undefined,u)).data.voice,0);is((await S.W.call('GET','pulse',undefined,a)).data.voice,1);
+    /* «в мене, як у власника, має бути Max… всюди»: the way in stands on his Add food before anybody else's */
+    is((await T.W.call('GET','pulse',undefined,o)).data.voice,1,'the owner does not see it');
     is((await T.say(o)).data,{text:'Два яйця, тост і кава.'});is((await T.say(u,{try:true})).data.reason,'unset');
     is((await T.say(o,{try:true})).data,{text:'Два яйця, тост і кава.',raw:'Два яйця, тост і кава.',by:'Whisper',other:null});
     is((await S.say(a,{try:true})).data,{text:'Банан'},'anybody else asking for the owner\'s check gets the ordinary answer');

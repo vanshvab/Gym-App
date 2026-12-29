@@ -43,7 +43,7 @@ const SCREENS=[
   {id:'periodPick own',go:pick('a','d')},
   {id:'periodPick second',go:pick('b','s')},
   {id:'periodPick second own',go:pick('b','d','d:2026-10-05:2026-11-15')},
-  {id:'periods few',go:at('m:2026-12','')},
+  {id:'periods few',go:at('m:2026-12','auto')},
   {id:'periods short',go:PDS_UNDO+";"+CLEAR+"NAV=[{screen:'periods',params:{}}]"}];
 /* The list of what the chart can show, as the sweeps open a sheet: `WHAT()`. It is of these two autumns, and they are taken
    back once it stands, so the sheets after it see the state they had. */
