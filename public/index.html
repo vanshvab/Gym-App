@@ -3793,6 +3793,7 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .plr-tr>.iconbtn{flex:none;width:50px;height:50px;background:var(--tile);border-radius:15px}
 .plts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .plt{min-width:0;display:flex;flex-direction:column;align-items:stretch;height:110px;padding:12px 14px;border:0;border-radius:20px;background:var(--tile);color:var(--fg);font:inherit;text-align:left;overflow:hidden}
+.plt-hv{display:contents}
 .plt:last-child:nth-child(odd){grid-column:1/-1}
 .plt-l{display:flex;align-items:center;gap:6px;height:20px;font-size:15px;line-height:20px;color:var(--fg-2);white-space:nowrap}
 .plt-l>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -3833,10 +3834,10 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 /* The tiles changed on the ride itself: held, they wiggle like the iPhone's home screen; each is dragged whole and has its ⋯ (ui/play-tiles.js). */
 .plr-free :is(.plt,.plt-hero){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .plt-wig .plt{position:relative;touch-action:none;cursor:grab;transition:transform .18s ease-out}
-.plt-wig .plt-l{padding-right:34px}
-.plts.plt-wig>.plt{height:96px}.plts.plt-wig.many>.plt{height:78px}.plt-wig.many .plt-s{display:none}
-@media (max-height:720px){.plts.plt-wig.many>.plt{height:60px;padding:7px 12px}.plt-wig.many .plt-v{height:30px;margin-top:0}.plt-wig.many .plt-v b{font-size:28px;line-height:30px}.plt-wig.many .plt-more{top:0;right:0}}
-.plt-more{position:absolute;top:4px;right:4px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;padding:0;border:0;border-radius:12px;background:transparent;color:var(--fg)}
+.plt-wig .plt-l{padding-right:32px}.plt-wig .plt-l>svg{display:none}.plt-wig:not(.many) .plt-v{margin-top:8px}.plt-wig .plt-s{display:none}.plt-wig:not(.many) .plt-l{height:auto;min-height:20px;align-items:flex-start}.plt-wig:not(.many) .plt-l>span{white-space:normal;line-height:18px}.plr-free .plt-cnt.plt-wcnt>span{display:none}
+.plts.plt-wig>.plt{height:104px}.plts.plt-wig.many>.plt{height:78px}.plt-wig.many .plt-s{display:none}
+@media (max-height:720px){.plts.plt-wig.many>.plt{height:60px;padding:7px 12px}.plt-wig.many .plt-v{height:30px;margin-top:0}.plt-wig.many .plt-v b{font-size:28px;line-height:30px}}
+.plt-more{position:absolute;top:0;right:0;width:44px;height:44px;display:flex;align-items:flex-start;justify-content:center;padding-top:11px!important;padding:0;border:0;border-radius:12px;background:transparent;color:var(--fg)}
 .plt-wig .plt.drag{z-index:2;pointer-events:none;transition:none;animation:none;box-shadow:0 14px 32px rgba(0,0,0,.45);will-change:transform;cursor:grabbing}
 .plt-wig .plt.drop{box-shadow:inset 0 0 0 2px var(--fg-2)}
 .plt-sets.plt-wsets button{width:auto;min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:14px}.plt-sets.plt-wsets b{margin:0;font-size:16px;line-height:20px}.plt-wsets .plt-mini{display:none}
@@ -3900,7 +3901,7 @@ html:has(#view .plr) nav.tabbar{display:none}
 .plt-sets{display:flex;gap:10px}
 .plt-sets button{flex:none;width:132px;min-height:172px;display:grid;align-content:start;justify-items:start;padding:14px;border:0;border-radius:20px;background:var(--tile);color:var(--fg);font:inherit;text-align:left}
 .plt-sets b{margin-top:12px;font-size:18px;line-height:22px}.plt-sets small{font-size:15px;line-height:20px;color:var(--fg-2)}
-.plt-sets [aria-pressed=true]{background:var(--sport)}.plt-sets [aria-pressed=true] :is(b,small){color:var(--accent-ink)}
+.plt-sets [aria-pressed=true]{background:var(--sport)}.plt-ownset{flex:none;display:flex;align-items:center;padding:0 14px;border-radius:14px;box-shadow:inset 0 0 0 2px var(--fg-2);color:var(--fg)}.plt-ownset b{font-size:16px;line-height:20px}.plt-sets [aria-pressed=true] :is(b,small){color:var(--accent-ink)}
 .plt-mini{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:60px;height:84px}.plt-mini i{border-radius:3px;background:var(--fg);opacity:.24}.plt-mini i.x{opacity:.65}.plt-mini i.w{grid-column:1/-1;min-height:38px}
 .plt-sets [aria-pressed=true] .plt-mini i{background:var(--accent-ink);opacity:.4}.plt-sets [aria-pressed=true] .plt-mini i.x{opacity:.95}
 .plt-card{border-radius:20px;background:var(--tile);padding:0 var(--sp-4)}
@@ -3945,6 +3946,62 @@ html:has(#view .plr) nav.tabbar{display:none}
 .plr :is(.trn-s .swl,#trn_say){display:block}.plr .trn-s .swl{line-height:20px}.plr #trn_say{line-height:18px;min-height:36px}
 @media (max-width:350px){.trn-dv{gap:8px;padding:var(--sp-3) var(--sp-1) var(--sp-3) var(--sp-3)}.trn-dv>b{font-size:19px}.trn-dv>b small,.trn-dv .trn-st{font-size:13px}.trn-dv .k-label{font-size:15px}}
 @media (max-height:620px) and (orientation:portrait){.sw-b{height:104px}.sw-b svg{display:none}.sw-1{height:50px;line-height:50px}.sw-2{font-size:26px;line-height:30px}.k-stack.swimp{gap:var(--sp-2)}}
+/* Upright, the ride's first page is exactly one screen high, whatever the number of tiles (Ivan, 29 Dec: «Це завжди повинна бути
+   одна висота екрану … нічого не має свайпатись вниз чи вверх»): the largest figure and the rows of tiles share what is left
+   between the title and the buttons, 1.6 to every row, and each figure takes the size of its own box. */
+@media (orientation:portrait){
+  .k-screen:has(.plr-free[data-page]:not([data-page="extra"])){height:calc(var(--vvh,100dvh) - 14px);min-height:0}
+  .k-screen:has(.plr-free[data-page]:not([data-page="extra"]))>.k-body{flex:1 1 0;min-height:0}
+  .k-screen:has(.plr-free[data-page]:not([data-page="extra"])) .sportin{display:contents}
+  .plr-free[data-page]:not([data-page="extra"]){flex:1 1 0;min-height:0}
+  /* the pulse and the laps: the largest figure fills what the zones, the three below and the list leave */
+  .plr-free .plt-fill{flex:1 1 0;min-height:0;container-type:size;display:flex;align-items:center}
+  .plr-free .plt-fill>.plt-huge{height:auto;margin:0 0 0 -4px;line-height:.86em}
+  .plr-free .plt-fill>.plt-huge.hrb{font-size:min(168px,43vw,max(28px,calc(100cqh*1.12)))}
+  .plr-free .plt-fill>#plt_l_lapT{font-size:min(128px,33vw,max(28px,calc(100cqh*1.12)))}
+  .plr-free .plt-fill>#plt_l_lapT.long{font-size:min(120px,30.5vw,max(28px,calc(100cqh*1.12)))}.plr-free .plt-fill>#plt_l_lapT.xl{font-size:min(84px,21.5vw,max(28px,calc(100cqh*1.12)))}
+  .plr-free .plt-lapsw{flex:1.2 1 0;min-height:112px;overflow-y:auto;overflow-x:hidden;-webkit-mask-image:linear-gradient(#000 calc(100% - 28px),transparent);mask-image:linear-gradient(#000 calc(100% - 28px),transparent)}.plr-free[data-page="laps"] .plt-fill{min-height:min(112px,17dvh)}
+  /* a route followed: the map takes the place of the largest figure, or the whole page */
+  .plr-free[data-page="main"]>.plt-mapc{flex:1.6 1 0;min-height:0;display:flex}
+  .plr-free[data-page="main"]>.plt-mapc>*,.plr-free[data-page="map"]>.plt-mapp>*{flex:1 1 auto;height:auto;min-height:0}
+  .plr-free[data-page="map"]>.plt-mapp{flex:1 1 0;min-height:0;display:flex}
+  #plt_turn:empty{display:none}
+  /* three at most, each the same share of the height */
+  .plr-free[data-page="big"]>.plt-bigs{flex:1 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .plr-free[data-page="big"]>.plt-bigs>div{min-height:0;container-type:size;display:flex;flex-direction:column;padding:var(--sp-2) 0}
+  .plr-free[data-page="big"] .plt-bigs .plt-huge{height:auto;margin:auto 0 auto -4px;line-height:.86em;font-size:min(136px,35vw,max(28px,calc((100cqh - 30px)*1.12)))}
+  .plr-free[data-page="big"] .plt-bigs .plt-huge.long{font-size:min(112px,28.5vw,max(28px,calc((100cqh - 30px)*1.12)))}.plr-free[data-page="big"] .plt-bigs .plt-huge.xl{font-size:min(82px,21vw,max(28px,calc((100cqh - 30px)*1.12)))}
+  .plr-free[data-page="main"]>.plt-hero{flex:1.6 1 0;min-height:0;container-type:size;display:flex;flex-direction:column}
+  .plr-free[data-page="main"]>.plt-hero #plt_hv{height:auto;margin:auto 0 auto -2px;font-size:min(150px,38.5vw,max(22px,calc((100cqh - 26px)*1.12)));line-height:.86em}
+  .plr-free[data-page="main"]>.plt-hero #plt_hv.long{font-size:min(120px,30.5vw,max(22px,calc((100cqh - 26px)*1.12)))}
+  .plr-free[data-page="main"]>.plt-hero #plt_hv.xl{font-size:min(84px,21.5vw,max(22px,calc((100cqh - 26px)*1.12)))}
+  .plr-free[data-page="main"]>.plts{flex:var(--rows,1) 1 0;min-height:0;grid-auto-rows:minmax(0,1fr)}
+  .plr-free[data-page="main"]>.plts>.plt{height:auto;min-height:0;container-type:size}
+  .plr-free[data-page="main"]>.plts .plt-v{height:auto;margin-top:auto;margin-bottom:auto}
+  .plr-free[data-page="main"]>.plts .plt-v b{font-size:min(42px,11vw,max(18px,calc(100cqh - 40px)));line-height:1}
+  .plr-free[data-page="main"]>.plts .plt-v.long b{font-size:min(36px,9.2vw,max(18px,calc(100cqh - 42px)))}
+  .plr-free[data-page="main"]>.plts .plt-v.xl b{font-size:min(24px,max(16px,calc(100cqh - 44px)))}
+  @container (max-height:96px){.plr-free .plt-s{display:none}.plr-free .plt-v small{font-size:15px}}
+  @container (max-height:72px){.plr-free .plt-no{font-size:16px;line-height:20px}.plr-free .plt-l{height:16px;font-size:13px;line-height:16px}.plr-free .plt-l svg{display:none}.plr-free .plt-v{margin-top:1px}}
+  /* A tile squeezed under 60px (a day on snow on an iPhone SE: its line, its run and the voice switch share the screen) lays its name
+     and its figure side by side, so the figure has the tile's whole height and never leaves it. */
+  @container (max-height:60px){.plr-free .plts:not(.plt-wig) .plt-hv{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-height:0}
+    .plr-free .plts:not(.plt-wig) .plt-hv>.plt-l{flex:0 1 auto;min-width:0;margin:0}.plr-free .plts:not(.plt-wig) .plt-hv>.plt-v{flex:none;margin:0 0 0 auto}
+    .plr-free .plts:not(.plt-wig) .plt-hv>.plt-v b{font-size:min(30px,max(16px,calc(100cqh - 2px)))}.plr-free .plts:not(.plt-wig) .plt-hv>.plt-v small{font-size:12px}}
+  .plr-free[data-page="main"]>.plt-dots{margin-top:0}
+  .plr-free[data-page="main"]>.plts.many{gap:8px}
+  .plr-free[data-page="main"]>.plts>.plt{padding:10px 14px}
+}
+@media (orientation:portrait) and (max-height:740px){
+  .plr-free .plt-pz{min-height:56px;padding:8px 12px}.plr-free .plt-pzi{width:40px;height:40px;border-radius:12px}
+  .plr-free .plt-pzt small{display:none}.plr-free .plt-pzt b{font-size:20px;line-height:24px}.plr-free .plt-pzm{font-size:24px;line-height:28px}
+  .plr-free[data-page="main"]>.plt-hero .plt-top{font-size:14px;line-height:18px}
+  .plr-free .plt-zt{gap:8px}
+}
+@media (orientation:portrait) and (max-height:600px){
+  .plr-free[data-page="main"]>.plts>.plt{padding:4px 12px}
+  @container (max-height:56px){.plr-free .plt-l{height:14px;font-size:12px;line-height:14px}.plr-free .plt-no{font-size:14px;line-height:18px}.plr-free .plt-v small{font-size:13px}}
+}
 /* on its side, on the handlebar (play-4c): the largest four and the buttons beside them */
 @media (orientation:landscape) and (max-height:500px){
   .k-screen:has(.plr[data-page="main"],.plr:not([data-page])){position:fixed;inset:0;z-index:20;padding:14px calc(156px + env(safe-area-inset-right,0px)) calc(12px + var(--safe-b)) max(24px,env(safe-area-inset-left,0px));background:var(--bg);overflow:hidden}
@@ -6714,6 +6771,7 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .rt .k-title{text-wrap:balance}
 .ohm{position:relative;overflow:hidden;border-radius:var(--r);background:var(--tile);touch-action:pan-y}
 .ohm-in,.ohm .ohm-el{position:absolute;inset:0}
+.rlv-map{min-height:120px;border-radius:var(--r)}
 .rt-map{height:min(46vh,400px)}
 .rt-map.one{height:clamp(200px,calc(var(--vvh,100dvh) - 592px),440px)}
 .ohm-by{position:absolute;right:0;bottom:0;max-width:100%;min-height:var(--tap);padding:0;display:flex;align-items:flex-end;background:none;z-index:2}
@@ -9507,6 +9565,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
 <script src="js/data/strings/recipes.js"></script>
+<script src="js/data/strings/rlive.js"></script>
 <script src="js/data/strings/route.js"></script>
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
@@ -9772,6 +9831,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/route-map.js"></script>
 <script src="js/ui/map-style.js"></script>
 <script src="js/ui/map-view.js"></script>
+<script src="js/ui/ride-live.js"></script>
 <script src="js/ui/map-fog.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
