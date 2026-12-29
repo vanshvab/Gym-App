@@ -22,10 +22,22 @@ function viewAdviceArea(p){
   return uiScreen({title:t(ADV_NAME[a.id]),body:coachNotes(a.notes,{empty:'<div class="card adv-c"><p>'+esc(t('advice.areaNone'))+'</p></div>'})});
 }
 /* The lamp in the Sport header: lit (a soft glow and a small mark) while something bears on today or a note warns. */
+/* The lamp is drawn at once with the mark it last had; whether it is lit is read after the draw, off its clock:
+   the coach's notes walk the whole history, and a tab must not wait for them (test/perf-budget.test.js). */
+let ADV_LIT=false, ADV_DUE=0;
+function advLampPaint(b){
+  b.classList.toggle('lit',ADV_LIT);b.setAttribute('aria-label',t(ADV_LIT?'advice.openNew':'advice.open'));
+  b.innerHTML=icon('bulb',22)+(ADV_LIT?'<i aria-hidden="true"></i>':'');
+}
+function advLampMark(){
+  ADV_DUE=0;const b=document.getElementById('barLamp'); if(!b||b.hidden)return;
+  const lit=adviceLit(); if(lit===ADV_LIT)return;
+  ADV_LIT=lit;advLampPaint(b);
+}
 function advLampSync(show){
   const b=document.getElementById('barLamp'); if(!b)return;
   b.hidden=!show; if(!show)return;
-  const lit=adviceLit();
-  b.classList.toggle('lit',lit);b.setAttribute('aria-label',t(lit?'advice.openNew':'advice.open'));
-  b.innerHTML=icon('bulb',22)+(lit?'<i aria-hidden="true"></i>':'');
+  advLampPaint(b);
+  if(!ADV_DUE)ADV_DUE=setTimeout(advLampMark,0);
 }
+
