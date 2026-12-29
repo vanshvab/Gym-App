@@ -42,6 +42,8 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
       calls.push(q.method()+' '+p+' '+(q.postData()||''));
       const J=(o,s)=>route.fulfill({status:s||200,contentType:'application/json',body:JSON.stringify(o)});
       if(FAIL===p)return J({error:'The server said no'},503);
+      /* Down until the person taps: whoever else asks before the tap is still refused (see the retry case below). */
+      if(FAIL==='tap:'+p&&!(await pg.evaluate(()=>!!window.__proTap).catch(()=>false)))return J({error:'The server said no'},503);
       if(p==='plan')return J({free:A.free.features,shown:true});
       if(p==='me')return J(ME);
       if(p==='withdraw'&&!(q.postDataJSON()||{}).confirm)return J({confirm:'w1',name:'Anna',contract:'OVERHUMAN Pro',plan:'month',ordered:new Date(NOW).getTime(),to:'anna@example.com',amount:8900,currency:'NOK',until:ME.withdrawUntil});
@@ -227,7 +229,13 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
          second question is still only scheduled, and it then reaches the server switched back and draws the plan under the
          tap (CI, PR 758). A timer set now fires after every one scheduled before it, so after it each question is asked. */
       await ev(()=>new Promise(r=>setTimeout(r,50)));await pg.waitForFunction(()=>!PRO.busy,null,{timeout:20000});
-      FAIL='';ME=A.paid;const asked=calls.length;await pg.click('.pro-top button');
+      /* The server comes back only with the tap. Switched back before it, any question asked on the way to the tap (CI
+         29 Dec, main dc6b670 and PR 768: the button went and never came back, so the plan had arrived by itself) drew
+         the plan and took the button away, which is what the app should do for a person, and the tap timed out.
+         Now each such question is still refused, the error and its button stay, and the plan can come only from the retry. */
+      FAIL='tap:me';ME=A.paid;const asked=calls.length;
+      await ev(()=>{window.__proTap=false;document.addEventListener('pointerdown',function d(e){if(e.target.closest&&e.target.closest('.pro-top button')){window.__proTap=true;document.removeEventListener('pointerdown',d,true)}},true)});
+      try{await pg.click('.pro-top button')}finally{FAIL=''}
       await wait('#pro_now[data-state=paid]');ok(calls.slice(asked).some(c=>c==='GET me '),'the retry asked the server again')});
     await t(lang+': the cards are one size and swipe inside their own strip, the page does not move sideways; a sign in the table is also said in words, and the last card carries the own face and name',async()=>{
       await open(A.free,'free');
