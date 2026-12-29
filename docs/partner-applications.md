@@ -21,7 +21,7 @@ Where each one stands (24 Dec 2026):
 | Apple Developer | **Approved 24 Dec**, Individual. The app is not created there yet |
 | Google Play | Organisation account made, site confirmed. Before publishing: the identity document, trader status, then the phone |
 | Polar, Hammerhead Karoo | **Later** (Ivan, 24 Dec), because of their own limits: Polar 2.2 forbids a service "similar to or competing with" theirs, Hammerhead 3(f) forbids combining the API with anything they have not authorised. No keys are made, no letters are sent, no rows are shown in the app. The code and the drafts below stay |
-| Zwift | March 2027: applications are closed until then |
+| Zwift | **Letter sent 29 Dec** to zwift-link@zwift.com (Ivan). Until the Training API: the .ZWO file, and «Send straight to Zwift» stands switched off with «Coming soon» |
 The server side of Wahoo, Polar and Hammerhead is built and off until its keys are set (`docs/links.md`). It ran only against a stand-in so far.
 Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/team/specs/devices.md`.
 
@@ -34,7 +34,7 @@ Garmin's setup after approval is in `garmin-application.md`; the plan is `docs/t
 | Hammerhead Karoo | Later: clause 3(f) | Заїзди з Karoo і планові тренування на нього файлом. Без розгляду, потрібен акаунт Hammerhead і логотип SVG. |
 | Intervals.icu | Applied, looks approved | Лише запис запланованих тренувань у календар Intervals.icu; звідти вони йдуть далі в сервіси, які людина підключила там. Тренувань і даних Garmin звідти не беремо. Зараз безкоштовно. |
 | COROS | After the launch | Тренування з годинника й планові тренування на нього. Питають діапазон активних користувачів, найменший 0–150. |
-| Zwift | Later | Заявки закриті до весни 2027. Нагадаю у березні. Доти працює файл .ZWO. |
+| Zwift | Letter sent 29 Dec | Лист на zwift-link@zwift.com надіслано 29 грудня, чекаємо відповіді. Доти працює файл .ZWO; кнопка «Надіслати прямо в Zwift» стоїть неактивна з позначкою «Скоро». |
 | WHOOP | Платне, відкладено | Відновлення, сон, тренування. Потрібна платна членська підписка WHOOP; без схвалення лише 10 людей. |
 | Oura | Later | Сон, HRV, відновлення. Без схвалення лише 10 людей; ШІ дозволено тільки через їхній сервіс. |
 | Withings | Платне, відкладено | Вага з розумних вагів. З 13 жовтня 2026 передача даних стороннім застосункам потребує платного Withings+, з винятками, зокрема для давніх акаунтів. Вага вводиться вручну. |
@@ -371,9 +371,17 @@ Looked at on 24 Dec, no code written. **Not used until COROS answers in writing.
 
 ## Zwift
 
-Later · https://forums.zwift.com/t/new-training-community-racing-api-partnership-requests-on-hold-autumn-2026-spring-2027/673637
+**Letter sent 29 Dec 2026** to zwift-link@zwift.com (Ivan). Wait for the answer; do not send it again. Requests were on hold
+until spring 2027: https://forums.zwift.com/t/new-training-community-racing-api-partnership-requests-on-hold-autumn-2026-spring-2027/673637
 
-**To zwift-link@zwift.com, March 2027**
+In the app (Ivan, 29 Dec): the Zwift sheet of a planned ride has two buttons. «Download the file for Zwift» (.ZWO) works now,
+with Zwift's own steps for a Mac and for Windows, the restart and the 64 KB limit
+(support.zwift.com/en_us/custom-workouts-ryGOTVEPs). «Send straight to Zwift» stands switched off, marked «Coming soon».
+When Zwift gives access to the Training API, that second button is switched on and the first one is taken away (Ivan's
+own word, 29 Dec, so the rule «nothing goes» does not stop it). Not through Intervals.icu for Zwift: it needs one more
+account (Ivan, 29 Dec).
+
+**The letter, to zwift-link@zwift.com**
 
 > Subject: Training API partnership: OVERHUMAN
 >
