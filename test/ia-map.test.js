@@ -85,7 +85,7 @@ const SCREEN_OF={
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
   /* routes on the real map (ui/screen-routes.js); off until Ivan's word */
   'route one':'trail','route follow':'trailGo','route safety':'trailSafe','routes mine':'trailsMine','map credits':'mapBy',
-  'my map city':'explored','my map hills':'explored','my map full':'exploredMap','my map all places':'exploredAll','sheet:my map counted':'explored','sheet:my map delete':'explored',
+  'my map city':'explored','my map hills':'explored','my map full':'exploredMap','my map all places':'exploredAll','sheet:my map counted':'explored','sheet:my map delete':'explored','my routes':'myRoutes','my routes all':'myRoutesAll','my route':'myRoute',
   'sheet:route worked out':'trail','sheet:route safety':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','friend full':'friend','friend stranger':'friend','friend program':'friendProg','friend workouts':'friendWork',

@@ -6849,6 +6849,23 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .rt-off svg{flex:none;margin-top:2px}.rt-off span span{display:block;font-size:var(--fs-md);line-height:1.35}.rt-off b{display:block;font-size:var(--fs-xl);line-height:1.25}
 .rt-off.out{background:#FFB020;color:#0B0B0D}.rt-off.out b{font-size:var(--fs-2xl)}
 .rt-off.gps{background:var(--tile)}
+/* My routes (ui/screen-myroutes.js): the line in the area's hue, the rest monochrome */
+.myr-th{width:40px;height:40px;border-radius:10px;background:var(--tile);display:block}
+.myr-th path,.myr-on path{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.myr-place{display:flex;flex-direction:column;gap:var(--sp-3)}
+.myr-bar{position:relative;display:block;height:8px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent)}
+.myr-bar u{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.myr-bar s{position:absolute;top:-3px;width:2px;height:14px;border-radius:1px;background:color-mix(in srgb,var(--fg) 30%,transparent);text-decoration:none}
+.myr-tiles .k-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
+.myr-marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}
+.myr-mark{display:flex;flex-direction:column;align-items:center;gap:2px;padding:var(--sp-3) 2px;border-radius:var(--r);background:var(--tile);color:var(--fg-2);font-size:var(--fs-sm)}
+.myr-mark b{font-size:var(--fs-md);font-weight:700;white-space:nowrap}
+.myr-mark.on{color:var(--fg)}
+.myr-map{position:relative;display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding-bottom:var(--sp-3);border-radius:var(--r);background:var(--tile)}
+.myr-map svg{width:100%;height:auto;display:block}
+.myr-hid path{fill:none;stroke:var(--fg-3);stroke-width:2.4;stroke-dasharray:3 5;stroke-linecap:round}
+.myr-on path{stroke-width:3.2}
+.myr-cap{font-size:var(--fs-sm);color:var(--fg-2)}
 /* My map (ui/screen-explored.js): the map from edge to edge, one big figure, a thin bar per district */
 /* as tall as leaves the figure, the sports and the next heading above the tab bar */
 .ex-map{height:clamp(240px,calc(100vh - 480px - var(--safetop) - env(safe-area-inset-bottom)),460px);margin-inline:calc(50% - 50vw);border-radius:0;background:var(--exg)}
@@ -9566,6 +9583,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/morefriends.js"></script>
 <script src="js/data/strings/mus.js"></script>
+<script src="js/data/strings/myroutes.js"></script>
 <script src="js/data/strings/nd.js"></script>
 <script src="js/data/strings/net.js"></script>
 <script src="js/data/strings/night.js"></script>
@@ -9709,6 +9727,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/summits.js"></script>
 <script src="js/domain/routes.js"></script>
 <script src="js/domain/explored.js"></script>
+<script src="js/domain/my-routes.js"></script>
 <script src="js/domain/doctor.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/act-merge.js"></script>
@@ -9962,6 +9981,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-body-place.js"></script>
 <script src="js/ui/screen-routes.js"></script>
 <script src="js/ui/screen-explored.js"></script>
+<script src="js/ui/screen-myroutes.js"></script>
 <script src="js/ui/screen-doctor.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/screen-links.js"></script>
