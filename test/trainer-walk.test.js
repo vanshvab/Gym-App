@@ -38,12 +38,18 @@ const ALL=['endurance','recovery','sweetspot','threshold','vo2'];
   await t('nothing is asked of the phone before the person looks for a device; then the trainer and the strap are found, connected and remembered',async()=>{
     await clean(); await lib(3); eq(await E(()=>__fake.init),0,'the permission was asked too early');
     await tap('#cd_trn'); eq(await top(),'trn'); eq(await E(()=>__fake.init),0);
-    await tap('#trn_find'); await run(900); eq(await P.page.$$eval('[data-near] .k-label',a=>a.map(x=>x.textContent)),['Test Trainer','Test Strap','Test Treadmill','Test Pedals']);
+    await tap('#trn_find'); await run(1200); eq(await P.page.$$eval('[data-near] .k-label',a=>a.map(x=>x.textContent)),['Test Trainer','Test Strap','Test Treadmill','Test Rower','Test Pedals']);
     await tap('[data-near]:has-text("Test Trainer")'); await run(1500); await tap('[data-near]:has-text("Test Strap")'); await run(2500);
     eq(await P.page.$$eval('[data-st]',a=>a.map(x=>[x.querySelector('.k-label').textContent,x.dataset.st])),[['Test Trainer','on'],['Test Strap','on']]);
     eq([await text('trn_b0'),await text('trn_c0'),await text('trn_b1')],['120','90 rpm','140'],'live'); eq(await E(()=>__fake.asked),[],'the trainer was taken hold of before a ride');
-    await tap('[data-near]:has-text("Test Treadmill")'); await run(1500);
-    if(!/cannot read/.test(await P.page.textContent('[data-near]:has-text("Test Treadmill")')))throw new Error('a treadmill is not said to be unreadable'); eq(await E(()=>trnKnown().length),2);
+    /* a treadmill and a rower (Ivan, 29 Dec: «Зараз data/trainer.js відкидає доріжку й гребний, це виправити»): connected and read, and
+       never told anything; a bike ride does not list them */
+    await tap('#trn_find'); await run(1200); await tap('[data-near]:has-text("Test Treadmill")'); await run(1500); await tap('#trn_find'); await run(1200); await tap('[data-near]:has-text("Test Rower")'); await run(2500);
+    eq(await E(()=>trnKnown().map(k=>[k.name,k.fm])),[['Test Trainer','bike'],['Test Strap',''],['Test Treadmill','tread'],['Test Rower','row']]);
+    eq(await P.page.$$eval('.trn-dv[data-st]',a=>a.map(x=>[x.querySelector('.k-label').textContent,x.dataset.st,x.dataset.k])).then(l=>l.slice(2)),[['Test Treadmill','on','kmh'],['Test Rower','on','w']]);
+    eq([await text('trn_b2'),await text('trn_c2'),await text('trn_b3'),await text('trn_c3')],['10.5','2 %','230','28 /min'],'the treadmill: 10.5 km/h at 2 %; the rower: 230 W at 28 strokes a minute');
+    eq(await E(()=>__fake.asked),[],'nothing was asked of the treadmill or the rower');
+    await E(()=>{['TM-1','RW-1'].forEach(trnForget)}); eq(await E(()=>trnKnown().length),2);
     await E(()=>navBack()); eq(await top(),'cready'); eq(await P.page.$$eval('.cd-ready [data-st]',a=>a.map(x=>x.dataset.st+' '+x.querySelector('.trn-st').textContent)),['on Connected 120 W · 90 rpm','on Connected 140 bpm · Battery 80 %']);
   });
   for(const [i,k] of ALL.entries())await t('the whole of '+k+': every step held at its watts, no jump over 50 W a second, and the ride is saved with them',async()=>{

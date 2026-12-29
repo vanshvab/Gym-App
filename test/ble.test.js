@@ -7,6 +7,7 @@
      CSC Measurement 0x2A5B               (Cycling Speed and Cadence 0x1816)
      Cycling Power Measurement 0x2A63     (Cycling Power 0x1818)
      Indoor Bike Data 0x2AD2, Fitness Machine Control Point 0x2AD9 (FTMS 0x1826)
+     Treadmill, Cross Trainer, Step and Stair Climber, Rower Data 0x2ACD-0x2AD1 (FTMS 1.0, read only)
    Every vector below is assembled by hand from those layouts (little-endian),
    and its expected value is worked out beside it.
 
@@ -153,6 +154,58 @@ t('property: 5 000 random packets never throw and never give out-of-range values
     const k=A.bleBike(b); if(k){if(k.w!=null)ok(k.w>=0&&k.w<=3000,'bike w');if(k.hr!=null)ok(k.hr>0&&k.hr<=250,'bike hr')}
     A.bleCsc(b); A.bleReply(b);
   }
+});
+
+/* ---------- the other machines, read only (FTMS 1.0: Treadmill 0x2ACD, Cross Trainer 0x2ACE, Step Climber 0x2ACF,
+   Stair Climber 0x2AD0, Rower 0x2AD1). Each packet is built field by field from its table; bit 0 "more data" CLEAR means
+   the first fields are there. What the person saw (Ivan, 29 Dec): «data/trainer.js відкидає доріжку й гребний». ---------- */
+const NONE={kmh:null,dist:null,incl:null,up:null,spm:null,n:null,floors:null,pace:null,w:null,kcal:null,hr:null,sec:null};
+const M=o=>Object.assign({},NONE,o);
+t('treadmill: speed, distance, incline, climb, energy, pulse, time',()=>{
+  /* flags 0x059C = distance (2) + incline and ramp (3) + elevation (4) + energy (7) + pulse (8) + elapsed (10), speed there (bit 0 clear)
+     speed 1050 × 0.01 = 10.5 km/h · 2345 m · incline 45 × 0.1 = 4.5 % (ramp 2.6° stepped over) · up 123 × 0.1 = 12.3 m (down 0)
+     · 150 kcal (600 an hour, 10 a minute stepped over) · 152 bpm · 805 s */
+  is(A.bleMachine('tread',B([0x9C,0x05, 0x1A,0x04, 0x29,0x09,0x00, 0x2D,0x00, 0x1A,0x00, 0x7B,0x00, 0x00,0x00, 0x96,0x00, 0x58,0x02, 0x0A, 0x98, 0x25,0x03])),
+    M({kmh:10.5,dist:2345,incl:4.5,up:12.3,kcal:150,hr:152,sec:805}));
+});
+t('treadmill: the pace is one byte, so the power after it lands right',()=>{
+  /* flags 0x1020 = pace (5) + force on belt and power (12); 12.00 km/h; pace 0x72 (one byte, km/min × 0.1); force −5 N; 180 W */
+  is(A.bleMachine('tread',B([0x20,0x10, 0xB0,0x04, 0x72, 0xFB,0xFF, 0xB4,0x00])),M({kmh:12,w:180}));
+});
+t('treadmill: a descent is a negative incline; no pulse is no pulse',()=>{
+  /* flags 0x0109 = more data (no speed) + incline (3) + pulse (8): incline −30 × 0.1 = −3 %, ramp −1.7°, pulse 0 */
+  is(A.bleMachine('tread',B([0x09,0x01, 0xE2,0xFF, 0xEF,0xFF, 0x00])),M({incl:-3}));
+});
+t('treadmill: a packet shorter than its flags is no reading',()=>{
+  is(A.bleMachine('tread',B([0x9C,0x05, 0x1A,0x04])),null);
+  is(A.bleMachine('tread',B([0x9C])),null);
+});
+t('rower: stroke rate in halves, strokes, distance, pace a 500 m, watts',()=>{
+  /* flags 0x0B2C = distance (2) + pace (3) + power (5) + energy (8) + pulse (9) + elapsed (11), stroke rate and count there
+     rate 56 × 0.5 = 28 a minute · 312 strokes · 1500 m · 115 s a 500 m (1:55) · 230 W · 98 kcal · 161 bpm · 360 s */
+  is(A.bleMachine('row',B([0x2C,0x0B, 0x38, 0x38,0x01, 0xDC,0x05,0x00, 0x73,0x00, 0xE6,0x00, 0x62,0x00, 0x00,0x00, 0x00, 0xA1, 0x68,0x01])),
+    M({spm:28,n:312,dist:1500,pace:115,w:230,kcal:98,hr:161,sec:360}));
+});
+t('rower at rest: no pace (0xFFFF), no watts',()=>{
+  /* flags 0x0028 = pace (3) + power (5), rate 0, strokes 0 */
+  is(A.bleMachine('row',B([0x28,0x00, 0x00, 0x00,0x00, 0xFF,0xFF, 0x00,0x00])),M({spm:0,n:0,w:0}));
+});
+t('cross trainer: three bytes of flags, steps a minute, incline, watts; going backwards adds no field',()=>{
+  /* flags 0x00A94C = distance (2) + steps (3) + incline (6) + power (8) + pulse (11) + elapsed (13) + backwards (15)
+     7.25 km/h · 812 m · 130 steps a minute (average 125 stepped over) · incline 10.0 % (ramp 0) · 145 W · 133 bpm · 600 s */
+  is(A.bleMachine('cross',B([0x4C,0xA9,0x00, 0xD5,0x02, 0x2C,0x03,0x00, 0x82,0x00, 0x7D,0x00, 0x64,0x00, 0x00,0x00, 0x91,0x00, 0x85, 0x58,0x02])),
+    M({kmh:7.25,dist:812,spm:130,incl:10,w:145,hr:133,sec:600}));
+});
+t('step climber: floors and steps, steps a minute, climb, pulse, time',()=>{
+  /* flags 0x00AA = steps a minute (1) + climb (3) + pulse (5) + elapsed (7); floors 12, steps 480, 60 a minute, 36 m, 120 bpm, 420 s */
+  is(A.bleMachine('step',B([0xAA,0x00, 0x0C,0x00, 0xE0,0x01, 0x3C,0x00, 0x24,0x00, 0x78, 0xA4,0x01])),M({floors:12,n:480,spm:60,up:36,hr:120,sec:420}));
+});
+t('stair climber: floors, steps a minute, climb, strides, pulse, time',()=>{
+  /* flags 0x015A = steps a minute (1) + climb (3) + strides (4) + pulse (6) + elapsed (8); floors 25, 72 a minute, 75 m, 900, 140 bpm, 1200 s */
+  is(A.bleMachine('stair',B([0x5A,0x01, 0x19,0x00, 0x48,0x00, 0x4B,0x00, 0x84,0x03, 0x8C, 0xB0,0x04])),M({floors:25,spm:72,up:75,n:900,hr:140,sec:1200}));
+});
+t('a machine that is not on the list reads as nothing',()=>{
+  is(A.bleMachine('bike',B([0x00,0x00,0x00,0x00])),null); is(A.bleMachine('tread',null),null);
 });
 
 console.log(pass+' passed, '+fail+' failed');

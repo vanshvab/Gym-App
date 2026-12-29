@@ -158,7 +158,7 @@ function stratShortcuts(){
        plain mean of every gap, not the 41 the Cycle screen shows (cycle
        audit C8, C14; edited by the cycle owner on the coordinator's call). */
     const s=cyState(), on=s.kind==='day'||s.kind==='period';
-    tiles.push([t('cycle.title'),on?t('cycle.dayOf',{n:s.day,m:Math.round(s.len)}):t('cycle.rowFirst'),
+    tiles.push([t('cycle.title'),on?t('cycle.dayOf',{n:s.day,m:Math.round(s.len)}):t(s.kind==='paused'?'cycle.pausedHead':'cycle.rowFirst'),
       '<span class="vis vcyc">'+(on?cyBadge(s):'<b class="num">—</b>')+'</span>','cycleSheet()',0,on?cyBadgeKey(s):'']);
   }
   { // goal: the weekly rate, with its direction

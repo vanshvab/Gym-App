@@ -277,7 +277,7 @@ async function runCard(lang){
       });
       /* The yes is the cycle's own consent (GDPR Art. 9; Ivan and the coordinator, 20 Dec): the copy's answer, given at the start, is untouched. */
       t(L+'a month later, yes: the cycle\'s own consent on the server and every entry in the account',function(){
-        is([c.cycleAfterYes,c.consentAfterYes],[{granted:1,v:'1'},{granted:1,v:H.SYNC_V}]);
+        is([c.cycleAfterYes,c.consentAfterYes],[{granted:1,v:'2'},{granted:1,v:H.SYNC_V}]);
         ok(c.afterYes.indexOf('2019-09-19')>=0&&c.afterYes.indexOf('2019-08-22')>=0,'not in the account');
         is(c.periods,['2019-08-22','2019-09-19']);is(c.oldKey,null);
       });
@@ -299,7 +299,7 @@ async function runCard(lang){
       });
       t(L+'a month later the card is back, and its yes is the cycle\'s consent on the server with the cycle in the account',function(){
         ok(k.cardMonth&&k.cardMonth.length>60,'no card a month later');
-        is(k.cycleAfterYes,{granted:1,v:'1'});
+        is(k.cycleAfterYes,{granted:1,v:'2'});   // wording 2 names a pregnancy (28 Dec)
         ok(k.afterYes.indexOf('2019-09-19')>=0&&k.afterYes.indexOf('2019-08-22')>=0,'not in the account');
         is(k.local,false);
       });

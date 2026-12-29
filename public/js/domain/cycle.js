@@ -571,9 +571,35 @@ function cycFromStore(todayIso){
     if(r.lh==='pos')lh.push(d);
     if(r.temp>30&&r.temp<45)temps[d]=+r.temp});
   const m=cycModel(PRIV.periods.map(function(s){return{start:s,end:ends[s]||null,real:real[s]===true,preg:preg[s]===true}}),{lh:lh,temps:temps});
-  const p=cycPredict(m,todayIso,{lh:lh,temps:temps});
+  /* No forecast in a pregnancy: no next period, no days past it, no fertile days, no water days. `stale`
+     is what every reader already takes for "nothing to say about today". */
+  const p=pregNow(todayIso)?{stale:true,paused:true,last:m&&m.last,day:null}:cycPredict(m,todayIso,{lh:lh,temps:temps});
   return{m:m,p:p,water:cycWaterSpans(m,p)};
 }
+/* ---------- a pregnancy, as the records say it ----------
+   The one test for the whole app (rule E; the year plan and the start plans each had a copy). Two ways to
+   say it: a source marked the newest recorded first day (an imported file), or the person switched it on
+   herself (PRIV.pg, core/private.js). It holds until
+     · she says "not pregnant" (PRIV.pg off, said on or after that first day): her word wins over a file;
+     · a later first day is logged;
+     · PREG_MAX_DAYS have passed since the day it counts from: an old mark says nothing about today.
+   Nothing is guessed from a late period, a symptom, weight or food. A reading: it writes nothing, and no
+   caller stores the answer (the reason a target changed must not reach the account; SECURITY.md).
+   null, or {since, own}: the day it counts from, and whether it is her own word. */
+/* "Pregnancy normally lasts from 37 weeks to 42 weeks from the first day of your last period" (NHS).
+   @source S531 */
+const PREG_MAX_DAYS=294;
+function pregInfo(todayIso){
+  /* "No cycle" said outright hides the cycle everywhere, this too; never asked is not a no. */
+  if(typeof PRIV==='undefined'||!PRIV||(PRIV.cycle&&PRIV.cycle.has===false))return null;
+  const T=todayIso||(typeof today==='function'?today():''), g=PRIV.pg&&typeof PRIV.pg==='object'?PRIV.pg:null;
+  const last=(PRIV.periods||[]).slice().sort().pop()||'', live=function(d){const n=cycNum(T)-cycNum(d);return n>=0&&n<=PREG_MAX_DAYS};
+  if(g&&g.on===true&&g.since&&!(last>g.since)&&live(g.since))return{since:g.since,own:true};
+  if(last&&(PRIV.preg||{})[last]===true&&!(g&&g.on===false&&g.since>=last)&&live(last))return{since:last,own:false};
+  return null;
+}
+const pregNow=d=>!!pregInfo(d);
+
 /* Is this day one that carries cycle water? A yes/no, never a date: the
    diet check-in asks it about today (audit C11). */
 function cycIsWaterDay(date){

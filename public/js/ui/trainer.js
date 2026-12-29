@@ -12,6 +12,15 @@ const TRN_K={ftms:'trn.k.ftms',power:'trn.k.power',csc:'trn.k.csc',hr:'trn.k.hr'
 const TRN_FROM={ftms:'trn.from.ftms',power:'trn.from.power',csc:'trn.from.csc',hr:'trn.from.hr'};
 const TRN_ST={on:'trn.on',mute:'trn.mute',seek:'trn.seek',lost:'trn.lost',away:'trn.away',odd:'trn.odd'}, TRN_LIGHT={on:'ok',mute:'warn',seek:'warn',lost:'bad',odd:'bad'};
 const TRN_V={w:['trn.power','trn.w'],rpm:['trn.cad','trn.rpm'],hr:['trn.hr','trn.bpm'],kmh:['trn.speed','trn.kmh']};
+/* A gym machine of the same service (a treadmill, a rower …): its own picture, its own name, and the figures it tells, the
+   largest first. Read only: nothing on this screen sets anything on it. */
+const TRN_FMIC={tread:'treadmill',row:'row',cross:'footsteps',step:'stairs-up',stair:'stairs-up'};
+const TRN_FMV={kmh:'trn.kmh',incl:'trn.pct',w:'trn.w',spm:'trn.perMin',dist:'trn.km',hr:'trn.bpm'};
+const TRN_FMMAIN={tread:'kmh',cross:'kmh',row:'w',step:'spm',stair:'spm'};
+const trnIc=d=>TRN_FMIC[d.fm]||TRN_IC[d.kinds[0]]||'bike';
+/* a figure as it is written: on a gym machine the way in km, the speed and the incline to a tenth; the rest whole */
+const trnFig=(k,v,gym)=>k==='dist'?fmtNum(Math.round(v/100)/10):gym&&(k==='incl'||k==='kmh')?fmtNum(Math.round(v*10)/10):fmtNum(Math.round(v));
+const trnUnit=(d,k)=>t(trnGym(d)?TRN_FMV[k]:TRN_V[k][1]);
 /* A trainer measures power too: said once. One not connected yet may turn out to be a treadmill. */
 const trnKindWords=(k,near)=>k[0]==='ftms'?t(near?'trn.k.any':'trn.k.ftms'):k.map(x=>t(TRN_K[x])).join(' · ');
 const trnHoldWords=()=>({title:t('trn.holdT'),text:t('trn.holdB')});
@@ -20,10 +29,10 @@ const trnHoldWords=()=>({title:t('trn.holdT'),text:t('trn.holdB')});
    The light is green only while readings really come (trnStOf), and always stands beside its word. */
 const trnStWord=st=>t(TRN_ST[st]||TRN_ST.away);
 const trnLight=st=>'<i class="trn-l '+(TRN_LIGHT[st]||'')+'" aria-hidden="true"></i>';
-const trnSays=d=>d.st!=='on'?'':Object.keys(TRN_V).filter(k=>d.live[k]!=null&&!(k==='kmh'&&d.kinds[0]!=='csc')).map(k=>t('trn.v',{n:fmtNum(Math.round(d.live[k])),u:t(TRN_V[k][1])})).concat(d.bat==null?[]:t('trn.bat',{n:d.bat})).join(' · ');
+const trnSays=d=>d.st!=='on'?'':(trnGym(d)?Object.keys(TRN_FMV).filter(k=>d.live[k]!=null):Object.keys(TRN_V).filter(k=>d.live[k]!=null&&!(k==='kmh'&&d.kinds[0]!=='csc'))).map(k=>t('trn.v',{n:trnFig(k,d.live[k],trnGym(d)),u:trnUnit(d,k)})).concat(d.bat==null?[]:t('trn.bat',{n:d.bat})).join(' · ');
 const trnLine=(d,i)=>'<span class="trn-st">'+trnLight(d.st)+'<span><b>'+esc(trnStWord(d.st))+'</b> <span class="num" id="trn_d'+i+'">'+esc(trnSays(d))+'</span></span></span>';
 /* On the screen of the sensors each has its largest value apart, the rest beside its word (the picture play-5 of 28 Dec). */
-const trnMain=d=>{const k={ftms:'w',power:'w',hr:'hr'}[d.kinds[0]]||(d.live.rpm!=null?'rpm':'kmh');return d.st==='on'&&d.live[k]!=null?k:''};
+const trnMain=d=>{const k=TRN_FMMAIN[d.fm]||{ftms:'w',power:'w',hr:'hr'}[d.kinds[0]]||(d.live.rpm!=null?'rpm':'kmh');return d.st==='on'&&d.live[k]!=null?k:''};
 const trnRest=d=>{const m=trnMain(d);return trnSays(m?Object.assign({},d,{live:Object.assign({},d.live,{[m]:null})}):d)};
 const trnCard=(ic,label,sub,big,u,end,attr)=>'<div class="trn-dv" '+attr+'>'+icon(ic,26)+'<div class="grow">'+label+sub+'</div><b class="num">'+big+(u?' <small>'+esc(u)+'</small>':'')+'</b>'+end+'</div>';
 /* The phone's GPS is a source like the others while a session outdoors runs. */
@@ -39,10 +48,10 @@ function trnGone(){haptic('bad')}
    strap is for any session; a trainer and its watts for the bike. */
 function trnRow(d){
   if(!trnLink())return'';
-  const bike=!d||d.mode==='bike', all=trnStatus(), l=all.filter(x=>bike||x.kinds[0]==='hr');
+  const bike=!d||d.mode==='bike', all=trnStatus(), l=all.filter(x=>bike?!trnGym(x):x.kinds[0]==='hr');
   if(!d||!l.length)return uiRow({raw:true,pic:uiPic(bike?'bike':'heart'),label:esc(t(bike?'trn.row':'trn.rowSensors')),
     sub:l.length?l.map(x=>'<span translate="no">'+esc(trnName(x))+'</span>').join(', '):esc(t('trn.rowSub')),chev:true,onclick:"go('trn')",attr:'id="cd_trn"'});
-  return l.map((x,k)=>uiRow({raw:true,pic:uiPic(TRN_IC[x.kinds[0]]||'bike'),label:'<span translate="no">'+esc(trnName(x))+'</span>',sub:trnLine(x,all.indexOf(x)),
+  return l.map((x,k)=>uiRow({raw:true,pic:uiPic(trnIc(x)),label:'<span translate="no">'+esc(trnName(x))+'</span>',sub:trnLine(x,all.indexOf(x)),
     chev:true,onclick:"go('trn')",attr:(k?'':'id="cd_trn" ')+'data-st="'+x.st+'"'})).join('');
 }
 /* Where a figure of the session will come from: the device's name, or '' */
@@ -84,7 +93,7 @@ function trnErgTap(){trnErg(viewOf('trn.erg','1')!=='0'?'0':'1');haptic('tap');r
 function trnDraw(live){
   const put=(id,s)=>{const e=document.getElementById(id);if(e&&e.textContent!==s)e.textContent=s}, w=trnFigs(live);
   if(document.getElementById('trn_d0'))trnStatus().forEach((d,i)=>put('trn_d'+i,trnSays(d)));
-  if(document.querySelector('.trn-dv'))trnStatus().forEach((d,i)=>{const m=trnMain(d);put('trn_c'+i,trnRest(d));put('trn_b'+i,m?fmtNum(Math.round(d.live[m])):'')});
+  if(document.querySelector('.trn-dv'))trnStatus().forEach((d,i)=>{const m=trnMain(d);put('trn_c'+i,trnRest(d));put('trn_b'+i,m?trnFig(m,d.live[m],trnGym(d)):'')});
   Object.keys(w).forEach(k=>put(k,w[k]));
   if(document.getElementById('trn_say')){const r=trnRun();if(r&&!r.t1)put('trn_say',trnWord(r,plrNow()))}
 }
@@ -116,15 +125,15 @@ function trnBlock(ic,title,sub,btn){
 function viewTrn(){
   const B=trnLink(), l=B?trnStatus():[], bt=TRNM.bt, stop=bt==='off'||bt==='denied'||bt==='none',
     near=stop?[]:Object.values(TRNM.found).filter(f=>!l.some(k=>k.id===f.id));
-  const dev=(d,i)=>{const m=trnMain(d);return trnCard(TRN_IC[d.kinds[0]]||'bike','<span class="k-label" translate="no">'+esc(trnName(d))+'</span>',
-    '<span class="trn-st">'+trnLight(d.st)+'<span><b>'+esc(trnStWord(d.st))+'</b><span class="num" id="trn_c'+i+'">'+esc(trnRest(d))+'</span></span></span>','<span id="trn_b'+i+'">'+(m?fmtNum(Math.round(d.live[m])):'')+'</span>',m?t(TRN_V[m][1]):'',
+  const dev=(d,i)=>{const m=trnMain(d);return trnCard(trnIc(d),'<span class="k-label" translate="no">'+esc(trnName(d))+'</span>',
+    '<span class="trn-st">'+trnLight(d.st)+'<span><b>'+esc(trnStWord(d.st))+'</b><span class="num" id="trn_c'+i+'">'+esc(trnRest(d))+'</span></span></span>','<span id="trn_b'+i+'">'+(m?trnFig(m,d.live[m],trnGym(d)):'')+'</span>',m?trnUnit(d,m):'',
     '<button type="button" class="iconbtn plain" aria-label="'+esc(t('trn.forget',{name:trnName(d)}))+'" onclick="trnForgetAsk('+uiAttr(JSON.stringify(d.id))+')">'+icon('trash',18)+'</button>','data-st="'+d.st+'" data-k="'+m+'"')};
   /* The same value from two devices: which one is used is seen, and is the person's to choose. */
-  const src=k=>{const who=TRN_ORDER[k].filter(s=>k!=='hr'||s==='hr'||(TRNM.L.hr||{})[s]).map(s=>[s,l.find(d=>d.kinds[0]===s||s==='power'&&d.kinds[0]!=='ftms'&&d.kinds.indexOf(s)>=0)]).filter(x=>x[1]); if(who.length<2)return'';
+  const src=k=>{const who=TRN_ORDER[k].filter(s=>k!=='hr'||s==='hr'||(TRNM.L.hr||{})[s]).map(s=>[s,l.find(d=>!trnGym(d)&&(d.kinds[0]===s||s==='power'&&d.kinds[0]!=='ftms'&&d.kinds.indexOf(s)>=0))]).filter(x=>x[1]); if(who.length<2)return'';
     const on=trnOrder(k,trnPick()).find(s=>who.some(x=>x[0]===s));
     return'<div class="k-group"><div class="k-sec">'+esc(t('trn.src',{what:t(TRN_V[k][0]).toLowerCase()}))+'</div>'+uiChips(who.map(x=>[x[0],t(TRN_FROM[x[0]])]),on,'trnSrcTap_'+k)+(k==='w'&&on==='power'&&!trnPick().w?'<p class="sm muted">'+esc(t('trn.srcW'))+'</p>':'')+'</div>'};
   const got=f=>{const d=TRNM.dev[f.id], st=d?d.st:'', bad=d&&d.again&&st==='away';
-    return uiRow({raw:true,pic:uiPic(TRN_IC[f.kinds[0]]||'bike'),label:'<span translate="no">'+esc(trnName(f))+'</span>',
+    return uiRow({raw:true,pic:uiPic(trnIc(f)),label:'<span translate="no">'+esc(trnName(f))+'</span>',
       sub:esc(st==='odd'?t('trn.odd'):bad?t('trn.tryAgain'):trnKindWords(f.kinds,true)),end:st==='busy'?uiWaitIn(t('trn.busy')):icon('plus',20),
       onclick:'trnTakeTap('+JSON.stringify(f.id)+')',attr:'data-near'+(st==='busy'?' disabled':'')})};
   const ready=!smoRun()&&NAV.some(x=>x.screen==='cready'), more=TRNM.scan?uiBtn(t('trn.stop'),'trnFindStop()',ready&&l.length?'':'grow',' id="trn_find"'):
