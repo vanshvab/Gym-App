@@ -1,3 +1,21 @@
+# Endurance — handoff (29 Dec 2026, ultra and multi-day starts)
+
+Asked by Ivan 29 Dec (voice): prepare for 18 h rides, 100 km runs, 3-day events: build-up, the event, recovery; an ultra is a
+temporary theme on top of the base goal, never a second system. Rules and the Fable check: project files
+`ultra-2026-12-29/rules-draft.md`, `fable-check.md`. Sources S960-S973 (`docs/science/sources.md`), rows of S404/S405.
+- Calendar: a race may carry `stages:[{date,t,dur,dist}]`; `calStages(x)`, `calRaceEnd(x)` (t null = 08:00, `CAL_T0`).
+- `domain/ultra.js`: `ultraOf` (tier 0/1/2), `ultraGate` (stepping stone: 100 km needs 50 km or 6 h, 161 km needs 80 km or
+  12 h), `ultraWeeks`, `ultraLongH` (long capped by hours; multi-day up to one stage), `ultraDay` (stops, sleep, night,
+  drive home), `ultraTail` (rest/calm/back days; new +50 %, 50+ +25 %, +1 per extra stage), `ultraHold(date)`, `ultraMarks`.
+- `stpBuild`: back-to-back long days (S967) in build/peak only, never for a beginner or a light/firm week; night longs
+  (2, within 10 weeks); the `cut` flag fix lets the long grow past 2/3 of the goal. `stpShut` code `ultra` and `near`+ultra.
+- Screen `ultraDay` (`ui/screen-ultra.js`), row «Race day and recovery» on the plan page; days and hours asked on the date step.
+- Agreed, not here: race food reads `calStages`/`ultraDay` (PR 769 thread); season's `seaRest` hands over to `ultraTail`
+  beyond marathon / 8 h (its PR); the gym reads `ultraHold` in `one-week.js` (load-rules thread, after this is on main).
+- Not built: a 3-day block only for 3+ stages; heat, altitude and pack are text only; climbing per km is not planned.
+
+---
+
 My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off until the map storage exists: `EXPLORED_ON`, `ROUTES_ON`.
 Ivan, 23 Dec: clouds with a lantern; tracks on the phone only; off until the person switches it on. Open for Ivan: which places come next, whether a trail may count past the park's border.
 With tracks on, `account.askBody` and `account.done` ("Data on this phone stays") have to say that the tracks go. `explore/*.json` has to go to the bucket.

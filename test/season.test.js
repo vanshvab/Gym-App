@@ -112,7 +112,7 @@ without('calm days after a start not looked at','put(addDays(r.date,i),\'noHard\
 without('the taper days before it not looked at','for(let i=1;i<=Math.max(P.int,P.tempo);i++)','for(let i=1;i<=0;i++)','a half on a Monday');
 without('no longest before it not looked at','for(let i=1;i<=P.long;i++)','for(let i=1;i<=0;i++)','a half on a Wednesday');
 without('the days before it not halved','if(kms[d]>0&&mk(addDays(from,d)).half)','if(0)','the days just before');
-without('a start as a workout taking no hard run','nh=other&&oth===\'train\'?Math.max(0,nh0-1):nh0;','nh=other?0:nh0;','the same 10 km');
+without('a start as a workout taking no hard run','nh1=other&&oth===\'train\'?Math.max(0,nh0-1):nh0,','nh1=other?0:nh0,','the same 10 km');
 without('a start put into the plan not asked about','x.at>dec).sort(','false).sort(','a start put into a plan');
 without('a start too close kept on the way','return n<(big?SEA_NEAR.BIG:SEA_NEAR.SMALL)?','return false?','a start on the way too close');
 
