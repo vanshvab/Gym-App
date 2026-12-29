@@ -63,26 +63,23 @@ function viewMulti(){
   const M=mspOn();
   if(!M)return mspWrap({title:t('msp.qDist'),body:'<div id="mspform" class="spl-set">'+mspChoose()+'</div>'});
   return mspWrap({title:mspRaceName(M.kind,M.dist),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('msp.stop'))+'" onclick="mspStopAsk()">'+icon('more',20)+'</button>',
-    body:mspHero(M)+mspLegsList(M)+mspWeek(M)+mspWhy(M)});
+    body:mspHero(M)+mspWeek(M)+mspWhy(M)});
 }
+/* The figure of the race: its own mannequin once it is in the image set (img/sport-big/tri|du|aqua.webp), else the runner. */
+const MSP_FIG=[];
+const mspFigure=k=>MSP_FIG.indexOf(k)>=0?'/img/sport-big/'+k+'.webp':sportBigSrc('run');
 function mspHero(M){
   const p=M.plans[0], n=dayGap(today(),M.date), w=n>=14, v=w?Math.round(n/7):n;
-  return'<div class="spl-hero"><img src="'+sportBigSrc('run')+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(M.name||mspRaceName(M.kind,M.dist))+'</h2>'+(M.name?'<p>'+esc(mspRaceName(M.kind,M.dist))+'</p>':'')+'<p>'+esc(splDate(M.date))+'</p>'+
+  return'<div class="spl-hero"><img src="'+mspFigure(M.kind)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(M.name||mspRaceName(M.kind,M.dist))+'</h2>'+(M.name?'<p>'+esc(mspRaceName(M.kind,M.dist))+'</p>':'')+'<p>'+esc(splDate(M.date))+'</p>'+
     (n>0?'<b>'+v+'</b><p>'+esc(t(w?'splan.weeks':'splan.days',{n:v}).replace(/^\d+\s*/,''))+'</p>':'<p class="spl-big">'+esc(t(n?'splan.past':'splan.today'))+'</p>')+'</div>';
 }
-function mspLegsList(M){
-  const order=(mspRace(M.kind,M.dist)||[]).map(x=>x[0]).filter((s,i,a)=>a.indexOf(s)===i);
-  return uiList(order.map(function(sp){
-    const p=M.plans.find(x=>x.sports[0]===sp); if(!p)return'';
-    return uiRow({raw:true,pic:uiPic(sp),label:esc(mspSp(sp)),sub:esc(t(SPL_SIZE[p.size])+' · '+splLeft(p)),chev:true,onclick:"splanOpen('"+sp+"')"});
-  }),t('msp.legsT'));
-}
+/* One row a sport: its plan's size and this week's sessions and hours, opening that sport's own plan page; then the brick. */
 function mspWeek(M){
   const T=today(), i=stpWeekOf(M.plans[0],T), rows=[], order=(mspRace(M.kind,M.dist)||[]).map(x=>x[0]).filter((s,j,a)=>a.indexOf(s)===j);
   order.forEach(function(sp){
-    const p=M.plans.find(x=>x.sports[0]===sp), w=p&&p.weeks[stpWeekOf(p,T)]; if(!w)return;
-    const sl=w.slots||[], min=sl.reduce((a,s)=>a+(s.min||0),0);
-    rows.push(uiRow({raw:true,pic:uiPic(sp),label:esc(mspSp(sp)),sub:esc(t('msp.weekLeg',{n:sl.length,h:fmtNum(Math.round(min/6)/10)}))}));
+    const p=M.plans.find(x=>x.sports[0]===sp); if(!p)return;
+    const w=p.weeks[stpWeekOf(p,T)], sl=(w&&w.slots)||[], min=sl.reduce((a,s)=>a+(s.min||0),0);
+    rows.push(uiRow({raw:true,pic:uiPic(sp),label:esc(mspSp(sp)),sub:esc(t(SPL_SIZE[p.size])+' · '+t('msp.weekLeg',{n:sl.length,h:fmtNum(Math.round(min/6)/10)})),chev:true,onclick:"splanOpen('"+sp+"')"}));
   });
   /* the brick of this week, else the next one */
   const run=M.plans.find(p=>p.sports[0]==='run'), j=run?run.weeks.findIndex((w,k)=>k>=stpWeekOf(run,T)&&(w.slots||[]).some(s=>s.brick&&addDays(w.from,s.d)>=T)):-1;

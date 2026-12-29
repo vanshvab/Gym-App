@@ -58,7 +58,6 @@ strings('msp',{
   qNeed:     ['What it needs first','Чого бракує спершу'],
   takeDate:  ['Race on {date}','Старт {date}'],
   /* the plan */
-  legsT:     ['One preparation, a plan for each sport','Одна підготовка, план для кожного виду'],
   weekT:     ['This week','Цей тиждень'],
   weekF:     ['First week','Перший тиждень'],
   weekH:     ['{h} h in all','Разом {h} год'],
