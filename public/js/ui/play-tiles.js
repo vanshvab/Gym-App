@@ -183,13 +183,29 @@ function pltPlay(r,o){
 /* ---------- between draws ---------- */
 function pltPut(id,v){const e=document.getElementById(id);if(e&&e.textContent!==v)e.textContent=v}
 /* The numbers of whatever page is on the screen. Tiles that changed what they are (a sensor lost or found) ask for a new drawing. */
+/* A figure never leaves its tile (Ivan, 29 Dec: «будь-який текст, будь-які цифри … не має виходити за межі своїх шейпів»): drawn
+   at its own size first, it steps down two pixels at a time until it fits; the unit follows it down. The big figures of the
+   main page keep their own rules. */
+function pltFit(root){
+  (root||document).querySelectorAll('.plt .plt-v,.plt .plt-no').forEach(function(v){
+    if(v.closest('.plr[data-page="main"]')&&!v.closest('.plts'))return;
+    const b=v.tagName==='B'||v.classList.contains('plt-no')?v:v.querySelector('b'), u=v.querySelector&&v.querySelector('small'); if(!b)return;
+    b.style.fontSize='';if(b.dataset.mw!=null){b.style.minWidth=b.dataset.mw;delete b.dataset.mw}if(u)u.style.fontSize='';
+    const over=()=>v.scrollWidth>v.clientWidth+.5; if(!v.clientWidth||!over())return;
+    if(b.style.minWidth){b.dataset.mw=b.style.minWidth;b.style.minWidth='0'}
+    let fs=parseFloat(getComputedStyle(b).fontSize), us=u?parseFloat(getComputedStyle(u).fontSize):0;
+    while(over()&&fs>12){fs-=2;b.style.fontSize=fs+'px';if(u&&us>11&&us>fs*.45){us=Math.max(11,Math.round(fs*.45));u.style.fontSize=us+'px'}}
+  });
+}
+if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('resize',function(){try{pltFit()}catch(e){}});
 function pltDraw(){
   const box=document.querySelector('.plr[data-key],.ptiles[data-k]'), r=smoRun(); if(!box||!r||!r.c||r.t1)return;
   const o=plrNow(), s=pltSrc(r,o), pages=pltPages(r,o,s), dots=document.querySelectorAll('.plt-dots button').length, edit=box.classList.contains('ptiles');
   if(!edit&&(box.dataset.key!==pltKey(snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s))||(pages.length>1?pages.length:0)!==dots))return void renderBg();
   document.querySelectorAll('[data-plt][data-st="on"]').forEach(function(e){
     const i=e.id.slice(4), g=pltFig(e.dataset.plt,s), v=document.getElementById('plt_v'+i); if(!v)return;
-    pltPut('plt_v'+i,g.n||'—');pltPut('plt_u'+i,g.u);pltPut('plt_s'+i,g.sub); v.parentNode.className='plt-v'+pltLong(g.n);
+    const was=v.textContent+'|'+v.parentNode.className;pltPut('plt_v'+i,g.n||'—');pltPut('plt_u'+i,g.u);pltPut('plt_s'+i,g.sub); v.parentNode.className='plt-v'+pltLong(g.n);
+    if(was!==v.textContent+'|'+v.parentNode.className)pltFit(e);
     if(e.dataset.at!==g.at){e.dataset.at=g.at;document.getElementById('plt_m'+i).innerHTML=pltMark(g.at)}
     const z=document.getElementById('plt_z'+i); if(z.dataset.z!==String(g.z)){z.dataset.z=g.z;z.innerHTML=g.z?pltPips(g.z):''}
   });
@@ -218,6 +234,7 @@ function pltStatePut(st,r,x){
 const pltAutoOn=k=>pltMoves(k)&&viewOf('ride.auto.'+plfKey(k),k==='ride'?'1':'0')==='1';
 const pltLapKm=k=>pltMoves(k)?+viewOf('ride.lapkm.'+plfKey(k),0)||0:0;
 let PLTSEEN=0, PLTSTEP='', PLTLOCK=false;
+const pltEditing=()=>{const x=NAV.length&&NAV[NAV.length-1];return!!x&&(x.screen==='ptiles'||x.screen==='pset'||x.screen==='search'&&(x.params||{}).id==='ptile')};
 function pltBeat(){
   const r=smoRun(), now=Date.now(); if(!r||!r.c||r.t1){PLTLOCK=false;pltDark(false);return}
   const o=plrNow(now), step=o?o.pos.i+(o.pos.end?'e':''):''; if(step!==PLTSTEP){PLTSTEP=step;PLTSEEN=now}
@@ -277,7 +294,9 @@ function pltGroup(g){pltTop().g=g;haptic('tap');render()}
 function pltChoose(id){plfPut(pltK(),pltPg(),pltTop().i||0,id);haptic('tap');render()}
 function pltN(n){if(plfSize(pltK(),pltPg(),+n)){const p=pltTop();if(p.i>=+n)p.i=0;haptic('tap');render()}}
 function pltMoveTo(i,to){const p=pltTop();if(plfMove(pltK(),pltPg(),i,to)){p.i=to;haptic('tap');render()}}
-function pltSet(set){if(plfUse(pltK(),'main',set)){haptic('success');render()}}
+/* A ready set chosen during a ride puts the ride in front again at once, to see it (Ivan, 29 Dec: «логічніше, щоб воно відразу викидало
+   мене на екран заїзду»): no Back after Back and no Done. */
+function pltSet(set){const k=pltK();if(plfUse(k,'main',set)){haptic('success');if(pltRunOf(k))while(pltEditing())back();render()}}
 function pltBack(){plfReset(pltK(),pltPg());pltTop().i=0;haptic('tap');render()}
 function pltFavTap(id){plfFav(id);haptic('tap');render()}
 function pltScr(v){plfScreenSet(pltK(),v);haptic('tap');render()}
