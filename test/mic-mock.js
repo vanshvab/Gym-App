@@ -9,6 +9,8 @@ module.exports=function(){
   window.__micLog=[];window.__mic={quiet:.3,talk:1};
   navigator.mediaDevices.getUserMedia=async function(c){
     window.__micLog.push({start:c});
+    /* Safari (WebKit MediaDevices::getUserMedia): no microphone while the page asks for a sound that only plays */
+    const as=navigator.audioSession;if(c&&c.audio&&as&&!/^(auto|play-and-record)$/.test(as.type))throw new DOMException('AudioSession category is not compatible with audio capture.','InvalidStateError');
     const m=window.__mic; if(m.deny)throw new DOMException('refused',m.deny);
     const x=new AudioContext(), d=x.createMediaStreamDestination(), g=x.createGain(), o=x.createOscillator();
     await x.resume();

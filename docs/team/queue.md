@@ -36,7 +36,9 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (a2) `foodui`: one way in for voice, photo and typing, one list; a photo with a note, foods and grams by Claude (`worker/meal.js`), calories from our base. Ivan, 28 Dec: «Також аналіз їжі за фото», «Також до фото можна давати примітки», «Ai буде підбирати». Built, off with the same switch. His yes to the look, 28 Dec: «Супер», «Подобається», «Роби».
 - (b) The consent and privacy lines for the photo, the note, the words and the recording: his yes, 28 Dec, «Так». In the same PR as the code (ground rules 5.3, 5.10).
 - (c) Ivan: ten sentences and a few photos through Admin › Voice check on his iPhone, in Safari and from the home screen; then `VOICE_ON = "1"`. Too many wrong: Azure, by a key.
+- (c2) The card stands on the owner's own Add food while `VOICE_ON` is "0" (`voiceSeen`, ground rule: the owner has everything whatever the switches say); Ivan, 29 Dec: «Голосу ж не з'явилося».
 - (d) `later`: adding what was said to the plate (PR 703).
+- (e) `foodui`: the shopping list by voice, own and family: several products in one sentence, checked before they are added. Ivan, 29 Dec: «список покупок теж голосом було б гарно додавати». After (c); not built.
 
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).

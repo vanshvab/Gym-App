@@ -10,6 +10,12 @@ strings('periods',{
   vsYear:   ['A year ago','Рік тому'],
   vsBefore: ['Previous','Попередній'],
   vsOther:  ['Other','Інший'],
+  vsPick:   ['choose','вибрати'],
+  ofYear:   ['{m} {y}','{m} {y}'],
+  days:     ['{a}–{b}','{a}–{b}'],
+  wkOf:     ['week, {y}','тиждень, {y}'],
+  weekIs:   ['{d} · {p}','{d} · {p}'],
+  blank:    ['{p}: no records.','{p}: записів немає.'],
   how:      ['How it is counted','Як це пораховано'],
 
   /* the periods */
