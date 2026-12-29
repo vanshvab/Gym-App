@@ -63,7 +63,7 @@ const PLACES=[
   ['the recap',R.SCREENS.find(x=>x.id==='recap mus').go,'.rc-body'],
   ['the photo camera',"ST.profile.bp=[];NAV=[{screen:'body'},{screen:'bpCam'}]",'.bpposetip .bpman'],
   ['the photo tiles',"ST.profile.bp=[];NAV=[{screen:'body'}];render();msSheet(today())",'.bpslot .bpman'],
-  ['the first run, nobody has said who they are','render()','.fs-card .fs-fig',{seed:'none',onboarded:false}]];
+  ['the first run, nobody has said who they are','render()','.fs-card .fs-fig',{seed:'none',onboarded:false,state:"ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});"}]];
 async function noPictures([name,go,sel,as],sex){
   let shut=true;
   const a=await boot(Object.assign({lang:'en',seed:'lifter',page:PAGE,wire:async p=>{await p.route('**/img/body/**',r=>shut?r.abort():r.continue())}},as||{state:"ST.profile.sex='"+sex+"';save()"})), p=a.page;

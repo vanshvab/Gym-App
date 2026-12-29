@@ -68,7 +68,7 @@ import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { profileTables } from './profile.js';
 
-export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear', 'safety'];
+export const CONSENT_KINDS = ['sync', 'ai', 'bodyai', 'plan', 'cycle', 'gear', 'safety', 'live'];   // live: where you are, for the people you pick (worker/live.js)
 /* The AI features that can be turned off one by one: the `kind` aiAsk is called with. */
 export const AI_FEATS = ['explain', 'weekly', 'swap', 'draft', 'label', 'meal', 'voice', 'import', 'gear'];
 /* Off until the person has said yes to it, not on until a no: asked by its own question at its first use.

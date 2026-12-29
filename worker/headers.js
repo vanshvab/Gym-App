@@ -48,6 +48,7 @@ export const SECURITY_HEADERS = {
 /* The same response with the headers added (asset responses are immutable). */
 export function secure(res) {
   const out = new Response(res.body, res);
-  for (const [k, v] of Object.entries(SECURITY_HEADERS)) out.headers.set(k, v);
+  /* a stricter referrer policy a route chose itself stays (worker/live.js: a relative's map, no-referrer) */
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) if (!(k === 'referrer-policy' && out.headers.get(k) === 'no-referrer')) out.headers.set(k, v);
   return out;
 }

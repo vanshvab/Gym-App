@@ -5,7 +5,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/age-policy.js','domain/muscles.js','domain/catalog.js',
   'domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js','domain/deload.js','domain/session.js','domain/training.js','domain/food.js','domain/diet.js',
   'domain/bodyfat.js','domain/nutrition.js','domain/fuel.js','domain/energy.js','domain/endur-stats.js','domain/activities.js','domain/thresholds.js','domain/train-load.js',
-  'domain/workout-build.js','domain/calendar.js','domain/prep.js','domain/cycle.js','domain/year-plan.js','data/strings/food.js','data/api.js','data/sync.js'];
+  'domain/workout-build.js','domain/swim-drills.js','domain/calendar.js','domain/prep.js','domain/cycle.js','domain/year-plan.js','data/strings/food.js','data/api.js','data/sync.js'];
 const SRC=FILES.map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n');
 const NAMES=[...new Set([...SRC.matchAll(/^(?:const|let|(?:async\s+)?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m=>m[1]))];
 function boot(day){

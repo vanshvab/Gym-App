@@ -1718,7 +1718,14 @@ function weekDeload(ws0){
 /* A deload week's carbohydrate, as a share of the ordinary day's: less work,
    less fuel. @source S67 */
 const DELOAD_CARB=0.92;
+/* A day's targets with a start taken into account (domain/race-fuel.js): no deficit around it, carbohydrate up on
+   the days before and on the day. The split of the week (cycle) is the ordinary one. */
 function dayTargets(d,cycle){
+  const g=dayTargetsBase(d,cycle);
+  if(cycle||typeof rfDayKind!=='function'||!rfDayKind(d))return g;
+  return rfTargets(d,g,rfMaint());
+}
+function dayTargetsBase(d,cycle){
   /* On a cut no day is under the energy floor — also when the targets in
      force were written before the floor rose (more training measured, a
      body-fat figure entered). The day's carbohydrate makes up the difference:

@@ -183,7 +183,7 @@ strings('pro',{
   whoFam:     ['Family', 'Сімʼя'],
   tierL:      ['Which plan', 'Який план'],
   tierPro:    ['Gym and food without limits, AI', 'Зал і їжа без меж, ШІ'],
-  tierMax:    ['Pro + running, cycling and swimming without limits', 'Pro + біг, велосипед і плавання без меж'],
+  tierMax:    ['Gym, running, cycling and swimming in one plan', 'Зал, біг, вело й плавання в одному плані'],
   givesPro:   ['What Pro gives', 'Що дає Pro'],
   givesMax:   ['What Max gives', 'Що дає Max'],
   gvGym:      ['Gym and food without limits', 'Зал і їжа без меж'],
@@ -328,5 +328,17 @@ strings('pro',{
   markStats:  ['Statistics older than 3 months', 'Статистика, старша за 3 місяці'],
   labelNo:    ['Reading a label from a photo is part of Pro. You can type the numbers from the pack.', 'Читання етикетки з фото входить у Pro. Цифри з упаковки можна ввести вручну.'],
   labelNoApp: ['Reading a label from a photo is not available in this version. You can type the numbers from the pack.', 'Читання етикетки з фото в цій версії недоступне. Цифри з упаковки можна ввести вручну.'],
+  /* Max's first block: one plan that holds every sport (the owner, 29 Dec: «Показувати перевагу Макс треба»). Each line is
+     what the app does today: domain/start-plan.js, domain/cardio-rest.js, domain/fuel.js. */
+  mxT:        ['One plan for gym, running, cycling and swimming', 'Один план на зал, біг, вело й плавання'],
+  mxS:        ['Each workout knows about the others', 'Кожне тренування знає про інші'],
+  mxEg:       ['An example week', 'Приклад тижня'],
+  mxWeek:     ['An example week: gym and running, with the carbs of each day', 'Приклад тижня: зал і біг, з вуглеводами кожного дня'],
+  mxLegs:     ['Legs', 'Ноги'], mxUpper:['Upper', 'Верх'], mxEasy:['Easy', 'Легко'], mxInt:['Tempo', 'Темп'], mxLong:['Long', 'Довга'], mxRest:['Off', 'Пауза'],
+  mxCarb:     ['Bar: carbs for the day', 'Стовпчик: вуглеводи на день'],
+  mx1:        ['A hard run is not put on a leg day or the day after, while another day is free', 'Важкий біг не стає на день ніг чи день після них, поки є інший вільний день'],
+  mx2:        ['After a long run or ride the gym advises the upper body, not legs', 'Після довгої пробіжки чи заїзду зал радить верх, а не ноги'],
+  mx3:        ['More carbs on the days that carry more load', 'Більше вуглеводів у дні, коли навантаження більше'],
+  mxPro:      ['Pro is the gym and food only.', 'У Pro лише зал і їжа.'],
   labelFree:  ['Barcode, search and typing it in stay free.', 'Штрихкод, пошук і ручне введення лишаються безкоштовними.']
 });

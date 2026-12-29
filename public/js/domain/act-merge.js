@@ -64,7 +64,7 @@ function actTwin(list,rec){
 /* What `from` has and `to` lacks. Zones are the exception: a watch's are
    counted against the watch's own maximum and ours against the app's, and
    train-load.js tells them apart by `source`, so they are not carried over. */
-const ACTM_OWN={id:1,ext:1,source:1,src:1,srcs:1,imp:1,dev:1,via:1,zones:1,hrCov:1,date:1,t:1,type:1,gtype:1,ebike:1};
+const ACTM_OWN={id:1,ext:1,source:1,src:1,srcs:1,imp:1,dev:1,via:1,zones:1,hrCov:1,date:1,t:1,type:1,gtype:1,ebike:1,phone:1};
 function actFill(to,from){
   const f={}, no=v=>v===undefined||v===null||v==='';
   Object.keys(from).forEach(k=>{if(!ACTM_OWN[k]&&!no(from[k])&&(no(to[k])||Array.isArray(to[k])&&!to[k].length))f[k]=from[k]});
@@ -72,6 +72,20 @@ function actFill(to,from){
   if(!to.t&&from.t)f.t=from.t;
   if(from.zones&&!to.zones&&from.source==='file'&&to.source==='file')f.zones=from.zones;
   return f;
+}
+/* Recorded by this phone (domain/trainer.js trnInto): outdoors its way and its climb are the phone's GPS. Older ones say only
+   'Bluetooth' where a maker would stand. */
+const actPhone=a=>!!a&&a.source==='file'&&(a.phone===1||a.dev==='Bluetooth');
+/* The same workout from a watch or a bike computer and from the phone in a pocket: the device made for it gives the way and the
+   climb (Ivan, 29 Dec: «GPS теж повинен братися з годинника або іншого приладу, який більш спеціалізований»). The pulse stays:
+   a phone has none of its own, so the one it holds came from a strap. Indoors the phone's way is a sensor's, and it stays too.
+   What `from` puts in place of what `to` has: {dist, elev}, and the old values so that undo gives them back. */
+const ACTM_WAY=['dist','elev'];
+function actTake(to,from){
+  const f={}, was={};
+  if(!actPhone(to)||actPhone(from)||to.place!=='out'||snowIs(to)||!(from.source==='file'||from.source==='garmin'))return null;
+  ACTM_WAY.forEach(k=>{if(from[k]>0&&to[k]>0&&from[k]!==to[k]){f[k]=from[k];was[k]=to[k]}});
+  return Object.keys(f).length?{f:f,was:was}:null;
 }
 /* The source as the person knows it: the maker the file names, else "File". */
 const actFileSrc=a=>a&&a.dev?String(a.dev):t('acts.srcFile');

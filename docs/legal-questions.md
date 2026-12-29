@@ -290,3 +290,16 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 **EN.** This is reference information, not medical advice. The app does not prescribe medicines or suggest doses: you enter the dose and schedule your doctor prescribed. Information about a substance comes from public sources and AI; it may be incomplete or wrong, so check it against the linked source. If you have a symptom from the red-flag list, contact a doctor; in an emergency call 113 (Norway) or 112. Substances not approved for human use are sold without quality control: their content and purity are unknown.
 
 **Політика конфіденційності (додати рядок):** «Коли ти натискаєш "Знайти дані" біля своєї добавки чи ліків, назва з поля «Назва» надсилається Anthropic (модель Claude), щоб отримати довідку про речовину. Ми не надсилаємо разом із нею ні твого імені, ні пошти, ні інших пунктів твого списку. Відповіді зберігаються в кеші за назвою, а не за людиною.»
+
+## Live location for family (29 Dec 2026)
+
+Off in code (`LIVE_OPEN = false` in `worker/live.js`). The assessment is in `docs/legal/dpia-live-location.md`, and the
+wording is in the Claude Doc «Показувати рідним, де ти зараз: правила приватності». Open questions for a lawyer:
+1. Is legitimate interest (Art. 6(1)(f)) enough for a relative's address that the sharer typed in? The safeguards are an
+   Art. 14 asking letter, no map before the yes, and a stop link in every letter. Or is it consent (Art. 6(1)(a)) from the
+   moment of the yes?
+2. Keeping the last place 72 h after the last signal when there was no Finish: is this proportionate, given the purpose of
+   finding someone who fell or got lost?
+3. Is a letter that only says "X started a ride" (with no advertising and no install invitation) outside markedsføringsloven §15?
+4. In Norway an ambulance is 113, and 112 reaches the police. Should the text name 113 for Norway, as the supplements
+   disclaimer does?
