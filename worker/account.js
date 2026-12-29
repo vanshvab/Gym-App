@@ -75,6 +75,7 @@ export const ERASE = [
   ['live_contacts',    'DELETE FROM live_contacts WHERE user_id = ?1'],
   ['live_links',       'DELETE FROM live_links WHERE user_id = ?1'],
   ['live_optout',      'DELETE FROM live_optout WHERE from_id = ?1'],
+  ['live_mail',        'DELETE FROM live_mail WHERE from_id = ?1'],
   ['family_members',   'DELETE FROM family_members WHERE user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
@@ -142,6 +143,7 @@ export const ERASE = [
 /* Tables that hold nothing leading back to a person. */
 export const NOT_PERSONAL = {
   rate_hits:  'a SHA-256 of bucket and network address, for minutes to a week; no user id',
+  live_mail_day: 'a SHA-256 of an address and how many live-location letters it got today, from anyone; swept the next day; no user id (worker/live.js)',
   ai_cache:   'answers keyed by a hash of the question, shared by everyone who asks the same; no user id',
   oauth_flow: 'a sign-in in progress (state, PKCE verifier), ten minutes, before anyone is known',
   push_vapid: 'the server\'s own key pair for Web Push',

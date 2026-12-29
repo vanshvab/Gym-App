@@ -18,6 +18,12 @@ Built: `worker/live.js` (routes `live`, `live/start`, `live/at`, `live/stop`, `l
 public `live/open` GET, `live/yes` and `live/out` POST), tables `family_live`, `live_contacts`, `live_links`, `live_optout`
 in `schema.sql`, erased with the account (`worker/account.js`), rate buckets `live` / `liveme`, `test/worker-live.test.js`
 (20 tests; mutations checked: viewer filter, opt-out, 72 h, confirmation).
+Fable check 2 (project files family-live-2026-12-29/fable-check-2.md), applied:
+- the daily cap counts per email hash across senders (`live_mail_day`), and one sender asks an address once a week (`live_mail.asked_at`);
+- one stable stop key per address and sender (`live_mail`) survives a drop; an unknown key gets an honest 404 and the page says so;
+- the key goes in the `x-live-key` header, never in the URL (except the mail's List-Unsubscribe stop, which opens no place);
+- no name is stored on the server; the wording says "a line with the coordinates of the last place" until map tiles exist;
+- `live/at {off:true}` from the web version: a quiet map says the screen went dark (the phone part has to send it on `visibilitychange`).
 Owner step before it goes on: Resend open and click tracking must be off for the sending domain.
 
 Open, after the yes:

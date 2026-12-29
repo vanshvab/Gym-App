@@ -12,8 +12,10 @@ combined with other personal data. Written by Claude and checked by a Fable revi
 - **The person sharing.** Their places from Start to Finish of one recorded workout: latitude, longitude and time, at most
   one every 10 s. Also the sport, the distance, the time, and who they picked to see it.
 - **Viewers in the app.** Members of the sharer's OVERHUMAN family. Nothing new is stored about them.
-- **Relatives without the app.** Up to 5 email addresses, an optional name, and whether the address said yes or stopped
-  the letters. Each letter link is kept only as a hash. Nothing else is stored about them.
+- **Relatives without the app.** Up to 5 email addresses, and whether each address said yes or stopped the letters. A name
+  written beside an address stays on the phone. Each map link is kept only as a hash and is sent in a header, never in an
+  address. There is one stable stop key per address and sender, so a stop from an old letter still works. Letter counts
+  are kept per address hash for one day.
 - **What is never processed.** Heart rate, health data, weight, a history of places, or analytics on the page.
 
 ## 2. Lawful basis
@@ -40,7 +42,7 @@ combined with other personal data. Written by Claude and checked by a Fable revi
 | Someone else sees the place (a mistyped address, a forwarded letter) | possible / high | yes first, before any map; a link per workout and address, 192 bits, hash only; it dies at Finish, Stop or after 72 h; the letter asks not to forward it; noindex, no-referrer, no outside resources | remote / high |
 | Stalking by a family member | remote / high | the sharer picks the viewers for every workout; off by default; a visible sign while sharing; stop with one tap | remote / medium |
 | A false sense of safety | possible / high | "not an emergency service", the 112 sentence on the map and in letters; "last signal at …" instead of a dot that pretends to be live | possible / medium |
-| Letters as spam or advertising | possible / low | at most 12 a day per address; no advertising and no install invitation (markedsføringsloven §15); a stop page plus List-Unsubscribe-Post | remote / low |
+| Letters as spam or advertising | possible / low | at most 12 a day per address from all senders together; one asking letter a week from one sender, even if the address is added and removed again; no advertising and no install invitation (markedsføringsloven §15); a stop page plus List-Unsubscribe-Post | remote / low |
 | Mail scanners stopping or confirming by opening links | likely / medium | yes and stop need a POST from a button; a GET does nothing | remote / low |
 | Breach of the database | remote / high | only the current workout is held, links as hashes, rate limits, and a test that a stranger gets nothing | remote / medium |
 | A processor learning places | possible / medium | Resend carries only the letter with the link, never places; open and click tracking off (an owner step) | remote / low |

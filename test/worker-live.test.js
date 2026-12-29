@@ -135,7 +135,7 @@ const HR=36e5;
     await W.call('POST','live/stop',{},ivan);
   });
 
-  const pub=(path,m)=>W.fetchRaw(new Request('https://overhuman.app/api/'+path,{method:m||'GET'})).then(async r=>({status:r.status,h:r.headers,data:await r.json()}));
+  const pub=(path,m,k)=>W.fetchRaw(new Request('https://overhuman.app/api/'+path,{method:m||'GET',headers:k?{'x-live-key':k}:{}})).then(async r=>({status:r.status,h:r.headers,data:await r.json()}));
   const keyIn=(m,what)=>(m.html.match(new RegExp('live\\.html#'+what+'=([0-9a-f]{48})'))||[])[1];
   const to=(addr)=>box.filter(m=>m.to[0]===addr);
   let ids, asks=[];
@@ -170,7 +170,7 @@ const HR=36e5;
 
   let k1,k2,out1;
   await t('after the yes: one letter per address at Start, its own link, sport named, no place',async()=>{
-    for(const a of ['mama@example.no','tato@example.no']){const y=keyIn(asks.find(x=>x.to[0]===a),'yes');is((await pub('live/yes?k='+y,'POST')).data.yes,true)}
+    for(const a of ['mama@example.no','tato@example.no']){const y=keyIn(asks.find(x=>x.to[0]===a),'yes');is((await pub('live/yes','POST',y)).data.yes,true)}
     box.length=0;
     const r=await W.call('POST','live/start',{sport:'ride',to:['olia'],mail:[ids[0],ids[1]],lang:'en'},ivan);
     is(r.data.sent,2); is(box.map(m=>m.to[0]).sort(),['mama@example.no','tato@example.no']);
@@ -182,10 +182,11 @@ const HR=36e5;
 
   await t('the link shows the map while it runs, with no-referrer and noindex; a made-up one shows nothing',async()=>{
     await W.call('POST','live/at',{pts:[{t:Date.now(),lat:60.1,lon:10.2}],km:1,s:60},ivan);
-    const o=await pub('live/open?k='+k1); is(o.data.state,'live'); is(o.data.pts.map(p=>[p[0],p[1]]),[[60.1,10.2]]);
+    is((await pub('live/open?k='+k1)).data,{state:'gone'},'the key in the address (what request logs keep) opened the map');
+    const o=await pub('live/open','GET',k1); is(o.data.state,'live'); is(o.data.pts.map(p=>[p[0],p[1]]),[[60.1,10.2]]);
     is(o.h.get('referrer-policy'),'no-referrer'); is(o.h.get('x-robots-tag'),'noindex');
-    is((await pub('live/open?k='+'0'.repeat(48))).data,{state:'gone'});
-    is((await pub('live/open?k=xyz')).data,{state:'gone'});
+    is((await pub('live/open','GET','0'.repeat(48))).data,{state:'gone'});
+    is((await pub('live/open','GET','xyz')).data,{state:'gone'});
     ok(!box.some(m=>/60\.1|10\.2/.test(m.html)),'a place in a letter');
   });
 
@@ -193,19 +194,57 @@ const HR=36e5;
     box.length=0;
     await W.call('POST','live/stop',{done:true,lang:'en'},ivan);
     is(box.length,2); ok(/finished a ride/.test(box[0].subject)); ok(!keyIn(box[0],'k'),'a map link at Finish');
-    const o=await pub('live/open?k='+k1); is(o.data.state,'done'); ok(!o.data.pts,'places after Finish');
+    const o=await pub('live/open','GET',k1); is(o.data.state,'done'); ok(!o.data.pts,'places after Finish');
   });
 
   await t('stop from a letter: every letter from Ivan to that address stops, Ivan sees it, cannot add it again',async()=>{
     ok((await pub('live/out?k='+out1,'GET')).status>=400,'a GET (a mail scanner) was taken');
     is(await rows('live_optout'),0,'a GET stopped letters');
-    is((await pub('live/out?k='+out1,'POST')).data.out,true);
+    const u=await pub('live/out','POST','0'.repeat(48)); is([u.status,u.data.state],[404,'unknown'],'an unknown key said Done');
+    is(await rows('live_optout'),0);
+    /* the key of the very first (asking) letter still stops: one stable key per address and sender */
+    is(keyIn(asks.find(x=>x.to[0]==='mama@example.no'),'out'),out1,'the stop key changed between letters');
+    is((await pub('live/out?k='+out1,'POST')).data.out,true,'the mail\'s own one-click stop (List-Unsubscribe-Post)');
     box.length=0;
     const r=await W.call('POST','live/start',{sport:'walk',mail:[ids[0],ids[1]],lang:'uk'},ivan);
     is([r.data.sent,r.data.stopped],[1,1]); is(box.map(m=>m.to[0]),['tato@example.no']);
     is((await W.call('GET','live/contacts',undefined,ivan)).data.contacts[0].state,'out');
     await W.call('POST','live/contacts/drop',{id:ids[0]},ivan);
     is((await W.call('POST','live/contacts',{email:'mama@example.no'},ivan)).data.error,'live.out');
+    await W.call('POST','live/stop',{},ivan);
+  });
+
+  await t('an address added and removed again and again is asked once a week, not every time',async()=>{
+    box.length=0;
+    for(let i=0;i<13;i++){await W.call('POST','live/contacts',{email:'stranger@example.no',lang:'en'},ivan);
+      const c=(await W.call('GET','live/contacts',undefined,ivan)).data.contacts.find(x=>x.email==='stranger@example.no');
+      await W.call('POST','live/contacts/drop',{id:c.id},ivan)}
+    is(to('stranger@example.no').length,1,'asking letters sent');
+  });
+
+  await t('a stop link keeps working after the sender removed the address; a yes link of a removed address is honest',async()=>{
+    await W.call('POST','live/contacts',{email:'gone@example.no',lang:'en'},ivan);
+    const m=to('gone@example.no')[0], o=keyIn(m,'out'), y=keyIn(m,'yes');
+    const c=(await W.call('GET','live/contacts',undefined,ivan)).data.contacts.find(x=>x.email==='gone@example.no');
+    await W.call('POST','live/contacts/drop',{id:c.id},ivan);
+    is((await pub('live/out','POST',o)).data.out,true);
+    is((await W.call('POST','live/contacts',{email:'gone@example.no'},ivan)).data.error,'live.out');
+    const r=await pub('live/yes','POST',y); is([r.status,r.data.state],[404,'unknown']);
+  });
+
+  await t('the server keeps the address only, no name beside it',async()=>{
+    await W.call('POST','live/contacts',{email:'aunt@example.no',name:'Tante Kari',lang:'en'},ivan);
+    const cols=(await W.DB.prepare("SELECT name FROM pragma_table_info('live_contacts')").all()).results.map(x=>x.name);
+    ok(cols.indexOf('name')<0,'a name column'); ok(!JSON.stringify((await W.call('GET','live/contacts',undefined,ivan)).data).includes('Kari'),'the name came back');
+  });
+
+  await t('the web version says the screen went dark instead of "lost signal or battery"',async()=>{
+    await W.call('POST','live/start',{sport:'run',to:['olia']},ivan);
+    await W.call('POST','live/at',{pts:[{t:Date.now(),lat:60.1,lon:10.2}],km:1,s:60},ivan);
+    await W.call('POST','live/at',{pts:[],off:true},ivan);
+    let o=(await see(olia)).data.them[0]; is([o.state,o.off],['quiet',true]);
+    await W.call('POST','live/at',{pts:[{t:Date.now(),lat:60.11,lon:10.2}]},ivan);
+    o=(await see(olia)).data.them[0]; is([o.state,o.off],['live',undefined]);
     await W.call('POST','live/stop',{},ivan);
   });
 
@@ -217,7 +256,7 @@ const HR=36e5;
   await t('erasing the account deletes every row of it',async()=>{
     await W.call('POST','live/start',{sport:'run',to:['olia'],mail:[ids[1]]},ivan);
     await eraseUser(W.env,{id:ivan.id,email:'ivan@example.no'});
-    for(const tb of ['family_live','live_contacts','live_links','live_optout'])is(await rows(tb),0,tb);
+    for(const tb of ['family_live','live_contacts','live_links','live_optout','live_mail'])is(await rows(tb),0,tb);
     is((await see(olia)).data.them,[]);
   });
 
