@@ -152,13 +152,76 @@ function pltPauseSay(on){
   try{if(sndChoice('rest')==='none')return;const a=sndCtx();if(!a||a.state!=='running')return;
     const f=on?[880,587]:[587,880];sndTone(a,f[0],0.16,a.currentTime,null,0.2);sndTone(a,f[1],0.22,a.currentTime+0.18,null,0.2)}catch(e){}
 }
+/* ---------- the tiles changed on the ride itself, the way the iPhone's home screen is ---------- */
+/* Held for half a second, a tile starts to wiggle with the rest: each is dragged by any part of it to another place, and its ⋯ gives
+   the figures to put there instead, with what each says now, and the bin. «Готово» is the ride again (Ivan, 29 Dec: «почала дрижати,
+   як типу iPhone»; «з'явилися 3 кнопочки … замінити поле … обрати з списку»).
+   The recording goes on all the while. */
+let PLTWIG=false, PLTWM=null;
+const pltWigOn=r=>PLTWIG&&!!r&&!snowOn(r)&&viewOf('ride.page.'+r.c.k,'main')!=='big';
+function pltWig(on){PLTWIG=!!on;PLTWM=null;haptic(on?'heavy':'success');render()}
+function pltWigBody(r,s,k,d){
+  const L=plfLayout(k,'main'), ids=L.ids.slice(0,L.n), out=gpsOut(k), sets=Object.keys(PLF_SETS).filter(x=>!/^snow/.test(x)&&(plfSport(k)==='bike'||x!=='steps')&&(x!=='hills'||gpsCan())), cur=sets.find(x=>PLF_SETS[x].join()===ids.join());
+  const tile=(id,i)=>pltTile({id:id,st:'on'},s,i,null).replace('<div class="plt','<div data-n="'+i+'" class="plt').replace(/<\/div>$/,
+    '<button type="button" class="plt-more" id="plt_more'+i+'" aria-label="'+esc(t('ptile.moreA',{name:pltName(id)}))+'" onclick="pltWmenu('+i+')">'+icon('more',20)+'</button></div>');
+  return'<div class="hstrip plt-sets plt-wsets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltWset(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b></button>').join('')+'</div>'+
+    '<div class="plt-cnt" role="group" aria-label="'+esc(t('ptile.count'))+'"><span>'+esc(t('ptile.count'))+'</span>'+[2,4,6,8,10].map(x=>'<button type="button" data-cn="'+x+'" aria-pressed="'+(x===L.n)+'" onclick="pltWn('+x+')">'+x+'</button>').join('')+'</div>'+
+    '<div class="plts plt-wig'+(ids.length>6?' many':'')+'" aria-label="'+esc(t('ptile.wigTip'))+'">'+ids.map(tile).join('')+'</div>';
+}
+function pltWset(x){if(plfUse(pltWk(),'main',x)){haptic('tap');render()}}
+function pltWn(n){if(plfSize(pltWk(),'main',+n)){haptic('tap');render()}}
+const pltWk=()=>{const r=smoRun();return r&&r.c?r.c.k:''};
+/* The ⋯ of a tile: the figures there are, by group, each with what it says now; the bin under them. One popup, no typing. */
+function pltWmenu(i,g){
+  const r=smoRun(); if(!r||!r.c)return; const k=r.c.k, L=plfLayout(k,'main'), id=L.ids[i]; if(!id)return;
+  const s=pltSrc(r,null), groups=pltGroups(k), favs=plfFavs(); g=g||(PLTWM&&PLTWM.i===i&&PLTWM.g)||(groups.indexOf(plfDef(id).g)>=0?plfDef(id).g:groups[0]); PLTWM={i:i,g:g};
+  const list=g==='fav'?favs:PLF_LIST.filter(f=>f.g===g&&pltHere(f,k)).map(f=>f.id);
+  sheet('<h3>'+esc(pltName(id))+'</h3><div class="hstrip plt-gs">'+uiChips((favs.length?[['fav',t('ptile.favs')]]:[]).concat(groups.map(x=>[x,pltT('ptile.g.'+x)])),g,'pltWg')+'</div>'+
+    '<div class="plt-rows plt-wrows">'+list.map(x=>pltRow(x,id,s,'pltWput',g==='fav')).join('')+'</div>'+
+    (L.n>1?'<div class="plt-rows">'+uiRow({raw:true,pic:uiPic('trash'),label:esc(t('ptile.remove')),onclick:'pltWdel('+i+')',attr:'id="plt_wdel"'})+'</div>':''));
+}
+function pltWg(g){if(PLTWM)pltWmenu(PLTWM.i,g)}
+function pltWput(id){const m=PLTWM;if(!m)return;closeSheet();if(plfPut(pltWk(),'main',m.i,id)){haptic('tap');render()}}
+/* Taken away, it goes to the end of the list, out of sight, and one tile fewer is shown. */
+function pltWdel(i){const k=pltWk(), L=plfLayout(k,'main');closeSheet();if(L.n<2)return;if(i!==L.n-1)plfMove(k,'main',i,L.n-1);if(plfSize(k,'main',L.n-1)){haptic('heavy');render()}}
+/* Held: half a second on a tile of the ride without moving more than a finger's width. Dragged in the wiggle: any part of a tile but
+   its ⋯, the tile under the finger following it frame by frame, the place it is dropped on taking it. */
+let PLTW=null;
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('pointerdown',function(e){
+    const w=e.target.closest&&e.target.closest('.plt-wig .plt[data-n]');
+    if(w&&!e.target.closest('.plt-more')){PLTW={drag:1,n:+w.dataset.n,el:w,x:e.clientX,y:e.clientY,id:e.pointerId,go:false};return}
+    const h=e.target.closest&&e.target.closest('.plr-free[data-page="main"] :is(.plt,.plt-hero)');
+    if(!h||PLTWIG||h.classList.contains('plt-ask'))return;
+    PLTW={hold:setTimeout(function(){PLTW=null;pltWig(true)},500),x:e.clientX,y:e.clientY,id:e.pointerId};
+  });
+  document.addEventListener('pointermove',function(e){
+    const d=PLTW; if(!d||e.pointerId!==d.id)return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
+    if(d.hold){if(Math.abs(dx)+Math.abs(dy)>10){clearTimeout(d.hold);PLTW=null}return}
+    if(!d.go){if(Math.abs(dx)+Math.abs(dy)<6)return;d.go=true;d.el.classList.add('drag');haptic('tap')}
+    e.preventDefault(); d.dx=dx; d.dy=dy; d.cx=e.clientX; d.cy=e.clientY;
+    if(!d.raf)d.raf=requestAnimationFrame(function(){d.raf=0;d.el.style.transform='translate3d('+d.dx+'px,'+d.dy+'px,0) scale(1.04)';
+      const x=document.elementFromPoint(d.cx,d.cy), to=x&&x.closest('.plt-wig .plt[data-n]');
+      document.querySelectorAll('.plt-wig .plt.drop').forEach(y=>{if(y!==to)y.classList.remove('drop')}); if(to&&to!==d.el&&!to.classList.contains('drop')){to.classList.add('drop');haptic('tap')}});
+  },{passive:false});
+  const end=function(e){
+    const d=PLTW; if(!d||e.pointerId!==d.id)return; PLTW=null; if(d.hold){clearTimeout(d.hold);return}
+    if(d.raf)cancelAnimationFrame(d.raf); const to=e.type==='pointerup'&&d.go&&document.querySelector('.plt-wig .plt.drop');
+    d.el.style.transform='';d.el.classList.remove('drag');document.querySelectorAll('.plt-wig .plt.drop').forEach(y=>y.classList.remove('drop'));
+    if(to&&plfMove(pltWk(),'main',d.n,+to.dataset.n)){haptic('tap');render()}
+  };
+  document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+  document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.plr-free :is(.plt,.plt-hero),.plt-wig'))e.preventDefault()});
+}
 function viewFree(r){
   const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s), snow=snowOn(r);
+  const wig=page==='main'&&pltWigOn(r); if(!wig)PLTWIG=false;
   const h=l[0], g=h&&h.st==='on'?pltFig(h.id,s):{n:'',u:'',sub:t('ptile.noSignal'),at:''};
   const main=h?'<div class="plt-hero"><div class="plt-top"><span>'+esc(pltName(h.id))+(g.u?', <span id="plt_hu">'+esc(g.u)+'</span>':'')+'</span><span id="plt_hs">'+esc(pltBeside(h.id,s,g))+'</span></div><b class="plt-huge num'+pltHuge(g.n)+'" id="plt_hv" data-id="'+h.id+'">'+esc(g.n||'—')+'</b></div>'+pltGrid(l.slice(1),s,null,1)+pltNotes(r):'';
-  return uiScreen({compact:true,title:page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:r.tp?'':pltState(r),right:pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
-    body:sportIn(d.fam,'<div class="k-stack plr plr-free'+(r.tp?' plr-tp':'')+'" data-key="'+pltKey(l)+'" data-page="'+page+'">'+pltPause(r)+
-      (page==='main'&&snow?snowHead(s):'')+(page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+pltDots(pages,page)+'</div>')+
+  return uiScreen({compact:true,title:wig?t('ptile.tiles'):page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:r.tp||wig?'':pltState(r),
+    right:wig?'<span'+sportAttr(d.fam)+'><button type="button" class="plt-hb go" id="plt_wdone" onclick="pltWig(false)">'+esc(t('ptile.done'))+'</button></span>':pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
+    body:sportIn(d.fam,'<div class="k-stack plr plr-free'+(r.tp?' plr-tp':'')+'" data-key="'+pltKey(l)+'" data-page="'+page+'">'+(wig?'':pltPause(r))+
+      (page==='main'&&snow?snowHead(s):'')+(wig?pltWigBody(r,s,d.k,d):page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+(wig?'':pltDots(pages,page))+'</div>')+
       (ST.draft?uiList([uiRow({raw:true,pic:sportPic('gym'),label:esc(t('cardio.toWorkout')),chev:true,onclick:'openLog()',attr:'id="cd_gym"'})]):''),
     bar:snow?snowBar(r,d):r.tp?cardioRunBar(r,d,true):pltBtn('plLap',uiBtn(t('ptile.lapGo'),'pltLap()','grow primary cd-go',sportAttr(d.fam)+' id="plt_lap"'))+pltBtn('pause',uiBtn(t('cardio.pause'),'cardioTurn()','grow',' id="cd_pause"'))});
 }

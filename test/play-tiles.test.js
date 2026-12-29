@@ -161,6 +161,23 @@ const gps=fix=>{
     await E(()=>{__hz.length=0;__gps.moves=false}); await tap('#cd_pause'); await run(600);
     eq(await E(()=>[!!smoRun().tp,!smoRun().c.auto,/Paused|Пауза/.test(document.querySelector('#plt_pz').textContent),__hz[0]]),[true,true,true,'heavy'],'Pause pressed');
   });
+  /* Ivan, 29 Dec: «почала дрижати, як типу iPhone»; «з'явилися 3 кнопочки …
+     замінити поле … обрати з списку»; «логічніше, щоб воно відразу викидало мене на екран заїзду». On the ride itself, its clock running. */
+  await t('a tile held on the ride wiggles; dragged it changes places, its ⋯ replaces or removes it, Done is the ride, and the clock never stops',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await E(()=>{plfUse('ride','main','speed');render()}); await run(3000);
+    const ids=()=>E(()=>{const l=plfLayout('ride','main');return l.ids.slice(0,l.n)}), was=await ids();
+    const hold=async(sel,ms)=>{const b=await p.locator(sel).first().boundingBox();await p.mouse.move(b.x+b.width/2,b.y+b.height-14);await p.mouse.down();await run(ms);await p.mouse.up();await run(300)};
+    await hold('#view .plts .plt',250); eq(await E(()=>!!document.querySelector('.plt-wig')),false,'a short touch is a touch');
+    await hold('#view .plts .plt',700); eq(await E(()=>[document.querySelectorAll('#view .plt-wig .plt[data-n]').length,document.querySelectorAll('#view .plt-wig .plt-more').length,!!smoRun().tp]),[was.length,was.length,false],'held: all of them, each with its ⋯');
+    await shot('t12-wig');
+    const a=await p.locator('.plt-wig .plt[data-n="1"]').boundingBox(), b=await p.locator('.plt-wig .plt[data-n="4"]').boundingBox();
+    await p.mouse.move(a.x+a.width/2,a.y+a.height-12); await p.mouse.down(); for(let i=1;i<=8;i++){await p.mouse.move(a.x+a.width/2+(b.x-a.x)*i/8,a.y+a.height-12+(b.y-a.y)*i/8);await run(20)} await p.mouse.up(); await run(400);
+    const moved=was.slice(); moved.splice(4,0,moved.splice(1,1)[0]); eq(await ids(),moved,'dragged from the second place to the fifth');
+    await p.click('#plt_more0',{force:true}); await run(600); const other=await E(()=>document.querySelector('.sheet .plt-wrows [data-fid]:not([aria-current])').dataset.fid);
+    await tap('.sheet .plt-wrows [data-fid="'+other+'"]'); await run(500); eq((await ids())[0],other,'⋯ put another figure in its place');
+    await p.click('#plt_more2',{force:true}); await run(600); await tap('#plt_wdel'); await run(500); eq((await ids()).length,was.length-1,'the bin takes one away'); eq((await ids()).indexOf(moved[2]),-1);
+    await tap('#plt_wdone'); await run(400); eq(await E(()=>[!!document.querySelector('.plt-wig'),NAV[NAV.length-1].screen,!!smoRun().tp,!!document.querySelector('#plt_hv')]),[false,'srun',false,true],'Done: the ride');
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});
