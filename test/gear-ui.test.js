@@ -43,15 +43,20 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
     await t('Sport, Manage, Gear: the way in is the first row (the calendar stands above, on the screen itself), and an empty list says what to do',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
       const l=await ev(()=>[...document.querySelector('.gr-in').closest('.k-list').querySelectorAll('.k-label')].slice(0,2).map(e=>e.textContent));is(l,['Спорядження','Погода надворі']);
-      await p.locator('.gr-in').click();await wait();is(await cur(),'gear');await btn('Додати річ').click();await wait();is(await cur(),'gearEdit');
+      await p.locator('.gr-in').click();await wait();is(await cur(),'gear');await btn('Додати річ').click();await wait();
+      is(await cur(),'gear','the kind is asked first, in a popup over the list');ok(await p.locator('#scrim .grk .gy-car').count(),'no popup with the drawings');
     });
-    await t('a new thing: all nine kinds are on the screen at once, none waits behind a sideways scroll',async()=>{
-      const r=await ev(()=>[...document.querySelectorAll('.gr-kind')].map(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.bottom<innerHeight&&b.height>=44}));is(r,Array(9).fill(true));
+    await t('a new thing: the usual kinds are drawings to swipe, the rest one tap away under «Ще»; the old shared snow boots are not offered',async()=>{
+      is(await text('#scrim .grk-now'),['Велосипед']);
+      is(await ev(()=>[...document.querySelectorAll('#scrim .gy-card [aria-label]')].map(e=>e.getAttribute('aria-label'))),['Велосипед','Велостанок','Кросівки','Лижі','Сноуборд','Гірськолижні черевики','Сноубордичні черевики']);
+      await row('Ще','#scrim').click();await wait(300);is(await text('#scrim .k-label'),['Трекінгове взуття','Велотуфлі','Інше','Що додаємо?']);
+      await row('Що додаємо?','#scrim').click();await wait(300);await btn('Обрати','#scrim').click();await wait();is(await cur(),'gearEdit');is(await text('#gr_kindrow .k-label'),['Велосипед']);
     });
     await t('the kind changed after the name was typed and a figure cleared: the name stays, the cleared figure stays cleared',async()=>{
-      await p.fill('#gr_name','Чорний шосейний');await p.fill('#gr_km','55');await p.fill('#gr_km','');await btn('Кросівки').click();await wait();
-      is(await ev(()=>[gr_name.value,gr_km.value,!!document.getElementById('gr_every')]),['Чорний шосейний','',true]);
-      await btn('Велосипед').click();await wait();is(await ev(()=>gr_name.value),'Чорний шосейний');
+      await p.fill('#gr_name','Чорний шосейний');await btn('Ввести вручну').click();await wait();await p.fill('#gr_km','55');await p.fill('#gr_km','');
+      await p.locator('#gr_kindrow').click();await wait(350);await ev(()=>grKindSlide(2));await wait(700);is(await text('#scrim .grk-now'),['Кросівки']);await btn('Обрати','#scrim').click();await wait();
+      is(await ev(()=>[gr_name.value,gr_km.value,gr_st.value,gr_kind.value]),['Чорний шосейний','','hand','runshoes']);
+      await p.locator('#gr_kindrow').click();await wait(350);is(await text('#scrim .grk-now'),['Кросівки'],'the popup opens on the kind chosen');await ev(()=>grKindSlide(0));await wait(700);await btn('Обрати','#scrim').click();await wait();is(await ev(()=>[gr_name.value,gr_kind.value]),['Чорний шосейний','bike']);
     });
     await t('the page is closed half way: after a restart the form is offered with what was typed',async()=>{
       await p.fill('#gr_km','1200');await wait(400);await ev(()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
@@ -121,6 +126,44 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
     });
     is(P.errors,[],'page errors');
   }finally{await P.close()}
+
+  /* ---------- a thing added with the workouts already in the account (Ivan, 29 Dec: «якщо я вже їздив, я можу почати або
+     спочатку, або прив'язати якийсь період… все, що в мене є в аккаунті за цей період, повинно підв'язатися») ---------- */
+  {
+    const SNOW=REAL.filter(a=>a.type==='ski'||a.type==='snowboard').map((a,i)=>Object.assign({},a,{id:'sn'+i}));
+    const SKI=SNOW.filter(a=>a.type==='ski'), FROM=SKI[2].date, TAKE=SKI.filter(a=>a.date>=FROM);   // worked out from the file, not from the app
+    const S=await phone('GEAR_OPEN=true;ST.activities=(ST.activities||[]).concat('+JSON.stringify(SNOW)+');'), p=S.page, ev=(f,a)=>p.evaluate(f,a), wait=ms=>p.waitForTimeout(ms||420);
+    p.setDefaultTimeout(8000);
+    const btn=(name,root)=>p.locator((root||'#view')+' button',{hasText:name}).last();
+    try{
+      await t('skis from my workouts: every ski day from the day chosen is on them at once, a day already on other skis stays there, and Undo takes them all off',async()=>{
+        const other=await ev(k=>{const o=gearAdd({kind:'ski',name:'Старі'});gearAssign([gearRides().find(r=>r.date===k).key],o);return o},TAKE[0].date);
+        await ev(()=>{NAV=[];go('gear')});await wait();await ev(()=>gearKindSheet());await wait(350);await ev(()=>grKindSlide(3));await wait(700);await btn('Обрати','#scrim').click();await wait();
+        await p.fill('#gr_brand','Salomon');await p.fill('#gr_name','QST 98');await btn('З моїх тренувань').click();await wait();
+        await ev(d=>grSet('gr_from',d),FROM);await wait();
+        const days=new Set(TAKE.slice(1).map(a=>a.date)).size;
+        is(await ev(()=>document.getElementById('grspan').textContent.replace(/\s/g,' ')),(TAKE.length-1)+' тренування · '+days+' '+(days===1?'день':days<5?'дні':'днів')+'Ще 1 вже має інше спорядження і там лишається.Тренування з твого акаунта від цього дня додаються до нього. Будь-яке з них можна потім зняти.'.slice(0));
+        await p.locator('#view [data-save]').click();await wait();
+        const id=await ev(()=>gearThings().find(x=>x.name==='QST 98').id);
+        is(await ev(a=>[gearRidesOf(a[0]).length,gearRidesOf(a[1]).length],[id,other]),[TAKE.length-1,1]);
+        await p.locator('button',{hasText:'Скасувати'}).last().click();await wait();
+        is(await ev(a=>[gearRidesOf(a[0]).length,gearRidesOf(a[1]).length],[id,other]),[0,1]);
+      });
+      await t('the old shared snow boots: the card asks which they are; snowboard boots then count only the days on a board',async()=>{
+        const id=await ev(()=>gearAdd({kind:'snowboots',name:'Чорні'}));
+        await ev(id=>{NAV=[];go('gearItem',{id:id})},id);await wait();ok(await p.locator('#view .k-row',{hasText:'Які це черевики?'}).count(),'not asked');
+        await p.locator('#view .k-row',{hasText:'Які це черевики?'}).click();await wait(350);await p.locator('#scrim .k-row',{hasText:'Сноубордичні черевики'}).click();await wait();
+        is(await ev(id=>[gearGet(id).kind,gearGet(id).sports],id),['boardboots',['snowboard']]);is(await p.locator('#view .k-row',{hasText:'Які це черевики?'}).count(),0);
+      });
+      await t('sizes as printed on the skis: typed on the card\'s form, said on the card',async()=>{
+        const id=await ev(()=>gearThings().find(x=>x.name==='QST 98').id);
+        await ev(id=>{NAV=[];go('gearItem',{id:id});go('gearEdit',{id:id})},id);await wait();await p.fill('#gr_sz-len','176');await p.fill('#gr_sz-waist','98');await p.fill('#gr_sz-radius','18');
+        await p.locator('#view [data-save]').click();await wait();
+        is(await ev(id=>gearGet(id).size,id),{len:'176',waist:'98',radius:'18'});ok(/Довжина 176 · Талія 98 · Радіус 18/.test(await p.locator('#view .k-row',{hasText:'Розміри'}).textContent()),'not said');
+      });
+      is(S.errors,[],'page errors');
+    }finally{await S.close()}
+  }
 
   /* ---------- where it does not go (Ivan's answer, 24 Dec: neither to AI nor to a coach) ---------- */
   /* The account answers from the real Worker over the real schema. */

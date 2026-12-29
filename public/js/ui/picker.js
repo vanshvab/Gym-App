@@ -9,7 +9,7 @@
    The chosen value lives in a hidden input with the id the screen already
    reads, so a form that collects its fields on Save keeps working unchanged.
 
-   dtField(id, {kind:'date'|'time', value, min, max, label, onpick, empty, track})
+   dtField(id, {kind:'date'|'time', value, min, max, label, onpick, empty, track, show})
    track: a changed value counts as a change of the form (uiFieldMoved, kit.js), so Save and the draft see it.
    Layer rule: UI only. */
 const DTF={};
@@ -27,7 +27,7 @@ function dtField(id,o){
   return'<div class="dtf" id="dtf_'+id+'"><input type="hidden" id="'+id+'" value="'+esc(o.value||'')+'"'+(o.track?' data-was="'+esc(o.value||'')+'"':'')+'>'+
     '<button type="button" class="dtbtn" id="dtb_'+id+'" aria-expanded="false" onclick="dtOpen(\''+id+'\')">'+
       (o.label?'<span class="grow">'+esc(tr(o.label))+'</span>':'')+
-      (o.icon?icon(o.icon,16):'')+'<b class="num" id="dtv_'+id+'">'+esc(shown)+'</b></button>'+
+      (o.icon?icon(o.icon,16):'')+'<b class="num" id="dtv_'+id+'">'+esc(o.show&&o.value?o.show(o.value):shown)+'</b></button>'+   // show: a screen's own way of saying the day
     '<div class="dtw" id="dtw_'+id+'" hidden></div></div>';
 }
 const dtDays=(y,m)=>new Date(y,m,0).getDate();   // m is 1-based
@@ -82,7 +82,7 @@ function dtSync(id){
     if(ys.indexOf(+p[0])!==dtIdx('dty_'+id))wheelSet('dty_'+id,ys.indexOf(+p[0]));
   }
   $('#'+id).value=v;
-  const s=$('#dtv_'+id); if(s)s.textContent=dtShow(o.kind,v);
+  const s=$('#dtv_'+id); if(s)s.textContent=o.show?o.show(v):dtShow(o.kind,v);
   return v;
 }
 function dtDone(id){

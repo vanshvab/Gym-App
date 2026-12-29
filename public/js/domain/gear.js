@@ -31,7 +31,11 @@ const GEAR_KINDS={
   ski:      {sports:['ski'],             parts:['binding','skin','other'],  care:['wax','edge','service','check','other']},
   trainer:  {sports:['spin'],            parts:['other'],                     care:['calib','service','check','other']},
   bikeshoes:{foot:true, sports:['bike'],              parts:['cleat','insole','other'], care:['check','other']},
-  snowboots:{foot:true, sports:['snowboard','ski'],   parts:['insole','other'],         care:['proof','check','other']},
+  /* Ski boots and snowboard boots are two things (Ivan, 29 Dec: «Немає snowboard boots»). snowboots is the one kind both
+     were saved under before: it stays as it was, both sports, and its card asks which it is. Not offered for a new thing. */
+  skiboots: {foot:true, sports:['ski'],               parts:['insole','other'],         care:['proof','check','other']},
+  boardboots:{foot:true, sports:['snowboard'],        parts:['insole','other'],         care:['proof','check','other']},
+  snowboots:{foot:true, old:true, sports:['snowboard','ski'], parts:['insole','other'], care:['proof','check','other']},
   other:    {sports:[],                  parts:['other'],                     care:['service','check','other']}
 };
 /* What wears a chain fast, read off each ride by itself (Ivan, 29 Dec: tied to where the person rides, the weather
@@ -50,6 +54,7 @@ const GEAR_OFFROAD=['gravel','cyclocross','mtb'];
 const GEAR_USUAL={
   runshoes:          {m:'km',lo:500,hi:800,tip:'Shoe'},
   snowboots:         {m:'days',lo:50,hi:100,tip:'Boot'},
+  boardboots:        {m:'days',lo:50,hi:100,tip:'Boot'},
   'bike/chain':      {m:'km',lo:3500,hi:6000,tip:'Chain',by:{mud:{lo:300,hi:1000}}},
   'bike/cassette':   {m:'chains',lo:2,hi:3,tip:'Cassette'},
   'bike/chainring':  {m:'cassettes',lo:2,hi:3,tip:'Ring'},
@@ -280,7 +285,7 @@ function gearAdd(p){
   const K=p&&Object.prototype.hasOwnProperty.call(GEAR_KINDS,p.kind)&&GEAR_KINDS[p.kind], from=p&&p.from?gearWhen(p.from):'';
   if(!K||!gearText(p.name)||from===null)return null;
   return gearPut([{id:uid(),k:'thing',off:false,made:Date.now(),kind:p.kind,brand:gearText(p.brand),name:gearText(p.name),pic:p.pic||'',note:gearText(p.note),from:from.slice(0,10),
-    base:gearBase(p.base),sports:gearSports(p.sports||K.sports),out:''}])[0];
+    base:gearBase(p.base),sports:gearSports(p.sports||K.sports),size:gearSize(p.kind,p.size),out:''}])[0];
 }
 /* A part on a thing. from: a day or a moment, now when left out, '' for since the thing was new. */
 function gearAddPart(g,p){
@@ -304,6 +309,12 @@ function gearAddCare(of,p){
   const x=gearGet(of); if(!x||x.k==='care'||!p||!p.kind||(p.every&&!gearEvery(p.every)))return null;
   return gearPut([{id:uid(),k:'care',off:false,made:Date.now(),kind:p.kind,name:gearText(p.name),of:of,every:gearEvery(p.every),done:[]}])[0];
 }
+/* The sizes a maker prints on each kind, all optional, kept as the person typed them (Salomon prints a ski as
+   «170 · 122-72-104 · R15»; a board as length and waist width; a boot by its mondo; a shoe by its EU size; a bike by frame
+   and wheel). Text, never a number the app decides with. */
+const GEAR_SIZES={ski:['len','waist','radius'],snowboard:['len','width'],skiboots:['mondo'],boardboots:['shoe'],snowboots:['mondo'],
+  runshoes:['shoe'],hikeshoes:['shoe'],bikeshoes:['shoe'],bike:['frame','wheel'],trainer:[],other:[]};
+const gearSize=(kind,p)=>{const o={};(GEAR_SIZES[kind]||[]).forEach(k=>{const v=gearText(p&&p[k]).slice(0,24);if(v)o[k]=v});return o};
 /* What a form may change; anything else in the patch is left alone. */
 function gearEdit(id,p){
   const x=gearGet(id); if(!x||!p)return false;
@@ -316,6 +327,9 @@ function gearEdit(id,p){
     if(has('sports'))o.sports=gearSports(p.sports);
     if(has('note'))o.note=gearText(p.note);
     if(has('pic'))o.pic=p.pic||'';
+    if(has('size'))o.size=gearSize(o.kind,p.size);
+    /* the old shared snow boots become ski boots or snowboard boots, once the person says which; their sports follow */
+    if(has('kind')&&p.kind!==x.kind){if(x.kind!=='snowboots'||['skiboots','boardboots'].indexOf(p.kind)<0)return false;o.kind=p.kind;o.sports=GEAR_KINDS[p.kind].sports.slice()}
   }
   if(x.k==='care'&&has('every')){if(p.every&&!gearEvery(p.every))return false;o.every=gearEvery(p.every)}
   gearPut([o]);
@@ -387,6 +401,19 @@ function gearAssign(keys,g,slot){
   return was;
 }
 function gearAssignBack(was){const o={};(was||[]).forEach(w=>{o[w.key]={g:w.g}});if(Object.keys(o).length)gearUseWrite(o)}
+/* Taking a span of days when a thing is added (Ivan, 29 Dec: link a span of days, «все, що в мене є в аккаунті за цей
+   період, повинно підв'язатися»): the workouts of its sports from `from` to `to` ('' for up to now) that no thing of its place
+   carries yet and nobody has chosen for. One already on another thing, or said by hand, is never moved: it is only counted
+   in busy. x: a thing, or {kind, sports} for one not saved yet. */
+function gearSpan(x,from,to){
+  const slot=gearSlot(Object.assign({k:'thing'},x)), sp=x&&x.sports||[], free=[]; let busy=0;
+  if(!from)return{free:free,busy:0};
+  gearRides().forEach(function(r){
+    if(sp.indexOf(r.type)<0||r.date<from||(to&&r.date>to))return;
+    if(slot?!r.foot&&r.footHow==='':!r.g&&r.how==='')free.push(r);else busy++;
+  });
+  return{free:free,busy:busy};
+}
 /* What an assignment would add to a thing, before it is made: the person's own «before the app» may already hold it. */
 const gearAdds=(keys,g)=>gearSum(gearRides().filter(r=>!gearOn(r,g)&&r.keys.some(k=>(keys||[]).indexOf(k)>=0)));
 /* The names in imported files nobody has matched yet: [{name, n, types, from, to}], the most used first. A workout with
