@@ -171,6 +171,7 @@ function viewFor(cur,ob){
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
+    if(cur.screen==='store')return viewStore(cur.params);       // the programme library, every sport (ui/screen-store.js)
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
     if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)
