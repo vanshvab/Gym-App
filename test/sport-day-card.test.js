@@ -18,8 +18,17 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   const has=async(sel,re)=>{const x=await text(sel);ok(x!=null&&re.test(x),re+' not in: '+x)};
   const nav=()=>ev(()=>NAV.map(x=>x.screen)), day=x=>run(S.day(x)), T='2026-12-07';
 
-  await t('with no plan the page is as it was, with the way into a plan',async()=>{
-    await run(S.FILL+';'+S.ZERO+S.HOME);is(await text('#spdcard'),null);is(await ev(()=>document.querySelectorAll('#sportplan [onclick^="splanOpen"]').length),1);
+  /* Ivan, 28 Dec, of Bike > Start with no programme: «нічого не змінилося». A day with no programme has its own card (29 Dec,
+     «Одразу погоджую»): a ready workout from the library and its Start, with the programmes on the page under it. By hand
+     (STW_TPL): endurance on a run is 10 warm + 40 work + 5 cool = 55 minutes; with nothing done in the last four weeks
+     it is recovery instead, one 30-minute step, easy the whole way. */
+  await t('with no programme the page has a Today card with a workout to start, and the programmes under it',async()=>{
+    await run(S.FILL+';'+S.ZERO+S.HOME);await has('#spdcard',/^Today · no programme Endurance Outside 55 minutes/);
+    is(await ev(()=>document.querySelectorAll('#sportplan [onclick^="splanOpen"]').length),1,'the way into a plan stays');
+    ok(await pg.$('#sportprogs .spl'),'the programmes are on the page');is(await pg.$('#cd_entry'),null,'one Start, not two');
+    await tap('#spdstart');is([await ev(()=>NAV[NAV.length-1].screen),await ev(()=>NAV[NAV.length-1].params.put)],['cready','tpl|endurance|run|1']);
+    is(await ev(()=>Object.keys(ST.cal).length),0,'opening the start writes nothing into the calendar');
+    await run(S.FILL+';'+S.ZERO+"ST.activities=[];"+S.HOME);await has('#spdcard',/^Today · no programme Recovery Outside 30 minutes Easy from start to finish/);
   });
   await t('a day of intervals: the week, the name, how far, how long, the goal in the person\'s own pace',async()=>{
     await day(S.TODAY('int'));await has('#spdcard',/^Today · week 6 of 16 Intervals Outside 7\.5 km 47 minutes 4 fast, 600 m each Goal: 4 × 600 m at 4:49–5:03 \/km/);
@@ -88,7 +97,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   await t('before the first week, on the day of the start and after it',async()=>{
     await run(S.FILL+';'+S.ZERO+S.RUN+"{const p=prepList()[0];p.from=addDays(p.from,7);p.weeks.forEach(w=>{w.from=addDays(w.from,7)});ST.cal={[p.race.slice(2)]:ST.cal[p.race.slice(2)]};normalizePrep()};"+S.HOME);await has('#spdcard',/^The plan begins on /);
     const end=n=>S.FILL+';'+S.ZERO+S.RUN+"{const p=prepList()[0],r=ST.cal[p.race.slice(2)],k=dayGap(today(),p.to)+"+n+";p.weeks.forEach(w=>{w.from=addDays(w.from,-k)});p.from=p.weeks[0].from;r.date=p.to=addDays(p.to,-k);ST.cal={[r.id]:r};normalizePrep()};"+S.HOME;
-    await run(end(0));await has('#spdcard',/week 16 of 16 Start 21\.1 km Time you want: 1:55/);is(await pg.$('#spdchange'),null);await run(end(1));is(await text('#spdcard'),null);
+    await run(end(0));await has('#spdcard',/week 16 of 16 Start 21\.1 km Time you want: 1:55/);is(await pg.$('#spdchange'),null);await run(end(1));await has('#spdcard',/^Today · no programme /);
   });
   await t('a sore knee, an illness: said above the card, with the way on',async()=>{
     await day(S.TODAY('int')+"ST.profile.inj=[{area:'knee',at:1}];");await has('.spd .spl-ask',/Knee/i);

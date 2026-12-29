@@ -136,6 +136,27 @@ function sportDay(sc){
     more:[spdAhead(p,ahead),spdWeeks(p)]};
 }
 
+/* ---------- no plan yet: one ready workout for today ----------
+   Ivan, 29 Dec, of the picture bike-no-plan-new (sport-path-2026-12-28): «Одразу погоджую». Without a plan the page still opens on
+   a card of today, as Runna and TrainerRoad do: one of our ready workouts (STW_TPL, domain/workout-build.js) with its shape, the place,
+   Start and Another. Someone with no ride, run or swim in the last four weeks is offered the easy short one where the sport has one;
+   everyone else the steady one. Nothing is written until its clock starts (cardioOpen put, ui/screen-cal.js). */
+const SPD_FREE_DAYS=27;
+function spdFreeKey(sc){
+  const from=addDays(today(),-SPD_FREE_DAYS), back=sportList(sc).some(a=>a.date>=from);
+  return!back&&STW_TPL.recovery&&STW_TPL.recovery.sports.indexOf(sc)>=0?'recovery':'endurance';
+}
+function sportFree(sc){
+  if(SPD_ON.indexOf(sc)<0)return null;
+  const k=spdFreeKey(sc), w=stwFromTpl(k,sc); if(!w)return null;
+  const x={src:'stw',sport:sc,date:today(),steps:w.steps,name:calTplName(k,sc)}, min=Math.round(calGraphSecs(x).reduce((a,v)=>a+v,0)/60), r=smoRun(), on=r&&r.c;
+  const go=on?'cardioOpen({})':"cardioOpen({k:'"+SPD_PL[sc].k[spdPlace(sc)]+"',put:'tpl|"+k+"|"+sc+"|1'})";
+  const act=spdBtn(on?cardioEntryOf(sc):t('cardio.begin'),go,'primary wkstart','spdstart').replace('<button ','<button aria-label="'+esc(cardioEntryOf(sc))+'" ')+spdBtn(t('spd.other'),"go('calAdd',{sport:'"+sc+"',only:'ready'})",'','spdother');
+  return{id:'',start:true,free:true,more:[],
+    html:'<div class="k-stack spd">'+spdHero({sports:[sc]},'free',t('spd.free'),x.name,spdPin(sc)+'<div class="dc-fig">'+(min>0?spdTime(min):'')+'</div>',
+      '<div class="spd-goal">'+(stwFlat(w.steps).length>1?calGraph(x,40):'<b>'+esc(t('spd.freeEasy'))+'</b>')+'<small>'+esc(t(sc==='swim'?'spd.freeEasy_swim':'spd.talk'))+'</small></div>'+wxLine(sc,today())+'<div class="dy-act">'+act+'</div>')+'</div>'};
+}
+
 /* ---------- another way today ---------- */
 function spdPlaceTo(v,sc){
   sc=spdSc(sc);viewSet(sc+'.place',v);closeSheet();haptic('tap');render();

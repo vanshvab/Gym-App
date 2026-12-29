@@ -49,6 +49,8 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'phase',    go:"NAV=[];phaseSheet()"},
     {id:'phase-look',go:"NAV=[];phaseSheet();phaseKind(PH.was==='bulk'?'maintain':'bulk')"},
     {id:'weekly',   go:"NAV=[{screen:'weekly'}]"},
+    {id:'advice',    go:"NAV=[{screen:'advice'}]"},
+    {id:'adviceArea',go:"NAV=[{screen:'adviceArea',params:{id:'muscle'}}]"},
     {id:'learn',    go:"NAV=[{screen:'learn'}]"},
     ...require('./recap-seed.js').SCREENS,
     ...require('./year-plan-seed.js').SCREENS,
