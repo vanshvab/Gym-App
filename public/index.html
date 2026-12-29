@@ -338,6 +338,13 @@ html{scroll-padding-top:var(--topfree)}
    set: light weight, wide tracking, no bold. The brand sheet draws it wide
    and thin; it was rendering as a heavy 27px headline instead. */
 .appbar .grow{min-width:0}
+/* the lamp (ui/screen-advice.js; Ivan, 29 Dec): a small button in the Sport header, slightly lit while there is something to read */
+.appbar .grow{flex:1 1 auto}
+.appbar .lampb{flex:none;width:var(--tap);height:var(--tap);border-radius:12px;background:var(--tile);color:var(--fg);border:1px solid var(--line);display:grid;place-items:center;grid-template-areas:"a"}
+.lampb>*{grid-area:a}.lampb[hidden]{display:none}
+.lampb.lit{border-color:var(--line-strong);box-shadow:0 0 18px color-mix(in srgb,var(--fg) 14%,transparent)}
+.lampb i{place-self:start end;margin:5px 5px 0 0;width:6px;height:6px;border-radius:2px;background:var(--fg)}
+.adv-c{display:flex;flex-direction:column;gap:var(--sp-2)}.adv-c b{font-size:var(--fs-md)}.adv-c p{margin:0;font-size:var(--fs-sm);line-height:1.4;color:var(--fg-2)}
 .appbar h1,.appbar .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .appbar h1{font-size:var(--fs-xl);font-weight:700;letter-spacing:-.02em;line-height:28px}
 .appbar h1.mark{font-family:var(--font-brand);font-size:var(--fs-lg);font-weight:800;letter-spacing:.06em}
@@ -6641,6 +6648,8 @@ button.k-tl:active{background:var(--tile-2)}
 .appbar.hasseg.segonly .grow{display:none}
 /* a section reached by scrolling into view stops below the bar, not under it */
 html:has(body>.appbar.hasseg){scroll-padding-top:calc(var(--abh) + var(--sbar))}
+/* the lamp shares the wordmark's line (ui/screen-advice.js) */
+.appbar.hasseg:has(.lampb:not([hidden])) .grow{flex-basis:calc(100% - var(--tap) - 12px)}
 /* A pinned row under the switch (uiPin, kit.js — the food diary's days): one more fixed row OF the same bar.
    --prow is its gap above and its height; the bar grows by exactly that, so nothing measured moves it. */
 :root{--pcell:calc(var(--tap) + var(--sp-3));--prow:calc(var(--sp-2) + var(--pcell))}
@@ -9401,6 +9410,7 @@ html:has(#view .dct) nav.tabbar{display:none}
     <h1 id="barTitle">OVERHUMAN</h1>
     <div class="sub" id="barSub">—</div>
   </div>
+  <button type="button" class="iconbtn lampb" id="barLamp" hidden onclick="go('advice')"></button>
   <div class="barrow" id="barRow"></div>
   <div class="segslot" id="barSeg"></div>
 </header>
@@ -9425,6 +9435,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/account.js"></script>
 <script src="js/data/strings/act.js"></script>
 <script src="js/data/strings/admin.js"></script>
+<script src="js/data/strings/advice.js"></script>
 <script src="js/data/strings/age.js"></script>
 <script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/avoid.js"></script>
@@ -9852,6 +9863,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-swap.js"></script>
 <script src="js/ui/screen-hurt.js"></script>
 <script src="js/ui/screen-weekly.js"></script>
+<script src="js/ui/screen-advice.js"></script>
 <script src="js/ui/screen-recap.js"></script>
 <script src="js/ui/screen-recap-year.js"></script>
 <script src="js/ui/share-sports.js"></script>

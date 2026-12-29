@@ -271,6 +271,8 @@ const SCREENS=[
   {id:'strategy',  go:WA_UNDO+"NAV=[{screen:'strategy'}]"},
   ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
+  {id:'advice',    go:"NAV=[{screen:'advice'}]"},
+  {id:'adviceArea',go:"NAV=[{screen:'adviceArea',params:{id:'muscle'}}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   ...require('./vol-seed.js').SCREENS,   // the volume card of Analytics over any period (Ivan, 28 Dec; ui/volchart.js)
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
