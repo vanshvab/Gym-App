@@ -120,7 +120,7 @@ strings('nd',{
   connect:    ['Connect Garmin','Підключити Garmin'],
   manage:     ['Manage','Керування'],
   setRow:     ['{s}: profile and settings','{s}: профіль і налаштування'],
-  logSub:     ['Done without the phone, or the watch did not send it','Без телефона, або годинник його не надіслав'],
+  logSub:     ['When it did not record by itself','Якщо воно не записалося саме'],
   setThr:     ['thresholds','пороги'],
   setGear:    ['gear','спорядження'],
   setWx:      ['weather','погода'],
