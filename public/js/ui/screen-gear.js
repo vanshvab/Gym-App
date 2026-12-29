@@ -455,7 +455,7 @@ function grScanAsk(){
 }
 function grScanYes(){aiFeatSet('gear',true);closeSheet();grScanPick()}
 function grScanPick(){
-  const i=document.createElement('input');i.type='file';i.accept='image/'+'*';i.setAttribute('capture','environment');i.hidden=true;
+  const i=document.createElement('input');i.type='file';i.accept='image/'+'*';i.hidden=true;
   i.onchange=function(){const f=i.files&&i.files[0];i.remove();if(f)grScanRead(f)};
   document.body.appendChild(i);i.click();
 }

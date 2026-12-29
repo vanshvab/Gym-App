@@ -389,6 +389,7 @@ const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Wahoo','Polar','Hammerhead','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'Salomon',  // the brand in the gear forms' example (strings/gear.js brandPh): a maker's name is not translated
   'http','localhost','prog',   // the address of a program's link on the test server
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
   'NHS','Couch','ITRA',   // the sources a plan names by their own names: NHS Couch to 5K, the ITRA effort (ui/screen-free.js)
