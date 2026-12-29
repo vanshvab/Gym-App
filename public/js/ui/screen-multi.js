@@ -70,8 +70,15 @@ const MSP_FIG=['tri','du','aqua'];
 const mspFigure=k=>MSP_FIG.indexOf(k)>=0?'/img/sport-big/'+k+'.webp':sportBigSrc('run');
 function mspHero(M){
   const p=M.plans[0], n=dayGap(today(),M.date), w=n>=14, v=w?Math.round(n/7):n;
-  return'<div class="spl-hero"><img src="'+mspFigure(M.kind)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(M.name||mspRaceName(M.kind,M.dist))+'</h2>'+(M.name?'<p>'+esc(mspRaceName(M.kind,M.dist))+'</p>':'')+'<p>'+esc(splDate(M.date))+'</p>'+
+  return'<div class="spl-hero"><img src="'+mspFigure(M.kind)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(M.name||mspRaceName(M.kind,M.dist))+'</h2>'+(M.name?'<p>'+esc(mspRaceName(M.kind,M.dist))+'</p>':'')+'<p>'+esc(splDate(M.date))+'</p>'+mspLegsBar(M)+
     (n>0?'<b>'+v+'</b><p>'+esc(t(w?'splan.weeks':'splan.days',{n:v}).replace(/^\d+\s*/,''))+'</p>':'<p class="spl-big">'+esc(t(n?'splan.past':'splan.today'))+'</p>')+'</div>';
+}
+/* The race in its legs: one bar per leg in the order raced, as long as that leg is expected to take (each plan's own pace),
+   in the sport's hue, with its distance under it. */
+function mspLegsBar(M){
+  const L=(mspRace(M.kind,M.dist)||[]).map(function(l){const p=M.plans.find(q=>q.sports[0]===l[0]), v=p&&p.base&&p.base.kmh;return{sp:l[0],km:l[1],min:v>0?l[1]/v*60:l[1]*6}}),
+    tot=L.reduce((a,l)=>a+l.min,0)||1;
+  return'<div class="msp-legs" role="img" aria-label="'+esc(L.map(l=>mspSp(l.sp)+' '+spdKmOf(l.km,l.sp)).join(', '))+'">'+L.map(l=>'<span'+sportAttr(l.sp)+' style="flex:'+Math.max(1,Math.round(l.min/tot*100))+' 0 auto"><i></i><small>'+esc(spdKmOf(l.km,l.sp))+'</small></span>').join('')+'</div>';
 }
 /* Today, as each sport's own page has it (ui/sport-day-card.js): the first sport with a workout today, with its Start; on a
    day with none, the card of the sport whose next workout comes first. */
