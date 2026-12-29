@@ -258,6 +258,16 @@ const gps=fix=>{
     eq(await E(()=>[document.querySelector('#view .plr').dataset.page,!!document.querySelector('#view .plt-mapp #xmap:not(.compact)'),!!document.querySelector('#view #plt_turn'),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),['map',true,true,0],'the map alone');
     await E(()=>{__rt.on=false;viewSet('ride.page.ride','main');render()}); await run(300);
   });
+  /* Ivan, 29 Dec: «за таким же принципом всі інші екрани … сноуборд … Біг». The same hold-to-edit on a run and on snow, with each
+     kind's own ready sets. */
+  await t('a run and a day on snow edit their tiles the same way, with their own ready sets',async()=>{
+    for(const [k,first] of [['run','easy'],['snowboard','snow']]){
+      await clean(); await start(k); await run(3000);
+      const b=await p.locator('#view .plr :is(.plt,.plt-hero)').first().boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await run(700); await p.mouse.up(); await run(300);
+      eq(await E(()=>[!!document.querySelector('#view .plt-wig'),document.querySelector('.plt-wsets button').dataset.set,!!document.querySelector('#view #sn_line'),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),[true,first,false,0],k);
+      await p.click('#plt_wdone',{force:true}); await run(300); eq(await E(()=>!!document.querySelector('#view .plt-wig')),false,k+' done');
+    }
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});

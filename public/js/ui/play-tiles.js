@@ -171,7 +171,7 @@ function pltPauseSay(on){
    як типу iPhone»; «з'явилися 3 кнопочки … замінити поле … обрати з списку»).
    The recording goes on all the while. */
 let PLTWIG=false, PLTWM=null;
-const pltWigOn=r=>PLTWIG&&!!r&&!snowOn(r)&&viewOf('ride.page.'+r.c.k,'main')!=='big';
+const pltWigOn=r=>PLTWIG&&!!r&&!!r.c;
 function pltWig(on){PLTWIG=!!on;PLTWM=null;haptic(on?'heavy':'success');render()}
 function pltWigBody(r,s,k,d){
   const L=plfLayout(k,'main'), ids=L.ids.slice(0,L.n), out=gpsOut(k), sets=pltSetsOf(k), cur=sets.find(x=>PLF_SETS[x].join()===ids.join());
@@ -242,7 +242,7 @@ function viewFree(r){
   return uiScreen({compact:true,title:wig?t('ptile.tiles'):page==='laps'?t(snow?'ptile.g.snow':'ptile.p.laps'):d.k==='ride'?t('ptile.free'):cardioName(d.k),under:r.tp||wig?'':pltState(r),
     right:wig?'<span'+sportAttr(d.fam)+'><button type="button" class="plt-hb go" id="plt_wdone" onclick="pltWig(false)">'+esc(t('ptile.done'))+'</button></span>':pltLockBtn(r)+pltOpenBtn(r,page==='big'?'big':'main'),
     body:sportIn(d.fam,'<div class="k-stack plr plr-free'+(r.tp?' plr-tp':'')+'" data-key="'+pltKey(l)+'" data-page="'+page+'">'+(wig?'':pltPause(r)+pltTurnBox(r))+
-      (page==='main'&&snow?snowHead(s):'')+(wig?pltWigBody(r,s,d.k,d):page==='map'?'<div class="plt-mapp">'+rideMap({})+'</div>':page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+(wig?'':pltDots(pages,page))+'</div>')+
+      (page==='main'&&snow&&!wig?snowHead(s):'')+(wig?pltWigBody(r,s,d.k,d):page==='map'?'<div class="plt-mapp">'+rideMap({})+'</div>':page==='laps'?snow?snowRunsPage(s):pltLapsPage(s):page==='hr'?pltHrPage(s,r,null):page==='extra'?PLT_EXTRA.html(r,null,s):page==='big'?pltBigPage(r,null,s):main+(snow?snowSayRow(s):''))+(wig?'':pltDots(pages,page))+'</div>')+
       (ST.draft?uiList([uiRow({raw:true,pic:sportPic('gym'),label:esc(t('cardio.toWorkout')),chev:true,onclick:'openLog()',attr:'id="cd_gym"'})]):''),
     bar:snow?snowBar(r,d):r.tp?cardioRunBar(r,d,true):pltBtn('plLap',uiBtn(t('ptile.lapGo'),'pltLap()','grow primary cd-go',sportAttr(d.fam)+' id="plt_lap"'))+pltBtn('pause',uiBtn(t('cardio.pause'),'cardioTurn()','grow',' id="cd_pause"'))});
 }
