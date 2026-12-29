@@ -27,6 +27,7 @@ strings('gear',{
   kSki:     ['Skis','Лижі'],
   kBikeShoe:['Cycling shoes','Велотуфлі'],
   kSnowBoot:['Ski or snowboard boots','Черевики для снігу'],
+  kTrainer: ['Indoor trainer','Велостанок'],
   kOther:   ['Something else','Інше'],
   kFoot:    ['Footwear for a bike, skis or a board','Взуття до велосипеда, лиж чи дошки'],
 
@@ -54,6 +55,7 @@ strings('gear',{
   cWax:     ['Wax','Парафін'],
   cEdge:    ['Sharpen the edges','Заточити канти'],
   cProof:   ['Waterproof','Просочити від води'],
+  cCalib:   ['Calibrate','Відкалібрувати'],
   cOther:   ['Something else','Інше'],
 
   /* what takes it by default */
@@ -63,6 +65,7 @@ strings('gear',{
   defHike:  ['for new hikes','для нових походів'],
   defBoard: ['for new days on snow','для нових днів на снігу'],
   defSki:   ['for new days on snow','для нових днів на снігу'],
+  defTrainer:['for new indoor rides','для нових поїздок на станку'],
   defSome:  ['by default: {list}','за замовчуванням: {list}'],
   since:    ['Since {date}','З {date}'],
 
@@ -246,5 +249,24 @@ strings('gear',{
   pickNone: ['Without gear','Без спорядження'],
   pickNoneF:['Without footwear','Без взуття'],
   pickOnly: ['Only this workout changes.','Міняється лише це тренування.'],
-  picked:   ['Chosen: {name}','Обрано: {name}']
+  picked:   ['Chosen: {name}','Обрано: {name}'],
+
+  /* what such a thing usually gives, and the check that decides (domain/gear.js GEAR_USUAL, sources S741) */
+  uKm:      ['Usually {lo}–{hi} km','Зазвичай {lo}–{hi} км'],
+  uDays:    ['Usually every {lo}–{hi} days on snow','Зазвичай кожні {lo}–{hi} днів на снігу'],
+  uChains:  ['Usually {lo}–{hi} chains','Зазвичай {lo}–{hi} ланцюги'],
+  uCassettes:['Usually {lo}–{hi} cassettes','Зазвичай {lo}–{hi} касети'],
+  uSeason:  ['Usually {lo}–{hi} times a season','Зазвичай {lo}–{hi} рази за сезон'],
+  uShoe:    ['the cushioning fades before you feel it','амортизація слабне раніше, ніж це відчуєш'],
+  uChain:   ['measure the stretch: 0.5 % on 11–12 speeds, 0.75 % on fewer','міряй розтяг: 0,5 % на 11–12 швидкостях, 0,75 % на менших'],
+  uCassette:['change it with the chain if that went past 0.75 %','міняй разом із ланцюгом, якщо його розтяг понад 0,75 %'],
+  uRing:    ['look at the teeth: hooked or thin means it is time','дивись на зуби: загнуті чи тонкі — пора'],
+  uTyre:    ['while the tread indicators still show','поки видно індикатори на протекторі'],
+  uPads:    ['Replace below 0.5 mm of lining','Міняй, коли накладка тонша за 0,5 мм'],
+  uCleat:   ['Replace when the coloured pads are worn through','Міняй, коли кольорові вставки стерлися'],
+  uWax:     ['sooner on dry or icy snow','частіше на сухому чи крижаному снігу'],
+  uEdge:    ['Sharpen when the edge slips on ice; on hard snow as often as you wax','Точи, коли кант ковзає на льоду; на жорсткому снігу так само часто, як парафін'],
+  uTune:    ['a base grind only when the base needs it, about six in its life','шліфування основи лише коли треба, близько шести за все життя'],
+  uCalib:   ['Calibrate as the maker says: an older KICKR or CORE every 2 weeks, newer ones do it themselves','Калібруй, як каже виробник: старіші KICKR і CORE кожні 2 тижні, новіші самі'],
+  uTake:    ['Use {v}','Взяти {v}']
 });

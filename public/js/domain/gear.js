@@ -27,14 +27,47 @@ const GEAR_KINDS={
   bike:     {sports:['bike'],            parts:['chain','cassette','chainring','groupset','drive','pads','tyre','cable','fork','saddle','other'], care:['lube','service','check','other']},
   runshoes: {sports:['run','treadmill'], parts:['insole','other'],            care:['check','other']},
   hikeshoes:{sports:['hike','walk'],     parts:['insole','other'],            care:['proof','check','other']},
-  snowboard:{sports:['snowboard'],       parts:['binding','other'],           care:['wax','edge','check','other']},
-  ski:      {sports:['ski'],             parts:['binding','skin','other'],  care:['wax','edge','check','other']},
+  snowboard:{sports:['snowboard'],       parts:['binding','other'],           care:['wax','edge','service','check','other']},
+  ski:      {sports:['ski'],             parts:['binding','skin','other'],  care:['wax','edge','service','check','other']},
+  trainer:  {sports:['spin'],            parts:['other'],                     care:['calib','service','check','other']},
   bikeshoes:{foot:true, sports:['bike'],              parts:['cleat','insole','other'], care:['check','other']},
   snowboots:{foot:true, sports:['snowboard','ski'],   parts:['insole','other'],         care:['proof','check','other']},
   other:    {sports:[],                  parts:['other'],                     care:['service','check','other']}
 };
+/* What such a thing or part usually gives, and the check that really decides (Ivan, 29 Dec: «коли його міняти … щоб це все
+   було професійно»). Shown in grey under it and offered for its reminder; the person's own number always wins, and the app
+   still says «time to check», never «worn» or «safe». Wear moves with weather, weight and care, so it is a range, never one
+   figure. Key: a thing's kind; '<thing>/<part>' for a part; '<thing>@<care>' for a care of the thing.
+   {m, lo, hi}: a range in a measure of GEAR_MEASURES, or 'chains' / 'cassettes' / 'season' said in words only; tip: the
+   check that decides, a key of strings/gear.js `u*`. A part's «check» takes its part's line.
+   @source S741 */
+const GEAR_USUAL={
+  runshoes:          {m:'km',lo:500,hi:800,tip:'Shoe'},
+  'bike/chain':      {m:'km',lo:3000,hi:5000,tip:'Chain'},
+  'bike/cassette':   {m:'chains',lo:2,hi:3,tip:'Cassette'},
+  'bike/chainring':  {m:'cassettes',lo:2,hi:3,tip:'Ring'},
+  'bike/tyre':       {m:'km',lo:3000,hi:5000,tip:'Tyre'},
+  'bike/pads':       {tip:'Pads'},
+  'bikeshoes/cleat': {tip:'Cleat'},
+  'snowboard@wax':   {m:'days',lo:3,hi:6,tip:'Wax'},
+  'ski@wax':         {m:'days',lo:3,hi:6,tip:'Wax'},
+  'snowboard@edge':  {tip:'Edge'},
+  'ski@edge':        {tip:'Edge'},
+  'snowboard@service':{m:'season',lo:1,hi:2,tip:'Tune'},
+  'ski@service':     {m:'season',lo:1,hi:2,tip:'Tune'},
+  'trainer@calib':   {tip:'Calib'}
+};
+/* The usual line of a thing, a part or a care: null where nothing sourced is known. */
+function gearUsual(x){
+  if(!x)return null;
+  if(x.k==='thing')return GEAR_USUAL[x.kind]||null;
+  if(x.k==='part'){const h=gearGet((x.on||[]).length?x.on[x.on.length-1].g:'');return h&&GEAR_USUAL[h.kind+'/'+x.kind]||null}
+  if(x.k==='care'){const of=gearGet(x.of);if(!of)return null;if(of.k==='part'||x.kind==='check')return gearUsual(of);return GEAR_USUAL[of.kind+'@'+x.kind]||null}
+  return null;
+}
+
 /* What a reminder counts: distance, hours, workouts, days it was used, days of the calendar. The number itself is always
-   the person's: the app has no figure of its own and says «time to check», never «worn» or «safe». */
+   the person's: the app only offers the usual range of GEAR_USUAL, and says «time to check», never «worn» or «safe». */
 const GEAR_MEASURES=['km','h','n','days','cal'];
 const GEAR_BASE=['km','h','n','days','down'];
 

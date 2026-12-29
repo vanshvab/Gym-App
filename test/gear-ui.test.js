@@ -45,8 +45,8 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
       const l=await ev(()=>[...document.querySelector('.gr-in').closest('.k-list').querySelectorAll('.k-label')].slice(0,2).map(e=>e.textContent));is(l,['Спорядження','Погода надворі']);
       await p.locator('.gr-in').click();await wait();is(await cur(),'gear');await btn('Додати річ').click();await wait();is(await cur(),'gearEdit');
     });
-    await t('a new thing: all eight kinds are on the screen at once, none waits behind a sideways scroll',async()=>{
-      const r=await ev(()=>[...document.querySelectorAll('.gr-kind')].map(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.bottom<innerHeight&&b.height>=44}));is(r,Array(8).fill(true));
+    await t('a new thing: all nine kinds are on the screen at once, none waits behind a sideways scroll',async()=>{
+      const r=await ev(()=>[...document.querySelectorAll('.gr-kind')].map(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.bottom<innerHeight&&b.height>=44}));is(r,Array(9).fill(true));
     });
     await t('the kind changed after the name was typed and a figure cleared: the name stays, the cleared figure stays cleared',async()=>{
       await p.fill('#gr_name','Чорний шосейний');await p.fill('#gr_km','55');await p.fill('#gr_km','');await btn('Кросівки').click();await wait();

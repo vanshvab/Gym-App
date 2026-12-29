@@ -167,6 +167,12 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Import: two fields the domain reads and nobody writes yet: `gearN`, the name of the bike or shoes in a file, and `down`, metres
   descended. The climb of a snow day is not shown as its descent.
 - No number is suggested for any reminder: none has a row in `docs/science/sources.md`. The field stays empty.
+- 29 Dec (Ivan: «щоб розуміти, коли його міняти … коли точити … професійно»): `GEAR_USUAL` + `gearUsual(x)` (S741) give the usual
+  range and the check that decides (chain stretch 0.5/0.75 %, pads 0.5 mm, tyre indicators, cleats, shoe cushioning, snow wax
+  every 3–6 days, a tune 1–2 a season, trainer calibration). The screens show it in grey (`.gr-usual`) and the reminder form has
+  «Use {lo}» (`grTake`); the field is still empty until tapped. New kind `trainer` (sports `spin`, counted in hours, care `calib`),
+  care `service` on skis and boards. Due parts stand first. `test/gear-usual.test.js`. GEAR_OPEN still off: the consent and
+  privacy text wait for Ivan's yes.
 - A workout with no time of day counts as the last of its day. One workout has one main thing and, beside it,
   footwear with its own default (Ivan's answer, 24 Dec); for running and hiking the shoes are the main thing, bindings are a part of the board.
 
