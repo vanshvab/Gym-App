@@ -1291,4 +1291,17 @@ strings('food',{
   fillInfo3:    ['Change an amount and it stays as you set it. If the day then leaves the target, I move as few other foods as I can, by 10 g at a time and never past half or one and a half of their usual amount, protein first.', 'Зміниш кількість — вона так і лишиться. Якщо день після цього виходить за межі цілі, я зміню якомога менше інших продуктів, по 10 г і не далі ніж від половини до півтора звичних кількостей, спершу білок.'],
   fillInfo4:    ['Vitamins, minerals and how healthy a food is are not part of the choice. Nothing goes into your diary until you tap Add all.', 'Вітаміни, мінерали й те, наскільки продукт корисний, у вибір не входять. Нічого не потрапить у щоденник, поки ти не натиснеш «Додати все».'],
   nfDraft:      ['New product', 'Новий продукт'],
+  /* a pregnancy in the cycle records: the card on Food and on the phase screen, the caffeine line (ui/screen-food.js holdCard) */
+  pgT:          ['No calorie deficit during pregnancy', 'Під час вагітності без дефіциту калорій'],
+  pgB:          ['A pregnancy is marked in your cycle records, so the app keeps your calories at maintenance and sets no weight goal. You can raise your target any time. For what to eat and how much, ask your doctor or midwife.',
+                 'У записах циклу позначено вагітність, тому застосунок тримає калорії на рівні підтримки й не ставить цілі за вагою. Ціль можна підняти будь-коли. Що і скільки їсти — спитай лікаря або акушерку.'],
+  pgSay:        ['Calories at maintenance. No pace is set.', 'Калорії на рівні підтримки. Темпу немає.'],
+  pgCut:        ['Your cut has stopped.', 'Сушку зупинено.'],
+  pgBulk:       ['Your bulk has stopped.', 'Набір зупинено.'],
+  pgMine:       ['Your own target stays as you set it.', 'Твоя власна ціль лишається як є.'],
+  pgWrong:      ['This is not right', 'Це не так'],
+  pgGone:       ['Mark removed', 'Позначку прибрано'],
+  pgNo:         ['Not while a pregnancy is marked in your cycle records.', 'Не тоді, коли в записах циклу позначено вагітність.'],
+  cafDayPg:     ['Today: {mg} mg. In pregnancy, EFSA\'s figure is {lim} mg a day.', 'За день: {mg} мг. Під час вагітності орієнтир EFSA — {lim} мг на день.'],
+  cafDayOverPg: ['Today: {mg} mg — over EFSA\'s {lim} mg a day in pregnancy.', 'За день: {mg} мг — більше за орієнтир EFSA під час вагітності, {lim} мг на день.'],
 });

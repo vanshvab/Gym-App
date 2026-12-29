@@ -64,6 +64,8 @@ function cycleLens(){
    (the last first day is too old to count from), 'period', 'day'. */
 function cyState(){
   if(typeof hasCycle!=='function'||!hasCycle())return{kind:'off'};
+  /* a pregnancy in the records (domain/cycle.js pregNow): no day of the cycle, no forecast, nothing counted */
+  if(typeof pregNow==='function'&&pregNow())return{kind:'paused'};
   if(!(PRIV.periods||[]).length)return{kind:'none'};
   const st=cyStale(); if(st)return Object.assign({kind:'stale'},st);
   const c=cycleNow(), p=c&&c.p;
@@ -121,7 +123,7 @@ function cyBadgeKey(s){
 function cycleMoreTile(){
   if(typeof SEX==='function'&&SEX()==='m')return null;
   const s=cyState();
-  const sub=s.kind==='off'?t('cycle.off'):s.kind==='none'?t('cycle.rowFirst'):s.kind==='stale'?t('cycle.staleTile',s):
+  const sub=s.kind==='off'?t('cycle.off'):s.kind==='paused'?t('cycle.pausedHead'):s.kind==='none'?t('cycle.rowFirst'):s.kind==='stale'?t('cycle.staleTile',s):
     s.kind==='period'?t('cycle.rowPeriod',{n:s.day}):t('cycle.day',{n:s.day});
   return[mePic('cycle'),t('cycle.title'),sub,"go('cycle')"];
 }
@@ -223,8 +225,8 @@ function cyTile(mark,name,v){
    the days to the next period (a range when irregular, the days past the
    forecast when late); the line; three tiles. */
 function cyHero(s){
-  if(s.kind==='none'||s.kind==='stale'){
-    const big=s.kind==='none'?t('cycle.heroNone'):t('cycle.staleHead',s), sub=s.kind==='none'?t('cycle.heroNoneSub'):t('cycle.staleGap',s);
+  if(s.kind==='none'||s.kind==='stale'||s.kind==='paused'){
+    const big=s.kind==='paused'?t('cycle.pausedHead'):s.kind==='none'?t('cycle.heroNone'):t('cycle.staleHead',s), sub=s.kind==='paused'?t('cycle.pausedSub'):s.kind==='none'?t('cycle.heroNoneSub'):t('cycle.staleGap',s);
     return'<section class="dashcard cyhero cyhero-text"><div class="dashttl">'+esc(big)+'</div><p class="dlab">'+esc(sub)+'</p></section>';
   }
   const p=s.p, mk=cyMarkMap(s), T=today();
@@ -822,8 +824,12 @@ async function cycleImportRead(file){
 }
 function cycleImportApply(){
   const plan=CYI_PLAN; if(!plan)return;
+  /* a file that marks a pregnancy: the cycle's yes must name one first (ui/screen-consent.js cyclePgAsk) */
+  if((plan.preg||[]).length&&cycleAskAgain()){cyclePgAsk(cycleImportApply);return}
   CYI_PLAN=null;
   cyiApplyPriv(plan);
+  /* the file marks a pregnancy on the newest first day: a cut or a bulk ends now, and Food says so (domain/nutrition.js) */
+  if(typeof phaseHoldCheck==='function'&&phaseHoldCheck())save();
   closeSheet();render();
   toast(t('cycle.impDone',{n:plan.add.length}),{kind:'ok'});
 }

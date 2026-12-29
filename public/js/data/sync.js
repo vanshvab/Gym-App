@@ -45,7 +45,7 @@ function syncSnapshot(){
      period, no day) is no health data, and dropping it would change the
      snapshot, and so the hash, the moment a consent is answered, as if the
      state had news (test/reads-dont-write.test.js). */
-  const cy=ST.cycle, cyFull=!!(cy&&typeof cy==='object'&&((Array.isArray(cy.periods)&&cy.periods.length)||(Array.isArray(cy.days)&&cy.days.length)||cy.has||cy.ask));
+  const cy=ST.cycle, cyFull=!!(cy&&typeof cy==='object'&&((Array.isArray(cy.periods)&&cy.periods.length)||(Array.isArray(cy.days)&&cy.days.length)||cy.has||cy.ask||cy.pg));
   Object.keys(ST).forEach(k=>{if(SYNC_SKIP.indexOf(k)<0&&!(keep&&k==='cycle'&&cyFull))o[k]=ST[k]});
   if(syncGearHere()&&gearAny(o.gear))delete o.gear;      // only on this phone without its own yes (core/gear-keep.js)
   if(keep){
@@ -241,7 +241,7 @@ function syncMerge(a,b,d,inRec){
    stays one JSON array with no comment inside it: test/thresholds.test.js reads it as JSON. */
 const SYNC_DECISIONS=[['food','phase'],['food','race'],['food','year'],['food','rswap','*'],['food','rshopx','*'],['learn','dec','*'],['profile','lmSet','*'],['profile','swapRun','*'],['profile','exNote','*'],['profile','injBack','*'],['profile','gyms','*'],['profile','gymCur'],['profile','marks','*'],['thr','*'],['cal','*'],['calSent','*'],['prep','*'],['exAliases','*'],['oddOk','*'],
   ['profile','loc'],['profile','locShare'],['profile','locOffers'],['profile','locCoach'],['settings','feedVis'],['settings','planShare'],['settings','profVis'],['settings','safety'],['profile','bio'],['profile','pron'],['settings','aiImport'],['settings','aiFeat','*'],['settings','research'],
-  ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['recap','*'],['sleepFix','*']];   // the safety text before a route is followed (ui/screen-routes.js); where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
+  ['gear','item','*'],['gear','use','*'],['gear','def','*'],['gear','name','*'],['cycle','has'],['cycle','ask'],['cycle','pg'],['recap','*'],['sleepFix','*']];   // the safety text before a route is followed (ui/screen-routes.js); where I am from, and its switches (domain/geo.js); who sees my workouts (ui/screen-crew.js); my weekly plan for friends (ui/screen-compete.js); what others see in my profile, its description and pronouns (domain/profile-vis.js); a program read with AI (domain/imports.js); each AI feature on or off (data/ai-feat.js); taking part in the shared patterns (data/research.js);
      // a bike or shoes, what a workout was done on, what new ones take, a name in a file (domain/gear.js); has a cycle, asks the daily questions (core/private.js); a month's recap: its card put away, its tip taken or undone (domain/recap.js);
      // a product of one's own in place of a recipe's ingredient (domain/recipe-rules.js); one mark on the body or one change in life (SYNC_MARKS below)
 /* A path ending in '*' stands for every key of that object: each answer to
@@ -681,6 +681,7 @@ function syncApply(state){
   /* Cleaned up here, where it arrives, rather than on every read. */
   if(typeof normalizeFood==='function')try{normalizeFood()}catch(e){}
   if(typeof phaseAgeCheck==='function')try{phaseAgeCheck()}catch(e){}   // no cut under 18 (nutrition.js)
+  if(typeof phaseHoldCheck==='function')try{phaseHoldCheck()}catch(e){}   // nor a pace for weight while it is held (nutrition.js)
   if(typeof phaseDue==='function')try{phaseDue()}catch(e){}   // a planned phase whose day has come (nutrition.js)
   if(typeof normalizeLandmarks==='function')try{normalizeLandmarks()}catch(e){}
   if(typeof normalizeLearn==='function')try{normalizeLearn()}catch(e){}
@@ -820,7 +821,7 @@ function syncAllowed(){const c=CL().consent;return !!(c&&c.sync&&c.sync.granted)
 /* Is anything of the cycle in the state that would be sent, with this device's word that it may be? */
 function syncCycAccount(){
   const c=ST.cycle, k=CL().consent;
-  return !!(k&&k.cycle&&k.cycle.granted&&syncRec(c)&&((c.periods||[]).length||(c.days||[]).length||c.has||c.ask));
+  return !!(k&&k.cycle&&k.cycle.granted&&syncRec(c)&&((c.periods||[]).length||(c.days||[]).length||c.has||c.ask||c.pg));
 }
 /* The account keeps no cycle: this device takes the account's answer and holds its records under
    the phone's own key (core/private.js privSettle). Nothing on the phone is deleted. */

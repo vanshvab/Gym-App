@@ -42,7 +42,7 @@ function viewFood(){
      standing between the reader and the one thing they opened the screen for,
      which is how much is left today. */
   h+=foodDash(ck);
-  if(d===today())h+=manualFloorCard()+suggCard(d);
+  if(d===today())h+=holdCard()+manualFloorCard()+suggCard(d);
   h+=dayReadCard(d);
   const cw=d<today()?dayCleanWhy(d):'';
   h+=cw==='gaps'||cw==='partial'?dayCleanCard(d):dayJudgeNote(d,tot)+dayGapNote(d);
@@ -252,13 +252,15 @@ function phaseNowCard(){
   const week=wk?(ph.weeks>0&&left>0?t('food.phWeekOf',{n:wk,of:ph.weeks}):t('food.phWeekN',{n:wk})):t('food.phNoStart');
   const path=wk&&!ph.fresh?phasePath({kind:ph.kind,pre,w0:ph.startW>0?+ph.startW:trendAt(s,ph.start),d0:ph.start,weeks:Math.max(ph.weeks||0,wk+(ph.weeks>0?0:1)),line:s}):'';
   const judged=!!pl&&pl.code!=='early', ok=rv&&Math.abs(rv.kcalOff)<=REAL_KCAL;
-  const v=ph.fresh?{k:'warn',t:t('food.phFresh')}:judged?pl:{k:'',t:t(pl?'food.phEarly':'food.phPaceNone')};
+  /* held (a pregnancy in the cycle records): no pace to weigh in for and no path for the weight to follow */
+  const held=phaseHeld();
+  const v=held?{k:'',t:t('food.pgSay')}:ph.fresh?{k:'warn',t:t('food.phFresh')}:judged?pl:{k:'',t:t(pl?'food.phEarly':'food.phPaceNone')};
   return'<div class="card phcard"><div class="phhead"><div><span class="tiny dim phnow-e">'+esc(t('food.phNow'))+'</span><b class="phname">'+esc(DIET_KIND_N[ph.kind])+'</b></div>'+
       '<span class="phweek num">'+esc(week)+'</span></div>'+
-    '<p class="phsay"><i class="'+v.k+'" aria-hidden="true"></i>'+esc(v.t)+'</p>'+path+
+    '<p class="phsay"><i class="'+v.k+'" aria-hidden="true"></i>'+esc(v.t)+'</p>'+(held?'':path)+
     '<div class="phtiles">'+
       phaseTile({l:t('food.phTLeft'),v:end?t('food.phDays',{n:Math.max(0,left)}):'—',s:end?t('food.phTill',{date:fmtDate(end,{day:'numeric',month:'short'})}):t('food.phNoEnd')})+
-      phaseTile({l:t('food.phPace'),k:judged?pl.k:'',v:judged?t('food.phKg',{v:fmtSigned(pc.got,2)}):'—',s:pc?t('food.phTAim',{v:fmtSigned(pc.aim,2)}):t('food.phTWeigh'),go:"go('foodAn',{k:'goal'})"})+
+      phaseTile({l:t('food.phPace'),k:judged?pl.k:'',v:judged?t('food.phKg',{v:fmtSigned(pc.got,2)}):'—',s:held?'':pc?t('food.phTAim',{v:fmtSigned(pc.aim,2)}):t('food.phTWeigh'),go:"go('foodAn',{k:'goal'})"})+
       phaseTile({l:t('food.phTFood'),k:rv?(ok?'ok':'warn'):'',v:fmtNum(rv?rv.kcal:+g.kcal||0),s:rv?t('food.phTOf',{v:fmtNum(rv.goalKcal)}):t('food.kcalDay'),go:"go('foodAn',{k:'bal'})"})+
     '</div>'+(gwk?'<p class="tiny muted num phgoal">'+esc(t('food.phToGoal',{gw:fmtFix(gw,1),n:gwk}))+'</p>':'')+phaseNextLine(ph)+'</div>';
 }
@@ -307,6 +309,7 @@ function phaseRead(){
 function phaseKind(k){
   /* Under 18 no calorie deficit (domain/age-policy.js): the cut is not chosen, and says why. */
   if(dietKind(k)==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()){toast(t('age.noDeficit'));return}
+  if(dietSign(k)&&phaseHeld()){toast(t('food.pgNo'));return}   // no pace for weight while a pregnancy is in the records
   if(ageCutAsk(k,function(){phaseKind(k)}))return;   // no deficit before the age is known
   phaseRead();PH.kind=dietKind(k);
   const p=dietPreset(PH.kind);PH.preset=p.id;PH.weeks=p.weeks||'';
@@ -354,8 +357,9 @@ function phaseBody(){
      phase under it is paused around the race. */
   let h=uiSeg({items:DIET_KINDS.map(k=>[k,tr(DIET_KIND_N[k])]),cur:PH.kind,label:t('food.phTitle'),act:'phaseKind({v})',id:'phkind'})+
     uiList([uiRow({label:t('rfuel.title'),raw:false,onclick:"go('racefuel')",chev:true,cls:'rf-entry'})])+
-    (PH.kind===PH.was?phaseNowCard():phaseLookCard())+
-    '<div class="sectitle">'+esc(t('food.phPace'))+'</div>'+phasePaceCard(w);
+    holdCard()+(PH.kind===PH.was?phaseNowCard():phaseLookCard())+
+    /* held: no pace for weight is set, so none is offered */
+    (phaseHeld()?'':'<div class="sectitle">'+esc(t('food.phPace'))+'</div>'+phasePaceCard(w));
   if(cur&&cur.why&&cur.why.length)
     h+='<details class="why"><summary>'+esc(t('food.phWhy'))+'</summary>'+cur.why.map(y=>'<p>'+esc(y.t)+
       '<span>'+esc(dietSrcLine(y.src))+'</span></p>').join('')+'</details>';
@@ -1833,6 +1837,30 @@ function fReviewApply(){
 /* A target the person typed under the safe minimum: their number stays, and
    the card says so with the minimum and what it is made of (domain
    manualUnderFloor). One tap raises it to the minimum; it stays theirs. */
+/* A pregnancy in the cycle records (domain/cycle.js pregNow): one calm card where the pace would be, and the one
+   tap that puts a wrong or old mark right. Drawn from the records each time; nothing about it is stored, and it is
+   never a notification. The sentence about a stopped phase is read off the phase that closed, not remembered. */
+function holdCard(){
+  const i=typeof pregInfo==='function'?pregInfo():null; if(!i)return'';
+  const last=(foodState().phases||[])[0], was=last&&isDay(last.end)&&last.end>=i.since&&dietSign(last.kind)?last.kind:'';
+  const line=k=>'<p class="sm" style="margin:8px 0 0">'+esc(t(k))+'</p>';
+  return'<div class="card" id="pgcard" style="margin-top:12px"><b>'+esc(t('food.pgT'))+'</b>'+
+    '<p class="sm muted" style="margin:6px 0 0">'+esc(t('food.pgB'))+'</p>'+
+    (was?line(was==='cut'?'food.pgCut':'food.pgBulk'):'')+(dietStyle()==='manual'?line('food.pgMine'):'')+
+    '<div class="row" style="margin-top:12px"><button type="button" class="btn grow" data-pg="wrong" onclick="pregWrong()">'+esc(t('food.pgWrong'))+'</button></div></div>';
+}
+/* "This is not right": her word, kept as a value (core/private.js setPregnant), so a file's mark stays answered on
+   every device. One tap, and the toast takes it back. Nothing is started again: a phase is her own tap. */
+function pregWrong(){
+  const i=typeof pregInfo==='function'?pregInfo():null; if(!i)return;
+  cyclePgAsk(pregWrongGo);
+}
+function pregWrongGo(){
+  const i=typeof pregInfo==='function'?pregInfo():null; if(!i)return;
+  const was=PRIV.pg&&PRIV.pg.on===true?{on:true,since:PRIV.pg.since}:{on:false,since:addDays(i.since,-1)};
+  setPregnant(false);render();
+  toast(t('food.pgGone'),{kind:'ok',action:{label:t('cal.undo'),fn(){PRIV.pg=was;psave();if(phaseHoldCheck())save();render()}}});
+}
 function manualFloorCard(){
   const u=floorNoteShown(); if(!u)return'';
   const p={kcal:fnum(u.kcal),floor:fnum(u.floor),perKg:u.perKg,mass:fmtFix(u.mass,1),ex:fnum(u.ex)};

@@ -185,6 +185,10 @@ const SCREENS=[
   {id:'phase',     go:"NAV=[];phaseSheet()", input:'#ph_bf'},
   {id:'phase-edit',go:"NAV=[];phaseSheet();phaseWeeks(1)"},                                  // changed: Save is there
   {id:'phase-look',go:"NAV=[];phaseSheet();phaseKind(PH.was==='bulk'?'maintain':'bulk')"},   // another goal, only looked at
+  /* a pregnancy said in the cycle records (28 Dec), for one drawing: the card with «This is not right» over the phase, and
+     the switch on Settings › Health & cycle. The records are put back at once: nothing is saved. */
+  {id:'phase-held',go:"window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};Promise.resolve().then(()=>{PRIV=JSON.parse(window.__pv)});NAV=[];phaseSheet()"},
+  {id:'setHealth-pg',go:"window.__pv=window.__pv||JSON.stringify(PRIV);PRIV.cycle={has:true,asked:today()};PRIV.pg={on:true,since:today()};Promise.resolve().then(()=>{PRIV=JSON.parse(window.__pv)});NAV=[{screen:'settings'},{screen:'setHealth'}]"},
   {id:'tab-prog',  go:"NAV=[];TAB='prog'"},
   {id:'tab-me',    go:"NAV=[];TAB='me'"},
   ...require('./sweep.js').GY_SCREENS.map(([id,go])=>({id,go})),
@@ -537,6 +541,8 @@ const CN_AT="NAV=[];TAB='train';render();", CN_ASK=v=>CN_AT+"(function(){const c
 const CREW_SHEETS=[
   {id:'sheet:consent copy',go:CN_ASK('null')},
   {id:'sheet:consent copy again',go:CN_ASK("{granted:true,at:1,v:'2'}")},
+  /* the cycle's question asked again of a yes that did not name a pregnancy (28 Dec, data/consent.js cycleAskAgain) */
+  {id:'sheet:consent cycle pregnancy',go:CN_AT+"(function(){const c=CL().consent;CL().consent={sync:{granted:true,at:1,v:'9'},cycle:{granted:true,at:1,v:'1'}};sheet(consentHtml('cycle'));CL().consent=c})()"},
   /* the owner gives a plan: the last question */
   {id:'sheet:adm give',go:ADM_SIGN+"GIVEN_={};NAV=[{screen:'adminGive'},{screen:'adminGiveTo',params:{id:'"+ADM_P+"'}}];render();giveDate('"+ADM_P+"')"},
   {id:'sheet:adm give about',go:ADM_SIGN+"NAV=[{screen:'adminGive'}];render();giveAbout()"},

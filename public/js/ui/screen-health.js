@@ -72,7 +72,7 @@ function healthCells(){
   if(typeof hasCycle==='function'&&hasCycle()){
     const s=typeof cyState==='function'?cyState():{kind:'none'};
     cells.push({k:'cycle',pic:'drop',lb:t('cycle.title'),onclick:"go('cycle')",
-      sub:s.kind==='period'?t('cycle.rowPeriod',{n:s.day}):s.kind==='day'?t('nd.htCycDay',{n:s.day}):t('nd.htCycFirst')});
+      sub:s.kind==='period'?t('cycle.rowPeriod',{n:s.day}):s.kind==='day'?t('nd.htCycDay',{n:s.day}):t(s.kind==='paused'?'cycle.pausedHead':'nd.htCycFirst')});
   }
   /* soreness and pain: how many places are marked now */
   const sore=typeof MUS_GROUPS!=='undefined'?[].concat.apply([],MUS_GROUPS.map(G=>G.mus)).filter(k=>{const s=soreNow(k);return s&&s.level>0}).length:0;
