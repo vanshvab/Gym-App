@@ -178,13 +178,16 @@ function thrPropose(date){
   const bh=best([bp&&bp.a,br&&br.a].filter(Boolean),a=>a.hr);
   if(bh){const cur=hrOn(date,'all').thr; if(cur==null||bh.v>cur)add('hr','all',cur,bh.v,bh.a)}
 
-  /* critical swim speed: (400 − 200) / (t400 − t200), Wakayoshi 1992 */
-  const swim=d=>win.filter(a=>a.type==='swim'&&a.dur>0&&Math.abs((a.dist||0)-d)<=0.02)
-    .reduce((b,a)=>!b||a.dur<b.dur?a:b,null);
+  /* critical swim speed: (400 − 200) / (t400 − t200), Wakayoshi 1992. A 400 and a 200 count as a swim of their own, or as
+     the fastest lap of that length inside an ordinary swim (a.fast, domain/import-rides.js): {a, sec}, the fewest seconds.
+     A 400 no slower than two 200s is not a pair of efforts (two 200s cannot be held faster than one 400), so it says nothing. */
+  const swim=d=>win.filter(a=>a.type==='swim').reduce(function(b,a){
+    const w=a.dur>0&&Math.abs((a.dist||0)-d)<=0.02?a.dur*60:0, f=a.fast&&+a.fast[Math.round(d*1000)]>0?+a.fast[Math.round(d*1000)]:0;
+    const sec=w&&f?Math.min(w,f):w||f; return sec>0&&(!b||sec<b.sec)?{a:a,sec:sec}:b},null);
   const s4=swim(0.4), s2=swim(0.2);
-  if(s4&&s2&&s4.dur>s2.dur){
-    const v=200/((s4.dur-s2.dur)*60), cur=thrAt('css','swim',date);
-    if(cur==null||v>cur)add('css','swim',cur,v,s4);
+  if(s4&&s2&&s4.sec>s2.sec*2){
+    const v=200/(s4.sec-s2.sec), cur=thrAt('css','swim',date);
+    if(cur==null||v>cur)add('css','swim',cur,v,s4.a);
   }
   /* maximum: only against one that was typed in — without one, the third
      highest is already what is used */

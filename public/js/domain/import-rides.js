@@ -17,6 +17,12 @@ const RIDE_COVER=0.9;     /* @source S271 — share of the time a heart-rate tra
 const RIDE_CLIMB=5;       /* @source S271 — metres up before it counts as climb, not noise of the height */
 const RIDE_LAPS=60;       /* @source S271 — laps kept in a record */
 const RIDE_BEST=[5,15,30,60,120,300,600,1200,1800,3600];   /* @source S271 — seconds */
+/* The distances a runner's and a swimmer's fastest times are kept for (domain/endur-records.js reads them). */
+const RUN_FAST=[1000,1609,5000,10000,21097,42195];   // @source S790 metres
+const SWIM_FAST=[100,200,400,800,1500];              // @source S790 metres
+const FAST_NEAR=0.015;    /* @source S790 — a session or a lap within 1.5 % of a distance is that distance */
+const RUN_JUMP=12.5;      /* @source S790 — m/s between two points; faster than any human sprint is the GPS jumping */
+const RUN_TOP=7.7;        /* @source S790 — m/s; faster than the world records from 1 km up is the GPS jumping, not the legs */
 const RIDE_MIN=60;        /* @source S271 — shorter than this is a button pressed by mistake */
 
 /* One value a second between readings; null where the trace breaks off. A
@@ -45,6 +51,41 @@ function rideBest(sec){
   };
   sec.forEach(w=>{if(w===null)close();else run.push(w)}); close();
   return best;
+}
+/* {metres: seconds}: the fastest stretch of each distance inside one run, from its own seconds. A break in the trace (more
+   than RIDE_GAP), a distance that goes back or a jump faster than RUN_JUMP ends a stretch; the time over the metres just past the distance is scaled
+   down to the distance itself. A pace no runner has ever held is the GPS, so that distance is left out. */
+function rideFast(recs){
+  const out={}; let seg=[];
+  const close=()=>{
+    RUN_FAST.forEach(function(d){
+      let best=0, i=0;
+      for(let j=1;j<seg.length;j++){
+        while(i+1<j&&seg[j].m-seg[i+1].m>=d)i++;
+        const dm=seg[j].m-seg[i].m; if(dm<d)continue;
+        const s=(seg[j].t-seg[i].t)*d/dm; if(s>0&&(!best||s<best))best=s;
+      }
+      if(best>0&&d/best<=RUN_TOP){const s=Math.round(best);if(!out[d]||s<out[d])out[d]=s}
+    });
+    seg=[];
+  };
+  recs.forEach(function(r){
+    if(r.km==null||!isFinite(r.km)||r.t==null||!isFinite(r.t)){close();return}
+    const last=seg[seg.length-1]; if(last&&(r.t-last.t>RIDE_GAP||r.km*1000<last.m||(r.t>last.t?(r.km*1000-last.m)/(r.t-last.t):r.km*1000>last.m?Infinity:0)>RUN_JUMP))close();
+    seg.push({t:r.t,m:r.km*1000});
+  });
+  close();
+  return out;
+}
+/* {metres: seconds} from the laps: a lap of one of the distances, within FAST_NEAR, with its own time. A swim has only its
+   laps; a run whose trace has no distances (an old foot pod) still has its 1 km laps. */
+function lapFast(laps,list){
+  const out={};
+  (laps||[]).forEach(function(x){
+    const m=(+x.km||0)*1000, s=Math.round(+x.s||0); if(!(m>0&&s>0))return;
+    list.forEach(d=>{if(Math.abs(m-d)<=d*FAST_NEAR&&(!out[d]||s<out[d]))out[d]=s});
+  });
+  return out;
 }
 function rideClimb(recs){
   let low=null,up=0;
@@ -101,6 +142,8 @@ function rideRecord(o,l,maxOf){
       const b=rideBest(pwS); if(Object.keys(b).length)r.best=b;
     }
   }
+  if(type==='run'){const f=rideFast(recs),g=lapFast(l.laps,RUN_FAST);Object.keys(g).forEach(d=>{if(!f[d]||g[d]<f[d])f[d]=g[d]});if(Object.keys(f).length)r.fast=f}
+  if(type==='swim'){const f=lapFast(l.laps,SWIM_FAST);if(Object.keys(f).length)r.fast=f}
   if(snowIs(r))Object.assign(r,snowOf(l));             // the runs, the descent, the line of the day (domain/snow-runs.js)
   const max=maxOf?maxOf(w.date,type):null;
   if(hrS.length&&hrS.length<RIDE_COVER*secs)r.hrCov=Math.max(1,Math.floor(hrS.length/secs*100));      // the strap was lost for a part: said on the screen, no zones

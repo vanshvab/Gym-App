@@ -209,6 +209,7 @@ function viewFor(cur,ob){
       if(cur.screen==='gearAll')return viewGearAll(cur.params);
     }
     if(cur.screen==='curve')return viewCurve();
+    if(cur.screen==='fast')return viewFast(cur.params);
     if(cur.screen==='strength')return viewStrength();
     if(cur.screen==='thrEdit')return viewThrEdit(cur.params);
     if(cur.screen==='thrTest')return viewThrTest(cur.params);

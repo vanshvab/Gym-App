@@ -7054,7 +7054,8 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .sfr-bar>b{position:absolute;top:0;width:4px;height:20px;transform:translateX(-50%);border-radius:1.5px;background:var(--fg);box-shadow:0 0 0 2px var(--tile)}.sfr-at{position:absolute;bottom:0;transform:translateX(-50%);font-size:var(--fs-sm);line-height:18px;white-space:nowrap;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .sfr-pc{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--sp-3);align-items:center;padding-top:var(--sp-3);border-top:1px solid var(--line);font-size:var(--fs-sm);line-height:1.35}.sfr-pc b{font-size:var(--fs-md);font-weight:600;text-align:right;max-width:7em}
 .sfr-lvs small{display:block;font-size:var(--fs-sm);color:var(--fg-2)}.sfr-lvs b.on{color:var(--acc-train)}
-/* the power curve (ui/screen-curve.js) */
+/* the power curve (ui/screen-curve.js); a runner's and a swimmer's best times (ui/screen-fast.js) share its table */
+.bt-t td small{display:block}.bt-go{min-height:var(--tap);padding:0;color:var(--fg);font:inherit;text-decoration:underline;text-decoration-color:var(--fg-3);text-underline-offset:3px}
 .cv-ch .cv-big{font-size:14px}.cv-t{width:100%;border-collapse:collapse;font-size:clamp(12px,3.7vw,14px);font-variant-numeric:tabular-nums}.cv-t th{font-size:12px;font-weight:500;color:var(--fg-2)}
 .cv-t th,.cv-t td{padding:10px 0 10px 4px;text-align:right;white-space:nowrap}.cv-t th{white-space:normal}.cv-t th:first-child,.cv-t td:first-child{text-align:left;padding-left:0}.cv-t tbody tr{background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}
 .zn-offer{margin-bottom:var(--sp-2)}.zn-hist .iconbtn{width:44px;height:44px}.zn-row .k-sub,.zn-row .k-label{white-space:normal;overflow:visible;text-overflow:clip}.zn-row .k-value,.zn-row .k-val{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -9503,6 +9504,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/crewlook.js"></script>
 <script src="js/data/strings/curve.js"></script>
+<script src="js/data/strings/fast.js"></script>
 <script src="js/data/strings/cycle.js"></script>
 <script src="js/data/strings/day.js"></script>
 <script src="js/data/strings/dist.js"></script>
@@ -9974,6 +9976,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-form.js"></script>
 <script src="js/ui/screen-zones.js"></script>
 <script src="js/ui/screen-curve.js"></script>
+<script src="js/ui/screen-fast.js"></script>
 <script src="js/ui/screen-strength.js"></script>
 <script src="js/ui/screen-periods.js"></script>
 <script src="js/ui/screen-periods-set.js"></script>

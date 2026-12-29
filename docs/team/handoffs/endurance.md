@@ -1,3 +1,18 @@
+# Endurance — handoff (29 Dec 2026, best times, seasons, the swim threshold, the lap verdict)
+
+Ivan, 29 Dec (voice): the best results with records and past seasons for bike, run and swim; thresholds that move from
+ordinary workouts, with a yes; plan against done with a short verdict. Built:
+- `a.fast` {metres: seconds} on a run or swim read from a file (`domain/import-rides.js` rideFast over the trace, lapFast over
+  the laps; S790). `domain/endur-records.js`: `fastBest(sp,from,to)`, `fastNew(id)`, `fastActs(sp)`, `fastSeasons(sp)` (also
+  'bike', through pwrCurve). The race-forecast thread reads them.
+- Screen `fast` {sc:'run'|'swim'} (`ui/screen-fast.js`, strings `fast`), a row on the run and swim profile (`fastRow` in
+  thrProfile), new records and the threshold offer on the workout page (`actFast`, `actThrOffer`), seasons on the power curve.
+- CSS also from the fastest 400 and 200 m laps of ordinary swims (thrPropose); a 400 not slower than two 200s says nothing.
+- The laps card adds one sentence (`actLapVerdict`): well paced / harder / easier / started too hard and faded.
+Tests: `run-swim-bests`, `lap-verdict`. Open: activities already imported have no `fast` until they are read again.
+
+---
+
 My map (23 Dec, `pr/explored-map-1223`): spec section 11. Off until the map storage exists: `EXPLORED_ON`, `ROUTES_ON`.
 Ivan, 23 Dec: clouds with a lantern; tracks on the phone only; off until the person switches it on. Open for Ivan: which places come next, whether a trail may count past the park's border.
 With tracks on, `account.askBody` and `account.done` ("Data on this phone stays") have to say that the tracks go. `explore/*.json` has to go to the bucket.

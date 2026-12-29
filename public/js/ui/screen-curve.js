@@ -82,10 +82,20 @@ function viewCurve(){
       curveThr().forEach(x=>out.push(x));
       const s=curveSays(now,top,pwrRides().length,pwrRides().some(a=>a.date<from));
       if(s.length)out.push('<div class="card fm-card"><b class="sm">'+esc(t('curve.says'))+'</b>'+s.map(x=>'<p class="sm muted">'+esc(x)+'</p>').join('')+'</div>');
-      out.push(curveTable(now,top));
+      out.push(curveTable(now,top),curveSeasons());
     }
   }
   return uiScreen({title:t('curve.title'),body:sportIn('bike',uiBlocks(out.filter(Boolean)))});
+}
+/* The seasons: one row a calendar year, the best watts at 5, 20 and 60 min; the strongest year of each is bold (Ivan,
+   29 Dec: the best results compared with past seasons, for bike, run and swim). */
+function curveSeasons(){
+  const ys=fastSeasons('bike'); if(ys.length<2)return'';
+  const cols=[300,1200,3600].filter(s=>ys.some(y=>y.best.some(x=>x.s===s))), top={}; if(!cols.length)return'';
+  cols.forEach(s=>ys.forEach(y=>{const x=y.best.find(o=>o.s===s);if(x&&(!top[s]||x.w>top[s]))top[s]=x.w}));
+  return'<div class="k-group"><div class="sectitle">'+esc(t('fast.seasons'))+'</div><div class="card fm-card"><table class="cv-t"><thead><tr><th>'+esc(t('fast.year'))+'</th>'+cols.map(s=>'<th>'+esc(curveLen(s))+'</th>').join('')+'</tr></thead><tbody>'+
+    ys.map(y=>'<tr><td>'+esc(y.y)+'</td>'+cols.map(function(s){const x=y.best.find(o=>o.s===s);return'<td>'+(!x?'—':x.w===top[s]?'<b>'+esc(t('act.w',{v:fmtNum(x.w)}))+'</b>':esc(t('act.w',{v:fmtNum(x.w)})))+'</td>'}).join('')+'</tr>').join('')+
+    '</tbody></table><p class="tiny muted">'+esc(t('fast.seasonsSubW'))+'</p></div></div>';
 }
 function curveInfo(){sheet('<h3>'+esc(t('curve.infoT'))+'</h3>'+['curve.info1','curve.info2','curve.info3'].map(k=>'<p class="anp">'+esc(t(k))+'</p>').join(''))}
 /* The row in the bike profile; none for a person who has never ridden with power. */
