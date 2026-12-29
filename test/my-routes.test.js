@@ -99,6 +99,19 @@ const len=pts=>pts.slice(1).reduce((s,p,i)=>s+hav(pts[i],p),0);
   await t('a route too short to share without its door says so and offers no Share',async()=>{
     await ev(async()=>{await trackPut({id:'file:9',k:'run',at:today()+'T08:00:00.000Z',p:[5992000,1075000,100,0,100,0]});MYR=null;NAV=[{screen:'myRoute',params:{id:'file:9'}}];render()});
     await p.waitForFunction(()=>document.querySelector('.ex-note'));ok(!(await ev(()=>[...document.querySelectorAll('.k-btn')].some(b=>/Share/.test(b.textContent)))),'Share on 222 m')});
+  await t('a route in Kyiv and a trail between towns: each kept, measured and placed; no street count or city share where My map has no town',async()=>{
+    /* the longest street of Torshov moved whole to Kyiv's centre, as test/fixtures/rides/anon.js moves a track; its length is
+       worked out here from the moved points */
+    const st=unpack(S[1].p), d=[50.4501-st[0].lat,30.5234-st[0].lon], kyiv=st.map(q=>({lat:q.lat+d[0],lon:q.lon+d[1]}));
+    await ev(async a=>{await trackPut({id:'file:20',k:'run',at:today()+'T07:00:00.000Z',p:exploreKeep(a.k)});await trackPut({id:'file:21',k:'hike',at:today()+'T06:00:00.000Z',p:a.r});MYR=null;NAV=[{screen:'myRoutes',params:{}}];render()},{k:kyiv,r:RIDGE});
+    await p.waitForFunction(()=>MYR&&!MYR.wait,null,{timeout:60000});
+    const r=await ev(()=>{const x=MYR.rows.find(r=>r.id==='file:20'),h=MYR.rows.find(r=>r.id==='file:21');return{town:x.town.name,cc:x.town.cc,mapped:x.mapped,m:x.m,hike:[h.town.cc,h.town.far,h.mapped]}});
+    is([r.town,r.cc,r.mapped],['Kyiv','UA',false]); near(r.m,len(kyiv),2,'length in Kyiv');
+    is(r.hike,['NO',true,true],'Besseggen: near a town, and inside My map\'s Jotunheimen, whose trails it counts');
+    const pl=await txt('.k-group');ok(/Kyiv/.test(pl)&&/Ukraine/.test(pl)&&/near /.test(pl),pl.slice(0,400));
+    await ev(()=>{NAV.push({screen:'myRoute',params:{id:'file:20'}});render()});await p.waitForSelector('.myr-map');
+    is(await ev(()=>[...document.querySelectorAll('.myr-tiles .k-tlabel')].map(e=>e.textContent)),['distance']);
+  });
   await t('no errors in the page',()=>is(errs,[]));
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
