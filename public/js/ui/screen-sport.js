@@ -81,19 +81,37 @@ function viewEndur(sc){
   return parts.filter(Boolean);
 }
 /* Planning ahead, on every sport, with workouts or without, under what is done now (Ivan, 24 Dec: «Скласти одне тренування вже можна,
-   але воно заховане: зроби видимим і очевидним»). Rows to open, as a workout library is in Garmin Connect or Zwift: what is ready, what the
-   person has saved, building one's own, a plan to a start. day: today's card is up and leads to the plan itself. */
+   але воно заховане: зроби видимим і очевидним»). Vanshvab, 29 Dec: «Plan Ahead… незручний… візуально привабливішим», «може, слайдером
+   якимось плитками»; of the picture variants-bike (plan-ahead-2026-12-29) he chose the slider, with «Скласти своє» in sight: «виглядає
+   окей». The ready workouts stand as cards to swipe, each with its name, its time and its shape, as a workout library is in Runna or
+   TrainerRoad; a tap opens the same choice of day the library gives. The strip ends on «Build your own». Under it, rows: building one's
+   own first, then the saved ones, the calendar, a plan to a start, the trainer. «All» opens the whole library of the sport.
+   day: today's card is up and leads to the plan itself. */
 function sportPlan(sc,day){
-  const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
+  const mine=stwList().filter(w=>w.sport===sc).length, keys=calTplKeys(sc), ready=keys.length;
   const row=(ic,l,sub,go,id)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go,attr:id?'id="'+id+'"':''});
-  return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+
-    uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
+  const all="go('calAdd',{sport:'"+sc+"',only:'ready'})", build="go('calEdit',{sport:'"+sc+"'})";
+  return'<div class="k-group" id="sportplan"><div class="spd-h"><h3>'+esc(t('nd.planT'))+'</h3>'+
+      (ready?'<button type="button" class="linkbtn" id="sportplan_all" aria-label="'+uiAttr(t('cal.ready'))+'" onclick="'+uiAttr(all)+'">'+esc(t('nd.planAll'))+'</button>':'')+'</div>'+
+    (ready?sportPlanStrip(sc,keys,STW_METRICS[sc]?build:''):'')+
+    uiList([STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),build,'sport_build'):'',
       mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',
-      STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),"go('calEdit',{sport:'"+sc+"'})",'sport_build'):'',
       ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
       day?'':splanRow(sc),
       sc==='bike'?trnLink()?trnRow():uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
 }
+/* The ready workouts of the sport, one card each: what it is called, how long it takes, its shape (calGraph, in the sport's own hue). */
+function sportPlanStrip(sc,keys,build){
+  const time=m=>m<60?t('spd.min',{n:m}):t('spd.hours',{v:Math.floor(m/60)+':'+String(m%60).padStart(2,'0')});
+  const cards=keys.map(function(k){
+    const w=calTplOnce(k,sc), name=calTplName(k,sc), x={src:'stw',sport:sc,date:today(),steps:w.steps,name:name}, min=Math.round(calGraphSecs(x).reduce((a,v)=>a+v,0)/60);
+    return'<button type="button" class="pa-c" onclick="'+uiAttr("sportPlanTpl('"+sc+"','"+k+"')")+'"><small>'+esc(t('nd.planReady'))+'</small><b>'+esc(name)+'</b><small>'+esc(min>0?time(min):'')+'</small>'+calGraph(x,34)+'</button>';
+  });
+  if(build)cards.push('<button type="button" class="pa-c pa-add" onclick="'+uiAttr(build)+'"><i>'+icon('plus',22)+'</i><b>'+esc(t('build.own'))+'</b></button>');
+  return'<div class="pa-strip"'+sportAttr(sc)+'>'+cards.join('')+'</div>';
+}
+/* A ready workout from the page: the library's own choice of day (calTplSheet, ui/screen-cal.js), read for this sport. */
+function sportPlanTpl(sc,k){haptic('tap');calBlockNav().sport=sc;calTplSheet(k)}
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
 function sportGo(sc,day){
