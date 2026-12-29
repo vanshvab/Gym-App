@@ -134,6 +134,20 @@ t('beyond a marathon or 8 hours on the bike the ultra table answers the days aft
     is(X.seaRest('run',42.2,{kmh:12}),{rest:2,calm:14},'a marathon stays this table\'s');is(X.seaRest('bike',175,{kmh:25}),{rest:2,calm:7},'7 hours stays this table\'s')}
   finally{X=keep}
 });
+t('a triathlon is one start: its legs on one date are read through multiRace by its hours, the run plan keeps no 10 km of its own there',()=>{
+  /* multiRace stands in as PR 792 describes it: {id, date, name, legs, sports, km, dur in minutes} */
+  const keep=X;X=boot(NAMES,(f,s)=>/domain\/season\.js$/.test(f)?s+'\n;function multiRace(x){return{id:x.multi.id,date:x.date,name:"Tri",legs:3,sports:["swim","bike","run"],km:113,dur:330}}':s);
+  try{
+    fresh();/* calEntry keeps multi once PR 792 lands; until then it is written on the stored entry the way that PR stores it */
+    const leg=(sport,dist)=>{const x=X.calPut({date:'2027-02-14',sport:sport,kind:'race',dist:dist,name:''});X.ST.cal[x.id].multi={id:'t1',kind:'tri',dist:'half'}};
+    leg('swim',1.9);leg('bike',90);leg('run',21.1);
+    /* one entry, as a whole: 5.5 h, a ride's row up to 6 h: 1 day off, 5 calm; as the run plan's cross start */
+    is(X.seaCross('run','2027-04-04').map(r=>[r.sport,r.km,r.hours]),[['multi',113,5.5]]);
+    is(X.seaRest('multi',113,{hours:5.5}),{rest:1,calm:5});
+    const P=plan();['2027-02-13','2027-02-14','2027-02-15'].forEach(d=>ok(!P[d],'a run on '+d+': '+J(P[d])));
+    span('2027-02-15','2027-02-19').forEach(d=>ok(!hard(P[d]),'hard on '+d+': '+J(P[d])));
+  }finally{X=keep}
+});
 /* ---------- the defects put back ---------- */
 const without=(name,from,to,f)=>t('put back: '+name+' is caught',()=>{
   const keep=X;let hit=0;X=boot(NAMES,(file,src)=>{if(src.indexOf(from)<0)return src;hit++;return src.replace(from,to)});

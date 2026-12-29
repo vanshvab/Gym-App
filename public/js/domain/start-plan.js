@@ -388,7 +388,7 @@ function stpBuild(o){
 /* ---------- three sizes ---------- */
 const stpFrom=()=>{const T=today(), m=weekStart(T);return m===T?T:addDays(m,7)};
 /* prio: how each is run (domain/season.js); another start marked main inside the plan is run as one on the way */
-const stpRaces=(sp,date,not)=>calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sp&&x.id!==not&&x.date>=today()&&x.date<date&&x.dist>0).map(x=>({date:x.date,km:x.dist,prio:x.prio==='train'?'train':'second'}));
+const stpRaces=(sp,date,not)=>calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sp&&!seaOne(x)&&x.id!==not&&x.date>=today()&&x.date<date&&x.dist>0).map(x=>({date:x.date,km:x.dist,prio:x.prio==='train'?'train':'second'}));
 /* Everything a build needs, from what was asked: {sport, km, date, days, pain, race}. */
 function stpAll(q){
   const from=stpFrom();

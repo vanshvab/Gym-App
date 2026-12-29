@@ -49,14 +49,16 @@ function seaPrio(x,p){
 }
 /* o: {prio, kmh, level, age}. Days counted from the day after the start. */
 function seaRest(sp,km,o){
-  o=o||{}; const h=sp==='bike'?km/Math.max(o.kmh||25,5):0;
+  o=o||{};
+  /* a triathlon, duathlon or aquathlon is one start: its days after go by its hours, as a ride's do (seaOne) */
+  const by=sp==='bike'||sp==='multi', h=by?(o.hours>0?o.hours:km/Math.max(o.kmh||25,5)):0;
   /* beyond a marathon or an 8-hour ride the ultra table answers (domain/ultra*.js), so a start has one tail; this file's last row stays the fallback */
-  if(typeof ultraTail==='function'&&(sp==='bike'?h>SEA_ULTRA_H:km>SEA_TRAIN.ULTRA)){const u=ultraTail({sport:sp,km:km,hours:sp==="bike"?h:km/Math.max(o.kmh||10,3),level:o.level,age:o.age,prio:o.prio});if(u&&u.calm>=0)return{rest:u.rest||0,calm:Math.max(u.calm,u.rest||0)}}
-  const row=(sp==='bike'?SEA_REST_BIKE.find(r=>h<=r[0]):SEA_REST_RUN.find(r=>km<=r[0]))||[0,0,0];
+  if(typeof ultraTail==='function'&&(by?h>SEA_ULTRA_H:km>SEA_TRAIN.ULTRA)){const u=ultraTail({sport:sp,km:km,hours:by?h:km/Math.max(o.kmh||10,3),level:o.level,age:o.age,prio:o.prio});if(u&&u.calm>=0)return{rest:u.rest||0,calm:Math.max(u.calm,u.rest||0)}}
+  const row=(by?SEA_REST_BIKE.find(r=>h<=r[0]):SEA_REST_RUN.find(r=>km<=r[0]))||[0,0,0];
   let rest=row[1], calm=row[2];
-  if(sp!=='bike'&&km>10&&km<=SEA_TRAIN.HALF&&o.kmh>0&&km/o.kmh>SEA_SLOW)rest++;
-  if(o.prio==='train'&&!(sp!=='bike'&&km>SEA_TRAIN.ULTRA)){
-    if(sp!=='bike'&&km>SEA_TRAIN.HALF){rest=SEA_TRAIN.MARA[0];calm=SEA_TRAIN.MARA[1]}
+  if(!by&&km>10&&km<=SEA_TRAIN.HALF&&o.kmh>0&&km/o.kmh>SEA_SLOW)rest++;
+  if(o.prio==='train'&&!(!by&&km>SEA_TRAIN.ULTRA)){
+    if(!by&&km>SEA_TRAIN.HALF){rest=SEA_TRAIN.MARA[0];calm=SEA_TRAIN.MARA[1]}
     else{rest=0;calm=Math.ceil(calm/2)}
   }
   if(o.level==='new')calm=Math.ceil(calm*SEA_TRAIN.NEW);
@@ -84,12 +86,12 @@ function seaMarks(sp,races,o){
   o=o||{}; const out={}, put=(d,k)=>{(out[d]=out[d]||{})[k]=true};
   (races||[]).forEach(function(r){
     /* swimming has no table of its own yet: the day before, of and after a start, as before */
-    const rs=r.sport||sp, mine=rs===sp;
+    const rs=r.sport||sp, mine=rs===sp&&rs!=='multi';
     if(sp==='swim'||rs==='swim'){[-1,0,1].forEach(i=>put(addDays(r.date,i),'none'));return}
     /* a start of another sport (a ride in a run plan): the days after from its own sport's table, as it is run, with the
        person's figures there; before it only the short easing of a start run as a workout, since a taper sharpens the
        sport that races, not the other one (and a full one would cost the plan a week of its key runs) */
-    const as=mine?seaAs(r,o.main).prio:r.prio==='train'?'train':'second', km=seaKm(r), R=seaRest(rs,km,{prio:as,kmh:mine?o.kmh:r.kmh,level:mine?o.level:r.level,age:o.age}), P=seaTaper(mine?as:'train',rs,km);
+    const as=mine?seaAs(r,o.main).prio:r.prio==='train'?'train':'second', km=seaKm(r), R=seaRest(rs,km,{prio:as,kmh:mine?o.kmh:r.kmh,level:mine?o.level:r.level,age:o.age,hours:r.hours}), P=seaTaper(mine?as:'train',rs==='multi'?'bike':rs,km);
     put(r.date,'none');put(addDays(r.date,-1),'none');
     for(let i=1;i<=Math.max(1,R.rest);i++)put(addDays(r.date,i),'none');
     for(let i=1;i<=R.calm;i++){put(addDays(r.date,i),'noHard');put(addDays(r.date,i),'noLong')}
@@ -134,10 +136,27 @@ function seaSet(id,prio){
 
 /* ---------- across sports ---------- */
 const SEA_SPORTS=['run','bike','swim'];
-/* The starts of the other sports before a date, as seaMarks reads them: a ride start eases the run plan too. */
+/* A leg of a triathlon, duathlon or aquathlon (three entries on one date sharing multi.id) is read as the whole start
+   through multiRace (domain/multi-prep.js) when it is there: {id, legs, sports, km, dur}. Otherwise null. */
+function seaOne(x){
+  if(!x||!x.multi||typeof multiRace!=='function')return null;
+  const m=multiRace(x);return m&&m.dur>0?m:null;
+}
+/* Calendar races, the legs of one multisport start folded into its first leg. */
+function seaRaces(){
+  const seen={};
+  return calList().filter(function(x){
+    if(x.kind!=='race'||x.skip||x.off||!(seaKm(x)>0))return false;
+    const m=seaOne(x);if(!m)return true;if(seen[m.id])return false;seen[m.id]=1;return true;
+  });
+}
+/* The starts of the other sports before a date, as seaMarks reads them: a ride start eases the run plan too, and a
+   triathlon eases every plan as one start, its own run leg's plan included. */
 function seaCross(sp,date){
   const T=today();
-  return calList().filter(x=>x.kind==='race'&&!x.skip&&!x.off&&x.sport!==sp&&SEA_SPORTS.indexOf(x.sport)>=0&&x.date>=T&&x.date<date&&seaKm(x)>0).map(function(x){
+  return seaRaces().filter(x=>x.date>=T&&x.date<date&&(seaOne(x)||x.sport!==sp&&SEA_SPORTS.indexOf(x.sport)>=0)).map(function(x){
+    const m=seaOne(x);
+    if(m)return{date:x.date,km:m.km,sport:'multi',hours:m.dur/60,prio:x.prio==='train'?'train':'second'};
     const B=stpBase(x.sport), p=stpOn(x.sport);
     return{date:x.date,km:seaKm(x),sport:x.sport,prio:seaPrio(x,p)==='train'?'train':'second',kmh:B.kmh,level:B.level};
   });
@@ -150,13 +169,13 @@ function seaTheme(){
   const T=today(), age=typeof ageNow==='function'?ageNow():null, out=[];
   SEA_SPORTS.forEach(function(sp){
     const p=stpOn(sp), B=stpBase(sp), main=p&&p.to>=T?{date:p.to,km:p.goal.km,sport:sp}:null;
-    calList().filter(x=>x.kind==='race'&&!x.skip&&!x.off&&x.sport===sp&&seaKm(x)>0&&x.date>=addDays(T,-40)).forEach(function(x){
-      const km=seaKm(x), prio=seaPrio(x,p), mine=!!p&&String(p.race||'')==='c:'+x.id;
-      const as=prio==='main'?'main':seaAs({date:x.date,km:km,prio:prio},main&&x.date<main.date?main:null).prio;
-      const R=sp==='swim'?{rest:1,calm:1}:seaRest(sp,km,{prio:as,kmh:B.kmh,level:B.level,age:age}), P=sp==='swim'?{int:1,long:1}:seaTaper(as,sp,km);
+    seaRaces().filter(x=>x.sport===sp&&x.date>=addDays(T,-40)).forEach(function(x){
+      const m=seaOne(x), km=m?m.km:seaKm(x), prio=seaPrio(x,p), mine=!m&&!!p&&String(p.race||'')==='c:'+x.id, ts=m?'multi':sp;
+      const as=prio==='main'?'main':m?(prio==='train'?'train':'second'):seaAs({date:x.date,km:km,prio:prio},main&&x.date<main.date?main:null).prio;
+      const R=ts==='swim'?{rest:1,calm:1}:seaRest(ts,km,{prio:as,kmh:B.kmh,level:B.level,age:age,hours:m?m.dur/60:0}), P=ts==='swim'?{int:1,long:1}:seaTaper(as,m?'bike':sp,km);
       const tap=mine?(p.weeks||[]).find(w=>w.phase==='taper'):null;
       const back=as==='main'?(tap?dayGap(tap.from,x.date):0):Math.max(1,P.int,P.tempo||0,P.long);
-      out.push({kind:'start',id:x.id,name:x.name||'',sport:sp,from:addDays(x.date,-back),day:x.date,to:addDays(x.date,Math.max(1,R.rest,R.calm)),prio:as,plan:mine?p:null});
+      out.push({kind:'start',id:m?m.id:x.id,name:(m&&m.name)||x.name||'',sport:m?'multi':sp,from:addDays(x.date,-back),day:x.date,to:addDays(x.date,Math.max(1,R.rest,R.calm)),prio:as,plan:mine?p:null});
     });
   });
   const near=out.filter(s=>s.from<=T&&s.to>=T).sort((a,b)=>Math.abs(dayGap(T,a.day))-Math.abs(dayGap(T,b.day))||(a.day<b.day?-1:1))[0];
