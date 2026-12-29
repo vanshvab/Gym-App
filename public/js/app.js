@@ -421,6 +421,7 @@ function render(){
   try{lkMinIn()}catch(e){}           // the minutes strip opens on the chosen one (ui/screen-plan-look.js)
   try{fSelMount()}catch(e){}
   try{afterRenderEx()}catch(e){}
+  try{pltFit()}catch(e){}            // a figure never leaves its tile (ui/play-tiles.js)
   try{smoAfterRender(now)}catch(e){}  // a past session and a stopped timer keep what is typed (ui/sport-modes.js)
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}

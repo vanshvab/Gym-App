@@ -127,6 +127,26 @@ const gps=fix=>{
   await t('no phone measures anything: the workout keeps its words of effort, with no tiles',async()=>{
     await clean(); await E(()=>{window.__w=trnLink;trnLink=()=>null}); await start('airbike','threshold'); eq(await E(()=>[document.querySelectorAll('.plt').length,!!document.getElementById('pl_feel'),!!document.getElementById('plt_open')]),[0,true,false]); await E(()=>{trnLink=window.__w});
   });
+  /* Ivan, 29 Dec, on a ride: «кілометри за годину виходять за плитки … вони не мають ніколи виходити». Ten figures on a free ride,
+     the speed of the Edge's own file, on the narrow phones: every number and its unit inside its tile, the unit beside the number. */
+  await t('the speed in km/h never leaves its tile, ten figures on a narrow phone',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await E(()=>{plfUse('ride','main','full');render()}); await run(20000);
+    for(const w of [320,375,390]){
+      await p.setViewportSize({width:w,height:H}); await run(1200);
+      const bad=await E(()=>{const o=[];document.querySelectorAll('#view .plts .plt').forEach(t=>{const R=t.getBoundingClientRect();
+        t.querySelectorAll('.plt-v>b,.plt-v>small,.plt-no').forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&(r.right>R.right-1||r.left<R.left))o.push(t.dataset.plt+' '+e.textContent)});
+        const b=t.querySelector('.plt-v>b'),u=t.querySelector('.plt-v>small');if(b&&u&&u.textContent&&u.getBoundingClientRect().left<b.getBoundingClientRect().right-.5)o.push(t.dataset.plt+' unit over its number')});return o});
+      eq(bad,[],w+' px');
+      if(w===375)eq(await E(()=>{const t=document.querySelector('#view .plts .plt[data-plt="spdAvg"]');return!!t&&/km\/h|км\/год/.test(t.textContent)&&/\d/.test(t.querySelector('.plt-v>b').textContent)}),true,'a speed in km/h is drawn');
+    }
+    await p.setViewportSize({width:W,height:H}); await run(500);
+  });
+  /* Ivan, 29 Dec: «логічніше, щоб воно відразу викидало мене на екран заїзду». */
+  await t('a ready set chosen during a ride puts the ride in front at once',async()=>{
+    await tap('#plt_open'); await run(400); await tap('#plt_set2'); await run(400); await tap('[data-set="simple"]'); await run(600);
+    eq(await E(()=>plfLayout('ride').ids.slice(0,3).join()),'spd,dist,tAll');
+    eq(await E(()=>NAV[NAV.length-1].screen),'srun');
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});
