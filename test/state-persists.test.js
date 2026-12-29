@@ -40,6 +40,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the pace of a race over its climbs (ui/screen-race-pace.js): a faster second half, tapped on the race's own pace page */
+  {name:'the pace of a race: a faster second half',
+   do:"{const r=calPut({date:addDays(today(),30),sport:'run',kind:'race',dist:10});calSet(r.id,{course:{name:'',km:10,step:.1,alt:Array.from({length:101},(_,i)=>100+i%10),up:90,down:81}});NAV=[{screen:'racePace',params:{id:r.id}}];render();[...document.querySelectorAll('#view .k-chip')].find(b=>b.getAttribute('onclick').indexOf(\"rpcSplit('neg'\")===0).click()}",
+   read:"calList().filter(x=>x.kind==='race'&&rpCourseOf(x)&&x.dist===10).map(x=>rpRun(rpCourseOf(x),{sec:3000,km:10,split:x.pace.split}).pieces[0].f/rpGap(rpPieces(rpCourseOf(x),10)[0].g))",
+   also:x=>{is(x.length,1);if(Math.abs(x[0]-1.01)>1e-9)throw new Error('the first half is not 1 % slower: '+x[0])}},
   /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
   {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
    do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",

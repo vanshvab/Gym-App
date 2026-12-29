@@ -53,6 +53,11 @@ const KEPT=LAID+"{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())];stpWeek(p
 const TIRED="{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())],x=calList().find(x=>x.prep&&x.prep.w===w.w&&(x.kind==='tempo'||x.kind==='int'))||calList().find(x=>x.prep&&(x.kind==='tempo'||x.kind==='int'));calSet(x.id,{date:today()})};"+KEPT+
   "calList().filter(x=>x.prep&&x.date<today()).slice(-2).forEach(x=>calSet(x.id,{feel:'hard'}));";
 const MORE=KEPT+"ST.activities.push({id:'sprmore',type:'run',date:weekStart(today()),t:'18:00',dist:40,dur:240,hr:140,source:'manual'});save();";
+/* The pace of the race over its climbs (ui/screen-race-pace.js): the plan's start with a course of rolling hills, heights
+   every 100 m from two waves anyone can draw; up and down added up from them. */
+const COURSE=km=>"{const a=Array.from({length:Math.round("+km+"*10)+1},(_,i)=>Math.round((120+45*Math.sin(i/22)+18*Math.sin(i/7))*10)/10);let u=0,d=0;for(let i=1;i<a.length;i++){const z=a[i]-a[i-1];if(z>0)u+=z;else d-=z}"+
+  "window.__rpc={name:'',km:"+km+",step:.1,alt:a,up:Math.round(u),down:Math.round(d)}};";
+const RACE=(sp,k)=>"{const p=stpOn('"+sp+"'),id=p.race.slice(2);"+(k?"calSet(id,{course:window.__rpc});":"")+"NAV=[{screen:'"+(k==='km'?'racePaceKm':'racePace')+"',params:{id}}]};";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -106,5 +111,9 @@ const SCREENS=[
   {id:'nd-sport-swim-day',go:FILL+';'+ZERO+SWIM+SWIMDAY+"NAV=[];TAB='train';viewSet('sport.scope','swim');"},
   {id:'splan swim',go:FILL+';'+ZERO+SWIM+at('splan',{sc:'swim'})},
   {id:'splan swim0',go:FILL+';'+ZERO+SWIMF+"stfC25kMake([1,3,5],'swim');"+at('splan',{sc:'swim'})},
+  {id:'racePace',go:FILL+';'+ZERO+RUN+COURSE(21.1)+RACE('run',1)},
+  {id:'racePace none',go:FILL+';'+ZERO+RUN+RACE('run',0)},
+  {id:'racePaceKm',go:FILL+';'+ZERO+RUN+COURSE(21.1)+RACE('run','km')},
+  {id:'racePace bike',go:FILL+';'+ZERO+BIKE+COURSE(100)+RACE('bike',1)+"if(!(ST.profile.bw||[]).length){ST.profile.bw=[{date:addDays(today(),-3),kg:75}];save()}"},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
 module.exports={SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

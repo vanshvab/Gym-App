@@ -274,3 +274,17 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 - On 40012546 and cef2507e a draft save between fixture reset and opening the next run restored 9:00 before invalid input. Leaving the old editor before reset keeps the new run at 4:15. The test now checks that starting value too. No product code changed.
 - Recovery goes first. Check CI on the fix and then on main before resuming #622 and #623. The trainer row in #621 remains a disabled announcement.
+
+## 29 Dec 2026 — the pace of a race over its climbs (user: «Роби все одночасно»)
+
+- A race on the calendar (run or bike) takes the organiser's course file, GPX or TCX: `rpCourseRead` keeps only the height
+  every 100 m (`ST.cal[id].course = {name, km, step, alt, up, down}`), never a position. The choices are `ST.cal[id].pace =
+  {sec, split:'even'|'neg', pos:'hoods'|'drops'}`; both go through `calSet`, so they are stamped with the entry.
+- Run: even effort by Strava's 2017 grade curve (S940) on every 100 m piece, never on a km's net grade; walk where Brill &
+  Kram's switch says so (S942). Bike: Martin's physics (S943), +5 % on climbs (+10 % under 1 km), less going down, nothing
+  where it rolls 50 km/h by itself, never over 60 (S944); with no goal, the share of FTP its length allows (S945).
+- Goal: own on the race › the plan's goal › (run) the time the recent flat runs give, carried over the course › (bike) FTP.
+- Screens `racePace`, `racePaceKm` (`ui/screen-race-pace.js`), a row on the race's own page (`rpcRow`, `ui/screen-cal.js`).
+  Sweeps: four ids in `test/start-plan-seed.js`. Test: `test/race-pace.test.js`, on real tracks of `test/fixtures/summits`.
+- Open: the plan to the watch (Garmin's own course pacing) and to the voice coach; a course from a planned route once those
+  are live; wind and heat are not counted (heat is said in "How it is counted").

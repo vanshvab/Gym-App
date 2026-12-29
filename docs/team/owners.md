@@ -283,6 +283,8 @@ endurance   public/js/domain/start-own.js
 endurance   public/js/domain/start-adapt.js
 endurance   public/js/ui/screen-start.js
 endurance   public/js/ui/screen-start-set.js
+endurance   public/js/domain/race-pace.js
+endurance   public/js/ui/screen-race-pace.js
 endurance   public/js/ui/sport-day-card.js
 endurance   public/js/ui/weather.js
 endurance   public/js/domain/weather.js
