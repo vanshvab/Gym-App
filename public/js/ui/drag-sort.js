@@ -24,14 +24,22 @@ const dragClamp=(v,lo,hi)=>Math.max(lo,Math.min(Math.max(lo,hi),v));
 /* Something is held or still gliding into its place: a redraw nobody tapped for waits (renderBg, app.js). */
 const dragHolds=()=>!!(DRAG_LAND||DS&&DS.live||typeof PD!=='undefined'&&PD&&PD.live||typeof HT!=='undefined'&&HT&&HT.live||typeof FDRAG!=='undefined'&&FDRAG);
 function dragFree(){if(typeof BGOWED!=='undefined'&&BGOWED&&!dragHolds())renderBg()}
-/* The glide after letting go: the transforms are set by the caller, done() draws the result. A new touch, or the page
-   being hidden, does not wait for it. */
+/* The glide after letting go: the transforms are set by the caller, done() draws the result. It is drawn a frame after
+   the glide was seen to end, never by the clock: on a phone that stutters the clock runs out while the row still stands
+   where it was let go, and it jumped the rest of the way (29 Dec). A new touch, or the page being hidden, does not wait. */
 function dragLand(done){
   dragLanded();
-  const L=DRAG_LAND={t:0,f:function(){if(DRAG_LAND!==L)return;clearTimeout(L.t);DRAG_LAND=null;try{done()}finally{dragFree()}}};
-  if(dragCalm()||document.hidden)L.f();
-  else requestAnimationFrame(function(){if(DRAG_LAND===L)L.t=setTimeout(L.f,DRAG_MS+40)});
+  const L=DRAG_LAND={f:function(){if(DRAG_LAND!==L)return;DRAG_LAND=null;try{done()}finally{dragFree()}}};
+  if(dragCalm()||document.hidden){L.f();return}
+  let t0=0;
+  const step=function(t){
+    if(DRAG_LAND!==L)return;
+    t0=t0||t;
+    requestAnimationFrame(t-t0>=DRAG_MS&&(!dragGliding()||t-t0>DRAG_MS*5)?L.f:step);
+  };
+  requestAnimationFrame(step);
 }
+const dragGliding=function(){return!!document.getAnimations&&document.getAnimations().some(function(a){return a.transitionProperty==='transform'&&a.playState==='running'})};
 function dragLanded(){if(DRAG_LAND)DRAG_LAND.f()}
 /* The tap that ends a drag is not a tap on what was dragged. */
 function dragEat(){

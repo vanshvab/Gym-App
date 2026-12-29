@@ -222,6 +222,19 @@ async function main(part){
     ok(a.clean(),tag+'nothing threw'+(a.errors.length?': '+a.errors[0]:''));
     await a.close();
   });
+  /* A phone that stutters (main red, 29 Dec: the row jumped its last 11.6 px): the glide runs late, three times as long as its
+     clock says, and the page is drawn again only once the row was seen in its place. */
+  if(part==='dark'){
+    const d={w:390,h:844,lang:'uk'}, a=await start(d), c=CASES.find(x=>x.n==='sheet: the exercises of a workout'), b=await ready(a,c), by=b.next.y-b.b.y-b.b.h+b.next.h*.8;
+    const cdp=await a.page.context().newCDPSession(a.page);await cdp.send('Animation.enable');
+    await film(a,c,b);
+    await a.touch('touchStart',...b.p);await a.wait(600);await a.go(b.p,[b.p[0],b.p[1]+by]);await a.wait(260);
+    await cdp.send('Animation.setPlaybackRate',{playbackRate:.3});
+    await a.touch('touchEnd');await a.wait(1200);
+    const F=await cut(a), e0=F.map(f=>!!f.h).lastIndexOf(true), last=F[e0], next=F[e0+1], hop=next&&next.at?Math.max(Math.abs(next.at[0]-last.h.x),Math.abs(next.at[1]-last.h.y)):999;
+    ok(hop<=.6,'a phone that stutters: the row is in its place before the page is drawn again','it jumped '+hop);
+    await a.close();
+  }
   /* Reduce-motion: it works, and nothing glides. */
   if(part==='dark'){
     const d={w:390,h:844,lang:'en',calm:true}, a=await start(d);
