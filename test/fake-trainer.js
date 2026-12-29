@@ -4,7 +4,7 @@
    control is «not permitted», control is gone with the connection, and in ERG mode the watts come to the target in seconds.
    Its rider pedals at 90 a minute while __fake.legs is true.
 
-   install(page): the shell of the iPhone app with this trainer, a strap with a battery at 80 %, a treadmill and pedals that measure 210 W in reach. __fake, on the page:
+   install(page): the shell of the iPhone app with this trainer, a strap with a battery at 80 %, a treadmill, a rower and pedals that measure 210 W in reach. __fake, on the page:
      mode   'ok' | 'refuse' | 'silent' | 'never' (control yes, watts never) | 'sensor' (no control point)
      bt     'on' | 'off' | 'denied';  gone(id) the link breaks;  away {id: true} not in reach
      mute   {id: true} linked, and says nothing
@@ -14,7 +14,7 @@ const fs=require('fs'),path=require('path');
 const BLE=fs.readFileSync(path.join(__dirname,'..','native','phone-ble.js'),'utf8');
 function fake(){
   const U=n=>'0000'+n+'-0000-1000-8000-00805f9b34fb', L={}, F=window.__fake={mode:'ok',bt:'on',legs:true,away:{},mute:{},log:[],asked:[],held:null,w:0,ctl:false,on:{},subs:{},init:0,hold:null};
-  const DEV={'TR-1':{name:'Test Trainer',sv:['1826','1818']},'HR-1':{name:'Test Strap',sv:['180d','180f']},'TM-1':{name:'Test Treadmill',sv:['1826']},'PM-1':{name:'Test Pedals',sv:['1818']}};
+  const DEV={'TR-1':{name:'Test Trainer',sv:['1826','1818']},'HR-1':{name:'Test Strap',sv:['180d','180f']},'TM-1':{name:'Test Treadmill',sv:['1826']},'RW-1':{name:'Test Rower',sv:['1826']},'PM-1':{name:'Test Pedals',sv:['1818']}};
   const emit=(k,v)=>(L[k]||[]).slice().forEach(f=>f(v)), hex=b=>b.map(x=>(x&255).toString(16).padStart(2,'0')).join(''), le=v=>[v&255,v>>8&255];
   const say=(id,s,c,b)=>{const k=id+'|'+U(s)+'|'+U(c);if(F.on[id]&&F.subs[k]&&!F.mute[id])emit('notification|'+k,{value:hex(b)})};
   const need=id=>{if(!F.on[id])throw new Error('Not connected to device.')};
@@ -23,7 +23,11 @@ function fake(){
   setInterval(()=>{                                                       // once a second, as they do
     const rpm=F.legs?90:0, want=F.held==null?120:F.held; F.w=F.legs?F.w+(want-F.w)*.6:0;
     /* flags 0x0044: speed, cadence (half turns), power */
-    say('TR-1','1826','2ad2',[0x44,0].concat(le(F.legs?3000:0),le(rpm*2),le(Math.round(F.w)))); say('HR-1','180d','2a37',[0,140]); say('PM-1','1818','2a63',[0,0].concat(le(F.legs?F.pmK?Math.round(F.w/F.pmK):210:0)));
+    say('TR-1','1826','2ad2',[0x44,0].concat(le(F.legs?3000:0),le(rpm*2),le(Math.round(F.w)))); say('HR-1','180d','2a37',[0,140]);
+    /* a treadmill (Treadmill Data, flags 0x0408: speed, incline and ramp, elapsed): 10.5 km/h, 2.0 %, its own clock; a rower (Rower
+       Data, flags 0x0020: rate in halves, strokes, power): 28 a minute, a stroke each 2 s, 230 W */
+    F.tms=(F.tms||0)+1; say('TM-1','1826','2acd',[0x08,0x04].concat(le(1050),le(20),le(0),le(F.tms)));
+    F.rws=(F.rws||0)+1; say('RW-1','1826','2ad1',[0x20,0x00,56].concat(le(F.rws>>1),le(230))); say('PM-1','1818','2a63',[0,0].concat(le(F.legs?F.pmK?Math.round(F.w/F.pmK):210:0)));
   },1000);
   const point=b=>{
     const op=b[0], r=c=>setTimeout(()=>say('TR-1','1826','2ad9',[0x80,op,c]),30); F.asked.push([Date.now(),op]);
@@ -49,7 +53,7 @@ function fake(){
       if(o.deviceId==='TR-1'&&c==='2ad8')return{value:hex(le(25).concat(le(800),le(1)))};if(o.deviceId==='HR-1'&&c==='2a19')return{value:'50'};throw new Error('Characteristic not found.')},
     write:async o=>{need(o.deviceId);if(typeof o.value!=='string')throw new Error('hex expected');if(o.characteristic!==U('2ad9'))throw new Error('Characteristic not found.');point(o.value.match(/../g).map(x=>parseInt(x,16)))},
     startNotifications:async o=>{need(o.deviceId);const c=o.characteristic.slice(4,8);
-      if(o.deviceId==='TM-1'&&c!=='2acd'||o.deviceId==='TR-1'&&F.mode==='sensor'&&c==='2ad9')throw new Error('Characteristic not found.');F.subs[o.deviceId+'|'+o.service+'|'+o.characteristic]=true},
+      if(o.deviceId==='TM-1'&&c!=='2acd'||o.deviceId==='RW-1'&&c!=='2ad1'||o.deviceId==='TR-1'&&F.mode==='sensor'&&c==='2ad9')throw new Error('Characteristic not found.');F.subs[o.deviceId+'|'+o.service+'|'+o.characteristic]=true},
   };
   F.bluetooth=v=>{F.bt=v;if(v!=='on')Object.keys(F.on).forEach(drop);emit('onEnabledChanged',{value:v==='on'})};
   window.Capacitor={getPlatform:()=>window.__os||'ios',Plugins:{BluetoothLe:B,RideHold:{start:async w=>{F.hold=w},stop:async()=>{F.hold=null}}}};

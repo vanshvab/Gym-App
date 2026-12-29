@@ -85,6 +85,18 @@ What to try on a real trainer, about 25 minutes:
 9. The switch "Trainer follows the workout" off: free pedals, the watts are still shown.
 10. Finish, save: average watts, pulse, laps and the chart are there. A Garmin watch recording the same ride: one workout, not two.
 
+A treadmill, a rower, a cross trainer, a stepper or a stair climber (read only, the app never sets anything on them), about 10 minutes
+each:
+
+1. Find it in the same list. It shows its own picture and, once connected, its figures: a treadmill its speed to a tenth and the
+   incline, a rower its watts and strokes a minute, a stepper its steps a minute.
+2. Compare with the machine's own screen for a minute: speed, incline, distance, time, pulse from its grips. Note any field that is
+   off or missing, with the machine's make and model.
+3. A treadmill: walk at 5 km/h, then run at 10 at 2 %. If the incline, distance or pulse look wrong while the speed is right, the
+   machine sends its pace in two bytes (a newer reading of the specification, S602): say so.
+4. A rower: the pace a 500 m and the watts while rowing; 0 W and no pace at rest.
+5. With a bike trainer connected too: a bike ride keeps the trainer's figures, the treadmill's never take their place.
+
 ## Not done yet, in this order
 
 1. Sign in with Google and with Apple. In the app only the code by letter shows: Google refuses its page inside an app, and
