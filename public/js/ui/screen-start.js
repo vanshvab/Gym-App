@@ -178,6 +178,7 @@ function splAskCard(p){
   /* the week as a whole (ui/week-ask.js) */
   if(WKA_KINDS.indexOf(a.k)>=0)return wkaCard(p,a);
   if(WKO_ON.why&&a.k==='less'&&a.away)return c(t('wko.awayT'),t('wko.away',{n:a.away}),'<div class="spl-two">'+uiBtn(t('splan.leave'),"splLeave('"+sc+"')")+again+'</div>');
+  if(a.k==='race')return c(t('season.askT'),t(a.prio==='gone'?'season.askGone':'season.ask',{date:splDay(a.date),what:splWhat(a.km),how:seaHowWord(a.prio==='gone'?'second':a.prio).toLowerCase()}),'<div class="spl-two">'+uiBtn(t('splan.leave'),"splLeave('"+sc+"')")+again+'</div>');
   return a.k==='gone'?c(t('splan.goneT'),t('splan.gone'),'<div class="spl-two">'+uiBtn(t('splan.stop'),"splStop('"+sc+"')")+uiBtn(t('splan.bringBack'),"splBack('"+sc+"')",'primary')+'</div>'):
     a.k==='moved'?c(t('splan.movedT'),t('splan.moved',{date:splDay(a.date)}),again):a.k==='over'?c(t('splan.overT'),t('splan.over',{km:splN(a.km),max:splN(a.max)}),again):
     c(t('splan.lessT'),t('splan.less',{done:splN(a.done),plan:splN(a.plan)}),'<div class="spl-two">'+uiBtn(t('splan.leave'),"splLeave('"+sc+"')")+again+'</div>');
@@ -228,7 +229,13 @@ function viewSplan(q){
   if(stfIs(p,'c25k'))return viewStfC25k(p);
   const more=stfIs(p,'base')&&dayGap(today(),p.to)<7;
   return splWrap(sc,{title:t('splan.title'),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('splan.more'))+'" onclick="splMore(\''+sc+'\')">'+icon('more',20)+'</button>',
-    body:splHero(p)+splAskCard(p)+wkaOthers(p)+splTiles(p)+splChart(p)+splWeek(p)+splLoad(p)+splMade(p),bar:more?uiBtn(t('sfree.more'),"stfMoreDo('"+sc+"')",'primary grow'):p.to<today()?uiBtn(t('splan.fresh'),"splNew('"+sc+"')",'primary grow'):''});
+    body:splHero(p)+splAskCard(p)+wkaOthers(p)+splTiles(p)+splChart(p)+splWeek(p)+splSeasonRow(p)+splLoad(p)+splMade(p),bar:more?uiBtn(t('sfree.more'),"stfMoreDo('"+sc+"')",'primary grow'):p.to<today()?uiBtn(t('splan.fresh'),"splNew('"+sc+"')",'primary grow'):''});
+}
+/* The season: every start of the sport and how each is run (ui/screen-season.js). Not for a plan with no start. */
+function splSeasonRow(p){
+  if(stfIs(p,'base')||p.sports[0]==='swim'||p.to<today())return'';
+  const sc=p.sports[0], n=seaList(sc).length;
+  return uiList([uiRow({label:esc(t('season.row')),value:esc(t('season.rowN',{n})),chev:true,onclick:"go('splanSeason',{sc:'"+sc+"'})"})]);
 }
 /* No plan: what one would start from, or why there can be none. */
 function splEmpty(sc){
@@ -461,6 +468,8 @@ function splDaysSave(sc){
 }
 /* Called after every draw (app.js): what is answered survives the page going to the background (ui/form-draft.js). */
 function splanAfterRender(now){
+  /* a start of one's own for the season (ui/screen-season.js) */
+  if(now==='seaAdd'){if(document.getElementById('seaform'))uiFormDraft(seaAddId(splSc(splTop())),'#seaform');return}
   if((now!=='splanSet'&&now!=='splanDays'&&now!=='splanTune'&&now!=='splanEvent')||!document.getElementById('splform'))return;
   if(now==='splanEvent'){const p=stpOn(splSc(splTop()));if(p)uiFormDraft(splEvId(p,splTop().k==='away'?'away':'race'),'#splform');return}
   if(now==='splanTune'){
