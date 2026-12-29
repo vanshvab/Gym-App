@@ -47,25 +47,34 @@ function actLapSteps(a,x){
   const st=stwFlat(x.steps); if(st.length!==a.laps.length)return null;
   return st.every((s,k)=>{const sec=stwSec(s,x.sport,x.date);return sec>0&&Math.abs(a.laps[k].s-sec)<=Math.max(10,sec*.1)})?st:null;
 }
+/* The verdict on a plan done interval by interval, in one sentence, from the work intervals alone: how many went over
+   their range and how many under, and a start too hard that faded — hard among the first half, easy among the second. */
+function actLapVerdict(d){
+  const hard=d.filter(v=>v>0).length, easy=d.filter(v=>v<0).length, h=Math.ceil(d.length/2);
+  if(!hard&&!easy)return t('act.vAll');
+  if(d.length>=3&&d.slice(0,h).some(v=>v>0)&&d.slice(h).some(v=>v<0))return t('act.vFade');
+  return hard&&easy?t('act.vBoth',{h:hard,e:easy}):hard?t('act.vHard',{n:hard}):t('act.vEasy',{n:easy});
+}
 /* What a lap was against its step: watts, beats or speed, whichever the step asks for. {say, v, lo, hi} or null. A single
    value is a point to aim at, not a range: it is shown and not counted as hit or missed. */
 function actLapAim(y,s,x){
   const g=s&&stwAbs(s.tgt,x.sport,x.date); if(!g)return null;
   const per=x.sport==='swim'?100:1000, f=g.unit==='m/s'?v=>thrMS(per/v):v=>fmtNum(v), v=g.unit==='W'?y.pw:g.unit==='bpm'?y.hr:y.km>0?y.km*1000/y.s:0;
   const a=g.unit==='m/s'?[g.hi,g.lo]:[g.lo,g.hi], say=g.lo===g.hi?f(g.lo):f(a[0])+'–'+f(a[1]);
-  return{say:say,on:v>0&&g.lo<g.hi?v>=g.lo&&v<=g.hi:null};
+  const on=v>0&&g.lo<g.hi?v>=g.lo&&v<=g.hi:null;
+  return{say:say,on:on,dir:on===false?(v>g.hi?1:-1):0};       // 1: harder or faster than the step, -1: easier or slower
 }
 function actLaps(a,x){
   const l=(a.laps||[]).filter(y=>y&&y.s>0); if(l.length<2)return'';
   const sp=actSport(a.type), foot=sp==='run'||sp==='swim', st=actLapSteps(a,x), pw=l.some(y=>y.pw>0)&&!foot, hr=l.some(y=>y.hr>0), pace=foot&&l.some(y=>y.km>0), km=!pw&&!foot&&l.some(y=>y.km>0), c=v=>'<td>'+esc(v)+'</td>', q=v=>v>0?fmtNum(Math.round(v)):'—';
-  const tg=l.map((y,k)=>st?actLapAim(y,st[k],x):null), aim=tg.some(Boolean); let work=0, hits=0, of=0;
+  const tg=l.map((y,k)=>st?actLapAim(y,st[k],x):null), aim=tg.some(Boolean), dirs=[]; let work=0, hits=0, of=0;
   const rows=l.map(function(y,k){
     const s=st&&st[k], g=tg[k], main=s&&s.k==='work'; if(main)work++;
-    if(main&&g&&g.on!=null){of++;if(g.on)hits++}
+    if(main&&g&&g.on!=null){of++;if(g.on)hits++;dirs.push(g.dir)}
     return'<tr'+(main?' class="on"':'')+'><td>'+esc(!s?String(k+1):main?t('act.lapN',{n:work}):t(CAL_STEP[s.k]||CAL_STEP.work))+'</td>'+c(actSecs(y.s))+(km?c(y.km>0?fmtNum(y.km,{minimumFractionDigits:2,maximumFractionDigits:2}):'—'):'')+(pace?'<td><b>'+esc(y.km>0?thrMS(y.s/y.km/(sp==='swim'?10:1)):'—')+'</b></td>':'')+(pw?'<td><b>'+q(y.pw)+'</b></td>':'')+(aim?c(g?g.say:'—'):'')+(hr?c(q(y.hr)):'')+'</tr>'}).join('');
   const h=k=>'<th>'+esc(t(k))+'</th>';
   return actSec(st?'act.laps':'act.rounds','<div class="card fm-card"><table class="cv-t"><thead><tr>'+h(st?'act.lap':'act.round')+h('act.time')+(km?h('act.km'):'')+(pace?h('act.pace'):'')+(pw?h('act.watts'):'')+(aim?h('act.target'):'')+(hr?h('act.hr'):'')+'</tr></thead><tbody>'+rows+'</tbody></table>'+
-    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of}))+'</p>':'')+(st?'':'<p class="tiny muted">'+esc(t(a.source==='manual'?'act.roundsOwn':x?'act.roundsPlan':'act.roundsBy'))+'</p>')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
+    (of?'<p class="sm muted">'+esc(t('act.hit',{in:hits,n:of})+' '+actLapVerdict(dirs))+'</p>':'')+(st?'':'<p class="tiny muted">'+esc(t(a.source==='manual'?'act.roundsOwn':x?'act.roundsPlan':'act.roundsBy'))+'</p>')+(a.lapsN>l.length?'<p class="tiny muted">'+esc(t('act.lapsMore',{n:l.length,all:a.lapsN}))+'</p>':'')+'</div>');
 }
 const actSec=(k,html)=>'<div class="k-group"><div class="sectitle">'+esc(t(k))+'</div>'+html+'</div>';
 const ACT_ZN=['act.z1','act.z2','act.z3','act.z4','act.z5'];
@@ -107,7 +116,7 @@ function viewAct(p){
   if(L.load>0&&ACT_BY[L.src])out.push(uiList([uiRow({pic:uiPic('trendUp'),raw:true,cls:'zn-row',label:esc(t('act.load')),sub:esc(t(ACT_BY[L.src])+(L.est?'. '+t(thrRec('hr',sportOfAct(a),a.date)?'act.byEst2':'act.byEst'):'')),value:L.load<.5?t('act.loadLow'):(L.est?'≈ ':'')+fmtNum(Math.round(L.load)),end:uiInfo({label:t('act.loadT'),onclick:'actLoadWhat()'})})]));
   out.push(cardioDispCard(a));                          // what the machine's display said (ui/cardio.js)
   out.push(gearActRows(a));                            // what it was done on (ui/screen-gear.js)
-  out.push(actLaps(a,x),ridePowerZones(a),actZones(a),actBests(a),actAfter(a));
+  out.push(actLaps(a,x),ridePowerZones(a),actZones(a),actBests(a),actFast(a),actThrOffer(a),actAfter(a));
   out.push(rideMissing(a));
   if(a.note)out.push('<div class="card"><p class="sm muted" translate="no">'+esc(a.note)+'</p></div>');
   out.push('<button class="btn block ghost danger" onclick="actDelAsk(\''+safeId(a.id)+'\')">'+icon('trash',16)+' '+esc(t('act.del'))+'</button>');
