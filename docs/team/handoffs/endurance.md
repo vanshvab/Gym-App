@@ -5,8 +5,9 @@ ordinary workouts, with a yes; plan against done with a short verdict. Built:
 - `a.fast` {metres: seconds} on a run or swim read from a file (`domain/import-rides.js` rideFast over the trace, lapFast over
   the laps; S790). `domain/endur-records.js`: `fastBest(sp,from,to)`, `fastNew(id)`, `fastActs(sp)`, `fastSeasons(sp)` (also
   'bike', through pwrCurve). The race-forecast thread reads them.
-- Screen `fast` {sc:'run'|'swim'} (`ui/screen-fast.js`, strings `fast`), a row on the run and swim profile (`fastRow` in
-  thrProfile), new records and the threshold offer on the workout page (`actFast`, `actThrOffer`), seasons on the power curve.
+- Screen `fast` {sc:'run'|'swim'|'bike'} (`ui/screen-fast.js`, strings `fast`; look redone 29 Dec after Ivan's «дуже
+  примітивно»: the newest record on top with what it beat, tiles per distance, year-by-year bars), a row on each profile
+  (`fastRow` in thrProfile), new records and the threshold offer on the workout page (`actFast`, `actThrOffer`).
 - CSS also from the fastest 400 and 200 m laps of ordinary swims (thrPropose); a 400 not slower than two 200s says nothing.
 - The laps card adds one sentence (`actLapVerdict`): well paced / harder / easier / started too hard and faded.
 Tests: `run-swim-bests`, `lap-verdict`. Open: activities already imported have no `fast` until they are read again.
