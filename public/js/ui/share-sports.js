@@ -173,14 +173,19 @@ function shspFarArt(f,kind,was){
 /* The recap's screens take turns among several pictures per sport (Ivan, 28 Dec: «по кілька заготовок, типу різних, щоб не
    повторювалося те саме»): the period's number picks one, so two periods side by side never show the same one. '' is the
    place's own picture. A ride: the giraffe on its bike, the tortoise carrying its motorbike, the place; a swim: the place,
-   the hippo in its lane; a run as long as a race: the elephant, the race's own picture; any other run: the place. */
-const FAR_TURN={bike:['giraffebike','tortoisebike',''],swim:['','hippopool'],race:[FAR_RACE_ART,'']};
-function shspFarTurn(f,kind,turn){
+   the hippo in its lane, a swimmer in a bathtub; a run as long as a race: the elephant, the race's own picture, the
+   alarm clock running in trainers; any other run: the place, the alarm clock, a pile of worn trainers with a flag on top
+   (the last three Ivan's yes of 29 Dec, «да, все публікуємо»). */
+const FAR_TURN={bike:['giraffebike','tortoisebike',''],swim:['','hippopool','bathswim'],race:[FAR_RACE_ART,'','clockrun'],
+  run:['','clockrun','shoepeak']};
+/* A run and a race take from two lists, so the period before's own pick (was, its comparison) is worked out and stepped past. */
+function shspFarTurn(f,kind,turn,was){
   const L=FAR_TURN[kind==='run'&&f.g==='race'?'race':kind];
   if(!L)return shspFarArt(f,kind);
-  return L[Math.abs(Math.round(turn))%L.length]||FAR_ART[f.id]||L.find(Boolean);
+  const at=i=>L[Math.abs(Math.round(i))%L.length]||FAR_ART[f.id]||L.find(Boolean), before=was?shspFarTurn(was,kind,turn-1):null;
+  return at(turn)===before?at(turn+1):at(turn);
 }
-function shspFarSrc(f,kind,was,turn){const a=turn!=null?shspFarTurn(f,kind,turn):shspFarArt(f,kind,was);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
+function shspFarSrc(f,kind,was,turn){const a=turn!=null?shspFarTurn(f,kind,turn,was):shspFarArt(f,kind,was);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
 function shspFarSpec(X){
   const F=X.far;
   return{kind:'sportsfar',fmt:shspFmt(),title:'my-distance',head:X.title,km:fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)),
