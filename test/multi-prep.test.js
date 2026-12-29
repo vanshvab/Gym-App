@@ -197,4 +197,13 @@ t('with pain or a newcomer to one sport, no more than two fast sessions a week a
     W.forEach(w=>{const n=w.slots.filter(fast).length+others.reduce((a,o)=>a+((o.weeks.find(x=>x.from===w.from)||{}).slots||[]).filter(fast).length,0);ok(n<=X.MSP_FAST,sp+' recount week '+w.w+': '+n)})});
 });
 
+t('every chosen day is used before any day takes a third session',()=>{
+  X.fresh(T);let n=0;
+  for(let m=0;m<128;m++){const D=[0,1,2,3,4,5,6].filter(i=>m>>i&1);if(D.length<4)continue;
+    for(const dist of['sprint','oly','half','full'])for(const size of['easy','mid','hard']){const d=X.mspDays(X.mspLegs('tri',dist),dist,size,D),c={};
+      [].concat(d.swim,d.bike,d.run).forEach(x=>c[x]=(c[x]||0)+1);const eff=D.length>=6?D.length-1:D.length;
+      ok(!(Math.max(...Object.values(c))>=3&&Object.keys(c).length<eff),D+' '+dist+' '+size+': '+J(c));n++}}
+  ok(n>700,'sets '+n);
+});
+
 (async()=>{for(const[n,f]of L){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)})();

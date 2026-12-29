@@ -90,10 +90,11 @@ function mspDays(legs,dist,size,days,more){
     let best=null;
     for(let m=0;m<1<<D.length;m++){
       const set=D.filter((_,i)=>m>>i&1); if(set.length!==k||(anchor!=null&&set.indexOf(anchor)<0))continue;
-      /* the swim keeps off the days of the long ride and the long run while it can */
+      /* the swim keeps off the days of the long ride and the long run while it can; a day already holding sessions costs more
+         with each, so the week fills every day chosen before one takes a third */
       /* the day after the long ride and its brick holds nothing for the legs: a swim at most (load rules C3) */
       const ba=sp==='bike'?anchor:out.bike_a, after=ba!=null?(ba+1)%7:null, legsOff=sp!=='swim'&&after!=null&&set.indexOf(after)>=0?400:0;
-      const gaps=set.map((d,i)=>((set[(i+1)%set.length]-d+7)%7)||7), c=legsOff+set.reduce((a,d)=>a+(load[d]||0)*10+(sp==='swim'&&heavy[d]?40:0),0)+gaps.reduce((a,g)=>a+(g===1?25:0)+(g-7/k)*(g-7/k),0);
+      const gaps=set.map((d,i)=>((set[(i+1)%set.length]-d+7)%7)||7), c=legsOff+set.reduce((a,d)=>a+((load[d]||0)*(load[d]||0)+(load[d]||0))*15+(sp==='swim'&&heavy[d]?40:0),0)+gaps.reduce((a,g)=>a+(g===1?25:0)+(g-7/k)*(g-7/k),0);
       if(!best||c<best.c-1e-9)best={c:c,set:set};
     }
     out[sp]=best?best.set:D.slice(0,k);if(anchor!=null&&sp==='bike')out.bike_a=anchor;

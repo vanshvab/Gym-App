@@ -95,7 +95,9 @@ function mspDaysWeek(M){
   });
   rows.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   const h=t(T<M.plans[0].from?'msp.weekF':'msp.weekT'), sum=t('msp.weekH',{h:fmtNum(mspWeekHours(M.plans,i))});
-  return'<div class="card spl-wk"><div class="spl-hd"><h3>'+esc(h)+'</h3><span>'+esc(sum)+'</span></div>'+rows.map(r=>r.html).join('')+'</div>';
+  /* the workouts of one day stand under one day label */
+  const html=rows.map((r,k)=>k&&rows[k-1].date===r.date?r.html.replace(/<b class="d">[^]*?<\/b>/,'<b class="d"></b>'):r.html).join('');
+  return'<div class="card spl-wk"><div class="spl-hd"><h3>'+esc(h)+'</h3><span>'+esc(sum)+'</span></div>'+html+'</div>';
 }
 /* One row a sport: its plan's size and this week's sessions and hours, opening that sport's own plan page; then the brick. */
 function mspWeek(M){
