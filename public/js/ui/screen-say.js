@@ -226,7 +226,7 @@ async function sayAiLines(me){
   sayKeep();return r;
 }
 /* Typed: a moment after the typing stops, the same reading, with nothing on the screen changing until it arrives, and the
-   field and its keyboard never touched. "Describe the dish" (Ivan, 29 Dec: «описати страву. AI буде сам робити це все»). */
+   field and its keyboard never touched: a dish described in words is split into its foods (Ivan, 29 Dec, by voice). */
 let SAYQ=0;
 function sayAiSoon(){
   clearTimeout(SAYQ);
