@@ -118,6 +118,11 @@ const svc = (id, name, o) => Object.assign({ id, name, ready: true, on: false, l
       await sync(false, true); is(await has(), LEFT, 'eight days, on a phone that no longer asks by itself');
     });
     await t(lang + ': before Wahoo goes the gear says how much each thing loses, by hand and when access ended; nothing while Gear is closed; the ids go', async () => {
+      /* The case before leaves the server saying "ended eight days ago", and the page may still be syncing on that answer:
+         if it ends after the workouts below are put back, it deletes them, and the question counts (0). So the server says
+         connected again, the old answer is forgotten and the page's own sync has ended before anything is set up. (CI, 29 Dec,
+         PR 821: "Тренування, які прийшли з Wahoo (0)" under 4 browsers at once; it passed alone.) */
+      LINKS = [svc('wahoo', 'Wahoo', { on: true })]; await ev(async () => { while (LINKBUSY || LINKLOAD) await new Promise(r => setTimeout(r, 20)); LINKSTAT = null; });
       await ev(() => { ST.activities = ST.activities.filter(a => !['g1', 'p1'].includes(a.id)); save(); }); await put();
       const id = await ev(() => { delete ST.gone['act:w1']; const w = ST.activities.find(a => a.id === 'w1'), g = ST.activities.find(a => a.id === 'g1'); w.dist = 24.5; g.dist = 10; g.srcs[0].keys = ['pw', 'dist']; ST.gear = {}; save();
         const x = gearAdd({ kind: 'bike', name: 'Gravel' }); gearAdd({ kind: 'bike', name: 'Idle' }); gearAssign(['e:file:1', 'e:garmin:2'], x); return x; });
