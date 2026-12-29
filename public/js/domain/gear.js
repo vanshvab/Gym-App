@@ -24,7 +24,7 @@
    each with its own default. For running and hiking the shoes are the main thing. The bindings stay a part of the board. */
 
 const GEAR_KINDS={
-  bike:     {sports:['bike'],            parts:['chain','cassette','chainring','groupset','drive','pads','tyre','cable','fork','saddle','other'], care:['lube','service','check','other']},
+  bike:     {sports:['bike'],            parts:['chain','cassette','chainring','crank','groupset','drive','pads','tyre','cable','fork','saddle','other'], care:['lube','rotate','service','check','other']},
   runshoes: {sports:['run','treadmill'], parts:['insole','other'],            care:['check','other']},
   hikeshoes:{sports:['hike','walk'],     parts:['insole','other'],            care:['proof','check','other']},
   snowboard:{sports:['snowboard'],       parts:['binding','other'],           care:['wax','edge','service','check','other']},
@@ -34,16 +34,21 @@ const GEAR_KINDS={
   snowboots:{foot:true, sports:['snowboard','ski'],   parts:['insole','other'],         care:['proof','check','other']},
   other:    {sports:[],                  parts:['other'],                     care:['service','check','other']}
 };
+/* Where a bike is ridden, the person's answer: on the road, or in mud, sand and rain (gravel, mountain, every weather). */
+const GEAR_RIDES=['road','mud'];
 /* What such a thing or part usually gives, and the check that really decides (Ivan, 29 Dec: «коли його міняти … щоб це все
    було професійно»). Shown in grey under it and offered for its reminder; the person's own number always wins, and the app
    still says «time to check», never «worn» or «safe». Wear moves with weather, weight and care, so it is a range, never one
    figure. Key: a thing's kind; '<thing>/<part>' for a part; '<thing>@<care>' for a care of the thing.
    {m, lo, hi}: a range in a measure of GEAR_MEASURES, or 'chains' / 'cassettes' / 'season' said in words only; tip: the
-   check that decides, a key of strings/gear.js `u*`. A part's «check» takes its part's line.
+   check that decides, a key of strings/gear.js `u*`. A part's «check» takes its part's line. by: the range where the bike is
+   ridden in mud, sand and rain (its `ride`, the person's answer); with no answer both are said, the dry one first. The ride
+   on the dry road is the road range; Ivan, 29 Dec: «це брехня, воно так не живе» of 3 000–5 000 for every chain.
    @source S741 */
 const GEAR_USUAL={
   runshoes:          {m:'km',lo:500,hi:800,tip:'Shoe'},
-  'bike/chain':      {m:'km',lo:3000,hi:5000,tip:'Chain'},
+  snowboots:         {m:'days',lo:50,hi:100,tip:'Boot'},
+  'bike/chain':      {m:'km',lo:3500,hi:6000,tip:'Chain',by:{mud:{lo:300,hi:1000}}},
   'bike/cassette':   {m:'chains',lo:2,hi:3,tip:'Cassette'},
   'bike/chainring':  {m:'cassettes',lo:2,hi:3,tip:'Ring'},
   'bike/tyre':       {m:'km',lo:3000,hi:5000,tip:'Tyre'},
@@ -57,11 +62,17 @@ const GEAR_USUAL={
   'ski@service':     {m:'season',lo:1,hi:2,tip:'Tune'},
   'trainer@calib':   {tip:'Calib'}
 };
+/* The usual line of a kind of part on this thing, by where the thing is ridden. */
+function gearUsualOn(h,kind){
+  const u=h&&GEAR_USUAL[h.kind+'/'+kind]; if(!u)return null;
+  if(!u.by)return u; const r=h.ride||'';
+  return r==='road'?{m:u.m,tip:u.tip,lo:u.lo,hi:u.hi}:u.by[r]?Object.assign({m:u.m,tip:u.tip},u.by[r]):Object.assign({},u,{alt:u.by.mud});
+}
 /* The usual line of a thing, a part or a care: null where nothing sourced is known. */
 function gearUsual(x){
   if(!x)return null;
   if(x.k==='thing')return GEAR_USUAL[x.kind]||null;
-  if(x.k==='part'){const h=gearGet((x.on||[]).length?x.on[x.on.length-1].g:'');return h&&GEAR_USUAL[h.kind+'/'+x.kind]||null}
+  if(x.k==='part')return gearUsualOn(gearGet((x.on||[]).length?x.on[x.on.length-1].g:''),x.kind);
   if(x.k==='care'){const of=gearGet(x.of);if(!of)return null;if(of.k==='part'||x.kind==='check')return gearUsual(of);return GEAR_USUAL[of.kind+'@'+x.kind]||null}
   return null;
 }
@@ -178,6 +189,25 @@ function gearParts(g){
 /* Parts in use that are on nothing: taken off, or their bike was deleted. */
 const gearShelf=()=>gearAll('part').filter(x=>!x.out&&!gearGet(gearHost(x)));
 
+/* ---------- groupsets and chains in turn (Ivan, 29 Dec) ----------
+   A groupset is a part like any other, and the drivetrain parts may belong to it: `set` is the groupset's id, '' for none.
+   Moving the groupset to another bike moves what belongs to it in the same breath, each keeping its own distance.
+   «велосипед 1, 2 і групсет 1, 2 на ньому … кожен групсет ти налаштовуєш окремо». */
+const GEAR_SET_KINDS=['chain','cassette','chainring','crank','drive'];
+const gearSetOf=id=>gearAll('part').filter(x=>!x.out&&x.set===id&&gearHost(x)===gearHost(gearGet(id)||{}));
+/* The parts waiting their turn for a thing: taken off it last, not retired, on nothing now.
+   «3 різні чейн … спочатку чейн 1, потім чейн 2, потім чейн 3, а потім знову чейн 1». */
+const gearQueue=g=>gearShelf().filter(x=>(x.on||[]).length&&x.on[x.on.length-1].g===g).sort((a,b)=>gearUsed(a.id).km-gearUsed(b.id).km||gearTie(a,b));
+/* One chain off, the one waiting goes on: each keeps its own distance. The one taken off joins the queue, the one put on
+   takes the groupset of the one before. The bike's «rotate» care, if it has one, is done at that moment. */
+function gearRotate(id,next,when){
+  const x=gearGet(id), n=gearGet(next), g=x&&x.k==='part'&&!x.out?gearHost(x):'', w=gearWhen(when);
+  if(!g||!n||n.k!=='part'||n.out||gearHost(n)||n.kind!==x.kind||!w||w<gearMountedFrom(x)||w<gearMountedFrom(n))return false;
+  gearPut([Object.assign({},x,{on:gearUnmount(x,w)}),Object.assign({},n,{on:(n.on||[]).concat([{g:g,from:w,to:''}]),set:x.set||''})]);
+  gearAll('care').filter(c=>c.of===g&&c.kind==='rotate').forEach(c=>gearCareDone(c.id,w));
+  return true;
+}
+
 /* ---------- care and its reminders ---------- */
 /* One care's own counter: from its last time on, or from the start of what it looks after, the time before the app with it.
    {id, kind, name, every, used, left, due, last} — used and left in the reminder's own measure, null with no reminder. */
@@ -221,13 +251,17 @@ function gearAdd(p){
   const K=p&&Object.prototype.hasOwnProperty.call(GEAR_KINDS,p.kind)&&GEAR_KINDS[p.kind], from=p&&p.from?gearWhen(p.from):'';
   if(!K||!gearText(p.name)||from===null)return null;
   return gearPut([{id:uid(),k:'thing',off:false,made:Date.now(),kind:p.kind,name:gearText(p.name),pic:p.pic||'',note:gearText(p.note),from:from.slice(0,10),
-    base:gearBase(p.base),sports:gearSports(p.sports||K.sports),out:''}])[0];
+    base:gearBase(p.base),sports:gearSports(p.sports||K.sports),out:'',ride:p.kind==='bike'&&GEAR_RIDES.indexOf(p.ride)>=0?p.ride:''}])[0];
 }
 /* A part on a thing. from: a day or a moment, now when left out, '' for since the thing was new. */
 function gearAddPart(g,p){
   const h=gearGet(g), from=p&&p.from===''?'':gearWhen(p&&p.from);
   if(!h||h.k!=='thing'||h.out||!p||GEAR_KINDS[h.kind].parts.indexOf(p.kind)<0||from===null)return null;
-  return gearPut([{id:uid(),k:'part',off:false,made:Date.now(),kind:p.kind,name:gearText(p.name),on:[{g:g,from:from,to:''}],base:gearBase(p.base),out:'',was:''}])[0];
+  const st=gearGet(p.set), set=st&&st.k==='part'&&st.kind==='groupset'&&gearHost(st)===g&&GEAR_SET_KINDS.indexOf(p.kind)>=0?st.id:'';
+  /* queue: a part waiting its turn, a second chain beside the one on the bike. It has been on this bike for no time, so it
+     stands in the bike's queue with nothing counted yet. */
+  const w=gearNow(), on=p.queue?{g:g,from:w,to:w}:{g:g,from:from,to:''};
+  return gearPut([{id:uid(),k:'part',off:false,made:Date.now(),kind:p.kind,name:gearText(p.name),on:[on],base:gearBase(p.base),out:'',was:'',set:p.queue?'':set}])[0];
 }
 /* The usual parts of a new bike, all at once: the kinds left ticked. since: they have been on it from the start, so what
    the bike did before the app is theirs too. Their ids. */
@@ -252,6 +286,7 @@ function gearEdit(id,p){
     if(has('sports'))o.sports=gearSports(p.sports);
     if(has('note'))o.note=gearText(p.note);
     if(has('pic'))o.pic=p.pic||'';
+    if(has('ride')&&x.kind==='bike')o.ride=GEAR_RIDES.indexOf(p.ride)>=0?p.ride:'';
   }
   if(x.k==='care'&&has('every')){if(p.every&&!gearEvery(p.every))return false;o.every=gearEvery(p.every)}
   gearPut([o]);
@@ -273,13 +308,15 @@ const gearMountedFrom=x=>{const o=(x.on||[])[(x.on||[]).length-1];return o?o.to|
 function gearReplace(id,p){
   const x=gearGet(id), w=gearWhen(p&&p.when), g=x&&x.k==='part'&&!x.out?gearHost(x):''; if(!gearGet(g)||!w||w<gearMountedFrom(x))return null;
   const nid=uid(), made=Date.now(), n=Object.assign({},x,{id:nid,made:made,name:p&&p.name!=null?gearText(p.name):x.name,on:[{g:g,from:w,to:''}],base:gearBase(p&&p.base),was:id});
-  gearPut([Object.assign({},x,{on:gearUnmount(x,w),out:w}),n].concat(gearAll('care').filter(c=>c.of===id).map(c=>Object.assign({},c,{id:uid(),of:nid,done:[]}))));
+  const mem=x.kind==='groupset'?gearSetOf(id).map(y=>Object.assign({},y,{set:nid})):[];
+  gearPut([Object.assign({},x,{on:gearUnmount(x,w),out:w}),n].concat(mem,gearAll('care').filter(c=>c.of===id).map(c=>Object.assign({},c,{id:uid(),of:nid,done:[]}))));
   return nid;
 }
 /* To another thing with all it has done, or off ('') and kept. */
 function gearMove(id,g,when){
   const x=gearGet(id), w=gearWhen(when), to=g?gearGet(g):null; if(!x||x.k!=='part'||x.out||!w||w<gearMountedFrom(x)||gearHost(x)===g||(g&&(!to||to.k!=='thing'||to.out)))return false;
-  gearPut([Object.assign({},x,{on:gearUnmount(x,w).concat(g?[{g:g,from:w,to:''}]:[])})]); return true;
+  const mv=y=>Object.assign({},y,{on:gearUnmount(y,w).concat(g?[{g:g,from:w,to:''}]:[])});
+  gearPut([mv(x)].concat(x.kind==='groupset'?gearSetOf(id).filter(y=>w>=gearMountedFrom(y)).map(mv):[])); return true;
 }
 /* Out of use: no longer offered and no longer a default, all it did stays. A retired part leaves its bike. */
 function gearRetire(id,when){

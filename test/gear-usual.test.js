@@ -25,9 +25,9 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 const near=(a,b,m)=>{if(!(Math.abs(a-b)<0.011))throw new Error((m||'')+' got '+a+' want '+b)};
 const fresh=()=>{A.ST=A.blank();A.ST.sessions=[];A.ST.activities=[];A.save()};
 
-t('the ranges are the sources\' own: chain 3 000–5 000 km, tyres 3 000–5 000 km, running shoes 500–800 km, wax every 3–6 days on snow',()=>{
+t('the ranges are the sources\' own: chain 3 500–6 000 km dry, 300–1 000 km in mud; tyres 3 000–5 000 km; running shoes 500–800 km; boots 50–100 days; wax every 3–6 days',()=>{
   const U=A.GEAR_USUAL, r=k=>U[k]&&[U[k].m,U[k].lo,U[k].hi];
-  is(r('bike/chain'),['km',3000,5000]);is(r('bike/tyre'),['km',3000,5000]);is(r('runshoes'),['km',500,800]);
+  is(r('bike/chain'),['km',3500,6000]);is(U['bike/chain'].by.mud,{lo:300,hi:1000});is(r('snowboots'),['days',50,100]);is(r('bike/tyre'),['km',3000,5000]);is(r('runshoes'),['km',500,800]);
   is(r('snowboard@wax'),['days',3,6]);is(r('ski@wax'),['days',3,6]);is(r('bike/cassette'),['chains',2,3]);
   is(r('snowboard@service'),['season',1,2]);
 });
@@ -37,10 +37,16 @@ t('a range is never one figure: low under high, both above nought',()=>{
 t('a part takes the line of the bike it is on, a care of a part takes its part\'s, a care of a board its own',()=>{
   fresh();const b=A.gearAdd({kind:'bike',name:'Gravel'}), ch=A.gearAddPart(b,{kind:'chain',from:''}), pads=A.gearAddPart(b,{kind:'pads',from:''});
   const chk=A.gearAddCare(ch,{kind:'check',every:{m:'km',v:3000}});
-  is(A.gearUsual(A.gearGet(ch)).lo,3000);is(A.gearUsual(A.gearGet(chk)).hi,5000);is(A.gearUsual(A.gearGet(pads)).tip,'Pads');
+  is(A.gearUsual(A.gearGet(ch)).lo,3500);is(A.gearUsual(A.gearGet(ch)).alt,{lo:300,hi:1000},'no answer: both are said');is(A.gearUsual(A.gearGet(chk)).hi,6000);is(A.gearUsual(A.gearGet(pads)).tip,'Pads');
   const sb=A.gearAdd({kind:'snowboard',name:'Board'}), wax=A.gearAddCare(sb,{kind:'wax',every:{m:'days',v:4}}), edge=A.gearAddCare(sb,{kind:'edge'});
   is(A.gearUsual(A.gearGet(wax)).m,'days');is(A.gearUsual(A.gearGet(edge)).tip,'Edge');
   is(A.gearUsual(A.gearGet(sb)),null,'a board itself has no distance to wear out by');
+});
+t('where the bike is ridden picks the chain\'s range: mud 300–1 000 km, road 3 500–6 000 km, and the tyres stay as they were',()=>{
+  fresh();const b=A.gearAdd({kind:'bike',name:'MTB',ride:'mud'}), ch=A.gearAddPart(b,{kind:'chain',from:''}), ty=A.gearAddPart(b,{kind:'tyre',from:''});
+  const u=A.gearUsual(A.gearGet(ch));is([u.lo,u.hi,u.alt],[300,1000,undefined]);is(A.gearUsual(A.gearGet(ty)).lo,3000);
+  ok(A.gearEdit(b,{ride:'road'}));const v=A.gearUsual(A.gearGet(ch));is([v.lo,v.hi],[3500,6000]);
+  ok(A.gearEdit(b,{ride:'sand'}));is(A.gearGet(b).ride,'','an answer outside the list is no answer');
 });
 t('nothing is set by itself: a new part has no reminder until the person chooses one',()=>{
   fresh();const b=A.gearAdd({kind:'bike',name:'Road'}), ch=A.gearAddPart(b,{kind:'chain',from:''});
@@ -51,5 +57,32 @@ t('an indoor trainer: its own kind, it takes the indoor rides of the file and co
   is(A.gearGet(id).sports,['spin']);ok(A.GEAR_KINDS.trainer.care.indexOf('calib')>=0);
   if(R.length){R.forEach(a=>A.ST.activities.push(Object.assign({id:'s'+a.ext},JSON.parse(JSON.stringify(a)))));A.save();
     A.gearAssign(R.map(a=>'e:'+a.ext),id);near(A.gearUsed(id).h,R.reduce((s,a)=>s+a.dur,0)/60)}
+});
+/* rides of the file, by hand: each bike ride with its moment */
+const RIDES=REAL.filter(a=>a.type==='bike'&&a.dist>0).sort((a,b)=>(a.date+a.t<b.date+b.t?-1:1)), at=a=>a.date+'T'+a.t;
+const put=l=>{l.forEach(a=>A.ST.activities.push(Object.assign({id:'r'+a.ext},JSON.parse(JSON.stringify(a)))));A.save()};
+const km=l=>l.reduce((s,a)=>s+(a.dist||0),0);
+const setClock=w=>{NOW=new Date(w+':00').getTime()};
+t('chains in turn: chain 1, then chain 2, then chain 1 again; each counts only the rides it was on, added up by hand from the file',()=>{
+  fresh();const L=RIDES.slice(0,30), T1=at(L[10]), T2=at(L[20]);put(L);setClock(at(L[0]).slice(0,10)+'T00:00');
+  const b=A.gearAdd({kind:'bike',name:'Road'});A.gearAssign(L.map(a=>'e:'+a.ext),b);
+  const c1=A.gearAddPart(b,{kind:'chain',from:'',name:'Ланцюг 1'}), c2=A.gearAddPart(b,{kind:'chain',name:'Ланцюг 2',queue:true});
+  is(A.gearParts(b).now.map(x=>x.id),[c1],'the second chain waits, it is not on the bike');is(A.gearQueue(b).map(x=>x.id),[c2]);
+  setClock('2026-12-31T12:00');
+  ok(A.gearRotate(c1,c2,T1),'rotate 1');ok(A.gearRotate(c2,c1,T2),'rotate 2');
+  const on1=L.filter(a=>at(a)<T1||at(a)>=T2), on2=L.filter(a=>at(a)>=T1&&at(a)<T2);
+  near(A.gearUsed(c1).km,km(on1));near(A.gearUsed(c2).km,km(on2));
+  is(A.gearQueue(b).map(x=>x.id),[c2]);is(A.gearParts(b).now.map(x=>x.id),[c1]);
+  ok(!A.gearRotate(c1,c2,at(L[5])),'a turn before the last one is refused');
+});
+t('a groupset moves to another bike with its chain; the chain keeps what it did on the first bike and adds the second',()=>{
+  fresh();const L=RIDES.slice(0,20), T=at(L[12]);put(L);setClock('2026-12-31T12:00');
+  const b1=A.gearAdd({kind:'bike',name:'One'}), b2=A.gearAdd({kind:'bike',name:'Two'});
+  A.gearAssign(L.filter(a=>at(a)<T).map(a=>'e:'+a.ext),b1);A.gearAssign(L.filter(a=>at(a)>=T).map(a=>'e:'+a.ext),b2);
+  const gs=A.gearAddPart(b1,{kind:'groupset',from:'',name:'105'}), ch=A.gearAddPart(b1,{kind:'chain',from:'',set:gs}), ty=A.gearAddPart(b1,{kind:'tyre',from:''});
+  is(A.gearGet(ch).set,gs);is(A.gearGet(ty).set,'','a tyre is not part of a groupset');
+  ok(A.gearMove(gs,b2,T));
+  is(A.gearHost(A.gearGet(ch)),b2,'the chain went with the groupset');is(A.gearHost(A.gearGet(ty)),b1,'the tyre stayed');
+  near(A.gearUsed(ch).km,km(L));near(A.gearUsed(ty).km,km(L.filter(a=>at(a)<T)));
 });
 console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

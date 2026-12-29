@@ -173,6 +173,16 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   «Use {lo}» (`grTake`); the field is still empty until tapped. New kind `trainer` (sports `spin`, counted in hours, care `calib`),
   care `service` on skis and boards. Due parts stand first. `test/gear-usual.test.js`. GEAR_OPEN still off: the consent and
   privacy text wait for Ivan's yes.
+- 29 Dec, second pass (Ivan on the call): chains in turn (`gearAddPart(…,{queue:true})` puts a part in the bike's queue for no
+  time; `gearQueue(g)`, `gearRotate(id,next,when)`; each chain keeps its own km; the bike's care `rotate` is done on a turn);
+  groupsets (`set` on a drivetrain part, `GEAR_SET_KINDS`; moving the groupset moves its parts; replacing it re-points them);
+  part `crank`; a bike's `ride` ('road' | 'mud') picks the chain's range (`gearUsualOn`; no answer says both). Ranges moved off
+  the shop 3 000–5 000: dry road with drip lube 3 500–6 000 (Zero Friction Cycling's lab), mud and rain 300–1 000 (BIKE magazin,
+  riders' reports); snowboard boots 50–100 days (Burton). Gear list grouped by kind (`GR_GROUPS`); a row in More
+  (`gearMoreRow`, screen-profile.js); the sport row says how many workouts have no gear and opens the bulk choice.
+  `gearStartRow(type,slot)` is ready for the «before the start» screens (ui/cardio.js, ui/play-tiles.js, the recording
+  thread's files): it sets the kind's default, so the saved workout takes it. Not placed there yet.
+  Garmin's files and API carry no gear name; Strava's activities.csv has «Activity Gear», not parsed (no real fixture).
 - A workout with no time of day counts as the last of its day. One workout has one main thing and, beside it,
   footwear with its own default (Ivan's answer, 24 Dec); for running and hiking the shoes are the main thing, bindings are a part of the board.
 

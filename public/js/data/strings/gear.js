@@ -9,7 +9,6 @@ strings('gear',{
              'Додай велосипед, взуття, лижі чи дошку, і застосунок складатиме відстань і години з твоїх тренувань.'],
   add:      ['Add a thing','Додати річ'],
   due:      ['Time to check','Час перевірити'],
-  inUse:    ['In use','У роботі'],
   assignOld:['Assign past workouts','Призначити старі тренування'],
   noGearN:  [{one:'{n} workout without gear',other:'{n} workouts without gear'},{one:'{n} тренування без спорядження',few:'{n} тренування без спорядження',many:'{n} тренувань без спорядження'}],
   fromFile: ['Gear from files','Спорядження з файлу'],
@@ -39,6 +38,7 @@ strings('gear',{
   pDrive:   ['Drivetrain','Привід'],
   pPads:    ['Brake pads','Гальмівні колодки'],
   pTyre:    ['Tyres','Шини'],
+  pCrank:   ['Crankset','Шатуни'],
   pCable:   ['Shift cable','Трос перемикача'],
   pFork:    ['Fork','Вилка'],
   pSaddle:  ['Saddle','Сідло'],
@@ -56,6 +56,7 @@ strings('gear',{
   cEdge:    ['Sharpen the edges','Заточити канти'],
   cProof:   ['Waterproof','Просочити від води'],
   cCalib:   ['Calibrate','Відкалібрувати'],
+  cRotate:  ['Next chain in turn','Наступний ланцюг по черзі'],
   cOther:   ['Something else','Інше'],
 
   /* what takes it by default */
@@ -253,12 +254,18 @@ strings('gear',{
 
   /* what such a thing usually gives, and the check that decides (domain/gear.js GEAR_USUAL, sources S741) */
   uKm:      ['Usually {lo}–{hi} km','Зазвичай {lo}–{hi} км'],
+  uKm2:     ['Usually {lo}–{hi} km on a dry road, {lo2}–{hi2} km in mud and rain','Зазвичай {lo}–{hi} км на сухій дорозі, {lo2}–{hi2} км у бруді й дощі'],
+  uBoot:    ['the liner softens slowly, and you may not notice it','устілка-лайнер м’якшає поступово, і цього можна не помітити'],
+  ride:     ['Where you ride it','Де їздиш'],
+  rideRoad: ['Road','Дорога'],
+  rideMud:  ['Mud and rain','Бруд і дощ'],
+  rideSub:  ['It changes how long a chain usually lasts.','Від цього залежить, скільки зазвичай живе ланцюг.'],
   uDays:    ['Usually every {lo}–{hi} days on snow','Зазвичай кожні {lo}–{hi} днів на снігу'],
   uChains:  ['Usually {lo}–{hi} chains','Зазвичай {lo}–{hi} ланцюги'],
   uCassettes:['Usually {lo}–{hi} cassettes','Зазвичай {lo}–{hi} касети'],
   uSeason:  ['Usually {lo}–{hi} times a season','Зазвичай {lo}–{hi} рази за сезон'],
   uShoe:    ['the cushioning fades before you feel it','амортизація слабне раніше, ніж це відчуєш'],
-  uChain:   ['measure the stretch: 0.5 % on 11–12 speeds, 0.75 % on fewer','міряй розтяг: 0,5 % на 11–12 швидкостях, 0,75 % на менших'],
+  uChain:   ['measure the stretch: 0.5 % on 11–12 speeds, 0.75 % on fewer; waxed chains last longer','міряй розтяг: 0,5 % на 11–12 швидкостях, 0,75 % на менших; із воском довше'],
   uCassette:['change it with the chain if that went past 0.75 %','міняй разом із ланцюгом, якщо його розтяг понад 0,75 %'],
   uRing:    ['look at the teeth: hooked or thin means it is time','дивись на зуби: загнуті чи тонкі — пора'],
   uTyre:    ['while the tread indicators still show','поки видно індикатори на протекторі'],
@@ -268,5 +275,27 @@ strings('gear',{
   uEdge:    ['Sharpen when the edge slips on ice; on hard snow as often as you wax','Точи, коли кант ковзає на льоду; на жорсткому снігу так само часто, як парафін'],
   uTune:    ['a base grind only when the base needs it, about six in its life','шліфування основи лише коли треба, близько шести за все життя'],
   uCalib:   ['Calibrate as the maker says: an older KICKR or CORE every 2 weeks, newer ones do it themselves','Калібруй, як каже виробник: старіші KICKR і CORE кожні 2 тижні, новіші самі'],
-  uTake:    ['Use {v}','Взяти {v}']
+  uTake:    ['Use {v}','Взяти {v}'],
+
+  /* groupsets and chains in turn */
+  inSet:    ['In the groupset “{name}”','У групсеті «{name}»'],
+  inSetSub: ['It moves to another bike with the groupset','Переїде на інший велосипед разом із групсетом'],
+  queue:    ['Waiting their turn','Чекають черги'],
+  inQueue:  ['Waits its turn','Чекає своєї черги'],
+  inQueueSub:['“{name}” stays on; this one goes on next','«{name}» лишається на велосипеді, а цей стане наступним'],
+  queueSub: ['Each keeps its own distance. The one with the least goes on first.','Кожен рахує свої км. Першим іде той, у якого найменше км.'],
+  put:      ['Put on','Поставити'],
+  putOf:    ['Put on “{name}”','Поставити «{name}»'],
+  rotate:   ['Put on the next one in turn','Поставити наступний по черзі'],
+  rotateS:  ['“{name}” goes on, this one waits its turn','Стане «{name}», а цей чекатиме черги'],
+  rotated:  ['“{name}” is on. The one before waits its turn.','Стоїть «{name}». Попередній чекає черги.'],
+  setMoved: ['The groupset moved with all its parts','Групсет тепер на іншому велосипеді, з усіма частинами'],
+  offOn:    ['off since {date}','знято {date}'],
+  startSub: ['Tap to choose what you use','Торкнись, щоб обрати, на чому'],
+  startNote:['New workouts of this kind take it from now on.','Нові тренування цього виду братимуть його й надалі.'],
+  things:   [{one:'{n} thing',other:'{n} things'},{one:'{n} річ',few:'{n} речі',many:'{n} речей'}],
+  gBike:    ['Bikes','Велосипеди'],
+  gShoe:    ['Shoes','Взуття'],
+  gSnow:    ['Snow','Сніг'],
+  gOther:   ['Other','Інше']
 });
