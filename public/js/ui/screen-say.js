@@ -435,7 +435,8 @@ function sayRowHtml(l,i){
         foodPic(l.o.x,48)+'<span class="sytx"><span class="syname">'+fName(l.o.x)+'</span><span class="sysub">'+saySub(l)+'</span></span></button>'+
       '<label class="syamt num'+(l.guess?' est':'')+'">'+uiPadField({id:'sy_q'+i,value:fmtNum(fnum(l.o.d?sayG(l):l.q,1)),label:t('food.bzQty',{name:nm}),max:5,oninput:'sayPad('+i+',this.value)'})+'<span>'+esc(sayUnitTxt(l))+'</span></label></div>';
   }
-  const x='<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.drop',{name:l.said}))+'" onclick="sayOff('+i+')">'+icon('trash',20)+'</button>';
+  /* a photo's foods come named in English: read aloud by the name the person sees */
+  const x='<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.drop',{name:!l.photo?l.said:l.alts[0]?bzName(l.alts[0]):t('say.byAi')}))+'" onclick="sayOff('+i+')">'+icon('trash',20)+'</button>';
   const b=function(txt,js,pic){return'<button type="button" class="sypick" onclick="'+js+'">'+(pic||'')+'<span>'+txt+'</span></button>'};
   return'<div class="syrow syask"'+d+'><span class="syq"><span class="syname">'+esc(t(l.state==='none'?'say.noneRow':l.near?'say.whichNear':'say.which'))+'</span><span class="sysub"><span>'+(l.photo?esc(t('say.byAi')):'«'+esc(l.said)+'»')+'</span></span></span>'+x+
     '<span class="sych">'+(l.state==='ask'?l.alts.slice(0,3).map(function(o,j){return b(esc(bzName(o)),'sayPick('+i+','+j+')',foodPic(o.x,40))}).join(''):'')+
@@ -523,7 +524,7 @@ function viewSay(){
   const s=sayNow(), l=sayLang();
   foodMoreLoad();setTimeout(micRun,0);
   return'<div class="syscr" data-on="'+s.on+'">'+uiScreen({title:t('say.title'),compact:true,
-    right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.howT'))+'" onclick="sayHowSheet()">'+icon('info',20)+'</button><button type="button" class="sylang" aria-label="'+esc(t('say.lang',{lang:SAY_NAME[l]}))+'" onclick="sayLangSheet()">'+l.toUpperCase()+icon('down',14)+'</button>',
+    right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.howT'))+'" onclick="sayHowSheet()">'+uiInfoGlyph()+'</button><button type="button" class="sylang" aria-label="'+esc(t('say.lang',{lang:SAY_NAME[l]}))+'" onclick="sayLangSheet()"><span lang="'+l+'" translate="no">'+l.toUpperCase()+'</span>'+icon('down',14)+'</button>',
     body:'<div class="sybox" id="sy_top"'+(sayTopOn(s)?'':' hidden')+'>'+uiField({id:'sy_t',rows:2,aria:t('say.field'),place:t('say.fieldPh'),value:s.t,oninput:'sayTyped(this)'})+
         '<button type="button" id="sy_x" class="srchclr'+(s.t?'':' off')+'" aria-label="'+esc(t('say.clear'))+'" onclick="sayClear()">'+icon('close',18)+'</button></div><div id="sy_list">'+sayListHtml(s)+'</div>',
     bar:'<div id="sy_bar">'+sayBarHtml(s)+'</div>'})+'</div>';
@@ -531,6 +532,6 @@ function viewSay(){
 function sayLangSheet(){
   const c=sayLang();
   sheet('<h3>'+esc(t('say.langT'))+'</h3>'+uiList(Object.keys(SAY_NAME).map(function(l){return uiRow({raw:true,label:usr(SAY_NAME[l]),onclick:"sayLangSet('"+l+"')",
-    attr:'aria-pressed="'+(l===c)+'"',end:'<span class="pftick">'+(l===c?icon('check',18):'')+'</span>'})})));
+    attr:'lang="'+l+'" translate="no" aria-pressed="'+(l===c)+'"',end:'<span class="pftick">'+(l===c?icon('check',18):'')+'</span>'})})));
 }
 function sayLangSet(l){const on=!!MIC;viewSet('say.lang',l);closeSheet();const s=sayEdit();s.R=null;render();if(on)sayListen()}

@@ -5466,8 +5466,11 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .sytwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:var(--sp-3)}
 .sytwo button{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:var(--sp-5);min-height:132px;padding:var(--sp-4);border-radius:24px;background:var(--tile);color:var(--fg);font-size:18px;font-weight:700;text-align:left}
 .sytwo svg{color:var(--acc)}
+/* the longest word, «Сфотографувати», on one line on a narrow phone too */
+@media (max-width:389px){.sytwo button{padding-inline:var(--sp-3);font-size:16px}}@media (max-width:340px){.sytwo button{font-size:14px}}
 /* listening: one shape, the height of the screen that is left */
-.systage{display:flex;flex-direction:column;gap:var(--sp-4);min-height:calc(var(--vvh,100vh) - var(--nav-h,80px) - 230px)}
+/* its height is the same with the keyboard up: the picture keeps its size and the page only scrolls to the field */
+.systage{display:flex;flex-direction:column;gap:var(--sp-4);min-height:calc(100dvh - var(--tab-h) - env(safe-area-inset-bottom,0px) - 230px)}
 .syhear{align-items:center;justify-content:center;gap:var(--sp-5)}
 .wv{position:relative;width:calc(100% + 32px);margin:0 -16px;height:230px;overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .wv div{position:absolute;inset:0 auto 0 0;width:200%;animation:wvgo 7s linear infinite;will-change:transform}
@@ -5489,7 +5492,7 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .sylang{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 4px;font-size:15px;font-weight:600;color:var(--fg)}
 /* the photo: the viewfinder over the whole screen, then the picture itself, large while it is looked at, a band over the list after */
 html:has(.syscr[data-on="cam"]) nav.tabbar{display:none}.syscr[data-on="cam"] :is(.k-head,.k-bar){visibility:hidden}
-.sycam{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(64px + env(safe-area-inset-top,0px)) 12px calc(28px + var(--safe-b,0px))}
+.sycam{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:calc(40px + max(24px,var(--topfree))) 12px calc(28px + var(--safe-b,0px))}
 .syct{font-size:17px;font-weight:600;color:var(--fg-2)}
 .sycv{position:relative;flex:0 1 auto;aspect-ratio:3/4;width:100%;min-height:0;border-radius:32px;overflow:hidden;background:var(--tile)}
 .sycv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

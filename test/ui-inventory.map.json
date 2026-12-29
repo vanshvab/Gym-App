@@ -46103,7 +46103,7 @@
   "block": "say",
   "view": "як є"
  },
- "say photo|button|Leave out: cottage cheese": {
+ "say photo|button|Leave out: Cottage cheese #%": {
   "tab": "food",
   "mode": "log",
   "screen": "say",
