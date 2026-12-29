@@ -58,6 +58,9 @@ const SCREENS=[
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
   /* the plan begun two weeks ago and done in part: the state asks */
   {id:'splan asks',go:FILL+';'+ZERO+RUN+"{const p=prepList()[0];p.v-=20*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,-14)});p.from=p.weeks[0].from;ST.cal={['r1']:ST.cal[p.race.slice(2)]};ST.cal.r1.id='r1';p.race='c:r1';normalizePrep()};"+at('splan',{sc:'run'})},
+  /* strength for running (ui/run-strength.js): a runner with no leg work in the gym is offered it; added, the week carries it */
+  {id:'splan strength',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"rsSet(prepList()[0].id,true);"+at('splan',{sc:'run'})},
+  {id:'rsDay',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"{const p=prepList()[0];rsSet(p.id,true);NAV=[{screen:'rsDay',params:{p:p.id,w:0,d:rsPlan(p,0)[0].d}}]}"},
   {id:'splan bike',go:FILL+';'+ZERO+BIKE+at('splan',{sc:'bike'})},
   {id:'splan none',go:FILL+';'+ZERO+at('splan',{sc:'run'})},
   {id:'splanWeeks',go:FILL+';'+ZERO+RUN+at('splanWeeks',{sc:'run'})},
