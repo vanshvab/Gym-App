@@ -22,7 +22,7 @@ function linkPurge(p){
   if(typeof traceDrop==='function')mine.forEach(a=>traceDrop(a.via===p?actExts(a):a.srcs.filter(s=>s&&s.via===p).map(s=>s.ext)));
   const whole=mine.filter(a=>a.via===p), ids={}; whole.forEach(a=>{ids[a.id]=1;dropRec('act',a.id)});
   mine.forEach(a=>{if(ids[a.id])return;
-    a.srcs.forEach(s=>{if(s&&s.via===p)(s.keys||[]).forEach(k=>{a[k]=null})}); a.srcs=a.srcs.filter(s=>!(s&&s.via===p))});
+    a.srcs.forEach(s=>{if(s&&s.via===p)(s.keys||[]).forEach(k=>{a[k]=s.was&&s.was[k]!=null?s.was[k]:null})}); a.srcs=a.srcs.filter(s=>!(s&&s.via===p))});
   ST.activities=ST.activities.filter(a=>!ids[a.id]); if(typeof gearSweep==='function')gearSweep(ST,CL().dec); save();
   return whole.length;
 }
