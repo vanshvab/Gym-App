@@ -8,8 +8,8 @@ const {boot,must}=require('./probe.js');
 let pass=0,fail=0;
 const t=(n,f)=>Promise.resolve().then(f).then(()=>{pass++;console.log('PASS '+n)},e=>{fail++;console.log('FAIL '+n+': '+e.message)});
 const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)};
-const W={en:{build:'Build your own',ready:'Ready workouts',mine:'My workouts',log:'Log a finished workout',today:'Today',startBike:'Start a ride'},
-  uk:{build:'Скласти своє',ready:'Готові тренування',mine:'Мої тренування',log:'Записати зроблене тренування',today:'Сьогодні',startBike:'Почати вело'}};
+const W={en:{build:'Build your own',buildCal:'Build a workout',ready:'Ready workouts',mine:'My workouts',log:'Log a finished workout',today:'Today',startBike:'Start a ride'},
+  uk:{build:'Скласти своє',buildCal:'Скласти тренування',ready:'Готові тренування',mine:'Мої тренування',log:'Записати зроблене тренування',today:'Сьогодні',startBike:'Почати вело'}};
 (async()=>{
   await Promise.all(['en','uk'].map(async lang=>{
     const P=await boot({lang,seed:'lifter',clock:'2026-12-10T09:00:00+01:00',page:{viewport:{width:390,height:844},timezoneId:'Europe/Oslo'}});
@@ -151,7 +151,7 @@ const W={en:{build:'Build your own',ready:'Ready workouts',mine:'My workouts',lo
        whatever sport the calendar was last on; the card at the end of the strip builds one's own (Vanshvab, 29 Dec) */
     await t('['+lang+'] a ready workout card on Sport: looked at first, Tomorrow plans it for this sport; the strip ends on Build your own',async()=>{
       await sport('swim',{});await ev(()=>{viewSet('cal.scope','bike');save()});await toSport('swim');
-      const k0=await ev(()=>document.querySelector('#sportplan .pa-c').getAttribute('onclick').match(/'swim','(\w+)'/)[1]), first=await ev(k=>calTplName(k,'swim'),k0);
+      const k0=await ev(()=>document.querySelector('#sportplan .pa-c').getAttribute('onclick').match(/'swim','(\w+)'/)[1]), first=(await ev(k=>calTplName(k,'swim'),k0)).replace(/[\u00a0\u202f]/g,' ');
       await tap('#sportplan .pa-c',first);is(await ev(()=>[calList().length,!!document.querySelector('.sheet #calw_pick')]),[0,true]);
       await tap('.sheet .k-row',lang==='en'?'Tomorrow':'Завтра');
       is(await ev(()=>calList().map(x=>[x.date,x.sport,x.stw])),[['2026-12-11','swim','tpl:'+k0]]);
@@ -167,7 +167,7 @@ const W={en:{build:'Build your own',ready:'Ready workouts',mine:'My workouts',lo
     await t('['+lang+'] Plan a workout: one’s own stands above the weeks and the templates; the calendar of a sport has it too',async()=>{
       await ev(()=>{ST.stw=[];NAV=[];TAB='train';go('cal');go('calAdd',{sport:'run'})});await wait();
       const y=await ev(()=>{const e=s=>document.querySelector(s).getBoundingClientRect().top;return[e('[onclick*="calEdit"]'),e('#caladdrep, [onclick*="calAddRep"]'),e('.cal-tpl')]});must(y[0]<y[1]&&y[0]<y[2],JSON.stringify(y));
-      await ev(()=>{viewSet('cal.scope','run');NAV=[];go('cal')});await wait();await tap('.cal .k-row',w.build);is([await top(),await ev(()=>SB.sport)],['calEdit','run']);
+      await ev(()=>{viewSet('cal.scope','run');NAV=[];go('cal')});await wait();await tap('.cal .k-row',w.buildCal);is([await top(),await ev(()=>SB.sport)],['calEdit','run']);
     });
     await P.close();
   }));
