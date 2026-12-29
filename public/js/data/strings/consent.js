@@ -43,7 +43,7 @@ strings('consent',{
   'cycle.what':  ['What is kept: your periods and logged days, symptoms, ovulation tests, morning temperature, how you feel, and a pregnancy if a file you import marks one or you switch it on. Friends never see a pregnancy, it is never in a notification and it is never sent to AI.',
                   'Що зберігається: місячні й записані дні, симптоми, тести на овуляцію, ранкова температура, самопочуття, а також вагітність, якщо її позначено в імпортованому файлі або ти вмикаєш її власноруч. Друзі вагітності не бачать, її немає в сповіщеннях, і до ШІ вона не йде.'],
   /* asked again of whoever said yes before the list named a pregnancy (data/consent.js cycleAskAgain) */
-  'cycle.pgTitle':['Keep a pregnancy with your account too?', 'Зберігати вагітність і в акаунті?'],
+  'cycle.pgTitle':['Keep a pregnancy in your account?', 'Зберігати вагітність в акаунті?'],
   'cycle.pgLead': ['Your yes to the cycle did not name it.', 'Твоя згода на цикл її не називала.'],
   'cycle.pg1':    ['Kept only in your cycle records', 'Лише в записах циклу'],
   'cycle.pg2':    ['Friends do not see it, and it is never in a notification', 'Друзі її не бачать, у сповіщеннях її немає'],
