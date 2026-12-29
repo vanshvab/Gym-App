@@ -7,7 +7,7 @@
      node test/run-strength.test.js                                                                                 */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,today,stpMake,stpOn,newMeso,activateMeso,MUS,exById,exCountsVolume,'+
-  'rsNeed,rsBack,rsJump,rsSlots,rsSets,rsDays,rsWeek,RS';
+  'rsNeed,rsBack,rsJump,rsSlots,rsSets,rsDays,rsWeek,rsMinutes,RS';
 const T='2026-12-14';                                        // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -73,6 +73,12 @@ function week(o){const h=X.rsSlots('heavy',o), l=X.rsSlots('light',Object.assign
 })));
 t('no session has more than 4 movements or 12 sets',()=>[0,1,2,3].forEach(j=>{const w=week({lift:true,jump:j});[w.h,w.l].forEach(s=>{
   ok(s.length<=4,s.length+' movements');ok(s.reduce((a,x)=>a+x.sets,0)<=12,'sets')})}));
+t('no session is longer than 45 minutes: heavy sets rest 2.5 min, the rest less (worked out: base 8 + 2 warm-ups a muscle group)',()=>{
+  [0,1,2,3].forEach(j=>[true,false].forEach(l=>{const w=week({lift:l,jump:j});[w.h,w.l,X.rsSlots('one',{lift:l})].forEach(s=>ok(X.rsMinutes(s)<=45,X.rsMinutes(s)+' min'))}));
+  /* by hand, the heavy one with box jumps: squat 3 × (150+45) s = 9.75, hinge 9.75, calves 3 × 105 s = 5.25, jumps 3 × 135 s = 6.75 →
+     31.5 + base 8 + warm-ups: squat (quads) 2 + hinge (hams) 2 + box jump? quads already warmed → 4 sets × 1 = 4 → 43.5 → 44 */
+  eq(X.rsMinutes(X.rsSlots('heavy',{lift:true,jump:3})),44);
+});
 t('heavy and short of failure: 4-8 reps, calves up to 10',()=>{const w=week({lift:true,jump:0});w.h.concat(w.l).forEach(s=>{
   const e=X.exById(s.exId);if(s.exId==='s_side_plank')return;
   ok(s.repLow>=4&&s.repHigh<=(e.pri[0]==='calves'?10:8),s.exId+' '+s.repLow+'-'+s.repHigh)})});
@@ -80,6 +86,7 @@ t("the taper's one session is maintenance: RP's MV for quads and hams, never mor
   [true,false].forEach(l=>{const o=X.rsSlots('one',{lift:l}), s=X.rsSets(o);eq(s.quads,MV.quads,'quads');eq(s.hams,MV.hams,'hams');eq(s.calves,MV.calves,'calves');
     ok(o.length<=4&&o.reduce((a,x)=>a+x.sets,0)<=12,'limits')});
 });
+t('jumps come first, while fresh; calves last',()=>{const h=X.rsSlots('heavy',{lift:true,jump:3});eq(h[0].exId,'s_box_jump');eq(h[h.length-1].exId,'s_standing_calf_raise')});
 t('new to lifting: a goblet squat and a dumbbell Romanian deadlift; lifted before: the barbell',()=>{
   eq(X.rsSlots('heavy',{lift:false,jump:0}).slice(0,2).map(s=>s.exId),['s_goblet_squat','s_dumbbell_romanian_deadlift']);
   eq(X.rsSlots('heavy',{lift:true,jump:0}).slice(0,2).map(s=>s.exId),['s_back_squat','s_romanian_deadlift']);

@@ -32,6 +32,9 @@ const RS_HINGE={lift:'s_romanian_deadlift',new:'s_dumbbell_romanian_deadlift'};
 const RS_JUMP=[null,'s_jump_rope','s_jump_squat','s_box_jump'];     // 0 none, 1 low and quick, 2 a jump, 3 onto a box
 /* Heavy and short of failure: 4-8 reps, 2-3 in reserve; calves to 10 (rule D6). @source S900 */
 const RS_REPS={squat:[4,6],squatNew:[6,8],hinge:[6,8],calf:[8,10],jump:[5,5],rope:[60,60],single:[6,8],plank:[30,30]};
+/* Rest between sets, seconds: 2-3 min for heavy sets, shorter for jumps, calves and one-leg work; a set's own time about 45 s.
+   Minutes of a session = the time model's base and warm-ups (domain/session-time.js) + sets × (rest + 45 s). @source S900 */
+const RS_REST={heavy:150,jump:90,calf:60,single:90,plank:45,set:45};
 const RS_RIR=2;   // reserve of every working set, inside the 2-3 of rule D6  @source S900
 
 /* ---------- who is offered ---------- */
@@ -76,19 +79,25 @@ function rsJump(o){
 /* kind: 'heavy' (squat, hinge, calves, a jump), 'light' (one leg at a time, up to the week's MEV with the heavy one),
    'one' (the taper's single session: maintenance, RP's MV). o: {lift, jump, heavy: the week's heavy slots}. */
 function rsSlots(kind,o){
-  const sl=(exId,sets,r)=>({exId:exId,sets:sets,repLow:r[0],repHigh:r[1]});
+  const R=RS_REPS, rest=r=>RS_REST[r===R.calf?'calf':r===R.jump||r===R.rope?'jump':r===R.single?'single':r===R.plank?'plank':'heavy'];
+  const sl=(exId,sets,r)=>({exId:exId,sets:sets,repLow:r[0],repHigh:r[1],rest:rest(r)});
   const squat=o.lift?sl(RS_SQUAT.lift,3,RS_REPS.squat):sl(RS_SQUAT.new,3,RS_REPS.squatNew), hinge=sl(o.lift?RS_HINGE.lift:RS_HINGE.new,3,RS_REPS.hinge);
   /* the taper keeps the weight and drops sets to maintenance, RP's MV: quads 4, hams 3, calves 4 (rules B3, D6) */
   if(kind==='one')return[Object.assign(squat,{sets:2}),sl('s_bulgarian_split_squat',rsMv('quads')-2,RS_REPS.single),Object.assign(hinge,{sets:rsMv('hams')}),sl('s_standing_calf_raise',rsMv('calves'),RS_REPS.calf)];
   if(kind==='heavy'){
+    /* jumps first, while fresh and quick; then the heavy lifts; calves last */
     const j=RS_JUMP[o.jump||0], out=[squat,hinge,sl('s_standing_calf_raise',3,RS_REPS.calf)];
-    if(j)out.push(sl(j,3,j==='s_jump_rope'?RS_REPS.rope:RS_REPS.jump));
-    return out;
+    return j?[sl(j,3,j==='s_jump_rope'?RS_REPS.rope:RS_REPS.jump)].concat(out):out;
   }
   /* light: what the heavy session left under MEV, one leg at a time; never past it */
   const had=rsSets(o.heavy||[]), left=k=>Math.max(0,Math.min(3,rsMev(k)-(had[k]||0)));
   return[sl('s_bulgarian_split_squat',left('quads'),RS_REPS.single),sl('s_single_leg_romanian_deadlift',left('hams'),RS_REPS.single),
     sl('s_single_leg_calf_raise',left('calves'),RS_REPS.calf),sl('s_side_plank',2,RS_REPS.plank)].filter(s=>s.sets>0);
+}
+/* Minutes of one session (the same base and warm-ups as every gym day, with this session's own rests). */
+function rsMinutes(slots){
+  const day={slots:slots.map(x=>({exId:x.exId,sets:x.sets}))};
+  return Math.round(TIME.base+dayWarmSets(day)*TIME.warm+slots.reduce((a,x)=>a+x.sets*((x.rest||RS_REST.heavy)+RS_REST.set)/60,0));
 }
 /* Direct sets per muscle of a list of slots, counted as the volume screens count them. */
 function rsSets(slots){
@@ -124,3 +133,29 @@ function rsWeek(p,i,o){
   const heavy=rsSlots('heavy',Object.assign({},q,{jump:rsJump(q)}));
   return[{d:days[0],kind:'heavy',slots:heavy},{d:days[1],kind:'light',slots:rsSlots('light',Object.assign({},q,{heavy:heavy}))}].sort((a,b)=>a.d-b.d);
 }
+
+/* ---------- the person's answer ----------
+   p.str = {on, at}: added (true) or turned down (false), stamped; the plan record is a decision taken whole by its `at`
+   (data/sync.js SYNC_DECISIONS prep.*). No answer is no field: the offer stands. A No is not asked again for this plan. */
+const rsAnswer=p=>p&&p.str&&typeof p.str==='object'?p.str:null;
+const rsOn=p=>!!(rsAnswer(p)&&rsAnswer(p).on&&prepLive(p));
+function rsOffer(p){const a=rsAnswer(p), n=rsNeed(p);return!a&&!!n&&n.k==='add'?n:null}
+function rsSet(id,on){
+  const p=prepGet(id); if(!p)return null;
+  const at=Math.max(stampAt(),(p.at||0)+1);
+  ST.prep[id]=Object.assign({},p,{str:{on:!!on,at:at},at:at});
+  save();
+  return ST.prep[id];
+}
+/* Strength workouts of this plan already done, newest first; they never count as the gym's own legs (rsGymLegs). */
+const rsDone=p=>(ST.sessions||[]).filter(s=>s&&s.rs&&s.rs.p===p.id);
+/* The strength days of week i while it is on: rsWeek with the person's background and the weeks of strength behind them. */
+function rsPlan(p,i){
+  if(!rsOn(p)||!p.weeks[i])return[];
+  const from=p.weeks[i].from, wks=new Set(rsDone(p).filter(s=>s.date<from).map(s=>weekStart(s.date))).size;
+  return rsWeek(p,i,{lift:rsBack().lift,weeks:wks}).map(s=>Object.assign(s,{date:addDays(from,s.d),w:p.weeks[i].w,
+    done:rsDone(p).find(x=>x.date===addDays(from,s.d))||null}));
+}
+/* The plan of one session as a day the logger can start off plan (ui/screen-train.js beginDay): never stored, never a
+   programme of its own, so the person's own programme stays on. */
+const rsMeso=(name,slots)=>newMeso({name:name,plain:true,startRIR:RS_RIR,days:[{name:name,slots:slots.map(s=>Object.assign({},s))}]});
