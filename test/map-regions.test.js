@@ -86,6 +86,17 @@ const mb=b=>(b>=1e7?Math.round(b/1e6):Math.round(b/1e5)/10);
     await p.waitForFunction(()=>MAPREG&&!MAPREG.job);
     is(await ev(()=>regOnPhone().then(o=>!!o['UA-46'])),false);ok(/not on our server yet/.test(await ev(()=>document.body.innerText)),'toast');
   });
+  await t('a long list of countries is a row that opens the search; the search finds a country by its name and takes it back to the map',async()=>{
+    server='full';await open('NO');
+    is(await ev(()=>[document.querySelectorAll('.mr .k-chip').length,MR_LIST.slice()]),[2,['NO','UA']],'two countries are chips');
+    /* five countries, as the index will hold once the rest of Europe is built: the chips give way to one row */
+    await ev(()=>{MR_LIST=['DK','NO','SE','FI','UA'];render()});
+    is(await ev(()=>[document.querySelectorAll('.mr .k-chip').length,!!document.querySelector('.mr .k-row[onclick*="openSearch"]')]),[0,true]);
+    is(await ev(()=>{const h=SEARCHES.mapreg.body('ukr'),d=document.createElement('div');d.innerHTML=h;return[...d.querySelectorAll('.k-row')].map(r=>r.innerText.trim())}),['Ukraine'],'by name');
+    await ev(()=>{MR_LIST=['NO','UA'];openSearch('mapreg')});await p.waitForSelector('#sq');
+    await p.fill('#sq','norw');await p.waitForFunction(()=>[...document.querySelectorAll('#srch .k-row')].length===1);
+    await p.click('#srch .k-row');await p.waitForSelector('.mr-map path');is(await ev(()=>[mrCc(),NAV[NAV.length-1].screen]),['NO','mapRegions']);
+  });
   await t('no errors in the page',()=>is(errs,[]));
   await P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

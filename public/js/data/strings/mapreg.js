@@ -3,8 +3,9 @@
 strings('mapreg',{
   title:   ['Maps on phone','Карти на телефоні'],
   entryS:  ['Download regions to use the map with no signal','Завантаж області, щоб карта працювала без зв’язку'],
-  NO:      ['Norway','Норвегія'],
-  UA:      ['Ukraine','Україна'],
+  countryS:[{one:'{n} country',other:'Change · {n} countries'},{one:'{n} країна',few:'Змінити · {n} країни',many:'Змінити · {n} країн',other:'Змінити · {n} країни'}],
+  find:    ['Find a country','Знайти країну'],
+  noMatch: ['No country by that name','Країни з такою назвою немає'],
   wait:    ['Loading the regions','Завантажую області'],
   noNet:   ['The regions could not be loaded. Check the connection.','Не вдалося завантажити області. Перевір з’єднання.'],
   again:   ['Try again','Спробувати ще'],

@@ -12,12 +12,17 @@
    Nothing here is personal: the maps are the same for everybody, so they are not per account and never synced.
    Ukraine is the country within its recognised borders: its 27 units, Crimea and Sevastopol included. A region whose
    files are not offered yet carries `held` and has no squares. */
-const REG_CC=['NO','UA'];
+/* The countries that have their file, public/data/regions/index.json: {v, cc: ['NO', 'UA', …]} */
 const REG_MEM={};
+function regIndex(){
+  if(!REG_MEM.index)REG_MEM.index=fetch('/data/regions/index.json').then(function(r){if(!r.ok)throw new Error('regions '+r.status);return r.json()})
+    .then(function(d){return(d&&d.cc)||[]}).catch(function(e){REG_MEM.index=null;throw e});
+  return REG_MEM.index;
+}
 function regCountry(cc){
-  if(!REG_MEM[cc])REG_MEM[cc]=fetch('/data/regions/'+cc+'.json').then(function(r){if(!r.ok)throw new Error('regions '+r.status);return r.json()})
-    .catch(function(e){REG_MEM[cc]=null;throw e});
-  return REG_MEM[cc];
+  if(!REG_MEM['c'+cc])REG_MEM['c'+cc]=fetch('/data/regions/'+cc+'.json').then(function(r){if(!r.ok)throw new Error('regions '+r.status);return r.json()})
+    .catch(function(e){REG_MEM['c'+cc]=null;throw e});
+  return REG_MEM['c'+cc];
 }
 /* The squares of the regions picked, each once, and what they weigh; the ones already on the phone weigh nothing. */
 function regUnion(C,ids,have){

@@ -524,7 +524,7 @@ const CONTROLS=[
    read:"({p:viewOf('explored.place',''),s:exSport(),on:exploring()})",
    also:x=>is(x,{p:'jotunheimen',s:'hike',on:true},'the choices were not kept')},
   {name:'Maps on phone: the country and the regions picked',
-   do:"viewSet('mapreg.cc','UA');MAPREG=null;mrCountry('NO');viewSet('mapreg.pick.NO','NO-46,NO-15');NAV=[]",
+   do:"viewSet('mapreg.cc','UA');MAPREG=null;MR_LIST=['NO','UA'];mrCountry('NO');viewSet('mapreg.pick.NO','NO-46,NO-15');NAV=[]",
    read:"({c:mrCc(),p:mrPicks('NO')})",
    also:x=>is(x,{c:'NO',p:['NO-46','NO-15']},'the choices were not kept')},
   {name:'My routes: the year chosen over the month',

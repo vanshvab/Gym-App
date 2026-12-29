@@ -7,14 +7,19 @@
    again under "All regions". One button downloads everything picked, its size counted once for squares two regions
    share (data/map-regions.js). A region whose maps are not offered yet stays in the list, greyed, with no size and no
    tick. Opened from My map; the route planner opens it too with go('mapRegions', {cc, id}). */
-let MAPREG=null;                                   // {cc, wait, err, C, on: {id: record}, job: {done, all}}
-const mrCc=()=>{const c=viewOf('mapreg.cc','');return REG_CC.indexOf(c)>=0?c:'NO'};
+let MAPREG=null;                                   // {cc, wait, err, list: [cc], C, on: {id: record}, job: {done, all}}
+let MR_LIST=null;                                  // the countries with a file, once read
+const MR_CHIPS=4;                                  // up to this many countries are chips; more are a row that opens the search
+const mrCc=()=>{const c=String(viewOf('mapreg.cc','')||''), l=MR_LIST;if(!l)return c||'NO';return l.indexOf(c)>=0?c:l.indexOf('NO')>=0?'NO':l[0]||'NO'};
+const mrCountryName=cc=>locCountryName(cc);
 const mrPicks=cc=>String(viewOf('mapreg.pick.'+cc,'')||'').split(',').filter(Boolean);
 const mrName=r=>(r.name&&(LANGUAGE()==='uk'?r.name.uk:r.name.en))||r.id;
 const mrMb=b=>t('mapreg.mb',{n:fmtNum(b>=1e7?Math.round(b/1e6):Math.max(.1,Math.round(b/1e5)/10))});
 async function mrLoad(cc){
   const M=MAPREG={cc:cc,wait:true};
   try{
+    if(!MR_LIST){MR_LIST=(await regIndex()).slice().sort((a,b)=>mrCountryName(a).localeCompare(mrCountryName(b),LANGUAGE()));if(MAPREG!==M)return;
+      if(mrCc()!==cc){M.cc=cc=mrCc()}}
     const C=await regCountry(cc), on=await regOnPhone();
     if(MAPREG!==M)return;
     Object.assign(M,{wait:false,C:C,on:on});
@@ -31,11 +36,13 @@ function mrShapes(C){
 }
 function viewMapRegions(p){
   p=p||{};
-  if(p.cc&&REG_CC.indexOf(p.cc)>=0&&viewOf('mapreg.cc','')!==p.cc)viewSet('mapreg.cc',p.cc);
+  if(p.cc&&viewOf('mapreg.cc','')!==p.cc){viewSet('mapreg.cc',p.cc);MAPREG=null}
   const cc=mrCc();
   if(!MAPREG||MAPREG.cc!==cc){if(!MAPREG||!MAPREG.job)mrLoad(cc)}
   const M=MAPREG||{wait:true};
-  const chips=uiChips(REG_CC.map(c=>[c,c==='UA'?t('mapreg.UA'):t('mapreg.NO')]),cc,'mrCountry');
+  const L=MR_LIST||[cc];
+  const chips=L.length<=MR_CHIPS?uiChips(L.map(c=>[c,mrCountryName(c)]),cc,'mrCountry'):
+    uiList([uiRow({raw:true,label:esc(mrCountryName(cc)),sub:esc(t('mapreg.countryS',{n:L.length})),onclick:"openSearch('mapreg')",chev:true})]);
   const page=(body,bar)=>'<div class="mr">'+uiScreen({title:t('mapreg.title'),body:uiStack(chips,body),bar:bar})+'</div>';
   if(M.wait)return page(uiWait(t('mapreg.wait')));
   if(M.err)return page('<p class="muted">'+esc(t('mapreg.noNet'))+'</p>'+uiBtn(t('mapreg.again'),'MAPREG=null;render()',''));
@@ -59,7 +66,18 @@ function viewMapRegions(p){
     n?uiBtn(t('mapreg.get',{n:n,mb:mrMb(U.bytes)}),'mrGet(this)','primary'):'';
   return page(uiStack(map,legend,phone,all,'<p class="tiny muted">'+esc(t('mapreg.note'))+'</p>'),bar);
 }
-function mrCountry(c){if(REG_CC.indexOf(c)<0||MAPREG&&MAPREG.job)return;viewSet('mapreg.cc',c);MAPREG=null;haptic('tap');render()}
+function mrCountry(c){if(!MR_LIST||MR_LIST.indexOf(c)<0||MAPREG&&MAPREG.job)return;viewSet('mapreg.cc',c);MAPREG=null;haptic('tap');render()}
+/* The countries, searched by their name in the app's language or by their code; a pick goes back to the map. */
+searchDef('mapreg',{
+  placeholder:()=>t('mapreg.find'),title:()=>t('mapreg.find'),
+  body:function(q){
+    const qq=String(q||'').trim().toLowerCase(), L=(MR_LIST||[]).filter(c=>!qq||mrCountryName(c).toLowerCase().indexOf(qq)>=0||c.toLowerCase()===qq);
+    if(!L.length)return'<p class="muted sm">'+esc(t('mapreg.noMatch'))+'</p>';
+    return uiList(L.map(c=>uiRow({raw:true,label:'<span translate="no">'+esc(mrCountryName(c))+'</span>',onclick:"mrCountryPick('"+c+"')",
+      end:c===mrCc()?'<span class="st-tick">'+icon('check',18)+'</span>':''})));
+  }
+});
+function mrCountryPick(c){if(MAPREG&&MAPREG.job)return;viewSet('mapreg.cc',c);MAPREG=null;closeSearch()}
 function mrTick(id){
   const M=MAPREG;if(!M||!M.C||M.job)return;
   const r=M.C.regions.find(x=>x.id===id);if(!r||r.held||(M.on||{})[id])return;
