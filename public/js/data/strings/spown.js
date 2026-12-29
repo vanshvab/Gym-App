@@ -151,7 +151,7 @@ strings('spown',{
   /* a start on the way, days away */
   raceT:     ['A start on the way','Проміжний старт'],
   raceKm:    ['Distance, km','Дистанція, км'],
-  raceSub:   ['The week of this start has no long one and no fast one. The date is before {date}.','У тиждень цього старту немає довгої та швидкого. Дата має бути до {date}.'],
+  raceSub:   ['The days around it get easier, the way you choose below. The date is before {date}.','Дні навколо нього стають легшими так, як вибереш нижче. Дата має бути до {date}.'],
   raceBad:   ['Write a distance up to {km} km and a day before {date}','Запиши дистанцію до {km} км і день до {date}'],
   awayT:     ['Days away','Відпустка'],
   awayFrom:  ['From','Від'],

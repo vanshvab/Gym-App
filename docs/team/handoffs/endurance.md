@@ -10,6 +10,20 @@ in the pull set, never in a plan of level `new` or after pain. FIT/Garmin: strok
 Checked with Fable (search snippets; swimsmooth.com and support.trainerroad.com are closed to this machine). Not done: a
 YouTube clip per drill (none verified yet: add only real links, exercise-media rules), snorkel, 50 m pool pieces for the
 beginner plan, drills in the builder. Tests: `swim-drills`, `swim-drills-screen`, `start-swim`, `start-adapt`.
+# Endurance — handoff (29 Dec 2026, ultra and multi-day starts)
+Asked by Ivan 29 Dec (voice): prepare for 18 h rides, 100 km runs, 3-day events: build-up, the event, recovery; an ultra is a
+temporary theme on top of the base goal, never a second system. Rules and the Fable check: project files
+`ultra-2026-12-29/rules-draft.md`, `fable-check.md`. Sources S960-S973 (`docs/science/sources.md`), rows of S404/S405.
+- Calendar: a race may carry `stages:[{date,t,dur,dist}]`; `calStages(x)`, `calRaceEnd(x)` (t null = 08:00, `CAL_T0`).
+- `domain/ultra.js`: `ultraOf` (tier 0/1/2), `ultraGate` (stepping stone: 100 km needs 50 km or 6 h, 161 km needs 80 km or
+  12 h), `ultraWeeks`, `ultraLongH` (long capped by hours; multi-day up to one stage), `ultraDay` (stops, sleep, night,
+  drive home), `ultraTail` (rest/calm/back days; new +50 %, 50+ +25 %, +1 per extra stage), `ultraHold(date)`, `ultraMarks`.
+- `stpBuild`: back-to-back long days (S967) in build/peak only, never for a beginner or a light/firm week; night longs
+  (2, within 10 weeks); the `cut` flag fix lets the long grow past 2/3 of the goal. `stpShut` code `ultra` and `near`+ultra.
+- Screen `ultraDay` (`ui/screen-ultra.js`), row «Race day and recovery» on the plan page; days and hours asked on the date step.
+- Agreed, not here: race food reads `calStages`/`ultraDay` (PR 769 thread); season's `seaRest` hands over to `ultraTail`
+  beyond marathon / 8 h (its PR); the gym reads `ultraHold` in `one-week.js` (load-rules thread, after this is on main).
+- Not built: a 3-day block only for 3+ stages; heat, altitude and pack are text only; climbing per km is not planned.
 
 ---
 
@@ -295,3 +309,15 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 - On 40012546 and cef2507e a draft save between fixture reset and opening the next run restored 9:00 before invalid input. Leaving the old editor before reset keeps the new run at 4:15. The test now checks that starting value too. No product code changed.
 - Recovery goes first. Check CI on the fix and then on main before resuming #622 and #623. The trainer row in #621 remains a disabled announcement.
+
+## Season with several starts (29 Dec 2026, Ivan: «Роби все одночасно»)
+- Every calendar start (`kind:'race'`) may carry `prio`: `main` | `second` (for a result) | `train` (as a workout); none = the
+  plan's own is main, any other is `second` (the old behaviour of every start on the way). `calEntry` keeps it; `seaSet` changes it.
+- `domain/season.js` holds the rules (S930–S936): days off and calm days after a start by distance (run) or hours (bike), the
+  mini-taper before one for a result, a workout start that is one of the week's hard runs, a start too close to the main one run as
+  a workout, two main starts' spacing (21 / 56 / 84 days). `stpBuild` reads them through `seaMarks` and `seaAs`; swim keeps the
+  old day-before/of/after rule.
+- `stpAsk` → `{k:'race'}` when a start was put inside the weeks after they were decided (`stpNewRace`); the card offers Count again.
+- Screens: `splanSeason` (row on the plan page), `seaAdd`, the sheet `seaPick`; the start-on-the-way form asks how it is run.
+- Open: the plan to the next main start is made by the person after the first one (button «План до наступного старту» once the
+  plan in force is behind); no automatic chaining of two plans; swim has no table of its own.

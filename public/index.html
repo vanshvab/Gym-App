@@ -7182,6 +7182,21 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .spw-lg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:var(--sp-3);font-size:14px;color:var(--fg-2)}.spw-lg span{display:inline-flex;align-items:center;gap:6px}.spw-lg i{width:16px;height:3px;border-radius:1px}
 .spw-fl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.spw-fl button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;padding:8px 4px;border-radius:16px;background:var(--tile);color:var(--fg);font-size:15px;font-weight:600}.spw-fl button[aria-checked="true"]{background:var(--ctl)}.spw-fl button[aria-checked="true"] svg{color:var(--sport)}
 .spw-ev .iconbtn{width:44px;height:44px;flex:none}.spw-ev{display:flex;flex-direction:column;gap:9px}.spw-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.spw-2 small{display:block;font-size:14px;color:var(--fg-2)}.spw-2 b{font-size:19px;font-weight:600}
+/* the season (ui/screen-season.js): a choice of how a start is run as rows; a warning about two starts too close is the one `warn` mark */
+.sea-pick{display:flex;flex-direction:column;gap:9px}.sea-pick .spw-b[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--sport)}.sea-pick .spw-b>svg:last-child{flex:none;color:var(--sport)}.sea-r small+small{margin-top:2px}
+.sea-note h3{display:flex;align-items:center;gap:8px}.sea-note h3>svg{flex:none;color:var(--warn)}
+/* race day and recovery of an ultra (ui/screen-ultra.js): cards of the kit; the list of signs to stop is the one `warn` mark */
+.ul{display:flex;flex-direction:column;gap:var(--sp-3)}.ul-hd small{color:var(--fg-2);font-size:14px}.ul-hd h2{margin:2px 0 4px;font-size:22px}.ul-hd p{margin:0;color:var(--fg-2)}
+.ul-c{display:flex;flex-direction:column;gap:var(--sp-2)}.ul-c h3{display:flex;align-items:center;gap:8px;margin:0}.ul-c h4{margin:6px 0 0;font-size:15px;color:var(--fg-2);font-weight:600}.ul-c .spl-p{margin:0}
+.ul-warn h3>svg{flex:none;color:var(--warn)}.ul-l{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.ul-l li{position:relative;padding-left:16px;color:var(--fg)}.ul-l li::before{content:'';position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:2px;background:var(--fg-3)}
+.ul-st{display:flex;flex-direction:column;gap:var(--sp-2)}.ul-ph{display:flex;flex-direction:column;gap:4px;padding-bottom:var(--sp-2)}.ul-why summary{min-height:44px;display:flex;align-items:center;color:var(--fg-2);cursor:pointer}
+.ul-bar{display:block;width:100%;height:auto}
+.ul-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:var(--sp-2)}.ul-hero>img{position:absolute;right:-6px;top:4px;width:150px;height:184px;object-fit:contain;pointer-events:none}
+.ul-hi{position:relative;min-height:168px;padding-right:132px}.ul-hi small{color:var(--fg-2);font-size:14px}.ul-hi h2{margin:2px 0 4px;font-size:26px}.ul-hi p{margin:0;color:var(--fg-2)}.ul-big{display:block;font-size:44px;line-height:1.1;margin-top:10px;font-variant-numeric:tabular-nums}.ul-big2{font-size:20px;font-weight:600;color:var(--fg)!important;margin-top:10px!important}
+.ul-prog{position:relative;height:8px;border-radius:3px;background:var(--tile-2)}.ul-prog i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--sport)}.ul-wk{color:var(--fg-2);font-size:13px}
+.ul-h{margin:var(--sp-2) 0 0;font-size:20px}.ul-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.ul-path>div{display:flex;flex-direction:column;gap:2px;padding:10px 8px 10px 10px;border-radius:14px;background:var(--tile)}.ul-path b{font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ul-path small{color:var(--fg-2);font-size:13px}.ul-path .on{box-shadow:inset 0 0 0 2px var(--sport)}.ul-path .on b{color:var(--sport)}@media (max-width:379px){.ul-path b{font-size:13px;letter-spacing:-.02em}.ul-path>div{padding:9px 6px 9px 8px}}
+.ul-rs{display:flex;flex-direction:column}.ul-r{border-top:1px solid var(--line)}.ul-r:first-child{border-top:0}.ul-r summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}.ul-r summary::-webkit-details-marker{display:none}.ul-r summary span{flex:1;min-width:0}.ul-r summary b{font-weight:600;font-variant-numeric:tabular-nums}.ul-r summary svg{flex:none;color:var(--fg-2);transition:transform .2s}.ul-r[open] summary svg{transform:rotate(180deg)}.ul-rb{display:flex;flex-direction:column;gap:var(--sp-2);padding-bottom:var(--sp-3)}
+.ul-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}.ul-n button{min-height:44px;border-radius:12px;background:var(--tile);color:var(--fg);font-size:15px;font-weight:600}.ul-n button[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--sport)}
 .spw-pr{padding:0 0 14px}.spw-pr:last-child{padding:0}.spw-pr .spw-l{margin-bottom:6px;padding:0}.spw-pr .spw-l b{font-weight:500;color:var(--fg)}.spw-pr .spw-m i{background:var(--sport)}
 @media (max-width:359px){.spw-f b{font-size:19px}.spw-top h3{font-size:22px}.spw-top p{max-width:62%}.spw-t{padding-inline:8px}.spw-t b{font-size:14px}.spw-b{gap:8px;padding-right:8px}.spw-x{font-size:11.5px;grid-template-columns:24px repeat(7,minmax(0,1fr)) 34px}}
 /* today of a plan on a sport's page (ui/sport-day-card.js) */
@@ -9582,6 +9597,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
 <script src="js/data/strings/say.js"></script>
+<script src="js/data/strings/season.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/set.js"></script>
 <script src="js/data/strings/sfc.js"></script>
@@ -9603,6 +9619,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/trails.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/trainer.js"></script>
+<script src="js/data/strings/ultra.js"></script>
 <script src="js/data/strings/voice.js"></script>
 <script src="js/data/strings/water.js"></script>
 <script src="js/data/strings/weather.js"></script>
@@ -9716,6 +9733,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
 <script src="js/domain/workout-verdict.js"></script>
+<script src="js/domain/season.js"></script>
+<script src="js/domain/ultra.js"></script>
 <script src="js/domain/calendar.js"></script>
 <script src="js/domain/prep.js"></script>
 <script src="js/domain/start-plan.js"></script>
@@ -9983,6 +10002,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-start.js"></script>
 <script src="js/ui/run-strength.js"></script>
 <script src="js/ui/screen-start-set.js"></script>
+<script src="js/ui/screen-season.js"></script>
+<script src="js/ui/screen-ultra.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-free.js"></script>
 <script src="js/ui/weather.js"></script>

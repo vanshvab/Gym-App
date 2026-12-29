@@ -4,6 +4,8 @@
    this week's up to yesterday on any other day —
    and SPS_UNDO takes them back, so no other screen sees them. */
 const FILL="if(!window.__sps)window.__sps=JSON.stringify({a:ST.activities,t:ST.thr,c:ST.cal,p:ST.prep,f:ST.forms,i:ST.profile.inj,l:ST.profile.limb,e:ST.profile.event,y:ST.profile.events,b:[ST.profile.born,ST.profile.bday],m:ST.mesos,s:ST.sessions});"+
+  /* the ultra runner's extra weeks (ULTRAF) never stay under another screen */
+  "ST.activities=(ST.activities||[]).filter(a=>!/^sp[uv]/.test(a.id));"+
   /* the weeks run for Sport > Run (WEEK6) go first, or the next plan would start from them */
   "if((ST.activities||[]).some(a=>/^spr[dn]/.test(a.id)))ST.activities=ST.activities.filter(a=>!/^spr/.test(a.id));"+
   /* asked of the weeks themselves: another place of a sweep may have put its own activities back over them */
@@ -45,6 +47,7 @@ const WAS="ST.activities.push({id:'sprnow',type:'treadmill',date:today(),t:'07:3
 /* the start has no name here: the page prints it inside a sentence, and a typed name is in no language */
 const day=x=>FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6+x+HOME;
 const OWN=FILL+';'+ZERO+RUN.replace("'Oslo'","''")+WEEK6;
+const SEASON="{const p=stpOn('run');calPut({date:addDays(p.to,-62),sport:'run',kind:'race',dist:5,name:'',prio:'train'});calPut({date:addDays(p.to,-41),sport:'run',kind:'race',dist:10,name:''});calPut({date:addDays(p.to,-10),sport:'run',kind:'race',dist:10,name:''});calPut({date:addDays(p.to,70),sport:'run',kind:'race',dist:42.2,name:'',prio:'main'})};";
 const FELT="{const p=stpOn('run');p.weeks.forEach(w=>w.slots.forEach(s=>{const e=prepEntry(p,w,s);if(e.date<today())ST.cal[e.id]=e}));const l=calList().filter(x=>x.prep&&x.date<today()).slice(-2);l.forEach(x=>calSet(x.id,{feel:'hard'}));TAB='train';NAV=[{screen:'splanFeel',params:{id:l[1].id}}]};";
 /* the week the plan is in on the calendar from its Monday, as it is after a week of using the app; done up to today; the fast one put on today
    after two that felt hard; far more run than the week had (domain/start-adapt.js) */
@@ -53,6 +56,15 @@ const KEPT=LAID+"{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())];stpWeek(p
 const TIRED="{const p=stpOn('run'),w=p.weeks[stpWeekOf(p,today())],x=calList().find(x=>x.prep&&x.prep.w===w.w&&(x.kind==='tempo'||x.kind==='int'))||calList().find(x=>x.prep&&(x.kind==='tempo'||x.kind==='int'));calSet(x.id,{date:today()})};"+KEPT+
   "calList().filter(x=>x.prep&&x.date<today()).slice(-2).forEach(x=>calSet(x.id,{feel:'hard'}));";
 const MORE=KEPT+"ST.activities.push({id:'sprmore',type:'run',date:weekStart(today()),t:'18:00',dist:40,dur:240,hr:140,source:'manual'});save();";
+/* An ultra runner and rider (domain/ultra.js, ui/screen-ultra.js): on top of FILL's weeks, four more runs a week (10, 12, 10,
+   22 km), one of 26 km nine days ago and one of 52 km two months ago; three rides a week (40, 60, 90 km) and one of 300 km
+   in the autumn. A 100 km run 22 weeks out from 08:00, and a ride of three days of 160 km from 07:00. */
+const ULTRAF="if(!ST.activities.some(a=>/^spu/.test(a.id))){for(let w=0;w<14;w++){const add=n=>addDays(weekStart(today()),n-7*(w+1));[[0,10],[2,12],[4,10],[6,22]].forEach(([d,km],i)=>ST.activities.push({id:'spu'+w+i,type:'run',date:add(d),t:'18:00',dist:km,dur:km*6,hr:140,source:'manual'}));"+
+  "[[1,40],[3,60],[5,90]].forEach(([d,km],i)=>ST.activities.push({id:'spv'+w+i,type:'bike',date:add(d),t:'06:30',dist:km,dur:km*2.4,hr:130,source:'manual'}))}"+
+  "ST.activities.push({id:'spu-a',type:'run',date:addDays(today(),-9),t:'07:00',dist:26,dur:160,hr:140,source:'manual'},{id:'spu-b',type:'run',date:addDays(today(),-60),t:'07:00',dist:52,dur:360,hr:140,source:'manual'},{id:'spv-a',type:'bike',date:addDays(today(),-90),t:'06:00',dist:300,dur:720,hr:125,source:'manual'});ST.activities.sort((a,b)=>a.date<b.date?1:-1);save()}";
+const ULTRA_RUN="stpMake({sport:'run',km:100,date:addDays(weekStart(today()),7*22+5),days:[0,1,3,5,6],size:'mid',name:''});";
+const ULTRA_BIKE="stpMake({sport:'bike',km:480,n:3,date:addDays(weekStart(today()),7*20+4),days:[1,3,5,6],size:'easy',name:''});"+
+  "{const p=stpOn('bike'),x=p&&stpRace(p);if(x)calSet(x.id,{stages:x.stages.map(s=>Object.assign({},s,{t:420,dur:540}))})};";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -71,6 +83,11 @@ const SCREENS=[
   {id:'splanPro events',go:OWN+"viewSet('splan.pro','ev');"+at('splanPro',{sc:'run'})+";splOwnPut('run',{add:[{date:'2027-01-17',km:10}],away:[{from:'2027-01-25',to:'2027-01-31',run:1}]});"},
   {id:'splanEvent race',go:OWN+at('splanEvent',{sc:'run',k:'race'})},
   {id:'splanEvent away',go:OWN+at('splanEvent',{sc:'run',k:'away'})},
+  /* the season (ui/screen-season.js): before the plan's own half a 5 km as a workout, a 10 km for a result and another 10 km
+     ten days before, too close, so run as a workout; a marathon ten weeks after it */
+  {id:'splanSeason',go:OWN+SEASON+at('splanSeason',{sc:'run'})},
+  {id:'splan season ask',go:OWN+SEASON+at('splan',{sc:'run'})},
+  {id:'seaAdd',go:OWN+at('seaAdd',{sc:'run'})},
   /* two runs done and both felt hard: the next fast one is offered softer */
   {id:'splanFeel',go:OWN+FELT},
   /* one day of the plan (domain/start-adapt.js): the week's first runs missed; a hard run on the day after two that felt hard; far more than planned */
@@ -86,6 +103,11 @@ const SCREENS=[
   {id:'splanSet size',go:set('size',HALF)},
   {id:'splanSet closed',go:set('size',Object.assign({},HALF,{sp_km:'42.2'}))},
   /* with no start (ui/screen-free.js): the programs, a trail, from nothing, a run of one's own, running regularly */
+  {id:'ultraDay',go:FILL+';'+ZERO+ULTRAF+';'+ULTRA_RUN+at('ultraDay',{sc:'run'})},
+  {id:'ultraDay bike',go:FILL+';'+ZERO+ULTRAF+';'+ULTRA_BIKE+at('ultraDay',{sc:'bike'})},
+  {id:'splan ultra',go:FILL+';'+ZERO+ULTRAF+';'+ULTRA_RUN+at('splan',{sc:'run'})},
+  {id:'splanSet ultra date',go:set('date',{sp_km:'480'},'bike')},
+  {id:'splanSet ultra closed',go:set('size',Object.assign({},HALF,{sp_km:'100'}))},
   {id:'splanSet free',go:set('dist')+";viewSet('splan.prog','free')"},
   {id:'splanSet trail',go:set('trail',{sp_km:'21',sp_up:'800'})},
   {id:'splanSet c25k',go:set('days',{sp_free:'c25k',sp_km:'5'})},
@@ -112,4 +134,4 @@ const SCREENS=[
   {id:'splan strength',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"rsSet(prepList()[0].id,true);"+at('splan',{sc:'run'})},
   {id:'rsDay',go:FILL+';'+ZERO+"ST.mesos=[];ST.sessions=[];"+RUN+"{const p=prepList()[0];rsSet(p.id,true);const q=prepGet(p.id),i=q.weeks.findIndex((w,i)=>rsPlan(q,i).length);NAV=[{screen:'rsDay',params:{p:p.id,w:i,d:rsPlan(q,i)[0].d}}]}"},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

@@ -5,7 +5,10 @@
 
    Stored is only what a person decided (ST.cal, each entry with its `at`; the sync takes the newer one whole):
      ST.cal[id] = {id, at, off, date, t, sport, sub, src:'free'|'stw'|'meso', kind, dur, dist, zone, name, stw, steps,
-                   meso, note, ser, skip, fact, by, prep}
+                   meso, note, ser, skip, fact, by, prep, stages}
+   A start (kind 'race') may have `stages`: [{date, t, dur, dist}] for an event of several days; then dur and dist are the
+   totals. One stage may cross midnight or last over a day (a non-stop 100-mile run, an 18-hour ride). Read through
+   calStages / calRaceEnd, never off the entry.
    Every field is always there: an empty one is '', null or false. An entry is never removed, only switched off.
    A structured workout is kept as a copy of its steps: last month's plan stays what it was when the library changes.
    Everything else — done, partly, missed, which workout belongs to which plan, the load of a day — is worked out from
@@ -49,7 +52,7 @@ function calEntry(p,w){
   const num=v=>typeof v==='number'&&isFinite(v)&&v>0?v:null;
   const e={id:p.id||uid(),at:0,off:false,date:p.date,t:Number.isInteger(p.t)&&p.t>=0&&p.t<1440?p.t:null,
     sport:p.sport||'',sub:p.sub||'',src:'free',kind:'',dur:null,dist:null,zone:null,name:String(p.name||''),stw:'',steps:null,meso:null,
-    note:String(p.note||''),ser:p.ser||'',skip:false,fact:null,by:p.by||null,prep:null};
+    note:String(p.note||''),ser:p.ser||'',skip:false,fact:null,by:p.by||null,prep:null,stages:null};
   if(w){
     if(stwCheck(w).length)return null;
     return Object.assign(e,{src:'stw',sport:w.sport,stw:w.tpl&&!stwList().some(y=>y.id===w.id)?'tpl:'+w.tpl:w.id||'',steps:JSON.parse(JSON.stringify(w.steps)),name:e.name||w.name||''});
@@ -60,7 +63,32 @@ function calEntry(p,w){
     return Object.assign(e,{id:'m:'+m.id+':'+m.w+':'+m.d,src:'meso',sport:'gym',meso:{id:m.id,w:m.w,d:m.d}});
   }
   if(CAL_SPORTS.indexOf(e.sport)<0||(p.kind&&CAL_KINDS.indexOf(p.kind)<0))return null;
-  return Object.assign(e,{kind:p.kind||'easy',dur:num(p.dur),dist:num(p.dist),zone:p.zone>=1&&p.zone<=5?p.zone:null});
+  /* a start keeps how it is run: 'main', 'second' or 'train' (domain/season.js) */
+  const pr=p.kind==='race'&&['main','second','train'].indexOf(p.prio)>=0?{prio:p.prio}:{}, st=p.kind==='race'?calStagesOf(p.date,p.stages):null;
+  if(st&&st.length>1)return Object.assign(e,{kind:'race',stages:st,dur:st.reduce((a,x)=>a+(x.dur||0),0)||null,dist:Math.round(st.reduce((a,x)=>a+(x.dist||0),0)*100)/100||null,zone:null},pr);
+  return Object.assign(e,{kind:p.kind||'easy',dur:num(p.dur),dist:num(p.dist),zone:p.zone>=1&&p.zone<=5?p.zone:null},pr);
+}
+/* ---------- a start of several days ---------- */
+/* Stages as they may be stored: each on its own date from the first one on, in order, each with minutes or km. */
+function calStagesOf(first,l){
+  if(!Array.isArray(l)||!calDay(first))return null;
+  const num=v=>typeof v==='number'&&isFinite(v)&&v>0?v:null, out=[];
+  l.forEach(function(s){
+    if(!s||!calDay(s.date)||s.date<first||out.length&&s.date<=out[out.length-1].date)return;
+    const x={date:s.date,t:Number.isInteger(s.t)&&s.t>=0&&s.t<1440?s.t:null,dur:num(s.dur),dist:num(s.dist)};
+    if(x.dur||x.dist)out.push(x);
+  });
+  return out.length&&out[0].date===first?out:null;
+}
+/* The parts of a start: its stages, or the start itself as one. t null is read as CAL_T0. @source S960 */
+const CAL_T0=480;
+const calStages=x=>{if(!x)return[];const l=Array.isArray(x.stages)&&x.stages.length>1?x.stages:[{date:x.date,t:x.t,dur:x.dur,dist:x.dist}];return l.map(s=>({date:s.date,t:s.t==null?null:s.t,dur:s.dur||null,dist:s.dist||null}))};
+/* When the last part ends: {date, min} — "the day after" and the days of rest count from this date. Minutes unknown:
+   the part ends on its own day. */
+function calRaceEnd(x){
+  const l=calStages(x), s=l[l.length-1]; if(!s)return null;
+  const m=(s.t==null?CAL_T0:s.t)+(s.dur||0), d=Math.floor(m/1440);
+  return{date:addDays(s.date,d),min:m-d*1440};
 }
 /* A day already behind is not a plan: it is logged, not planned. */
 function calPut(p,w){

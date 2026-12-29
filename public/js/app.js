@@ -102,6 +102,9 @@ function viewFor(cur,ob){
     if(cur.screen==='rsDay')return viewRsDay(cur.params);             // one strength session of the run plan (ui/run-strength.js)
     if(cur.screen==='splanPro')return viewSplanPro(cur.params);
     if(cur.screen==='splanEvent')return viewSplanEvent(cur.params);
+    if(cur.screen==='splanSeason')return viewSplanSeason(cur.params);  // the season with several starts (ui/screen-season.js)
+    if(cur.screen==='ultraDay')return viewUltraDay(cur.params);  // race day and recovery of an ultra (ui/screen-ultra.js)
+    if(cur.screen==='seaAdd')return viewSeaAdd(cur.params);
     if(cur.screen==='splanFeel')return viewSplanFeel(cur.params);
     if(cur.screen==='splanWeeks')return viewSplanWeeks(cur.params);
     /* the monthly recap (ui/screen-recap.js) */
