@@ -178,7 +178,7 @@ function splTuneDo(sc){
     (r.a.patch.own.add||[]).forEach(y=>calPut({date:y.date,sport:sc,kind:'race',dist:y.km,name:''}));
     r.a.patch.own=Object.assign({},r.a.patch.own,{add:[]});
   }
-  prepRebuild(p.id,Object.assign({goal:r.goal},r.a?r.a.patch:{}));haptic('ok');navBack();toast(t('splan.changed'),{kind:'ok'});
+  prepRebuild(p.id,Object.assign({goal:r.goal},r.a?r.a.patch:{}));if(p.multi)mspRelay(p.id);haptic('ok');navBack();toast(t('splan.changed'),{kind:'ok'});
 }
 
 /* ---------- a slider ---------- */

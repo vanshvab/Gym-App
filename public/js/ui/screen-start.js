@@ -288,7 +288,7 @@ function splCompare(p,a,title,btn,days){
 }
 function splApply(sc){
   const p=stpOn(sc), a=p&&splPatch(p);closeSheet(); if(!a)return;
-  delete splTop().w;prepRebuild(p.id,a.patch);haptic('ok');render();toast(t('splan.changed'),{kind:'ok'});
+  delete splTop().w;prepRebuild(p.id,a.patch);if(p.multi)mspRelay(p.id);haptic('ok');render();toast(t('splan.changed'),{kind:'ok'});
 }
 function viewSplanWeeks(q){
   const sc=splSc(q), p=stpOn(sc); if(!p)return splEmpty(sc);
@@ -456,7 +456,7 @@ function viewSplanDays(q){
 function splDaysSave(sc){
   const p=stpOn(sc), l=(document.getElementById('sp_days').value||'').split(',').filter(Boolean).map(Number); if(!p||l.length<2)return;
   const a=stpAgain(p,{days:l}); if(!a){toast(t('splan.againNone'),{kind:'warn'});return}
-  uiFormDone('splanDays:'+sc);prepRebuild(p.id,a.patch);haptic('ok');navBack();
+  uiFormDone('splanDays:'+sc);prepRebuild(p.id,a.patch);if(p.multi)mspRelay(p.id);haptic('ok');navBack();
   toast(t(a.b.ok?'splan.changed':'splan.againNo',{date:splDay(p.to)}),{kind:a.b.ok?'ok':'warn'});
 }
 /* Called after every draw (app.js): what is answered survives the page going to the background (ui/form-draft.js). */

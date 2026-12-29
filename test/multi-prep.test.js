@@ -10,7 +10,7 @@
      of the run's own easy speed, so never more than that and never under 0.5 km less.
      node test/multi-prep.test.js */
 const boot=require('./start-plan-boot.js');
-const NAMES='blank,save,stpSizes,addDays,calAll,calList,prepGet,prepList,prepLive,stpOn,stpAgain,stpMake,mspLegs,mspDays,mspSizes,mspMake,mspOn,mspStop,mspWeekHours,mspBricks,multiOf,MSP_BRICK,MSP_HOURS';
+const NAMES='blank,save,multiRace,stpSizes,prepEntries,mspRelay,mspAgain,prepRebuild,mspLongOn,MSP_FAST,addDays,calAll,calList,prepGet,prepList,prepLive,stpOn,stpAgain,stpMake,mspLegs,mspDays,mspSizes,mspMake,mspOn,mspStop,mspWeekHours,mspBricks,multiOf,MSP_BRICK,MSP_HOURS';
 const T='2026-12-14';      // a Monday
 let X=boot(NAMES);
 let pass=0,fail=0;
@@ -85,6 +85,11 @@ t('every start of the preparation says which one it is: the same group on all th
   X.fresh(T);history();const l=oly(), s=starts();is(s.length,3);
   is([...new Set(s.map(x=>J(X.multiOf(x))))],[J({id:l[0].multi.id,kind:'tri',dist:'oly'})]);
   is(X.multiOf({kind:'race',sport:'run'}),null,'a start of one sport is no preparation');
+  /* the whole race, each leg at its own speed of the history: swim 3.5 km in 77 min (2.7 km/h), ride 115 km in 270 min
+     (25.6 km/h), run 30 km in 180 min (10 km/h): 33 + 94 + 60 = about 187 minutes */
+  const R=X.multiRace(s[0]), sw=l.find(p=>p.sports[0]==='swim').base.kmh, bk=l.find(p=>p.sports[0]==='bike').base.kmh, rn=l.find(p=>p.sports[0]==='run').base.kmh;
+  is([R.km,R.sports.join(',')],[51.5,'swim,bike,run']);is(R.dur,Math.round(1.5/sw*60+40/bk*60+10/rn*60));
+  ok(Math.abs(sw-3.5/77*60)<.2&&Math.abs(bk-115/270*60)<1&&Math.abs(rn-10)<.5,'speeds '+[sw,bk,rn]);ok(R.dur>120&&R.dur<200,'minutes '+R.dur);
 });
 t('a duathlon makes a run plan of both runs and a ride; an aquathlon a run of both runs and a swim, with its brick after the swim',()=>{
   X.fresh(T);history();let l=X.mspMake({kind:'du',dist:'oly',date:RACE,days:DAYS,size:'easy',pain:false,name:''});
@@ -134,6 +139,62 @@ t('seven days chosen: one is left for rest, Monday, and the week of the Olympic 
 t('the size suggested is never a bigger step from your weeks than the smallest size open',()=>{
   X.fresh(T);history();const S=X.mspSizes({kind:'tri',dist:'oly',date:RACE,days:DAYS,pain:false}), open=S.list.filter(r=>!r.shut), r=open.find(x=>x.size===S.pick);
   ok(r,'no pick');is(r.risk||0,Math.min(...open.map(x=>x.risk||0)));
+});
+
+const wd=d=>(new Date(d+'T12:00:00Z').getUTCDay()+6)%7;
+t('with pain the size suggested is the easiest open, as every sport\'s own plan suggests',()=>{
+  X.fresh(T);history();const S=X.mspSizes({kind:'tri',dist:'oly',date:RACE,days:DAYS,pain:true});
+  is(S.pick,S.list.find(r=>!r.shut).size);is(S.pick,'easy');
+});
+t('every run of the plan is on the calendar: the brick and the run left on its own day are two entries',()=>{
+  X.fresh(T);history();const run=oly().find(p=>p.sports[0]==='run'), E=X.prepEntries(run).filter(x=>!x.off);
+  const laid=run.weeks.filter(w=>E.some(x=>x.date>=w.from&&x.date<=X.addDays(w.from,6)));ok(laid.length>0,'nothing laid');
+  laid.forEach(w=>is(E.filter(x=>x.date>=w.from&&x.date<=X.addDays(w.from,6)).length,(w.slots||[]).length,'week '+w.w+' entries'));
+  run.weeks.forEach(w=>{const ids=(w.slots||[]).map(s=>s.s);is(new Set(ids).size,ids.length,'week '+w.w+' numbers '+ids)});
+});
+t('an easy run that already stood on the long ride\'s day becomes the brick and keeps its kilometres',()=>{
+  X.fresh(T);const w={w:5,from:day(14),phase:'build',slots:[{s:1,d:1,sp:'run',k:'tempo',km:8,min:48},{s:5,d:5,sp:'run',k:'long',km:16,min:96},{s:6,d:6,sp:'run',k:'easy',km:10,min:60}]};
+  const lead={sports:['bike'],weeks:[{from:w.from,slots:[{d:6,k:'long',km:60,min:140}]}]};
+  const o=X.mspBricks({multi:{dist:'oly'},by:{run:'min'}},[w],lead)[0], b=o.slots.find(x=>x.brick), km=a=>a.slots.reduce((x,y)=>x+y.km,0);
+  ok(b&&b.d===6,'no brick on Sunday');is(km(o),34,'the week changed size');
+});
+t('a recount on a Wednesday keeps that week\'s brick, still ahead on Sunday',()=>{
+  X.fresh(T);history();const l0=oly(), run=l0.find(p=>p.sports[0]==='run'), w=run.weeks.find(w=>(w.slots||[]).some(s=>s.brick)), b=w.slots.find(s=>s.brick);
+  /* every workout done as planned up to that Wednesday */
+  const wed=X.addDays(w.from,2);let k=0;
+  l0.forEach(p=>p.weeks.forEach(x=>(x.slots||[]).forEach(sl=>{const d=X.addDays(x.from,sl.d);if(d<wed)X.ST.activities.push({id:'d'+(k++),type:p.sports[0],date:d,dist:sl.km,dur:sl.min,source:'garmin'})})));
+  X.ST.activities.sort((a,b)=>a.date<b.date?1:-1);
+  X.at(wed);const a=X.stpAgain(X.prepGet(run.id),{});ok(a,'no recount');
+  const nw=a.patch.weeks.find(x=>x.from===w.from);ok(nw.slots.some(s=>s.brick&&s.d===b.d),'the brick of this week is gone');
+});
+t('the long ride is on Sunday and the long run on Saturday whenever they are chosen, over a run plan already in force',()=>{
+  X.fresh(T);history();const one=X.stpMake({sport:'run',km:10,date:RACE,days:[2,4,6],size:'easy',pain:false});ok(one,'no run plan');
+  const l=oly(), bike=l.find(p=>p.sports[0]==='bike'), run=l.find(p=>p.sports[0]==='run');
+  bike.weeks.forEach(w=>{const ls=(w.slots||[]).find(s=>s.k==='long');if(ls&&!w.light&&w.phase!=='taper')is(ls.d,6,'bike week '+w.w)});
+  is(run.longOn,5);is(starts().length,3,'the run plan\'s own start of the same day stays beside the triathlon\'s');
+});
+t('a ride moved by hand takes the brick with it',()=>{
+  X.fresh(T);history();const l=oly(), bike=l.find(p=>p.sports[0]==='bike');
+  X.prepRebuild(bike.id,{weeks:bike.weeks.map(w=>Object.assign({},w,{slots:(w.slots||[]).map(s=>s.k==='long'?Object.assign({},s,{d:5}):s)}))});
+  X.mspRelay(bike.id);const run=X.prepGet(l.find(p=>p.sports[0]==='run').id);
+  run.weeks.forEach(w=>(w.slots||[]).filter(s=>s.brick).forEach(s=>{const lw=X.prepGet(bike.id).weeks.find(x=>x.from===w.from);is(s.d,lw.slots.find(x=>x.k==='long').d,'week '+w.w)}));
+});
+t('the day after the long ride holds no ride and no run, on every set of five or more days with both weekend days',()=>{
+  X.fresh(T);let n=0;
+  for(let m=0;m<128;m++){const D=[0,1,2,3,4,5,6].filter(i=>m>>i&1);if(D.length<5||D.indexOf(6)<0||D.indexOf(5)<0)continue;
+    for(const dist of['sprint','oly','half','full'])for(const size of['easy','mid','hard']){const d=X.mspDays(X.mspLegs('tri',dist),dist,size,D);
+      ok(d.bike.indexOf(0)<0&&d.run.indexOf(0)<0,D+' '+dist+' '+size+': bike '+d.bike+' run '+d.run);n++}}
+  ok(n>100,'sets '+n);
+});
+t('with pain or a newcomer to one sport, no more than two fast sessions a week across the three sports, though each plan alone allows one',()=>{
+  X.fresh(T);history();const l=X.mspMake({kind:'tri',dist:'oly',date:RACE,days:DAYS,size:'mid',pain:true,name:''});ok(l,'not made');
+  const fast=s=>s.k==='tempo'||s.k==='int'||s.hard>0;let top=0;
+  l[0].weeks.forEach(w0=>{const n=l.reduce((a,p)=>a+((p.weeks.find(w=>w.from===w0.from)||{}).slots||[]).filter(fast).length,0);top=Math.max(top,n);ok(n<=X.MSP_FAST,'week '+w0.w+': '+n+' fast')});
+  ok(top===X.MSP_FAST,'never two: '+top);
+  /* a recount of the swim or the ride keeps the count */
+  ['swim','bike'].forEach(sp=>{const p=X.prepGet(l.find(x=>x.sports[0]===sp).id), r=X.stpAgain(p,{});ok(r,'no recount '+sp);
+    const W=r.patch.weeks, others=l.filter(x=>x.sports[0]!==sp).map(x=>X.prepGet(x.id));
+    W.forEach(w=>{const n=w.slots.filter(fast).length+others.reduce((a,o)=>a+((o.weeks.find(x=>x.from===w.from)||{}).slots||[]).filter(fast).length,0);ok(n<=X.MSP_FAST,sp+' recount week '+w.w+': '+n)})});
 });
 
 (async()=>{for(const[n,f]of L){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0)})();

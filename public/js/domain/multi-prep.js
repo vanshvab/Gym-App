@@ -20,6 +20,7 @@
      mspMake(q)                the plans, one per sport, on the calendar
      mspStop(id)               every leg's plan stopped, its starts off the calendar
      multiOf(x)                the preparation a calendar start belongs to
+     multiRace(x)              the whole race of that start: legs, km, minutes
      mspOn()                   the preparation in force: {id, kind, dist, date, plans}
      mspWeekHours(plans, i)    the hours of week i across the legs
      mspBricks(p, weeks)       the run plan's weeks with one run moved onto the long ride, as a brick
@@ -52,6 +53,9 @@ const MSP_DAYS={short:{easy:[2,2,3],mid:[3,3,3],hard:[3,3,4]},long:{easy:[3,3,3]
 /* Days the plan needs at least; with six or seven chosen one stays free, Monday first, else Friday; no more swims a week than
    this (a swim of under a kilometre is no session worth a trip to the pool: the size is a step lower instead). @source S1103 */
 const MSP_FREE={MIN:4,REST:6,SWIMS:3};
+/* Fast sessions a week across all the sports for a newcomer or someone in pain (load rules C5: 1–3 a week by level).
+   @source S1103 */
+const MSP_FAST=2;
 
 const mspLong=dist=>dist==='half'||dist==='full';
 const mspRace=(kind,dist)=>(MSP_RACES[kind]||{})[dist]||null;
@@ -79,7 +83,7 @@ function mspDays(legs,dist,size,days,more){
   let D=days.slice().sort((a,b)=>a-b);
   if(D.length>=MSP_FREE.REST){const r=[0,4].find(d=>D.indexOf(d)>=0);if(r!=null)D=D.filter(d=>d!==r)}
   const n=MSP_DAYS[mspLong(dist)?'long':'short'][size], load={}, out={}, heavy={};
-  const want=sp=>Math.max(2,Math.min(D.length,sp==='swim'?MSP_FREE.SWIMS:9,n[['swim','bike','run'].indexOf(sp)]+((more||{})[sp]||0)));
+  const want=sp=>Math.max(2,Math.min(D.length,sp==='swim'?MSP_FREE.SWIMS+((more||{}).swim?1:0):9,n[['swim','bike','run'].indexOf(sp)]+((more||{})[sp]||0)));
   const wk=[6,5].filter(d=>D.indexOf(d)>=0);
   mspMakeOrder(legs).forEach(function(l){
     const sp=l.sport, k=want(sp), anchor=sp==='bike'?wk[0]:sp==='run'?(wk.find(d=>d!==out.bike_a)!=null?wk.find(d=>d!==out.bike_a):wk[0]):null;
@@ -87,7 +91,9 @@ function mspDays(legs,dist,size,days,more){
     for(let m=0;m<1<<D.length;m++){
       const set=D.filter((_,i)=>m>>i&1); if(set.length!==k||(anchor!=null&&set.indexOf(anchor)<0))continue;
       /* the swim keeps off the days of the long ride and the long run while it can */
-      const gaps=set.map((d,i)=>((set[(i+1)%set.length]-d+7)%7)||7), c=set.reduce((a,d)=>a+(load[d]||0)*10+(sp==='swim'&&heavy[d]?40:0),0)+gaps.reduce((a,g)=>a+(g===1?25:0)+(g-7/k)*(g-7/k),0);
+      /* the day after the long ride and its brick holds nothing for the legs: a swim at most (load rules C3) */
+      const ba=sp==='bike'?anchor:out.bike_a, after=ba!=null?(ba+1)%7:null, legsOff=sp!=='swim'&&after!=null&&set.indexOf(after)>=0?400:0;
+      const gaps=set.map((d,i)=>((set[(i+1)%set.length]-d+7)%7)||7), c=legsOff+set.reduce((a,d)=>a+(load[d]||0)*10+(sp==='swim'&&heavy[d]?40:0),0)+gaps.reduce((a,g)=>a+(g===1?25:0)+(g-7/k)*(g-7/k),0);
       if(!best||c<best.c-1e-9)best={c:c,set:set};
     }
     out[sp]=best?best.set:D.slice(0,k);if(anchor!=null&&sp==='bike')out.bike_a=anchor;
@@ -96,25 +102,32 @@ function mspDays(legs,dist,size,days,more){
   delete out.bike_a;
   return out;
 }
+/* The weekday of each sport's longest: the ride's on Sunday (else Saturday), the run's on the other weekend day, when they
+   are among its days; null leaves it to the sport's own plan. */
+function mspLongOn(dd){
+  const bike=[6,5].find(d=>(dd.bike||[]).indexOf(d)>=0), run=[6,5].find(d=>d!==bike&&(dd.run||[]).indexOf(d)>=0);
+  return{bike:bike==null?null:bike,run:run==null?null:run,swim:null};
+}
 
 /* ---------- the three sizes ---------- */
 /* q: {kind, dist, date, days, pain}. -> {legs:[{sport, km, S}], list:[{size, shut, legs:[{sport, size, r}], peak, hours}], pick, stop, nearer} */
 function mspSizes(q){
   const legs=mspLegs(q.kind,q.dist); if(!legs.length||!(q.days||[]).length)return null;
-  const memo={}, of=(sp,days)=>{const k=sp+':'+days.join(',');return memo[k]||(memo[k]=stpSizes({sport:sp,km:mspPlanKm(legs.find(l=>l.sport===sp)),date:q.date,days:days,pain:!!q.pain}))};
-  const base=mspDays(legs,q.dist,'easy',q.days), L=legs.map(l=>Object.assign({},l,{S:of(l.sport,base[l.sport])}));
+  const memo={}, of=(sp,days,lo)=>{const k=sp+':'+days.join(',')+':'+lo;return memo[k]||(memo[k]=stpSizes({sport:sp,km:mspPlanKm(legs.find(l=>l.sport===sp)),date:q.date,days:days,pain:!!q.pain,longOn:lo==null?null:lo}))};
+  const base=mspDays(legs,q.dist,'easy',q.days), L=legs.map(l=>Object.assign({},l,{S:of(l.sport,base[l.sport],mspLongOn(base)[l.sport])}));
   /* a leg that cannot be planned at all stops the whole: which, and why */
   const stops=L.filter(l=>l.S.stop).map(l=>({sport:l.sport,stop:l.S.stop}));
   const list=STP_SIZES.map(function(size){
     /* a sport whose week does not fit its days: a swim is a size smaller, an easy swim, a ride or a run takes one day more
-       while there are days to take (at most MSP_FREE.SWIMS swims) */
-    const more={}, down={}, part=(l,dd)=>{const k0=mspSizeOf(q.dist,size,l.sport), k=STP_SIZES[Math.max(0,STP_SIZES.indexOf(k0)-(down[l.sport]||0))], S=of(l.sport,dd[l.sport]);return{sport:l.sport,size:k,days:dd[l.sport],r:S.stop?null:S.list.find(x=>x.size===k)||null}};
+       while there are days to take; an easy swim that does not fit three takes a fourth rather than close the race to a
+       newcomer to the water */
+    const more={}, down={}, part=(l,dd)=>{const k0=mspSizeOf(q.dist,size,l.sport), k=STP_SIZES[Math.max(0,STP_SIZES.indexOf(k0)-(down[l.sport]||0))], S=of(l.sport,dd[l.sport],mspLongOn(dd)[l.sport]);return{sport:l.sport,size:k,days:dd[l.sport],r:S.stop?null:S.list.find(x=>x.size===k)||null}};
     let dd=mspDays(legs,q.dist,size,q.days), parts=legs.map(l=>part(l,dd));
     for(let i=0;i<9;i++){
       const x=parts.find(y=>y.r&&y.r.shut&&y.r.shut.code==='days'); if(!x)break;
       /* a swim is a step smaller rather than one more short swim; a ride or a run takes one day more while there is one */
       if(x.sport==='swim'&&x.size!=='easy')down.swim=(down.swim||0)+1;
-      else if(x.days.length<Math.min(q.days.length,x.sport==='swim'?MSP_FREE.SWIMS:9))more[x.sport]=(more[x.sport]||0)+1;else break;
+      else if(x.days.length<Math.min(q.days.length,x.sport==='swim'?MSP_FREE.SWIMS+1:9))more[x.sport]=(more[x.sport]||0)+1;else break;
       dd=mspDays(legs,q.dist,size,q.days,more);parts=legs.map(l=>part(l,dd));
     }
     const shut=parts.find(x=>!x.r||x.r.shut), n=Math.max(0,...parts.map(x=>x.r&&x.r.b?x.r.b.weeks.length:0));
@@ -125,7 +138,9 @@ function mspSizes(q){
   });
   const open=list.filter(r=>!r.shut);
   /* the one suggested: what each leg's own count suggests, the smallest of them; */
-  const own=L.map(l=>l.S.pick).filter(Boolean), rank=k=>STP_SIZES.indexOf(k), want=own.length===L.length?STP_SIZES[Math.min(...own.map(rank))]:null;
+  /* a leg with no suggestion of its own (a swim that does not fit two days) does not lift the cap the others set; with pain
+     every leg's own plan suggests the easiest, and so does this */
+  const own=L.map(l=>l.S.pick).filter(Boolean), rank=k=>STP_SIZES.indexOf(k), want=q.pain?'easy':own.length?STP_SIZES[Math.min(...own.map(rank))]:null;
   /* three sports grow at once, so of those up to that, the largest that is no bigger a step than the smallest one open */
   const low=open.length?Math.min(...open.map(r=>r.risk||0)):0, ok=open.filter(r=>(!want||rank(r.size)<=rank(want))&&(r.risk||0)<=low);
   const pick=ok.length?ok[ok.length-1].size:open.length?open[0].size:null;
@@ -141,12 +156,12 @@ function mspNearer(q){
 /* One leg's plan as stpMake makes it, with the group and the bricks. The start is the leg's own calendar entry, as the
    plan of one sport has it (Form, Zones, the gym's legs read the day off it), marked with the group so that whoever reads
    the calendar sees one start (multiOf). Nothing is written before every leg is known to fit (mspMake). */
-function mspMakeOne(q,leg,size,days,multi,lead){
-  const km=mspPlanKm(leg), S=stpSizes({sport:leg.sport,km:km,date:q.date,days:days,pain:!!q.pain}), r=S.list.find(x=>x.size===size); if(S.stop||!r||r.shut)return null;
+function mspMakeOne(q,leg,size,days,multi,lead,longOn){
+  const km=mspPlanKm(leg), lo=longOn==null?null:longOn, S=stpSizes({sport:leg.sport,km:km,date:q.date,days:days,pain:!!q.pain,longOn:lo}), r=S.list.find(x=>x.size===size); if(S.stop||!r||r.shut)return null;
   const o=S.o, e=calEntry({date:q.date,sport:leg.sport,kind:'race',dist:leg.km,name:q.name||''}); if(!e)return null;
   const x=calWrite([Object.assign(e,{multi:multi})])[0];
-  const p={goal:{km:km,sec:null,name:x.name||''},race:'c:'+x.id,sports:[leg.sport],level:o.base.level,from:o.from,to:q.date,by:{[leg.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
-    size:size,days:days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:r.b.weeks,multi:multi};
+  const p=Object.assign({goal:{km:km,sec:null,name:x.name||''},race:'c:'+x.id,sports:[leg.sport],level:o.base.level,from:o.from,to:q.date,by:{[leg.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
+    size:size,days:days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:r.b.weeks,multi:multi},lo!=null?{longOn:lo}:{});
   if(leg.sport==='run'&&lead)p.weeks=mspBricks(p,p.weeks,lead);
   return prepMake(p);
 }
@@ -154,24 +169,59 @@ function mspMakeOne(q,leg,size,days,multi,lead){
 const mspStarts=id=>calList().filter(x=>x&&!x.off&&x.kind==='race'&&x.multi&&x.multi.id===id);
 /* What a calendar entry is a leg of: {id, kind, dist} or null (the race food thread reads one start of it). */
 const multiOf=x=>x&&x.multi&&x.multi.id&&mspRace(x.multi.kind,x.multi.dist)?{id:x.multi.id,kind:x.multi.kind,dist:x.multi.dist}:null;
+/* The whole race a leg's start belongs to, for whoever asks how long a start is (race food, the season, the load rules):
+   one start, one name, its legs in race order and its time, each leg at the speed of its own last 12 weeks (the plan's
+   base). An Olympic triathlon is one start of 2.5–3 hours, not three under 90 minutes. null for a start of one sport. */
+function multiRace(x){
+  const m=multiOf(x); if(!m)return null;
+  const legs=mspRace(m.kind,m.dist).map(([sp,km])=>({sport:sp,km:km})), plans=prepList().filter(p=>p.multi&&p.multi.id===m.id&&stpOk(p));
+  const min=legs.map(l=>{const p=plans.find(q=>q.sports[0]===l.sport), v=p&&p.base&&p.base.kmh;return v>0?l.km/v*60:null});
+  return{id:m.id,kind:m.kind,dist:m.dist,date:x.date,name:x.name||'',legs:legs,sports:[...new Set(legs.map(l=>l.sport))],
+    km:stpR(legs.reduce((a,l)=>a+l.km,0)),dur:min.every(v=>v!=null)?Math.round(min.reduce((a,v)=>a+v,0)):null};
+}
 /* q: {kind, dist, date, days, size, pain, name}. The plans in the order they were made, or null when a leg cannot be made.
    Every leg is checked before anything is written; the preparation in force and the plans of these sports give way. */
 function mspMake(q){
   const legs=mspLegs(q.kind,q.dist); if(!legs.length||STP_SIZES.indexOf(q.size)<0)return null;
   const S=mspSizes(q), row=S&&S.list.find(r=>r.size===q.size); if(!row||row.shut||S.stop)return null;
-  /* what gives way, known before and stopped only once every leg is made: a leg that fails leaves the plans in force */
-  const old=mspOn(), mine=legs.map(l=>stpOn(l.sport)).filter(p=>p&&!(old&&p.multi&&p.multi.id===old.id));
-  const multi={id:uid(),kind:q.kind,dist:q.dist}, out=[], dd=mspDays(legs,q.dist,q.size,q.days,row.more), sz=sp=>row.legs.find(x=>x.sport===sp).size;
+  /* what gives way goes first, so a plan about to be stopped does not push the new legs off their days (wkoBusy); its start
+     of the same day goes with it. Should a leg still fail, those plans are put back as they were. */
+  const old=mspOn(), mine=legs.map(l=>stpOn(l.sport)).filter(p=>p&&!(old&&p.multi&&p.multi.id===old.id)), back=[];
+  if(old)mspStop(old.id);
+  mine.forEach(function(p){const x=stpRace(p);prepStop(p.id);back.push(p.id);if(x&&!x.off&&x.date===q.date&&!x.multi)calOff(x.id)});
+  const multi={id:uid(),kind:q.kind,dist:q.dist}, out=[], dd=mspDays(legs,q.dist,q.size,q.days,row.more), lo=mspLongOn(dd), sz=sp=>row.legs.find(x=>x.sport===sp).size;
   for(const leg of mspMakeOrder(legs)){
     const lead=leg.sport==='run'?out.find(p=>p.sports[0]==='bike'):null;
-    const p=mspMakeOne(q,leg,sz(leg.sport),dd[leg.sport],multi,lead); if(!p){mspStop(multi.id);return null}
+    const p=mspMakeOne(q,leg,sz(leg.sport),dd[leg.sport],multi,lead,lo[leg.sport]);
+    if(!p){mspStop(multi.id);back.forEach(id=>prepDecide(id,{st:'on'}));return null}
     out.push(p);
   }
   /* aquathlon: the swim is made after the run, so its brick is laid once the swim's weeks are known */
   if(q.kind==='aqua'){const run=out.find(p=>p.sports[0]==='run'), sw=out.find(p=>p.sports[0]==='swim');if(run&&sw){const w=mspBricks(run,run.weeks,sw);if(JSON.stringify(w)!==JSON.stringify(run.weeks))prepRebuild(run.id,{weeks:w})}}
-  if(old)mspStop(old.id);
-  mine.forEach(p=>prepStop(p.id));
+  mspFastCap(out.map(p=>prepGet(p.id)));
   return out.map(p=>prepGet(p.id));
+}
+/* A newcomer to any of the sports, or someone in pain, does no more than MSP_FAST fast sessions a week across all of
+   them (load rules C5): each plan alone allows one, so with three the swim's goes easy, then the ride's. */
+function mspFastCap(plans){
+  if(!plans.some(p=>p.level==='new'||p.pain))return;
+  const fast=s=>s.k==='tempo'||s.k==='int'||s.hard>0, by=sp=>plans.find(p=>p.sports[0]===sp);
+  const order=['swim','bike'].map(by).filter(Boolean), keep={};
+  plans.forEach(p=>{keep[p.id]=p.weeks});
+  (plans[0].weeks||[]).forEach(function(w0){
+    let n=plans.reduce((a,p)=>a+((p.weeks.find(w=>w.from===w0.from)||{}).slots||[]).filter(fast).length,0);
+    for(const p of order){
+      if(n<=MSP_FAST)break;
+      keep[p.id]=keep[p.id].map(function(w){
+        if(w.from!==w0.from||n<=MSP_FAST||w.from<weekStart(today()))return w;
+        return Object.assign({},w,{slots:(w.slots||[]).map(function(x){
+          if(n<=MSP_FAST||!fast(x)||addDays(w.from,x.d)<today())return x;
+          n--;const v=x.km/(x.min/60);return Object.assign(stpSlot(p.sports[0],(p.by||{})[p.sports[0]]||'min',v,x.d,'easy',x.km,0),{s:x.s});
+        })});
+      });
+    }
+  });
+  plans.forEach(p=>{if(JSON.stringify(keep[p.id])!==JSON.stringify(p.weeks))prepRebuild(p.id,{weeks:keep[p.id]})});
 }
 /* Stopping the preparation: every leg's plan, and its starts leave the calendar with it (one decision, not three). */
 function mspStop(id){
@@ -199,7 +249,8 @@ function mspWeekHours(plans,i){return Math.round(plans.reduce((a,p)=>a+(mspMin(p
    moved or written (a recount on the way), nor is a week that holds a brick already. */
 function mspBricks(p,weeks,lead){
   const dist=(p.multi||{}).dist, M=MSP_BRICK[dist]; if(!M||!lead||!Array.isArray(lead.weeks))return weeks;
-  const by=(p.by||{}).run||'min', T=today(), ahead=(w,d)=>addDays(w.from,d)>=T;
+  /* only days still to come are moved: today may be done already */
+  const by=(p.by||{}).run||'min', T=today(), ahead=(w,d)=>addDays(w.from,d)>T;
   return weeks.map(function(w){
     if(w.light||w.phase==='base'||w.phase==='taper'||w.away)return w;
     const slots=w.slots||[]; if(slots.some(s=>s.brick))return w;
@@ -207,23 +258,64 @@ function mspBricks(p,weeks,lead){
     const on=slots.filter(s=>s.d===ls.d); if(on.some(s=>s.k!=='easy'))return w;
     const easy=on[0]||slots.filter(s=>s.k==='easy'&&s.min>0&&ahead(w,s.d)).sort((a,b)=>a.km-b.km)[0]; if(!easy)return w;
     const min=w.phase==='peak'?M[1]:M[0], v=easy.km/(easy.min/60), km=Math.max(STP_DAY.MIN.run/2,stpDn(Math.min(easy.km,v*min/60),STP_DAY.STEP.run));
-    const brick=Object.assign(stpSlot('run',by,v,ls.d,'easy',km,0),{s:easy.s,brick:lead.sports[0]});
     let left=stpR(easy.km-km);
     const long=Math.max(0,...slots.filter(s=>s.k==='long').map(s=>s.km)), most=long*STP_DAY.PART;
-    const out=slots.map(function(x){
-      if(x===easy)return brick;
-      if(left<=0||x.k!=='easy'||!ahead(w,x.d)||x===easy)return x;
+    const out=slots.filter(x=>x!==easy).map(function(x){
+      if(left<=0||x.k!=='easy'||!ahead(w,x.d))return x;
       const add=Math.max(0,stpDn(Math.min(left,(most||x.km)-x.km),STP_DAY.STEP.run)); if(!add)return x;
       left=stpR(left-add);const xv=x.km/(x.min/60);return Object.assign(stpSlot('run',by,xv,x.d,'easy',stpR(x.km+add),0),{s:x.s});
     });
-    /* what is still left stays where the run stood, as a run of its own, when it is a run at all (STP_DAY.MIN) */
-    if(easy.d!==ls.d&&left>=STP_DAY.MIN.run)out.push(Object.assign(stpSlot('run',by,v,easy.d,'easy',left,0),{s:easy.s}));
+    /* what is still left: on its own day as a shorter run when it is one (STP_DAY.MIN); a run that already stood on the ride's
+       day keeps the rest in the brick, as it was planned there */
+    const stay=easy.d!==ls.d&&left>=STP_DAY.MIN.run, bk=stay||easy.d!==ls.d?km:stpR(km+left);
+    /* each run of a week keeps its own number (the calendar's id is plan, week and number): the brick takes a free one */
+    const used=out.map(x=>x.s).concat(stay?[easy.s]:[]), sid=easy.d===ls.d||!stay?easy.s:used.indexOf(ls.d)<0?ls.d:Math.max(7,...used)+1;
+    out.push(Object.assign(stpSlot('run',by,v,ls.d,'easy',bk,0),{s:sid,brick:lead.sports[0]}));
+    if(stay)out.push(Object.assign(stpSlot('run',by,v,easy.d,'easy',left,0),{s:easy.s}));
     return Object.assign({},w,{slots:out.sort((a,b)=>a.d-b.d)});
   });
 }
-/* A recount of the run plan (start-plan.js stpAgain) keeps its bricks: they are laid again over the new weeks. */
+/* A recount of the run plan (start-plan.js stpAgain) keeps its bricks: they are laid again over the new weeks, and a brick
+   still ahead in a week that has no easy run left to move keeps its place as it was. */
 function mspAgain(p,weeks){
-  if(!p||!p.multi||p.sports[0]!=='run')return weeks;
-  const lead=mspPlans(p.multi.id).find(x=>x.sports[0]===(p.multi.kind==='aqua'?'swim':'bike'));
-  return lead?mspBricks(p,weeks,lead):weeks;
+  if(!p||!p.multi)return weeks;
+  if(p.sports[0]!=='run')return mspFastLeft(p,weeks);
+  const lead=mspPlans(p.multi.id).find(x=>x.sports[0]===(p.multi.kind==='aqua'?'swim':'bike')); if(!lead)return weeks;
+  const T=today();
+  return mspBricks(p,weeks,lead).map(function(w){
+    if((w.slots||[]).some(s=>s.brick))return w;
+    const o=(p.weeks||[]).find(x=>x.from===w.from), b=o&&(o.slots||[]).find(s=>s.brick&&addDays(o.from,s.d)>=T); if(!b)return w;
+    const sl=w.slots||[], same=sl.find(s=>s.d===b.d); if(same&&same.k!=='easy')return w;
+    const used=sl.map(x=>x.s), x=Object.assign({},b,{s:used.indexOf(b.s)<0?b.s:Math.max(7,...used)+1});
+    return Object.assign({},w,{slots:sl.filter(s=>s!==same).concat([same?Object.assign({},x,{km:stpR(Math.max(x.km,same.km)),min:Math.max(x.min,same.min)}):x]).sort((a,c)=>a.d-c.d)});
+  });
+}
+/* A recount of the swim or the ride keeps the count of fast sessions across the sports (mspFastCap): what the other
+   plans already hold this week leaves this one the rest, the run keeping its own. */
+function mspFastLeft(p,weeks){
+  const all=mspPlans(p.multi.id), others=all.filter(x=>x.id!==p.id); if(!all.concat([p]).some(x=>x.level==='new'||x.pain))return weeks;
+  const fast=s=>s.k==='tempo'||s.k==='int'||s.hard>0, T=today(), sp=p.sports[0], by=(p.by||{})[sp]||'min';
+  return weeks.map(function(w){
+    let n=others.reduce((a,o)=>a+((o.weeks.find(x=>x.from===w.from)||{}).slots||[]).filter(fast).length,0)+(w.slots||[]).filter(fast).length;
+    if(n<=MSP_FAST)return w;
+    return Object.assign({},w,{slots:(w.slots||[]).map(function(x){
+      if(n<=MSP_FAST||!fast(x)||addDays(w.from,x.d)<T)return x;
+      n--;const v=x.km/(x.min/60);return Object.assign(stpSlot(sp,by,v,x.d,'easy',x.km,0),{s:x.s});
+    })});
+  });
+}
+/* After the ride's plan (the swim's in an aquathlon) is changed by hand: a brick still ahead goes to the day of that week's
+   longest ride, or becomes a plain easy run where there is none. A write, called only where a tap changed the lead plan. */
+function mspRelay(id){
+  const L=prepGet(id); if(!L||!L.multi||L.sports[0]!==(L.multi.kind==='aqua'?'swim':'bike'))return null;
+  const run=mspPlans(L.multi.id).find(p=>p.sports[0]==='run'); if(!run)return null;
+  const T=today();
+  const weeks=run.weeks.map(function(w){
+    const b=(w.slots||[]).find(s=>s.brick&&addDays(w.from,s.d)>T); if(!b)return w;
+    const lw=L.weeks.find(x=>x.from===w.from), ls=lw&&(lw.slots||[]).find(s=>s.k==='long'); if(ls&&ls.d===b.d)return w;
+    const free=ls&&addDays(w.from,ls.d)>T&&!(w.slots||[]).some(s=>s!==b&&s.d===ls.d);
+    const x=Object.assign({},b,free?{d:ls.d}:{brick:null});
+    return Object.assign({},w,{slots:w.slots.map(s=>s===b?x:s).sort((a,c)=>a.d-c.d)});
+  });
+  return JSON.stringify(weeks)!==JSON.stringify(run.weeks)?prepRebuild(run.id,{weeks:weeks}):null;
 }

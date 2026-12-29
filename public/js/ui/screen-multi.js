@@ -96,7 +96,7 @@ function mspBrickInfo(){const M=mspOn();sheet('<h3>'+esc(t('msp.brickT'))+'</h3>
 function mspWhy(M){
   const H=MSP_HOURS[M.dist], l=[t('msp.why1'),t('msp.why2')];
   if(M.kind==='tri'&&mspLong(M.dist))l.push(t('msp.why3',{a:H[0],b:H[1]}));
-  l.push(t('msp.why4'),t('msp.why5'));
+  l.push(t(M.kind==='aqua'?'msp.why4A':'msp.why4'),t('msp.why5'));
   return uiList(l.map(x=>uiRow({raw:true,label:esc(x),cls:'wk-wrap'})),t('msp.whyT'));
 }
 function mspStopAsk(){
@@ -117,7 +117,7 @@ function viewMultiSet(q){
     bar=uiBtn(t('msp.next'),'mspDateGo()','primary grow');
   }else if(step==='days'){
     h=t('msp.qDays');shown=['days'];
-    body='<p class="spl-p">'+esc(t('msp.daysP',{n:MSP_FREE.MIN}))+'</p>'+uiHidden('mp_days',D.days.join(','))+splDaysBox(D.days,'mspDayTap');
+    body='<p class="spl-p">'+esc(t(D.kind==='du'?'msp.daysPD':D.kind==='aqua'?'msp.daysPA':'msp.daysP',{n:MSP_FREE.MIN}))+'</p>'+uiHidden('mp_days',D.days.join(','))+splDaysBox(D.days,'mspDayTap');
     bar=uiBtn(t('msp.next'),"mspStep('pain')",'primary grow',' id="mp_go"'+(D.days.length<MSP_FREE.MIN?' disabled':''));
   }else if(step==='pain'){
     h=t('msp.qPain');
