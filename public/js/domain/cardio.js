@@ -26,6 +26,11 @@
 const CARDIO=[
   {k:'treadmill', mode:'run',  type:'treadmill',g:'treadmill_running',fam:'run',  ex:'s_treadmill',      at:['gym','home'],disp:true,dist:true},
   {k:'bike',      mode:'bike', type:'spin',     g:'indoor_cycling',   fam:'bike', ex:'s_stationary_bike',at:['gym','home'],disp:true,dist:true},
+  /* A smart trainer: the person's own bike on a trainer at home, in place of the back wheel (Ivan, 29 Dec: «ці тренажери, які
+     підключаються замість заднього колеса… треба його… додати як окремий пункт»). Indoor cycling for Garmin and the stats, like a
+     stationary bike; no display of its own to photograph. Power, speed and resistance come over Bluetooth where the phone has it
+     (ui/trainer.js); without it the session records the time, as every indoor bike does. */
+  {k:'trainer',   mode:'bike', type:'spin',     g:'indoor_cycling',   fam:'bike', ex:'',                 at:['home'],dist:true},
   {k:'elliptical',mode:'other',type:'other',    g:'elliptical',       fam:'hike', ex:'s_elliptical',     at:['gym','home'],disp:true,dist:true},
   {k:'stairs',    mode:'other',type:'other',    g:'stair_climbing',   fam:'hike', ex:'s_stair_climber',  at:['gym','home'],disp:true},
   {k:'row',       mode:'row',  type:'other',    g:'indoor_rowing',    fam:'row',  ex:'s_rowing_machine', at:['gym','home'],disp:true,dist:true},

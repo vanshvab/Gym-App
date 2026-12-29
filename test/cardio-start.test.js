@@ -86,7 +86,30 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       eq(hue,want,sc); await tap('#cd_entry'); eq(await top(),'cready',sc+': Start goes straight to the start, as Strava does');
       await tap('#cd_kind'); seen.push(await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>x.dataset.k)));
     }
-    eq(seen,[['treadmill','run','trail'],['bike','airbike','ride'],['pool','openwater']]);
+    eq(seen,[['treadmill','run','trail'],['bike','trainer','airbike','ride'],['pool','openwater']]);
+  });
+  /* Ivan, 29 Dec: «Ride — це що? І що таке exercise bike?… ці тренажери, які підключаються замість заднього колеса… треба його…
+     додати як окремий пункт». Each bike says what it is under its name, and the smart trainer is a choice of its own that starts. */
+  await t('the bikes say what they are, and a smart trainer is its own choice that starts and is saved as indoor cycling',async()=>{
+    await clean(); await E(()=>{NAV=[{screen:'cstart',params:{mode:'bike'}}];render()}); await pg.waitForTimeout(400);
+    const l=await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>[x.dataset.k,!!(x.querySelector('small')&&x.querySelector('small').textContent.trim())]));
+    eq(l,[['bike',true],['trainer',true],['airbike',true],['ride',true]],'four bikes, each with its line');
+    eq(await E(()=>[t('cardio.n.ride')!==t('cardio.n.bike'),cardioDef('trainer').g,cardioDef('trainer').at]),[true,'indoor_cycling',['home']]);
+    await tap('.cd-tile[data-k="trainer"]'); await pg.waitForTimeout(200); await tap('#cd_next'); await pg.waitForTimeout(400);
+    eq(await E(()=>[NAV[NAV.length-1].screen,document.querySelector('#cd_kind')?document.querySelector('#cd_kind').textContent.includes(cardioName('trainer')):!!document.querySelector('.cd-ready')]),['cready',true]);
+  });
+  await t('the bike page with no plan says where Start rides and changes it right there: outside, the smart trainer, or another bike from the start screen',async()=>{
+    await clean(); await E(()=>{NAV=[];viewSet('sport.scope','bike');viewSet('bike.place','out');viewSet('cardio.pick.bike','ride');setTab('train')}); await pg.waitForTimeout(300);
+    eq(await E(()=>[!!document.querySelector('#sportgo #spdplace'),document.querySelector('#sportgo #spdplace').textContent.includes(t('spd.out'))]),[true,true],'the place over Start');
+    await tap('#sportgo #spdplace'); await pg.waitForTimeout(450);
+    eq(await E(()=>[...document.querySelectorAll('#scrim [role="radio"]')].map(x=>x.getAttribute('aria-checked'))),['true','false'],'outside checked, the trainer not');
+    await tap('#scrim [role="radio"][aria-checked="false"]'); await pg.waitForTimeout(300);
+    eq(await E(()=>[viewOf('bike.place'),cardioPicked('bike').k,document.querySelector('#sportgo #spdplace').textContent.includes(t('spd.trainer'))]),['trainer','trainer',true],'one answer for the card and the start');
+    await tap('#cd_entry'); eq(await E(()=>[NAV[NAV.length-1].screen,NAV[NAV.length-1].params.k]),['cready','trainer'],'Start opens the trainer');
+    await E(()=>{NAV=[{screen:'cstart',params:{mode:'bike'}}];render()}); await pg.waitForTimeout(300); await tap('.cd-tile[data-k="ride"]');
+    eq(await E(()=>[viewOf('bike.place'),cardioPicked('bike').k]),['out','ride'],'a kind picked on the start screen moves the place');
+    await tap('.cd-tile[data-k="airbike"]'); await E(()=>{NAV=[];render()}); await pg.waitForTimeout(300);
+    eq(await E(()=>document.querySelector('#sportgo #spdplace').textContent.includes(cardioName('airbike'))),true,'a bike of no place says its own name');
   });
   await t('Start a run: one tap to the start, outdoors at first; the kind is changed there and that kind is the one that runs',async()=>{
     await clean(); await E(()=>{NAV=[];viewSet('sport.scope','run');setTab('train')}); await tap('#cd_entry');

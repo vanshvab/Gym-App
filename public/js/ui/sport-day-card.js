@@ -15,7 +15,7 @@ const SPD_ON=['run','bike','swim'], SPD_ROWS=3, SPD_WEEKS=6;
    for a run and the trainer for a ride (Ivan, 28 Dec, of the picture bike-2026-12-28: «Все виглядає топ»); a swim is in a 25 m pool
    unless open water is chosen (the picture swim-2026-12-28). def: the place with no choice made, alt: the other one,
    k: the cardio kind each place starts (ui/cardio.js). */
-const SPD_PL={run:{def:'out',alt:'treadmill',k:{out:'run',treadmill:'treadmill'}},bike:{def:'out',alt:'trainer',k:{out:'ride',trainer:'bike'}},
+const SPD_PL={run:{def:'out',alt:'treadmill',k:{out:'run',treadmill:'treadmill'}},bike:{def:'out',alt:'trainer',k:{out:'ride',trainer:'trainer'}},
   swim:{def:'pool',alt:'open',k:{pool:'pool',open:'openwater'}}};
 const SPD_PLK={out:'spd.out',treadmill:'spd.tread',trainer:'spd.trainer',pool:'spd.pool',open:'spd.openW'};
 const spdSc=sc=>SPD_PL[sc]?sc:'run';
@@ -86,6 +86,15 @@ function spdPin(sc){
   sc=spdSc(sc);
   return'<button type="button" class="gy-at" id="spdplace" onclick="spdPlaceSheet(\''+sc+'\')"><span class="gy-pin" aria-hidden="true">'+icon('pin',18)+'</span><b>'+esc(t(SPD_PLK[spdPlace(sc)]))+'</b>'+icon('fwd',14)+'</button>';
 }
+/* The same place on the sport's page with no plan's card on it, over its Start (ui/screen-sport.js sportGo): a planned ride of
+   the calendar or a ride of one's own starts where it says. '' for a sport with no places, or while a session runs. */
+function spdPinFree(sc){
+  if(!SPD_PL[sc]||smoRun())return'';
+  const k=cardioPicked(sc).k, v=spdPlaceOfK(sc,k);
+  return'<button type="button" class="gy-at" id="spdplace" onclick="spdPlaceSheet(\''+sc+'\',1)"><span class="gy-pin" aria-hidden="true">'+icon('pin',18)+'</span><b>'+esc(v?t(SPD_PLK[v]):cardioName(k))+'</b>'+icon('fwd',14)+'</button>';
+}
+/* the place whose Start opens this kind, '' for a kind of no place (an air bike, a rower) */
+const spdPlaceOfK=(sc,k)=>{const P=SPD_PL[spdSc(sc)];return Object.keys(P.k).find(x=>P.k[x]===k)||''};
 /* Today's run is started here: the clock opens on the place chosen above and the result is tied to this very entry (cardioOpen,
    ui/cardio.js). A session that is running is opened, never started over. */
 const spdStart=x=>{const sc=spdSc(x.sport);return"cardioOpen({k:'"+SPD_PL[sc].k[spdPlace(sc)]+"',plan:"+calArg(x.id)+"})"};
@@ -137,14 +146,21 @@ function sportDay(sc){
 }
 
 /* ---------- another way today ---------- */
+/* The place and the kind Start opens are one answer: the place picked here is the kind the start screen and the tiles open
+   (cardioPicked, ui/cardio.js), and a kind of a place picked there moves the place here (cardioPick). Ivan, 29 Dec: «я не можу
+   змінити, де я його треную». */
 function spdPlaceTo(v,sc){
-  sc=spdSc(sc);viewSet(sc+'.place',v);closeSheet();haptic('tap');render();
+  sc=spdSc(sc);viewSet(sc+'.place',v);viewSet(cardioPickKey(sc),SPD_PL[sc].k[v]);closeSheet();haptic('tap');render();
   toast(t(SPD_SAID[sc][v]||SPD_SAID[sc][SPD_PL[sc].def]),{kind:'ok'});
 }
-function spdPlaceSheet(sc){
+/* free: from the page with no plan's card, where Start opens whatever kind was picked last; there the other kinds of the sport
+   (an air bike, a stationary bike) are one more row away, and a kind of no place shows as picked. */
+function spdPlaceSheet(sc,free){
   sc=spdSc(sc);
-  const P=SPD_PL[sc], row=(v,k)=>uiRow({raw:true,label:esc(t(k)),attr:'role="radio" aria-checked="'+(spdPlace(sc)===v)+'"',end:spdPlace(sc)===v?icon('check',18):'',onclick:"spdPlaceTo('"+v+"','"+sc+"')"});
-  sheet('<h3>'+esc(spdT('spd.where',sc))+'</h3><p class="muted sm">'+esc(spdT('spd.whereSub',sc))+'</p><div role="radiogroup" aria-label="'+esc(spdT('spd.where',sc))+'">'+uiList([row(P.def,SPD_PLK[P.def]),row(P.alt,SPD_PLK[P.alt])])+'</div>');
+  const P=SPD_PL[sc], k=free?cardioPicked(sc).k:'', cur=free?spdPlaceOfK(sc,k):spdPlace(sc),
+    row=(v,l)=>uiRow({raw:true,label:esc(t(l)),attr:'role="radio" aria-checked="'+(cur===v)+'"',end:cur===v?icon('check',18):'',onclick:"spdPlaceTo('"+v+"','"+sc+"')"}),
+    more=free&&cardioOf(sc).length>2?uiRow({raw:true,label:esc(cur?t('spd.otherKind'):cardioName(k)),sub:cur?'':esc(t('spd.otherKind')),attr:cur?'':'role="radio" aria-checked="true"',end:cur?'':icon('check',18),chev:!!cur,onclick:"closeSheet();go('cstart',{mode:'"+sc+"'})"}):'';
+  sheet('<h3>'+esc(spdT('spd.where',sc))+'</h3><p class="muted sm">'+esc(spdT('spd.whereSub',sc))+'</p><div role="radiogroup" aria-label="'+esc(spdT('spd.where',sc))+'">'+uiList([row(P.def,SPD_PLK[P.def]),row(P.alt,SPD_PLK[P.alt]),more].filter(Boolean))+'</div>');
 }
 function spdChange(id){
   const x=calGet(id), p=x&&stpOn(x.sport); if(!p)return;

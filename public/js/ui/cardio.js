@@ -6,16 +6,20 @@
    which hands over here. What the browser cannot do is said as it is: the pulse comes with the watch's sync, or is typed. */
 
 /* The names written out as whole keys, so the strings test sees each one used. */
-const CARDIO_NAME={treadmill:'cardio.n.treadmill',bike:'cardio.n.bike',elliptical:'cardio.n.elliptical',stairs:'cardio.n.stairs',row:'cardio.n.row',
+const CARDIO_NAME={treadmill:'cardio.n.treadmill',bike:'cardio.n.bike',trainer:'cardio.n.trainer',elliptical:'cardio.n.elliptical',stairs:'cardio.n.stairs',row:'cardio.n.row',
   airbike:'cardio.n.airbike',skierg:'cardio.n.skierg',jumprope:'cardio.n.jumprope',run:'cardio.n.run',trail:'cardio.n.trail',ride:'cardio.n.ride',
   walk:'cardio.n.walk',hike:'cardio.n.hike',snowboard:'cardio.n.snowboard',ski:'cardio.n.ski',pool:'cardio.n.pool',openwater:'cardio.n.openwater'};
-const CARDIO_GO={treadmill:'cardio.go.treadmill',bike:'cardio.go.bike',elliptical:'cardio.go.elliptical',stairs:'cardio.go.stairs',row:'cardio.go.row',
+const CARDIO_GO={treadmill:'cardio.go.treadmill',bike:'cardio.go.bike',trainer:'cardio.go.trainer',elliptical:'cardio.go.elliptical',stairs:'cardio.go.stairs',row:'cardio.go.row',
   airbike:'cardio.go.airbike',skierg:'cardio.go.skierg',run:'cardio.go.run',walk:'cardio.go.walk',pool:'cardio.go.pool'};
 const CARDIO_WHERE={gym:'cardio.gym',home:'cardio.home',out:'cardio.out',pool:'cardio.pool'};
 const CARDIO_MODE_GO={run:'cardio.startRun',bike:'cardio.startBike',swim:'cardio.startSwim',other:'cardio.startOther'};   // other: every machine and outdoors to choose from (Ivan, 28 Dec)
 const cardioName=k=>t(CARDIO_NAME[k]);
+/* What each bike is, in a line under its name, where the names alone left the choice unclear (Ivan, 29 Dec: «Ride — це що? І що
+   таке exercise bike?»). */
+const CARDIO_SUB={ride:'cardio.sub.ride',bike:'cardio.sub.bike',trainer:'cardio.sub.trainer',airbike:'cardio.sub.airbike'};
+const cardioSub=k=>CARDIO_SUB[k]?t(CARDIO_SUB[k]):'';
 /* The figure on the machine; outdoors the sport's own figure, drawn in its colour already. */
-const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim',snowboard:'snow',ski:'snow'};
+const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',trainer:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim',snowboard:'snow',ski:'snow'};
 const cardioSrc=k=>{const s=CARDIO_SPORT_PIC[k];return s?['/img/sport/'+s,'/img/sport/light/'+s]:['/img/eq/cardio/'+k,'/img/eq/cardio/'+k+'-l']};
 function cardioImg(k,cls){
   if(k==='snowboard')return'<span class="cd-emo" aria-hidden="true">🏂</span>';      // the figure of snow is a skier
@@ -75,20 +79,27 @@ const cardioPlaceNow=()=>{const p=viewOf('cardio.place','gym');return CARDIO_PLA
 /* What stands chosen: the last one started or picked there, else the first. */
 const cardioPickKey=mode=>'cardio.pick.'+(mode||cardioPlaceNow());
 function cardioPicked(mode){
-  const all=mode?cardioOf(mode):cardioAt(cardioPlaceNow()), v=viewOf(cardioPickKey(mode),'');
+  /* never picked here: the place of the sport's today card (an older choice of the trainer there still starts the trainer) */
+  const all=mode?cardioOf(mode):cardioAt(cardioPlaceNow()), P=mode&&typeof SPD_PL!=='undefined'&&SPD_PL[mode], v=viewOf(cardioPickKey(mode),'')||(P?P.k[spdPlace(mode)]:'');
   /* nothing chosen yet: «Start a run» means a run outdoors, as Strava and Nike Run Club start one; a machine is one tap away (28 Dec) */
   return all.find(c=>c.k===v)||(mode&&all.find(c=>c.at.indexOf('out')>=0||c.at.indexOf('pool')>=0))||all[0];
 }
-function cardioPick(mode,k){viewSet(cardioPickKey(mode),k);haptic('tap');render()}
+/* A kind that is one of the sport's places (outside, the smart trainer, the treadmill, the pool) moves the place of its
+   today card too (ui/sport-day-card.js SPD_PL), so the card, the start and the tiles say the same. */
+function cardioPlaceFollow(mode,k){
+  const P=typeof SPD_PL!=='undefined'&&SPD_PL[mode], v=P&&Object.keys(P.k).find(x=>P.k[x]===k);
+  if(v)viewSet(mode+'.place',v);
+}
+function cardioPick(mode,k){viewSet(cardioPickKey(mode),k);cardioPlaceFollow(mode,k);haptic('tap');render()}
 /* The kind changed from the start screen: chosen, and back to that start. */
-function cardioRePick(mode,k){const up=NAV[NAV.length-2];if(up&&up.params)up.params.k=k;viewSet(cardioPickKey(mode),k);haptic('tap');back()}
+function cardioRePick(mode,k){const up=NAV[NAV.length-2];if(up&&up.params)up.params.k=k;viewSet(cardioPickKey(mode),k);cardioPlaceFollow(mode,k);haptic('tap');back()}
 function cardioPlaceSet(p){viewSet('cardio.place',p);render()}
 function viewCardioStart(p){
   const mode=p&&cardioOf(p.mode).length?p.mode:'', all=mode?cardioOf(mode):cardioAt(cardioPlaceNow()), on=cardioPicked(mode).k;
   return uiScreen({title:t('cardio.title'),body:'<div class="k-stack">'+
       (mode?'':uiSeg({id:'cd_place',label:t('cardio.place'),items:CARDIO_PLACES.map(x=>[x,t(CARDIO_WHERE[x])]),cur:cardioPlaceNow(),act:'cardioPlaceSet({v})'}))+
       '<div class="cd-grid" role="group" aria-label="'+esc(t('cardio.title'))+'">'+all.map(c=>'<button type="button" class="cd-tile"'+sportAttr(c.fam)+' data-k="'+c.k+'" aria-pressed="'+(c.k===on)+
-        '" onclick="'+(p&&p.ready?'cardioRePick':'cardioPick')+'(\''+mode+'\',\''+c.k+'\')">'+cardioFig(c.k)+'<b>'+esc(cardioName(c.k))+'</b></button>').join('')+'</div></div>',
+        '" onclick="'+(p&&p.ready?'cardioRePick':'cardioPick')+'(\''+mode+'\',\''+c.k+'\')">'+cardioFig(c.k)+'<b>'+esc(cardioName(c.k))+'</b>'+(cardioSub(c.k)?'<small>'+esc(cardioSub(c.k))+'</small>':'')+'</button>').join('')+'</div></div>',
     bar:p&&p.ready?'':cardioBtn(on,t('cardio.next'),"go('cready',{k:'"+on+"',mode:'"+mode+"'"+(p&&p.plan?",plan:"+calArg(p.plan):'')+(p&&p.put?",put:"+calArg(p.put):'')+"})",'cd_next')});
 }
 

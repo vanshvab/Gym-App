@@ -8,7 +8,7 @@ const {boot}=require('./probe.js'), SEED=require('./start-plan-seed.js');
 let pass=0,fail=0; const SHOTS=process.env.SHOTS||'', LANG=process.env.PLT_LANG||'uk', THEME=process.env.PLT_THEME||'dark';
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,3).join(' '));fail++}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
-const KINDS={bike:['bike','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']}, LEN={bike:5000,run:1000,swim:200};
+const KINDS={bike:['bike','trainer','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']}, LEN={bike:5000,run:1000,swim:200};
 (async()=>{
   const P=await boot({lang:LANG,seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{viewport:{width:390,height:844},deviceScaleFactor:SHOTS?2:1,isMobile:true,hasTouch:true,colorScheme:THEME,serviceWorkers:'block'}});
   if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}

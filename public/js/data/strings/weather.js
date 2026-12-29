@@ -76,7 +76,7 @@ strings('wx',{
   'd.cold':  ['It feels like down to {v}. Bare skin can freeze within half an hour.','Відчуватиметься до {v}. Відкрита шкіра може обморозитися за пів години.'],
   'd.rain':  ['More than 7 mm in an hour: water on the road and poor visibility.','Понад 7 мм за годину: вода на дорозі та погана видимість.'],
   'in.run': ['Run on the treadmill instead','Бігти на доріжці'],
-  'in.bike': ['Ride on the trainer instead','Їхати на станку'],
+  'in.bike': ['Ride on the smart trainer instead','Їхати на смарт-тренажері'],
   'in.swim': ['Swim in the pool instead','Плисти в басейні'],
 
   /* another day for the long one */
