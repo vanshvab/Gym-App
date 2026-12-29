@@ -17,7 +17,7 @@ const wsFor=sport=>sport==='bike'?WS_TO:sport==='run'||sport==='swim'?WS_TO.filt
 /* The pool a swim is swum in: the watch counts its lengths. */
 const wsPool=()=>WOF_POOLS.find(v=>v===+viewOf('send.pool',WOF_POOLS[0]))||WOF_POOLS[0];
 /* What the other app itself writes on its buttons and folders stays as it is there: a page translator leaves it alone. */
-const WS_THEIRS=/Custom Workouts|Open Logs Folder|Finder|Documents|Custom|Import from file|Hammerhead Dashboard|Export to MyWhoosh|Add Workout|%LocalAppData%|Workouts|NewFiles|Riders Portal/g;
+const WS_THEIRS=/Zwift ID|Apple TV|iPad|iPhone|Custom Workouts|Open Logs Folder|Finder|Documents|Custom|Import from file|Hammerhead Dashboard|Export to MyWhoosh|Add Workout|%LocalAppData%|Workouts|NewFiles|Riders Portal/g;
 const wsHow=k=>esc(t(k)).replace(WS_THEIRS,m=>'<span translate="no">'+m+'</span>');
 /* Zwift support: "Files larger than 64 KB are only available on the computer used for import." */
 const WS_ZWIFT_KB=64;
