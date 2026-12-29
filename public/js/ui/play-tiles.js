@@ -363,9 +363,9 @@ function pltBeat(){
 function pltLiveBeat(r){
   if(typeof rideLiveFix!=='function'||!gpsOut(r.c.k)||snowOn(r)||swimIs(r))return;
   const w=GPSM.G&&GPSM.G.win, f=w&&w[w.length-1]; if(!f)return;
-  const had=pltLiveOn(r), n=RL&&RL.key===r.t0?RL.pts.length:0; rideLiveFix(r.t0,{lat:f.lat,lon:f.lon,acc:f.acc});
+  const had=pltLiveOn(r), n=RL&&RL.key===r.t0?RL.n:0; rideLiveFix(r.t0,{lat:f.lat,lon:f.lon,acc:f.acc});
   if(!had&&pltLiveOn(r)&&document.querySelector('.plr'))renderBg();
-  else if(RL&&RL.pts.length!==n&&document.querySelector('.plr :is(.plt-mapc,.plt-mapp) .rlv-map'))try{rideLiveDraw()}catch(e){}
+  else if(RL&&RL.n!==n&&document.querySelector('.plr :is(.plt-mapc,.plt-mapp) .rlv-map'))try{rideLiveDraw()}catch(e){}
 }
 /* The page cannot turn the light of the phone down, so it covers itself in black, the time shining through faintly. The touch that
    wakes it does nothing else. */
