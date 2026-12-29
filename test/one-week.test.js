@@ -9,7 +9,7 @@
 
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
-const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
+const NAMES='wkoPlan,blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
   'wkoTurns,wkoTurn,wkoFor,wkoUndo,calGymForecast,coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 /* Everything the owner has not looked at yet is switched off in the app (WKO_ON, domain/one-week.js). It is built and
    tested all the same: every box of this file runs with the switches on; the last block holds the off state. */
@@ -359,6 +359,13 @@ t('…proved: without the legs among the signs, yesterday\'s ride changes nothin
 
 
 console.log('three plans beside the gym');
+/* What the person saw (combined PR 818): with a run, a ride and a swim plan, a day of a 46 min ride and a 44 min swim with
+   drills was fed as an ordinary training day. The swim's steps are told by distance, so its minutes read as none. */
+const SWIMX=X=>({id:'sx',src:'stw',sport:'swim',kind:'tempo',date:X.addDays(X.today(),1),dur:44,dist:1.4,off:false,skip:false,prep:null,steps:[{id:'a',k:'warm',dur:{t:'dist',v:500},tgt:null},{id:'b',k:'rep',n:2,steps:[{id:'c',k:'work',dur:{t:'dist',v:50},tgt:null,dr:'side',half:1},{id:'d',k:'rest',dur:{t:'time',v:15},tgt:null}]},{id:'e',k:'rep',n:4,steps:[{id:'f',k:'work',dur:{t:'dist',v:100},tgt:null},{id:'g',k:'rest',dur:{t:'time',v:20},tgt:null}]},{id:'h',k:'cool',dur:{t:'dist',v:400},tgt:null}]});
+t('a workout told by distance alone still has its length in the week: 44 min, from the entry itself',()=>{
+  eq(X.wkoPlan(SWIMX(X),'plan').min,44);
+});
+t('…proved: read from the steps only, such a workout has no minutes',()=>broken('minutes from steps only','one-week.js',"const min=P.min!=null?P.min:x.dur>0?x.dur:null;","const min=P.min;",Y=>eq(Y.wkoPlan(SWIMX(Y),'plan').min,44)));
 t('run, ride and swim plans at once: the week holds all three, the swim start keeps its day and the day before free in the run plan, and a long swim day is fed',()=>{
   const day=person(X,{gym:true,phase:'maintain',swim:true});
   /* two more swims a week, so that there is something to plan from */

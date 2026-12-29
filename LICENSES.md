@@ -308,8 +308,8 @@ person is in them. Those scenes say what they are in their XMP (`DigitalSourceTy
 
 The 21 places a distance is told with on the sports share card (`FAR_ART`, `ui/share-sports.js`) are ours: made for OVERHUMAN
 with Recraft in December 2026 on a paid plan, which gives the maker the rights to use the result commercially, then cut out.
-So are the animals in motion beside them, `giraffebike` and `tortoisebike` (a ride) and `elephantrun` (a run as long as a
-race), drawn in the same set as the things lifted.
+So are the pictures in motion beside them, `giraffebike` and `tortoisebike` (a ride), `elephantrun`, `clockrun` and
+`shoepeak` (a run) and `bathswim` (a swim), drawn in the same set as the things lifted.
 
 ## Recipe pictures (`public/img/recipes`)
 

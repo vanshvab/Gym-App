@@ -15,7 +15,7 @@ function ok(c, m) { if (!c) throw new Error(m || 'not true') }
 function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((m ? m + ':' : '') + ' got ' + JSON.stringify(a) + ' want ' + JSON.stringify(b)) }
 
 /* the seven AI items, all open or all closed */
-const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, meal: v, bodyfat: v, periods: v, year: v, strength: v, start: v, api: v });
+const AIS = v => ({ explain: v, weekly: v, swap: v, draft: v, label: v, meal: v, voice: v, bodyfat: v, periods: v, year: v, strength: v, start: v, api: v });
 const DAY = 864e5, Z = s => Date.parse(s), WH = 'whsec_madeup';
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 const LIVE = { STRIPE_SECRET_KEY: 'rk_live_madeup', STRIPE_WEBHOOK_SECRET: WH, STRIPE_PRICE_MONTH: 'price_month', STRIPE_PRICE_YEAR: 'price_year' };
@@ -513,6 +513,16 @@ async function stand(env, o) {
     is([await B.planRefuses(W.env, a, 'photo_mod'), await B.planRefuses(W.env, a, 'explain')], [false, true], 'photo moderation');
   });
 
+  /* Ivan, 29 Dec: «розпізнання по фото чи розпізнання по голосу… входить в Pro та Max». Before, speech was open to all. */
+  await t('speech into words, like the photo of a meal, needs Pro or Max; paid it is open, and the owner can switch it free', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), b = W.user('bob'), o = W.owner('ivan');
+    is([await B.planRefuses(W.env, a, 'voice'), await B.planRefuses(W.env, a, 'meal')], [true, true], 'free plan');
+    await W.buy(b); is([await B.planRefuses(W.env, b, 'voice'), await B.planRefuses(W.env, b, 'meal')], [false, false], 'paid');
+    is(await B.planRefuses(W.env, o, 'voice'), false, 'the owner');
+    W.DB.db.prepare('UPDATE sessions SET created_at = ? WHERE user_id = ?').run(Date.now(), o.id);
+    is((await W.call('POST', 'admin/pro/switch', { k: 'voice', pro: false }, o)).status, 200);
+    is([await B.planRefuses(W.env, a, 'voice'), await B.planRefuses(W.env, a, 'meal')], [false, true], 'voice switched free');
+  });
   /* ---------- the owner's gift, erasure, the sweep ---------- */
   await t('the owner gives Pro and takes it back, each logged with what was given (more: test/worker-give.test.js); for anyone else the path does not exist', async () => {
     const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO }, LIVE)), a = W.user('anna'), o = W.owner('ivan');
@@ -726,7 +736,7 @@ async function stand(env, o) {
   const EXPLAIN = { brief: { code: 'x1', title: 'Volume', line: 'Within range' }, lang: 'en' };
   await t('the owner sees every item of Pro with its number, all on; anyone else gets the 404 of a path that is not there', async () => {
     const { W, a, o } = await panel(), r = await W.call('GET', 'admin/pro/items', undefined, o); is(r.status, 200);
-    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['meal', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['strength', true, null], ['start', true, null], ['startWeeks', true, 4], ['integrations', true, 2], ['api', true, null]]);
+    is(r.data.items.map(i => [i.k, i.pro, i.free]), [['explain', true, null], ['weekly', true, null], ['swap', true, null], ['draft', true, null], ['label', true, null], ['meal', true, null], ['voice', true, null], ['bodyfat', true, null], ['mesocycles', true, 1], ['programmes', true, 5], ['workouts', true, 5], ['exercises', true, 5], ['gyms', true, 2], ['recipes', true, 5], ['statsMonths', true, 3], ['periods', true, null], ['year', true, null], ['strength', true, null], ['start', true, null], ['startWeeks', true, 4], ['integrations', true, 2], ['api', true, null]]);
     for (const who of [a, null]) is([(await W.call('GET', 'admin/pro/items', undefined, who)).status, (await W.call('POST', 'admin/pro/switch', { k: 'label', pro: false }, who)).status], [404, 404]);
     is(W.rows('SELECT * FROM pro_switch').length, 0);
   });

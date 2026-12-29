@@ -30,7 +30,7 @@ function advLampPaint(b){
   b.innerHTML=icon('bulb',22)+(ADV_LIT?'<i aria-hidden="true"></i>':'');
 }
 function advLampMark(){
-  ADV_DUE=0;const b=document.getElementById('barLamp'); if(!b||b.hidden)return;
+  ADV_DUE=0;const b=document.querySelector('#barLamp'); if(!b||b.hidden)return;
   const lit=adviceLit(); if(lit===ADV_LIT)return;
   ADV_LIT=lit;advLampPaint(b);
 }

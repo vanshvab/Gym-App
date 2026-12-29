@@ -224,21 +224,44 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     const say=x=>{S.net.say=JSON.stringify({foods:x})};
     await run(()=>sayClear());await p.fill('#sy_t','два яйця і хачапурі');await z(400);
     const L=await run(()=>sayRows(sayEdit()).map(l=>[l.state,l.said]));is(L[1][0],'none',JSON.stringify(L));
-    say([{i:0,names:['cheesecake','borscht'],g:150,sure:.4}]);
+    say([{w:'два яйця',names:['egg, hard-boiled'],g:100,said:true,sure:.95},{w:'хачапурі',names:['cheesecake','borscht'],g:150,said:false,sure:.4}]);
     const ask=()=>run(()=>document.querySelector('.sypick[onclick="sayAiNow()"]').click());
     await ask();await z(400);
     ok(await p.$('#sy_vyes'),'no question');is(S.sent.length,0);is(S.bodies.filter(x=>/meal/.test(x[0])),[]);
     await p.tap('#sy_vyes');await S.on('');await z(300);
-    is(S.bodies.filter(x=>/meal/.test(x[0])),[['/api/ai/meal',JSON.stringify({text:'два яйця і хачапурі',items:[L[1][1]],lang:'uk'})]],'what left the phone');
+    is(S.bodies.filter(x=>/meal/.test(x[0])),[['/api/ai/meal',JSON.stringify({text:'два яйця і хачапурі',lang:'uk'})]],'what left the phone: the sentence, whole');
     is(S.sent.length,1);ok(!/anna/i.test(JSON.stringify(S.sent[0])),'the person went too');
     is(await run(()=>{const l=sayRows(sayEdit())[1];return[l.state,l.alts.map(o=>o.x.en)]}),['ask',['Cheesecake','Borscht']],'taken without a tap');
     await p.tap('.sych .sypick');await z(200);
     is(await run(()=>{const l=sayRows(sayEdit())[1];return[l.state,sayG(l),l.guess]}),['ok',150,true]);ok(/AI/.test(await p.textContent('#sy_r1 .sysub')),'its grams are not marked');
   });
   await t('said with the yes given: what the phone cannot settle is asked, what was said is not changed, and the list arrives once',async()=>{
-    S.net.say=JSON.stringify({foods:[{i:0,names:['bread, white'],g:60,sure:.9}]});S.net.said='Два яйця, хачапурі.';await S.sound();const n=S.sent.length;
+    S.net.say=JSON.stringify({foods:[{w:'Два яйця',names:['egg, hard-boiled'],g:100,said:true,sure:.95},{w:'хачапурі',names:['bread, white'],g:60,said:false,sure:.9}]});S.net.said='Два яйця, хачапурі.';await S.sound();const n=S.sent.length;
     await run(()=>{sayClear();window.__n=0;const f=sayRowHtml;window.sayRowHtml=function(l,i){if(!i)window.__n++;return f(l,i)};sayListen()});await S.on('hear');await S.on('');
     is(S.sent.length,n+1);is(await run(()=>[window.__n,sayRows(SAY).map(l=>[sayG(l),!!l.guess])]),[1,[[100,false],[60,true]]]);
+  });
+  /* Ivan, 29 Dec: «якщо людина скаже там велике речення і дуже багато слів, які не зв'язні, не відповідають їжі, воно
+     повинно із того всього наговореного виділити тільки їжу». Before: «мами» was a choice of poppy seeds and maki, «вона
+     зробила» a food not found. Grams by hand: compote 250 g as Claude counted it. */
+  await t('a long sentence with talk around the food: only the foods are on the list, nothing of the talk',async()=>{
+    S.net.said='Ну короче на обід я був у мами, вона зробила вареники з картоплею, штук десять мабуть, і ще компот';
+    S.net.say=JSON.stringify({foods:[{w:'вареники з картоплею, штук десять',names:['Varenyky with potato'],g:400,said:true,sure:.9},{w:'компот',names:['Fruit compote'],g:250,said:false,sure:.8}]});
+    await S.sound({talk:3.5});await run(()=>{sayClear();sayListen()});await S.on('hear');await S.on('');await z(300);
+    const L=await run(()=>sayRows(SAY).map(l=>[l.state,l.said]));
+    is(L.map(x=>x[1]),['вареники з картоплею, штук десять','компот'],'the lines');ok(L.every(x=>x[0]==='ok'),JSON.stringify(L));
+    is(await run(()=>[...document.querySelectorAll('.syask')].length),0,'a question about the talk');
+    is(await run(()=>sayG(sayRows(SAY)[1])),250);
+    const b=JSON.parse(S.bodies.filter(x=>/meal/.test(x[0])).at(-1)[1]);is(Object.keys(b).sort(),['lang','text'],'the sentence went whole, as one');
+  });
+  /* «описати страву. AI буде сам робити це все» — typed, and a moment after the typing stops the foods are there; the
+     field keeps the finger and the words. */
+  await t('a dish described by typing: a moment after the last key the AI list is there, and the field still has the focus and the text',async()=>{
+    S.net.say=JSON.stringify({foods:[{w:'салат з огірків і помідорів',names:['Cucumber and tomato salad'],g:200,said:false,sure:.8},{w:'ложка сметани',names:['Sour cream'],g:15,said:true,sure:.9}]});
+    await run(()=>sayClear());const n=S.bodies.length, T='зробив салат з огірків і помідорів, заправив ложка сметани, з\'їв усе';
+    await p.focus('#sy_t');await p.keyboard.type(T,{delay:5});await z(600);is(S.bodies.length,n,'asked while still typing');
+    await z(1600);is(S.bodies.length,n+1,'asked once');
+    is(await run(()=>sayRows(SAY).length),2);
+    is(await run(()=>[document.activeElement&&document.activeElement.id,document.querySelector('#sy_t').value]),['sy_t',T]);
   });
   await t('AI over its limit says when it is back, with no money in it',async()=>{
     await run(()=>{window.__api=api;window.api=async()=>({off:true,reason:'limit',limit:'month',retry:9*86400,left:0});sayClear()});
@@ -294,7 +317,7 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
   });
   await t('VOICE_ON off, Pro on sale: the owner goes the whole way from Admin, voice, photo and note, through his own two questions',async()=>{
     const o=S.W.owner('ivan2','Ivan'), DB=S.W.DB.db;S.W.env.VOICE_ON='0';S.W.env.PRO_LAUNCH='2020-01-01T00:00:00Z';S.W.env.STRIPE_SECRET_KEY='x';S.W.env.STRIPE_WEBHOOK_SECRET='x';
-    S.net.said='Два яйця, хачапурі.';S.net.say=JSON.stringify({foods:[{i:0,names:['bread, white'],g:60,sure:.9}]});
+    S.net.said='Два яйця, хачапурі.';S.net.say=JSON.stringify({foods:[{w:'Два яйця',names:['egg, hard-boiled'],g:100,said:true,sure:.95},{w:'хачапурі',names:['bread, white'],g:60,said:false,sure:.9}]});
     await run(u=>{CL().token=u.token;CL().user={id:u.id,handle:u.handle,name:u.handle};ADM_TOK=String(u.token);ADM_OWNER={until:Date.now()+9e6};ADM_ASKED=true;ST.settings.aiFeat={};
       ST.food.log=ST.food.log.filter(e=>e.date!==today());formDraftDrop('say');SAY=null;VT=null;seenSet('voice',null);TAB='more';NAV=[];go('adminVoice')},{token:o.token,id:o.id,handle:o.handle});
     const h0=S.heard.length,s0=S.sent.length;await z(300);await p.tap('[onclick="sayOpen()"]');await z(300);

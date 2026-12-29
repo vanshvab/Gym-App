@@ -47,6 +47,20 @@ const RICE={i:null,names:['Rice, brown, cooked'],g:180,sure:.9}, NOTE='смаж�
       is((await ask(b)).status,400,JSON.stringify(b).slice(0,60));
     is(sent.length,n);
   });
+  /* Ivan, 29 Dec: «якщо людина скаже там велике речення … воно повинно із того всього наговореного виділити тільки їжу»,
+     «описати страву. AI буде сам робити це все». The sentence goes whole; each food comes back with the words it was read from. */
+  const LONG='ну короче на обід я був у мами, вона зробила вареники з картоплею, штук десять мабуть, і ще компот';
+  const VAR={w:'вареники з картоплею, штук десять',names:['Varenyky with potato'],g:400,said:true,sure:.9}, KOM={w:'компот',names:['Fruit compote'],g:250,said:false,sure:.8};
+  await t('a long sentence goes whole: only the foods come back, each with its own words, and the talk around them is not asked about',async()=>{
+    st.say=JSON.stringify({foods:[VAR,KOM]});const n=sent.length;
+    is((await ask({text:LONG,lang:'uk'})).data,{foods:[VAR,KOM]});is(sent.length,n+1);
+    const q=JSON.stringify(sent[n]);ok(q.includes(LONG.slice(0,40)),'the sentence went whole');ok(/Leave out all other talk/.test(q)&&/misheard/.test(q),'the model is told to drop the talk and read misheard words by sense');
+  });
+  await t('whole: an entry without its words, without "said", with a calorie or with a part number refuses the answer',async()=>{
+    for(const f of [{...VAR,w:undefined},{...VAR,w:''},{...VAR,w:'x'.repeat(81)},{...VAR,said:'yes'},{...VAR,said:undefined},{...VAR,kcal:300},{...VAR,i:0}]){
+      st.say=JSON.stringify({foods:[KOM,f]});is((await ask({text:LONG,lang:'uk'})).data,{off:true,reason:'shape'},JSON.stringify(f))}
+    st.say='{"foods":[]}';is((await ask({text:'я був у мами',lang:'uk'})).data,{foods:[]},'nothing eaten, nothing listed');
+  });
   await t('under 18, AI off for the account, and the yes taken back: refused each',async()=>{
     const n=sent.length,k=W.user('kid','Kid',{born:new Date().getFullYear()-16});await yes(k);is((await ask(photo(),k)).status,403);
     await W.call('POST','consents',{kind:'ai',granted:false,v:'1'},a);is((await ask(photo())).data.reason,'consent');await W.call('POST','consents',{kind:'ai',granted:true,v:'1'},a);
