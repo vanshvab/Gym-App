@@ -84,7 +84,8 @@ const gps=fix=>{
     eq(await E(()=>[NAV[NAV.length-1].screen,plfLayout('bike').ids[0]]),['ptiles','hrThr']); await tap('#plt_reset'); await run(200); await E(()=>pltFavTap(plfFavs()[0])); eq(await E(()=>plfLayout('bike').own),false);
   });
   await t('a free ride on GPS alone: speed, distance, laps, a pause at a stop, and it is saved with its metres',async()=>{
-    await forget(); await clean(); await run(4000); await start('ride'); await run(20000); eq(await E(()=>[__gps.on,document.querySelector('.plr-free').dataset.page]),[true,'main']);
+    await forget(); await clean(); await run(4000); await start('ride'); /* 30 s in, the file rides at 25-28 km/h for ten seconds either side; at 20 s it came out of a corner at
+      6.7-13 km/h (15-20 s into the file), and a busy machine a second late read 9.6 (main, 29 Dec) */ await run(30000); eq(await E(()=>[__gps.on,document.querySelector('.plr-free').dataset.page]),[true,'main']);
     const v=parseFloat((await E(()=>(document.querySelector('#view :is(#plt_hv,#plt_v0)')||{}).textContent)).replace(',','.')); /* the first field: the big figure, or the first tile under the map */ if(!(v>10&&v<40))throw new Error('speed '+v); await shot('t7-free'); if(SHOTS){await p.setViewportSize({width:H,height:W});await shot('t7-side');await p.setViewportSize({width:W,height:H})} await tap('#plt_lap'); await run(15000); await page('laps'); eq(await E(()=>document.querySelectorAll('.plt-laps tbody tr').length),2); await shot('t8-laps');
     /* the file ends after 115 seconds; the rider stands from then on */
     await run(100e3); eq(await E(()=>[!!smoRun().tp,smoRun().c.auto]),[true,1],'standing pauses it'); const m=await E(()=>TRNREC.s[TRNREC.s.length-1][6]); if(!(m>560&&m<700))throw new Error('the Garmin counted 581 m without the gap, the phone '+m);

@@ -40,6 +40,11 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the voice coach (ui/voice-coach.js): its sheet before a ride, a split every 10 km, the heart rate not said */
+  {name:'the voice coach of a ride: every 10 km, without the heart rate',
+   do:"ST.settings.sportRun='';voiceSheet('ride');document.querySelector('#seg-vc_every button:nth-of-type(3)').click();[...document.querySelectorAll('#vc_sheet [role=switch]')].find(b=>/,.hr.\\)/.test(b.getAttribute('onclick'))).click();closeSheet()",
+   read:"({e:vcEvery('ride'),hr:vcSays('hr'),on:voiceOn()})",
+   also:x=>is(x,{e:10000,hr:false,on:true})},
   /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
   {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
    do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",
@@ -47,6 +52,11 @@ const CONTROLS=[
    also:x=>{is([x.l[0],x.own,x.scr,x.gps,x.auto,x.km],['hr',true,'dim',false,false,5])}},
   /* the length of the pool (ui/swim-play.js), tapped before a swim */
   {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
+  /* the programme library (ui/screen-store.js): the sport tapped on its switch, then a goal of that sport */
+  {name:'the programme library on running, its plans with no race',do:"NAV=[{screen:'store',params:{}}];render();document.querySelector('.k-segbar [data-v=run]').click();document.querySelector('#st_filt [data-v=fit]').click()",
+   read:"[storeSport({}),storeGoal()]",also:x=>is(x,['run','fit'])},
+  {name:'the programme library at most three days a week and ten weeks, moved on its sliders',do:"NAV=[{screen:'store',params:{}}];render();for(const [id,v] of [['st_days',3],['st_wks',10]]){const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))}",
+   read:"[storeDays(),storeWks()]",also:x=>is(x,[3,10])},
   /* a trainer and the sensors (ui/trainer.js): three devices known, the choices tapped on their own screen */
   {name:'the sensors: watts taken from the trainer, a 32 mm tyre, the trainer not led by the workout',
    do:"viewSet('trn.web','1');TRNWEB={pick:true,state:async()=>'on',watch(){},scan:async()=>{},stop:async()=>{},connect:async()=>[],close:async()=>{},write:async()=>{},settings(){}};trnKnownSet([{id:'a',name:'T',kinds:['ftms']},{id:'b',name:'P',kinds:['power']}]);TRNM.dev={};TRNM.bt='on';TRNM.wheel=true;NAV=[{screen:'trn'}];render();const tap=s=>document.querySelector('#view '+s).click();tap('.k-chip[onclick*=\"_w(\\'ftms\"]');tap('.k-chip[onclick*=\"trnTyre(\\'32\"]');tap('[role=switch]');viewSet('trn.web','');TRNWEB=null;trnKnownSet([]);TRNM.dev={};TRNM.wheel=false;TRNM.bt='';NAV=[]",

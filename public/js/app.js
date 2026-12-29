@@ -98,6 +98,7 @@ function viewFor(cur,ob){
     if(cur.screen==='splanDays')return viewSplanDays(cur.params);
     if(cur.screen==='splanTune')return viewSplanTune(cur.params);      // the plan set up (ui/screen-start-set.js)
     if(cur.screen==='splanWeek')return viewSplanWeek(cur.params);
+    if(cur.screen==='rsDay')return viewRsDay(cur.params);             // one strength session of the run plan (ui/run-strength.js)
     if(cur.screen==='splanPro')return viewSplanPro(cur.params);
     if(cur.screen==='splanEvent')return viewSplanEvent(cur.params);
     if(cur.screen==='splanFeel')return viewSplanFeel(cur.params);
@@ -170,6 +171,7 @@ function viewFor(cur,ob){
     if(cur.screen==='progReview')return viewProgReview();
     if(cur.screen==='run')return viewRun();
     if(cur.screen==='lib')return viewLib(cur.params);
+    if(cur.screen==='store')return viewStore(cur.params);       // the programme library, every sport (ui/screen-store.js)
     if(cur.screen==='prog')return viewProgram(cur.params);
     if(cur.screen==='planView')return viewPlanView(cur.params);   // one program, looked at first (ui/plan-view.js)
     if(cur.screen==='planEdit')return viewPlanEdit(cur.params);   // the same program, its cards editable, Save or Cancel (ui/plan-view.js)

@@ -107,6 +107,8 @@ function viewPlans(){
   }
   if(!any)parts.push('<div class="plnone" id="plnone"><img src="'+planPicSrc('')+'" alt="" width="180" height="180"><b>'+esc(t('plans.none'))+'</b>'+
     '<p class="muted">'+esc(t('plans.noneSub'))+'</p>'+uiBtn(t('plans.newProgram'),"go('how')",'primary')+uiBtn(t('plans.takeReady'),"go('lib')")+'</div>');
+  /* every ready programme of every sport (ui/screen-store.js; Ivan, 29 Dec: «магазин програми, як Training Peaks») */
+  parts.push('<div id="plstore">'+uiList([storeRow()])+'</div>');
   parts.push(freeWorkoutsHtml());
   /* What is done to the list as a whole, under it. */
   if(any)parts.push('<div class="plmore" id="plmore">'+uiList([uiRow({attr:'id="plsort"',raw:true,label:esc(t('plans.sortBtn')),value:esc(t(PLAN_SORT_NAME[planSort()]||PLAN_SORT_NAME.manual)),chev:true,onclick:'planSortSheet()'})]

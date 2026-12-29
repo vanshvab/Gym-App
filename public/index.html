@@ -7131,6 +7131,8 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .spl-f{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:12px 0;font-size:16px;line-height:1.35;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}.spl-f:first-child,.spl h3+.spl-f{background:none}
 .spl-f small{display:block;font-size:14px;color:var(--fg-2)}.spl-f b{flex:none;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.spl-md .spl-f:last-child{padding-bottom:0}.spl .spl-md>.spl-p{margin-bottom:var(--sp-2)}
 .spl-ask{display:flex;flex-direction:column;gap:var(--sp-2)}.spl-ask p{font-size:15px;line-height:1.45;color:var(--fg-2)}.spl-ask>:is(.k-btn,.k-stack,.spl-two){margin-top:var(--sp-2)}.spl-two{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.spl-two .k-btn{flex:1 1 130px;width:auto;min-width:0}
+/* strength inside the run plan (ui/run-strength.js): the session's title over its date and size */
+.runst-hd{display:flex;flex-direction:column;gap:var(--sp-1)}.runst-hd h2{margin:0}
 .spm{display:flex;flex-direction:column;gap:10px;margin-top:var(--sp-1)}.spm .spl-lg{margin:0}.spm-m{margin-top:var(--sp-1)}.spl-two .k-btn.ghost{flex-basis:100%;color:var(--fg-2);font-weight:500;margin-bottom:calc(var(--sp-2)*-1)}
 .spm-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.spm-d>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:7px 4px 5px;border-radius:9px;background:color-mix(in srgb,var(--fg) 6%,transparent);text-align:center}.spm-d b{font-size:13px;font-weight:500;line-height:1.2;color:var(--fg-2)}.spm-d .now b{color:var(--fg);font-weight:700}@media (max-width:359px){.spm-d>div{padding-inline:2px}.spm-d b{font-size:12px}.spm-d i{padding-inline:2px}}
 .spm-d i{display:flex;gap:2px;height:38px}.spm-d em{flex:1 1 0;display:grid;min-width:0}.spm-d em>span{grid-area:1/1;min-width:0}.spm-d .gone{opacity:.28}.spm .spl-g{width:100%;height:38px}
@@ -7627,6 +7629,19 @@ html:has(:where(#view) .langs),html:has(:where(#view) .langs) body{overflow:hidd
   .fs-home .fs-cards{min-height:330px}.fs-mini{min-height:120px}.fs-sw{--art:36px}.fs-sw>button:first-child{padding:12px 14px}
   .fs-tune{gap:8px}.fs-tune .fs-mini{min-height:138px;padding-bottom:6px}.fs-tune .fs-sw{--art:22px}.fs-tune .fs-sw>button:first-child{gap:4px;padding:10px 14px}.fs-tune .fs-tk{width:24px;height:24px;border-radius:8px}.fs-tune .fs-sw>.k-info{top:calc(var(--art) + 4px)}.fs-tune .fs-st b{font-size:17px}.fs-tune .fs-h1{font-size:20px}
 }
+/* the programme library (ui/screen-store.js): the cards of All programs, the sport's hue only on its icon and its line */
+.st .st-filt{display:flex;flex-direction:column;gap:var(--sp-2)}
+.st .st-card .fs-t{display:flex;align-items:center;gap:8px}
+.st .st-ic{display:inline-flex;color:var(--sport);flex:none}
+.st .st-card .k-pro{margin-left:auto}
+.st .st-card .spw-rt{display:block;width:100%;height:32px;color:var(--sport)}
+.st .st-tag{align-self:flex-start;margin-top:4px;padding:2px 8px;border-radius:6px;background:var(--tile);color:var(--fg-2);font-size:var(--fs-xs);font-weight:600}
+.st .st-tag.on{margin:0;flex:none;background:var(--fg);color:var(--bg)}
+.st .st-for{display:flex;align-items:center;gap:8px;min-width:0}.st .st-for small{font-size:var(--fs-sm);color:var(--fg-3);min-width:0}
+.st .st-sl{--sport:var(--fg-2);display:flex;flex-direction:column;gap:0;border-radius:var(--r);background:var(--tile);overflow:hidden}.st .st-sl .card.spw-s{margin:0;padding:10px 14px 2px;border-radius:0;background:none;box-shadow:none}.st .st-sl .spw-s+.spw-s{border-top:1px solid var(--line)}.st .st-sl .spw-s label{font-size:var(--fs-md)}.st .st-sl .spw-s output,.st .st-sl .spw-s output b{font-size:var(--fs-md);font-weight:600;letter-spacing:0}.st .st-sl .spw-s small:empty{display:none}
+.st .st-graph{display:block;color:var(--sport)}
+.st .st-h{display:flex;justify-content:space-between;align-items:center}.st .st-h .linkbtn{min-height:var(--tap);min-width:var(--tap);padding:0 4px}
+.st .st-plus{color:var(--ok)}
 /* ---------- the plan screens in the first run's look: a proposal (ui/screen-plan-look.js) ---------- */
 .lk{--k-gap:14px;--acc:var(--acc-train)}
 .fs-week,.fs-bars,.fs-minis,.fs-dots,.lk-foc,.lk-mus{--h:var(--acc-train);--ink:#0A0A0B}
@@ -9586,6 +9601,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/recipes.js"></script>
 <script src="js/data/strings/rlive.js"></script>
 <script src="js/data/strings/route.js"></script>
+<script src="js/data/strings/rstr.js"></script>
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
 <script src="js/data/strings/say.js"></script>
@@ -9602,6 +9618,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/spown.js"></script>
 <script src="js/data/strings/start.js"></script>
 <script src="js/data/strings/stats.js"></script>
+<script src="js/data/strings/store.js"></script>
 <script src="js/data/strings/supp.js"></script>
 <script src="js/data/strings/swplay.js"></script>
 <script src="js/data/strings/tabsc.js"></script>
@@ -9727,6 +9744,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/start-free.js"></script>
 <script src="js/domain/start-adapt.js"></script>
 <script src="js/domain/one-week.js"></script>
+<script src="js/domain/run-strength.js"></script>
 <script src="js/domain/weather.js"></script>
 <script src="js/domain/year-plan.js"></script>
 <script src="js/domain/workout-file.js"></script>
@@ -9982,9 +10000,11 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-family.js"></script>
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-start.js"></script>
+<script src="js/ui/run-strength.js"></script>
 <script src="js/ui/screen-start-set.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-free.js"></script>
+<script src="js/ui/screen-store.js"></script>
 <script src="js/ui/weather.js"></script>
 <script src="js/ui/screen-year.js"></script>
 <script src="js/ui/screen-gear.js"></script>
@@ -10011,6 +10031,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/step-play.js"></script>
 <script src="js/ui/trainer.js"></script>
 <script src="js/ui/play-tiles.js"></script>
+<script src="js/ui/voice-coach.js"></script>
 <script src="js/ui/swim-play.js"></script>
 <script src="js/app.js"></script>
 </body>
