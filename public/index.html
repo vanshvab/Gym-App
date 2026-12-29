@@ -8455,6 +8455,12 @@ img.gy-sc{object-fit:contain!important}
 .cdk .gy-now{min-height:0}
 .cdk .pic-lt{background:none}
 .cdk .gy-dots b.on{background:var(--sport,var(--acc))}
+/* the place beside Start on a sport's page (ui/cardio.js cardioGoRow) */
+.spd-gorow{display:flex;gap:var(--sp-2);align-items:stretch}
+.spd-gorow>.endact{flex:1 1 auto;min-width:0;margin:0}
+.spd-gorow>.endact>.k-btn{width:100%}
+.spd-gorow>.spd-pin{flex:0 1 auto;max-width:58%;min-width:0;margin:0;padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--ctl)}
+.spd-gorow>.spd-pin b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cdk .gy-dots button{width:var(--tap);height:var(--tap);display:grid;place-items:center;background:none}
 /* settings */
 .gy-who{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-1)}

@@ -91,7 +91,7 @@ function spdPin(sc){
 function spdPinFree(sc){
   if(!SPD_PL[sc]||smoRun())return'';
   const k=cardioPicked(sc).k, v=spdPlaceOfK(sc,k);
-  return'<button type="button" class="gy-at" id="spdplace" onclick="cardioKindSheet(\''+sc+'\')"><span class="gy-pin" aria-hidden="true">'+icon('pin',18)+'</span><b>'+esc(v?t(SPD_PLK[v]):cardioName(k))+'</b>'+icon('fwd',14)+'</button>';
+  return'<button type="button" class="gy-at spd-pin" id="spdplace" onclick="cardioKindSheet(\''+sc+'\')"><span class="gy-pin" aria-hidden="true">'+icon('pin',18)+'</span><b>'+esc(v?t(SPD_PLK[v]):cardioName(k))+'</b>'+icon('fwd',14)+'</button>';
 }
 /* the place whose Start opens this kind, '' for a kind of no place (an air bike, a rower) */
 const spdPlaceOfK=(sc,k)=>{const P=SPD_PL[spdSc(sc)];return Object.keys(P.k).find(x=>P.k[x]===k)||''};

@@ -117,10 +117,11 @@ function plrDraw(o){
   const big=document.getElementById('pl_big'), g=document.getElementById('pl_mark'); if(big)big.classList.toggle('long',w.pl_big.length>5);
   if(g&&g.style.left!==m){g.style.left=m;document.getElementById('pl_done').style.width=m}
 }
-/* After every draw (smoAfterRender, ui/sport-modes.js): the screen stays on while the player is open, unless the person
-   chose otherwise for the sport (plfScreen). */
+/* After every draw (smoAfterRender, ui/sport-modes.js): the screen stays on while the player is open, or its tiles' and sets'
+   menus over it (pltEditing), unless the person chose otherwise for the sport (plfScreen). The menus once let go of it, and
+   iPhone's own Auto-Lock dimmed the phone mid-ride while the tiles were changed (Ivan, 29 Dec). */
 function plrMount(){
-  const r=document.querySelector('.plr')&&smoRun(), on=!!r&&plfScreen(r.c.k)!=='off'; if(on===PLRON)return;
+  const x=smoRun(), r=x&&x.c&&!x.t1&&(document.querySelector('.plr')||typeof pltEditing==='function'&&pltEditing())?x:null, on=!!r&&plfScreen(r.c.k)!=='off'; if(on===PLRON)return;
   PLRON=on; brWake(on);
 }
 if(typeof setInterval==='function')setInterval(function(){if(typeof document!=='undefined'&&!document.hidden)plrTick()},PLR_TICK);

@@ -64,6 +64,8 @@ const cardioTscLabel=()=>t(smoRun()&&smoRun().c?'cardio.running':'cardio.start')
 const cardioTscSub=()=>{const r=smoRun();return r&&r.c?cardioName(r.c.k)+' · '+smoClock(r):t('cardio.startSub')};
 /* Run, Bike and Swim: the start of a session of that sport, at the top of its page. */
 function cardioEntryOf(sc){const r=smoRun();return!CARDIO_MODE_GO[sc]?'':r&&r.c?t('smode.open',{t:smoClock(r)}):t(CARDIO_MODE_GO[sc])}
+/* The place beside Start, in one row, so the page keeps its height (the builder stays in sight, test/build-visible). */
+const cardioGoRow=(pin,go)=>pin&&go?'<div class="spd-gorow">'+pin+go+'</div>':go;
 function cardioEntry(sc){
   const l=cardioEntryOf(sc), r=smoRun(), on=r&&r.c; if(!l)return'';
   return'<div class="k-stack endact">'+uiBtn(l,"cardioOpen({mode:'"+sc+"'})",'primary cd-go',
@@ -113,9 +115,13 @@ function cardioKindSheet(mode,ready){
   const c=document.getElementById('cdkcar'); if(c){c.dataset.at=at;requestAnimationFrame(()=>{c.scrollLeft=at*(c.firstElementChild?c.firstElementChild.offsetWidth:0);cdkMove()})}
 }
 const cdkNow=k=>'<h2>'+esc(cardioName(k))+'</h2>'+(cardioSub(k)?'<p>'+esc(cardioSub(k))+'</p>':'');
-/* the stage takes the big picture where there is one (the sport's mannequin, 640 px), else the drawn machine */
+/* the stage takes the big picture where there is one (the sport's mannequin, 640 px), else the drawn machine's cut-out in
+   both themes: the dark tile picture carries its own square of ground, which on the open sheet stood as a box round the
+   machine while the outdoor bike stood free (29 Dec) */
 const cdkImg=k=>{const s=CARDIO_SPORT_PIC[k], big=s&&typeof sportBigSrc==='function'?sportBigSrc(s):'';
-  return big?'<img class="cdk-img" src="'+big+'" alt="" draggable="false" decoding="async">':cardioImg(k,'cdk-img')};
+  if(big)return'<img class="cdk-img" src="'+big+'" alt="" draggable="false" decoding="async">';
+  if(k==='snowboard'||CARDIO_NOPIC[k])return cardioImg(k,'cdk-img');
+  return'<img class="cdk-img cd-hue" src="'+cardioSrc(k)[1]+'.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">'};
 function cdkSlide(i){const c=document.getElementById('cdkcar');if(c&&c.firstElementChild)c.scrollTo({left:i*c.firstElementChild.offsetWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 /* the same motion as gyMove: the card in the middle full size, the others smaller and dim (only dim with reduced motion) */
 function cdkMove(){

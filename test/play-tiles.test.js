@@ -278,12 +278,31 @@ const gps=fix=>{
   /* Ivan, 29 Dec: «за таким же принципом всі інші екрани … сноуборд … Біг». The same hold-to-edit on a run and on snow, with each
      kind's own ready sets. */
   await t('a run and a day on snow edit their tiles the same way, with their own ready sets',async()=>{
-    for(const [k,first] of [['run','easy'],['snowboard','snow']]){
+    for(const [k,first] of [['run','easy'],['snowboard','snow'],['pool','swimLaps'],['openwater','swimLaps']]){
       await clean(); await start(k); await run(3000);
       const b=await p.locator('#view .plr :is(.plt,.plt-hero)').first().boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await run(700); await p.mouse.up(); await run(300);
       eq(await E(()=>[!!document.querySelector('#view .plt-wig'),document.querySelector('.plt-wsets button').dataset.set,!!document.querySelector('#view #sn_line'),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),[true,first,false,0],k);
       await p.click('#plt_wdone',{force:true}); await run(300); eq(await E(()=>!!document.querySelector('#view .plt-wig')),false,k+' done');
     }
+  });
+  /* Ivan, 29 Dec, riding: the set slider «не завжди свайпається», and the screen went dark while he changed the tiles. A redraw
+     mid-ride (auto-pause, the sync) drew the strip anew at its start; the menus over the ride let go of the screen. */
+  await t('mid-ride the sets slider stays where it was swiped through a redraw, and the screen stays on while the tiles are changed',async()=>{
+    await clean();
+    await E(()=>{window.__wl={on:0,off:0};Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:()=>{__wl.on++;return Promise.resolve({released:false,release(){this.released=true;__wl.off++;return Promise.resolve()}})}}})});
+    await start('ride'); await run(2000);
+    eq(await E(()=>[__wl.on,__wl.off]),[1,0],'held on the ride');
+    await E(()=>go('pset',{k:'ride'})); await run(600);
+    eq(await E(()=>[__wl.on,__wl.off]),[1,0],'still held over the menu');
+    const x=await E(()=>{const s=document.getElementById('plt_sets');s.scrollLeft=180;return s.scrollLeft}); if(!(x>100))throw new Error('the strip does not scroll: '+x);
+    await E(()=>renderBg()); await run(400);
+    eq(await E(()=>document.getElementById('plt_sets').scrollLeft),x,'after a redraw');
+    await E(()=>navBack()); await run(600);
+    const b=await p.locator('#view .plr :is(.plt,.plt-hero)').first().boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await run(700); await p.mouse.up(); await run(300);
+    const y=await E(()=>{const s=document.getElementById('plt_wsets');s.scrollLeft=120;return s.scrollLeft});
+    await E(()=>renderBg()); await run(400);
+    eq(await E(()=>[document.getElementById('plt_wsets').scrollLeft,__wl.off]),[y,0],'the wiggle\'s strip, the screen held');
+    await p.click('#plt_wdone',{force:true}); await run(300);
   });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
