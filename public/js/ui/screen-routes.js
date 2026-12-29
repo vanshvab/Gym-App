@@ -354,7 +354,8 @@ function viewTrailGo(p){
   mapWant({key:'go/'+id,sport:rtSport(o.k),routes:[{id:id,pts:r.pts}],on:id,ends:true,me:true,went:RT_GO&&RT_GO.st?RT_GO.st.went:[],box:mapBoxOf(r.pts),pad:{top:90,bottom:330,left:36,right:36},drag:()=>{if(RT_GO)RT_GO.free=true}});
   return sportIn(rtSport(o.k),'<div class="rt rt-go">'+mapSlot({cls:'rt-full',label:t('trails.mapOne',{name:o.n}),
       over:'<button type="button" class="ohm-btn ohm-tl" aria-label="'+uiAttr(t('trails.back'))+'" onclick="rtStop()">'+icon('back',22)+'</button>'+
-        '<button type="button" class="ohm-btn ohm-tr" aria-label="'+uiAttr(t('trails.centre'))+'" onclick="rtCentre()">'+icon('locate',20)+'</button>'})+
+        '<button type="button" class="ohm-btn ohm-tr" aria-label="'+uiAttr(t('trails.centre'))+'" onclick="rtCentre()">'+icon('locate',20)+'</button>'+
+        '<div id="rnban">'+rideBanner(RT_GO&&RT_GO.turn)+'</div>'})+
     '<div class="rt-panel" id="rtpanel" role="status">'+rtPanel()+'</div></div>');
 }
 /* A mistaken tap must not end it half way up a mountain. */
@@ -394,11 +395,15 @@ function rtMoved(p){
     G.st=routeWay(pts,p,G.st); G.start=locKm(p.lat,p.lon,pts[0].lat,pts[0].lon);
     if(G.st.lost&&!was&&G.st.off<=2000)haptic('warn');
     mapWent(G.st.went);
+    G.turn=!G.st.lost&&!G.st.weak&&G.st.off<=2000?rideTurnFor(C.row,G.st):null; rideSayTurn(C.id,G.turn);
   }
+  const ban=document.getElementById('rnban'); if(ban)ban.innerHTML=rideBanner(!G.gone&&G.turn);
   rtMark(!G.gone&&!G.free&&!G.st.weak&&G.st.off<=2000); rtPut();
 }
 /* The mark: an old position loses its arrow and its colour. */
-function rtMark(follow){const G=RT_GO;if(G&&G.at){G.at.old=!!(G.gone||G.fail);if(G.at.old)G.at.dir=null;mapMe(G.at,follow)}}
+/* A route with its turns (one planned here) is followed heading-up and close; any other as before. */
+function rtMark(follow){const G=RT_GO;if(G&&G.at){G.at.old=!!(G.gone||G.fail);if(G.at.old)G.at.dir=null;
+  if(follow&&RT_CUR&&RT_CUR.row&&RT_CUR.row.st)mapNav(G.at,G.at.dir,16.5);else mapMe(G.at,follow)}}
 /* Every few seconds: silence is not "still here". The phone is asked anew first, and what it gave last is called old in time. */
 function rtBeat(){
   const G=RT_GO; if(!G||!G.at)return;

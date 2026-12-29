@@ -154,6 +154,12 @@ function mapEndsPut(){
     b.style.transform='translate('+Math.round(best.o[0])+'px,'+Math.round(best.o[1])+'px)'; put.push([c.x+best.o[0],c.y+best.o[1],bw]);
   });
 }
+/* Following: the map turns so the way ahead is up, and comes close (picture 2, 29 Dec). */
+function mapNav(p,dir,zoom){
+  const v=MAPV, b=dir==null?(v&&v.map?v.map.getBearing():0):dir;
+  mapMe(Object.assign({},p,{dir:p.dir==null?null:p.dir-b}),false); if(!v||!v.map)return;      // the arrow on the turned map: ahead is up
+  v.map.easeTo({center:[p.lon,p.lat],zoom:zoom,bearing:b,offset:[0,Math.round(v.el.offsetHeight*.18)],duration:700});
+}
 function mapMe(p,follow){
   MAPME=p; const v=MAPV; if(!v||!v.map)return;
   const ring=v.map.style&&v.map.getSource('acc'); if(ring)ring.setData(mapAcc());

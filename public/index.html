@@ -6721,6 +6721,7 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .rt-plan .k-bar .k-btn{flex:1}
 .rp-say{display:flex;gap:var(--sp-2);align-items:flex-start;color:var(--fg-2);margin:0}.rp-say svg{flex:none;color:var(--acc)}
 .rp-sum{display:flex;align-items:baseline;gap:var(--sp-2);margin:0}.rp-sum b{font-size:var(--fs-xl);font-weight:700;color:var(--acc)}.rp-sum span{color:var(--fg-2)}
+.rn-map{height:100%;min-height:160px;border-radius:var(--r)}.rn-map.compact{min-height:120px}
 .ohm-by{position:absolute;right:0;bottom:0;max-width:100%;min-height:var(--tap);padding:0;display:flex;align-items:flex-end;background:none;z-index:2}
 .ohm-by>span{padding:3px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:12px;line-height:16px;font-weight:500;color:var(--rt-soft);background:var(--tile)}
 .ohm-btn{position:absolute;top:var(--sp-3);display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);border-radius:var(--r-sm);background:var(--tile);color:var(--fg);z-index:2}
@@ -6773,8 +6774,14 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .rt-go{position:fixed;inset:0;z-index:30}
 .rt-full{position:fixed;inset:0;border-radius:0;z-index:30}
 .rt-full .ohm-btn{top:calc(var(--safetop) + var(--sp-3))}
+#rnban:empty{display:none}
+#rnban{position:absolute;left:calc(var(--sp-3) + var(--tap) + var(--sp-2));right:calc(var(--sp-3) + var(--tap) + var(--sp-2));top:calc(var(--safetop) + var(--sp-3));z-index:2}
+.rn-ban{display:flex;align-items:center;gap:var(--sp-3);min-height:64px;padding:var(--sp-2) var(--sp-3);border-radius:var(--r);background:var(--tile);box-shadow:0 2px 12px rgba(0,0,0,.35)}
+.rn-ban .rn-ar{flex:none;color:var(--sport)}
+.rn-w{display:flex;flex-direction:column;min-width:0}.rn-w b{font-size:var(--fs-xl);font-weight:700;line-height:1.15}.rn-w>span{color:var(--fg-2);font-size:var(--fs-md);overflow-wrap:anywhere}
 .rt-full .ohm-by{bottom:auto;top:calc(var(--safetop) + var(--sp-3) + var(--tap) + var(--sp-2));align-items:flex-start}
 .rt-full .ohm-by{right:var(--sp-3)}.rt-full .ohm-by>span{border-radius:6px}
+.rt-full:has(.rn-ban) .ohm-by{top:calc(var(--safetop) + var(--sp-3) + 64px + var(--sp-2))}
 .rt-care .k-info{margin-left:auto;align-self:center}
 .rt-safer .k-label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.35}
 .rt-safe{margin:0;color:var(--rt-soft);font-size:var(--fs-md)}
@@ -9871,6 +9878,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-body-place.js"></script>
 <script src="js/ui/screen-routes.js"></script>
 <script src="js/ui/screen-route-plan.js"></script>
+<script src="js/ui/ride-route.js"></script>
 <script src="js/ui/screen-explored.js"></script>
 <script src="js/ui/screen-doctor.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
