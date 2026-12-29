@@ -349,7 +349,7 @@ function splRace(sc,id){const x=calGet(id);if(!x)return;splPut(sc,{km:x.dist,dat
 const splUltraAsks=(sc,D)=>sc!=='swim'&&!D.free&&D.km>(sc==='bike'?ULTRA.BIKE_KM:ULTRA.RUN_KM);
 function splUltraAsk(sc,D){
   if(!splUltraAsks(sc,D))return'';
-  const n=D.n||1, chip=k=>'<button type="button" role="radio" aria-checked="'+(n===k)+'" onclick="splUltraN(\''+sc+'\','+k+')">'+esc(t('ultra.daysN',{n:k}))+'</button>';
+  const n=D.n||1, chip=k=>'<button type="button" role="radio" aria-checked="'+(n===k)+'" aria-label="'+esc(t('ultra.daysN',{n:k}))+'" onclick="splUltraN(\''+sc+'\','+k+')">'+k+'</button>';
   return'<h2 class="spl-qh">'+esc(t('ultra.daysQ'))+'</h2><div class="ul-n" role="radiogroup" aria-label="'+esc(t('ultra.daysQ'))+'">'+[1,2,3,4,5].map(chip).join('')+'</div>'+uiHidden('sp_n',String(n))+
     '<p class="spl-p">'+esc(t('ultra.daysSub'))+'</p>'+
     (sc==='bike'?'<div class="card spl-form">'+uiField({id:'sp_h',label:t('ultra.hoursF'),mode:'decimal',value:D.hours||''})+'<p class="spl-p">'+esc(t('ultra.hoursSub'))+'</p></div>':uiHidden('sp_h',''));
