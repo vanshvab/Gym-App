@@ -35,16 +35,33 @@ function ulStrip(tail){
   const W=322, P=2, n=tail.calm+tail.back, x=d=>P+d/n*(W-2*P), seg=(a,b,o)=>b>a?'<rect x="'+x(a).toFixed(1)+'" y="4" width="'+(x(b)-x(a)-2).toFixed(1)+'" height="16" rx="4" fill="var(--sport)" opacity="'+o+'"/>':'';
   return'<svg class="ul-bar" viewBox="0 0 '+W+' 24" aria-hidden="true">'+seg(0,tail.rest,.25)+seg(tail.rest,tail.calm,.55)+seg(tail.calm,n,.9)+'</svg>';
 }
+/* A row that opens: the name, a short value on the right, the explanation under it once tapped. */
+const ulMore=(k,v,body)=>'<details class="ul-r"><summary><span>'+esc(k)+'</span>'+(v?'<b>'+esc(v)+'</b>':'')+icon('down',16)+'</summary><div class="ul-rb">'+body+'</div></details>';
+const ulShort=d=>fmtDate(d,{day:'numeric',month:'short'});
 function ulStage(D,s,i,many){
   const bike=D.sport==='bike', out=[];
   out.push('<div class="spl-f"><span>'+esc(t('ultra.startEnd'))+'</span><b>'+esc(t('ultra.stageSpan',{a:ulClock(s.t),b:ulAt(s.end)}))+'</b></div>'+ulBar(D,s));
-  if(s.night.length)out.push(ulP(t('ultra.nightOn',{a:ulAt(s.night[0][0]),b:ulAt(s.night[s.night.length-1][1])})));
-  /* sleep */
+  const rows=[];
+  if(s.night.length)rows.push(ulMore(t('ultra.nightT'),t('ultra.stageSpan',{a:ulAt(s.night[0][0]),b:ulAt(s.night[s.night.length-1][1])}),ulP(t('ultra.nightOn',{a:ulAt(s.night[0][0]),b:ulAt(s.night[s.night.length-1][1])}))));
   const sl=s.sleep.map(z=>z.k==='nap'?t('ultra.sleepNap'):z.k==='naps'?t('ultra.sleepNaps',{t:ulAt(z.at)}):z.k==='long'?t('ultra.sleepLong',{t:ulAt(z.at)}):t('ultra.sleepStop',{t:ulAt(z.at)}));
-  out.push('<h4>'+esc(t('ultra.sleepT'))+'</h4>'+ulP(sl.length?sl.join(' '):many?t('ultra.bed',{n:D.bed}):t('ultra.sleepNone')));
-  /* stops */
-  out.push('<h4>'+esc(t('ultra.stopsT'))+'</h4>'+(bike?ulLi(s.stops.map(z=>t(z.k==='meal'?'ultra.stopMeal':'ultra.stopShort',{t:ulAt(z.at)}))):ulP(t('ultra.stopRun',{a:D.effort.stops[0],b:D.effort.stops[1]}))));
-  return'<div class="ul-st">'+out.join('')+'</div>';
+  rows.push(ulMore(t('ultra.sleepT'),'',ulP(sl.length?sl.join(' '):many?t('ultra.bed',{n:D.bed}):t('ultra.sleepNone'))));
+  rows.push(ulMore(t('ultra.stopsT'),bike&&s.stops.length?String(s.stops.length):'',bike?ulLi(s.stops.map(z=>t(z.k==='meal'?'ultra.stopMeal':'ultra.stopShort',{t:ulAt(z.at)}))):ulP(t('ultra.stopRun',{a:D.effort.stops[0],b:D.effort.stops[1]}))));
+  return'<div class="ul-st">'+out.join('')+'<div class="ul-rs">'+rows.join('')+'</div></div>';
+}
+/* The way there and back as tiles, the one the person is in outlined: build-up, taper, the start, then the three parts of
+   the recovery (domain/ultra.js ultraTail). */
+function ulPath(p,x,tail){
+  const tp=(p.weeks||[]).find(w=>w.phase==='taper'), end=calRaceEnd(x), a=tail&&tail.from, now=today();
+  const l=[['ultra.phPrep',p.from,tp?addDays(tp.from,-1):addDays(x.date,-1)]].concat(tp?[['ultra.phTaper',tp.from,addDays(x.date,-1)]]:[],[['ultra.phRace',x.date,end?end.date:x.date]]);
+  if(a){const r=tail.rest,c=tail.calm,b=tail.back;
+    if(r>0)l.push(['ultra.restT',a,addDays(a,r-1)]);if(c>r)l.push(['ultra.calmT',addDays(a,r),addDays(a,c-1)]);if(b>0)l.push(['ultra.backT',addDays(a,c),addDays(a,c+b-1)])}
+  return'<h3 class="ul-h">'+esc(t('ultra.pathT'))+'</h3><div class="ul-path">'+l.map(([k,f,u])=>'<div'+(now>=f&&now<=u?' class="on" aria-current="step"':'')+'><b>'+esc(t(k))+'</b><small>'+esc(ulShort(f))+'</small></div>').join('')+'</div>';
+}
+function ulHero(p,x,name,sum,sc){
+  const n=dayGap(today(),x.date), w=p.weeks||[], i=Math.max(0,Math.min(w.length,stpWeekOf(p,today())+1)), pct=w.length?Math.round(Math.min(1,Math.max(0,dayGap(p.from,today())/Math.max(1,dayGap(p.from,x.date))))*100):0;
+  return'<div class="card ul-hero"'+sportAttr(sc)+'><img src="'+sportBigSrc(sc)+'" alt="" decoding="async" width="150" height="184"><div class="ul-hi"><small>'+esc(splDate(x.date))+'</small><h2 translate="no">'+esc(name)+'</h2><p>'+esc(sum)+'</p>'+
+    (n>0?'<b class="ul-big">'+n+'</b><p>'+esc(t('splan.days',{n}).replace(/^\d+\s*/,''))+'</p>':'<p class="ul-big2">'+esc(t(n?'splan.past':'splan.today'))+'</p>')+'</div>'+
+    (w.length&&n>0?'<div class="ul-prog" role="img" aria-label="'+esc(t('ultra.heroWk',{i,n:w.length}))+'"><i style="width:'+pct+'%"></i></div><small class="ul-wk">'+esc(t('ultra.heroWk',{i,n:w.length}))+'</small>':'')+'</div>';
 }
 function viewUltraDay(q){
   const sc=q&&q.sc==='bike'?'bike':'run', p=stpOn(sc), x=p&&stpRace(p), D=x?ultraDay(x):null;
@@ -55,26 +72,24 @@ function viewUltraDay(q){
   const k3=[[t('ultra.kTime'),t('ultra.rowV',{h:ulH(D.hours)}),many?t('ultra.rowVn',{n:D.stages.length}):t('ultra.kFrom',{t:ulClock(D.stages[0].t)})],
     [t('ultra.kDark'),dark?splHM(dark):'—',dark?t('ultra.kDarkS'):t('ultra.kLight')],
     [t('ultra.kBack'),tail?t('ultra.kDays',{n:tail.calm+tail.back}):'',tail?t('ultra.kBackS',{n:tail.rest}):'']];
-  const head='<div class="ul-hd"'+sportAttr(sc)+'><small>'+esc(splDate(x.date))+'</small><h2 translate="no">'+esc(name)+'</h2><p>'+esc(sum)+'</p></div>'+
-    '<div class="card spl-k3">'+k3.map(([k,v,s2])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b><small>'+esc(s2)+'</small></div>').join('')+'</div>';
-  /* the week before */
-  const before=ulCard(esc(t('ultra.beforeT')),ulLi([t('ultra.bank'),t('ultra.nothingNew'),t('ultra.ill')])+'<details class="ul-why"><summary>'+esc(t('ultra.heatT'))+'</summary>'+ulLi([t('ultra.heat'),t('ultra.alt')])+'</details>');
-  /* effort */
-  const eff=bike?(E.watt?t('ultra.effortBike',{a:E.watt[0],b:E.watt[1],c:E.climb,p:Math.round(E.share[0]*100)+'–'+Math.round(E.share[1]*100)}):t('ultra.effortBikeF')):t('ultra.effortRun')+(E.hr?' '+t('ultra.effortHr',{a:E.hr[0],b:E.hr[1]}):'');
-  const day=ulCard(esc(t('ultra.effortT')),ulP(eff)+ulP(t(bike?'ultra.drowsy':'ultra.drowsyRun'))+ulP(t('ultra.drink')));
-  const stages=D.stages.map((s,i)=>ulCard(esc(many?t('ultra.stage',{n:i+1})+' · '+splDay(s.date):splDay(s.date)),ulStage(D,s,i,many))).join('');
-  /* when to stop */
+  const head=ulHero(p,x,name,sum,sc)+'<div class="card spl-k3">'+k3.map(([k,v,s2])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b><small>'+esc(s2)+'</small></div>').join('')+'</div>'+ulPath(p,x,tail);
+  /* when to stop: always in sight */
   const signs=[t('ultra.sNoUrine'),t('ultra.sConfused'),t('ultra.sChest'),t('ultra.sHot')].concat(bike?[t('ultra.sBike')]:[]);
   const stop=ulCard(icon('warn',18)+'<span>'+esc(t('ultra.stopNowT'))+'</span>',ulLi(signs)+ulP(t('ultra.pills')),'ul-warn');
-  /* after */
+  const stages=D.stages.map((s,i)=>ulCard(esc(many?t('ultra.stage',{n:i+1})+' · '+splDay(s.date):splDay(s.date)),ulStage(D,s,i,many))).join('');
+  /* the day: effort, the week before, the first ultra, behind rows */
+  const eff=bike?(E.watt?t('ultra.effortBike',{a:E.watt[0],b:E.watt[1],c:E.climb,p:Math.round(E.share[0]*100)+'–'+Math.round(E.share[1]*100)}):t('ultra.effortBikeF')):t('ultra.effortRun')+(E.hr?' '+t('ultra.effortHr',{a:E.hr[0],b:E.hr[1]}):'');
+  const day=ulCard(esc(t('ultra.dayT')),'<div class="ul-rs">'+ulMore(t('ultra.effortT'),'',ulP(eff)+ulP(t(bike?'ultra.drowsy':'ultra.drowsyRun'))+ulP(t('ultra.drink')))+
+    ulMore(t('ultra.beforeT'),'',ulLi([t('ultra.bank'),t('ultra.nothingNew'),t('ultra.ill')])+'<h4>'+esc(t('ultra.heatT'))+'</h4>'+ulLi([t('ultra.heat'),t('ultra.alt')]))+
+    ulMore(t('ultra.firstT'),'',ulP(t('ultra.firstS'))+ulP(t('ultra.first'))+ulP(t('ultra.firstAge')))+'</div>');
+  /* after: the strip, each part a row with its dates, the rest behind one row */
   let after='';
   if(tail&&tail.from){
-    const a=tail.from, r=tail.rest, c=tail.calm, b=tail.back, span=(i,n)=>t('ultra.span',{a:splDay(addDays(a,i)),b:splDay(addDays(a,i+n-1))});
-    const row=(k,s,i,n)=>n>0?'<div class="ul-ph"><div class="spl-f"><span>'+esc(t(k))+'</span><b>'+esc(span(i,n))+'</b></div>'+ulP(t(s,{n}))+'</div>':'';
-    after=ulCard(esc(t('ultra.afterT')),ulStrip(tail)+row('ultra.restT','ultra.restS',0,r)+row('ultra.calmT','ultra.calmS',r,c-r)+row('ultra.backT','ultra.backS',c,b)+
-      ulP(t('ultra.allSports'))+ulLi([t('ultra.food'),t('ultra.feverAfter')].concat(D.drive?[t('ultra.noDrive')]:[]))+
-      '<details class="ul-why"><summary>'+esc(t('ultra.why'))+'</summary>'+ulP(t('ultra.whyS'))+'</details>');
+    const a=tail.from, r=tail.rest, c=tail.calm, b=tail.back, span=(i,n)=>t('ultra.span',{a:ulShort(addDays(a,i)),b:ulShort(addDays(a,i+n-1))});
+    const row=(k,s,i,n)=>n>0?ulMore(t(k),span(i,n),ulP(t(s,{n}))):'';
+    after=ulCard(esc(t('ultra.afterT')),ulStrip(tail)+'<div class="ul-rs">'+row('ultra.restT','ultra.restS',0,r)+row('ultra.calmT','ultra.calmS',r,c-r)+row('ultra.backT','ultra.backS',c,b)+
+      ulMore(t('ultra.othersT'),'',ulP(t('ultra.allSports'))+ulLi([t('ultra.food'),t('ultra.feverAfter')].concat(D.drive?[t('ultra.noDrive')]:[])))+
+      ulMore(t('ultra.why'),'',ulP(t('ultra.whyS')))+'</div>');
   }
-  const first=ulCard(esc(t('ultra.firstT')),'<details class="ul-why"><summary>'+esc(t('ultra.firstS'))+'</summary>'+ulP(t('ultra.first'))+ulP(t('ultra.firstAge'))+'</details>');
-  return'<div class="spl"'+sportAttr(sc)+'>'+uiScreen({title:t('ultra.title'),compact:true,body:'<div class="ul">'+head+stages+day+stop+after+before+first+'</div>'})+'</div>';
+  return'<div class="spl"'+sportAttr(sc)+'>'+uiScreen({title:t('ultra.title'),compact:true,body:'<div class="ul">'+head+stop+stages+day+after+'</div>'})+'</div>';
 }

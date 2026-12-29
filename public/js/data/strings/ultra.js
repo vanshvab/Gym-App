@@ -15,7 +15,7 @@ strings('ultra',{
   gateRunH:   ['{what} needs one run of {long} km or {h} h or more in the last {m} months (yours: {has} km) and a usual week of {week} km (yours: {hasW}).','Для {what} потрібен один біг від {long} км або від {h} год за останні {m} місяців (у тебе {has} км) і звичайний тиждень від {week} км (у тебе {hasW}).'],
   gateBike:   ['{what} needs one ride of {long} km or more in the last {m} months (yours: {has} km) and a usual week of {week} km (yours: {hasW}).','Для {what} потрібен один заїзд від {long} км за останні {m} місяців (у тебе {has} км) і звичайний тиждень від {week} км (у тебе {hasW}).'],
   gateNew:    ['A 100 miler or 600 km waits until you have a full year of training behind you.','100 миль чи 600 км чекають, поки за тобою буде повний рік тренувань.'],
-  gateWhy:    ['This is how race organisers and coaches build people up: each distance opens the next. A plan for the shorter one gets you there safely.','Так організатори й тренери ведуть людей: кожна дистанція відкриває наступну. План до коротшої доведе туди безпечно.'],
+  gateWhy:    ['This is how race organisers and coaches build people up: each distance opens the next, and the plan for the shorter one builds you up to this one.','Так організатори й тренери ведуть людей: кожна дистанція відкриває наступну, і план до коротшої підводить тебе до цієї.'],
   nearUltra:  ['An ultra needs at least {n} weeks.','Ультра потребує щонайменше {n} тижнів.'],
 
   /* the plan */
@@ -105,5 +105,12 @@ strings('ultra',{
   noDrive:    ['Do not drive yourself home after the finish.','Не сідай за кермо додому після фінішу.'],
   food:       ['Eat enough through rest and calm: no diet these days.','Їж досить у дні відпочинку й спокою: жодної дієти.'],
   why:        ['Why these days','Чому ці дні'],
+  pathT:      ['The way to the start and back','Шлях до старту й назад'],
+  phPrep:     ['Build-up','Підготовка'],
+  phTaper:    ['Taper','Спад'],
+  phRace:     ['Start','Старт'],
+  heroWk:     ['Week {i} of {n}','Тиждень {i} з {n}'],
+  dayT:       ['On the day','У день старту'],
+  othersT:    ['Other sports, food, the road home','Інший спорт, їжа, дорога додому'],
   whyS:       ['After a 166 km mountain race leg strength came back in 9 to 16 days; after 90 km the stride was short for 14 days and running cost more for up to 28.','Після гірських 166 км сила ніг поверталась 9–16 днів; після 90 км крок коротший ще 14 днів, а біг дається важче до 28.']
 });
