@@ -1,3 +1,21 @@
+# Onboarding: hand-off, 29 Dec (first launch by sport + history)
+
+## State
+A fresh install now opens on `fspSports()` (`ui/screen-onboard-sports.js`, step 'sports'): every sport as a card in a
+sideways strip (`.fsp-strip`, in the lint's HSCROLL), one or several picked, the gym first. Next writes `ST.profile.sports`
+(gym = 'strength'), turns on the sport modes that were not shown (`smoAdd`) and, without the gym, opens Sport on the first
+pick (`sport.scope`). Then step 'from', `fspFrom()`: «Where are you coming from?» with Hevy, Strong, Strava, Garmin, another
+watch, MacroFactor, another app; each row's sheet says how to get the file, then the one picker (`importPick`). What came over
+is counted by `fspHad()` from the import ledger (sessions with `imp`/`hevy`, activities whose batch is live, merged rides in
+`claim.acts`). «I'm new here» / «Next» goes to the gym's programme cards ('welcome') when the gym was picked, otherwise ends
+the first run on Sport. Later: Settings > Import and export (`importFilesSheet`). With gym + an endurance sport the sports
+screen carries one light Max line. Max page: `proOnePlan()` in `ui/screen-pro.js` (example week, three facts checked in
+code: start-plan.js, cardio-rest.js, fuel.js).
+The first pick is the main sport (a tap on another pick under the strip makes it main); Next writes the order with `smoOrder`: the main sport first in Sport, the gym in its place, marked by a 'gym' token in `ST.settings.sportModes` (none = gym first, so today's users keep their order); `smoMain()` reads it. The Sport thread reads it for the default tab.
+Tests that are about the gym screen boot at `ST.onboard.at='welcome'`; `test/first-launch-sports.test.js` walks the path.
+Built on Ivan's yes of 29 Dec 09:48-09:56 UTC; PR opened WITHOUT auto-merge, to be shown before it goes out.
+No Garmin connection is promised: files only.
+
 # Onboarding: hand-off, 22 Dec
 
 ## State
