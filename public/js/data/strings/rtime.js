@@ -28,7 +28,7 @@ strings('rtime',{
   srcRun:     ['From your {km} km on {date}: {t}','З твоїх {km} км {date}: {t}'],
   srcSwim:    ['From your {m} m on {date}: {t}','З твоїх {m} м {date}: {t}'],
   srcCurve:   ['From your best power of the last 90 days: about {w} W for that long','З твоєї найкращої потужності за 90 днів: близько {w} Вт на такий час'],
-  srcFtp:     ['From your FTP of {ftp} W: about {w} W for that long','З твого FTP {ftp} Вт: близько {w} Вт на такий час'],
+  srcFtp:     ['From your FTP of {ftp} W: about {w} W for that long','З твоєї порогової потужності {ftp} Вт: близько {w} Вт на такий час'],
   srcCss:     ['From your best 200 m and 400 m: {p} per 100 m at your threshold','З твоїх найкращих 200 і 400 м: {p} на 100 м на порозі'],
   week:       ['With your {n} km a week','З твоїми {n} км на тиждень'],
   /* the trend */
@@ -46,13 +46,13 @@ strings('rtime',{
   far:        ['Past the marathon no method forecasts a time well enough to show one: the time depends on the course, the night and the food more than on your form.','Далі за марафон жоден метод не прогнозує час досить точно, щоб його показувати: він більше залежить від траси, ночі та їжі, ніж від форми.'],
   css:        ['For open water the app needs your best 200 m and 400 m in the pool from the last 8 weeks.','Для відкритої води потрібні твої найкращі 200 і 400 м у басейні за останні 8 тижнів.'],
   weight:     ['Add your weight, and the ride can be counted.','Додай свою вагу, і поїздку можна буде порахувати.'],
-  data:       ['Ride with a power meter, or set your FTP, and the forecast appears.','Покатайся з вимірювачем потужності або вкажи свій FTP, і прогноз з’явиться.'],
+  data:       ['Ride with a power meter, or set your FTP, and the forecast appears.','Покатайся з вимірювачем потужності або вкажи свою порогову потужність, і прогноз з’явиться.'],
   /* how it is counted */
   how:        ['How it is counted','Як це рахується'],
   howBand:    ['It is a range, not one time: a forecast from training is honest only that way. The middle is the most likely. The range is wider when your run was much shorter than the race, weeks ago, or a training run rather than a race.','Це діапазон, а не один час: прогноз із тренувань чесний лише так. Посередині найімовірніше. Діапазон ширший, коли твоя пробіжка була набагато коротшою за старт, кілька тижнів тому або тренувальною, а не змаганням.'],
   howRun:     ['Up to the half marathon: your best run of the last 8 weeks, at least a quarter of the race, by the Riegel formula. A 10 km in 50:00 gives a half marathon in about 1:50.','До півмарафону: твоя найкраща пробіжка за 8 тижнів, хоча б чверть дистанції, за формулою Рігеля. 10 км за 50:00 дають півмарафон приблизно за 1:50.'],
   howMar:     ['The marathon also counts how much you run a week (Vickers and Vertosick, 2,303 runners), from a run of at least 11 km: 12 km in 1:00:00 gives about 4:06 at 40 km a week and 3:53 at 80.','Марафон рахує ще й скільки ти бігаєш на тиждень (Вікерс і Вертосик, 2 303 бігуни), з пробіжки хоча б 11 км: 12 км за 1:00:00 дають приблизно 4:06 при 40 км на тиждень і 3:53 при 80.'],
-  howBike:    ['The power you hold for that long comes from your own best power of the last 90 days, never above the share of FTP a ride that long is held at. The time then comes from the physics of a rider on the road, with your weight.','Потужність, яку ти тримаєш стільки часу, береться з твоєї найкращої потужності за 90 днів і не більша за частку FTP, яку тримають на такій довгій поїздці. Час рахує фізика райдера на дорозі з твоєю вагою.'],
+  howBike:    ['The power you hold for that long comes from your own best power of the last 90 days, never above the share of FTP a ride that long is held at. The time then comes from the physics of a rider on the road, with your weight.','Потужність, яку ти тримаєш стільки часу, береться з твоєї найкращої потужності за 90 днів і не більша за частку порогової потужності, яку тримають на такій довгій поїздці. Час рахує фізика райдера на дорозі з твоєю вагою.'],
   howSwim:    ['In the pool: your best swim of the last 8 weeks, at least a quarter of the race. Open water: 85 to 93 % of your threshold speed from your best 200 m and 400 m.','У басейні: твій найкращий заплив за 8 тижнів, хоча б чверть дистанції. Відкрита вода: від 85 до 93 % твоєї порогової швидкості з найкращих 200 і 400 м.'],
   howHeat:    ['Heat, wind and altitude make it slower: in hot weather fast runners lose 2 to 5 %, slower runners more.','Спека, вітер і висота сповільнюють: у спеку швидкі бігуни втрачають від 2 до 5 %, повільніші більше.'],
   howWeek:    ['The forecast is counted again for every week, so the line shows how your form changes.','Прогноз рахується заново щотижня, тож лінія показує, як змінюється твоя форма.']

@@ -61,7 +61,7 @@ function viewRaceTime(q){
     blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('rtime.distT'))+'</div>'+uiChips(RTC_DIST[sp].map(k=>[String(k),rtcDist(sp,k)]),String(km),"rtcKmFor('"+sp+"')")+'</div>');
     if(sp==='swim')blocks.push(uiChips([['pool',t('rtime.pool')],['open',t('rtime.open')]],open?'open':'pool','rtcOpenSet'));
   }
-  if(x)blocks.push('<div class="card"><div class="spl-hd"><h3>'+esc(calName(x))+'</h3><span>'+esc(calDate(x.date,1))+'</span></div><p class="sm muted">'+esc(rtcDist(sp,km))+'</p></div>');
+  if(x)blocks.push('<div class="card"><div class="spl-hd"><h3 translate="no">'+esc(calName(x))+'</h3><span>'+esc(calDate(x.date,1))+'</span></div><p class="sm muted">'+esc(rtcDist(sp,km))+'</p></div>');
   if(r.none){
     blocks.push('<div class="card"><h3>'+esc(t('rtime.noneT'))+'</h3><p class="sm muted">'+esc(rtcNone(sp,r))+'</p></div>');
   }else{
