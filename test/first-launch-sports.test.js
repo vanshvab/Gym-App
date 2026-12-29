@@ -3,7 +3,8 @@
 
    A fresh install, a real page, taps where a person taps:
    - the first screen holds every sport, the gym first, and Next does nothing until one is picked;
-   - run + bike picked (no gym): the profile says so, Sport opens on running, the next screen asks where the history is;
+   - run + bike picked (no gym), then bike made the main sport (Ivan, 29 Dec: «треба запитувати за primary sport»): the
+     profile and Sport's own list follow that order, Sport opens on bike, the next screen asks where the history is;
    - Hevy's own export (test/fixtures/made/hevy-full.csv, a real file) goes in through the same picker as Settings > Data,
      and the screen counts what came over. The expected 202 workouts and the dates were counted off the file by hand
      (python csv: 5 742 set rows, 202 distinct title + start_time, parsed dates 14 Apr 2025 to 26 Apr 2026), not read off the screen;
@@ -31,10 +32,17 @@ const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
     await tap(p,'.fsp-card[data-k="run"]');await tap(p,'.fsp-card[data-k="bike"]');
     const pressed=await p.evaluate(()=>[...document.querySelectorAll('.fsp-card[aria-pressed="true"]')].map(c=>c.dataset.k));
     await t(lang+': a tapped sport says it is picked',()=>eq(pressed,['run','bike'],'pressed'));
+    const main1=await p.evaluate(()=>[...document.querySelectorAll('.fsp-chip')].map(c=>[c.dataset.sport||'',c.getAttribute('aria-current')]));
+    await tap(p,'.fsp-chip:not(.main)');
+    const main2=await p.evaluate(()=>[...document.querySelectorAll('.fsp-chip')].map(c=>c.getAttribute('aria-current')));
+    await t(lang+': the first pick is the main sport, and a tap on another pick makes that one the main sport',()=>{
+      eq(main1.map(x=>x[1]),['true',null],'before');eq(main2,['true',null],'after')});
+    await t(lang+': the picks are now bike first, then run',async()=>eq(await p.evaluate(()=>fspPicks()),['bike','run'],'picks'));
     await tap(p,'#fsp_go');await p.waitForSelector('#fsp_on');
-    const set=await p.evaluate(()=>({sports:ST.profile.sports,scope:viewOf('sport.scope'),at:ST.onboard.at}));
-    await t(lang+': run and bike go into the profile, Sport opens on running, the history screen follows',()=>
-      eq(set,{sports:['run','bike'],scope:'run',at:'from'}));
+    const set=await p.evaluate(()=>({sports:ST.profile.sports,scope:viewOf('sport.scope'),shown:smoShown(),at:ST.onboard.at}));
+    /* a new person's modes are run, swim, bike (SMO_NEW); the picks go first in their order, the gym after them, swim after it */
+    await t(lang+': bike then run go into the profile, Sport lists bike, run, gym, swim and opens on bike, the history screen follows',()=>
+      eq(set,{sports:['bike','run'],scope:'bike',shown:['bike','run','gym','swim'],at:'from'}));
 
     await p.setInputFiles('#imp_f',[path.join(__dirname,'fixtures/made/hevy-full.csv')]);
     await p.waitForSelector('#scrim button[onclick="importGo()"]',{timeout:30000});

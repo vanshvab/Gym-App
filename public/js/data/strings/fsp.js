@@ -3,7 +3,11 @@
 strings('fsp',{
   /* the first screen: what is trained */
   spT:     ['What do you train?','Що ти тренуєш?'],
-  spS:     ['Swipe and pick one or several. The rest stays in Sport, ready any time.','Гортай і обирай одне чи кілька. Решта лишається в Спорті, коли захочеш.'],
+  spS:     ['Swipe and pick one or several. The first is your main sport: the app opens on it.','Гортай і обирай одне чи кілька. Перше обране буде головним: застосунок відкриватиметься на ньому.'],
+  main:    ['Main','Головний'],
+  mainIs:  ['{name}, your main sport','{name}, твій головний спорт'],
+  mainA:   ['Make {name} your main sport','Зробити головним: {name}'],
+  mainHint:['Tap a sport to make it the main one.','Торкнись спорту, щоб зробити його головним.'],
   spA:     ['Sports','Види спорту'],
   spNone:  ['Nothing picked yet','Ще нічого не обрано'],
   spGo:    ['Next','Далі'],

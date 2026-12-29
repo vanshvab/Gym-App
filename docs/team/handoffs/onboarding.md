@@ -11,6 +11,7 @@ is counted by `fspHad()` from the import ledger (sessions with `imp`/`hevy`, act
 the first run on Sport. Later: Settings > Import and export (`importFilesSheet`). With gym + an endurance sport the sports
 screen carries one light Max line. Max page: `proOnePlan()` in `ui/screen-pro.js` (example week, three facts checked in
 code: start-plan.js, cardio-rest.js, fuel.js).
+The first pick is the main sport (a tap on another pick under the strip makes it main); Next writes the order with `smoOrder`: the main sport first in Sport, the gym in its place, marked by a 'gym' token in `ST.settings.sportModes` (none = gym first, so today's users keep their order); `smoMain()` reads it. The Sport thread reads it for the default tab.
 Tests that are about the gym screen boot at `ST.onboard.at='welcome'`; `test/first-launch-sports.test.js` walks the path.
 Built on Ivan's yes of 29 Dec 09:48-09:56 UTC; PR opened WITHOUT auto-merge, to be shown before it goes out.
 No Garmin connection is promised: files only.
