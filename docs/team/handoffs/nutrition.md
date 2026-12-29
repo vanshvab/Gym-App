@@ -303,8 +303,8 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
 ## 29 Dec 2026: food for a start (race fuelling)
 - Ivan, 29 Dec (voice): a food goal "preparation for" a run or ride up to ultras; the diet adapts before it, a plan of what to eat and
   drink each hour and at each stop, written into that day's diary, counted in its calories, nothing that upsets the stomach.
-- Built: `domain/race-fuel.js` (RFUEL, S730), `ui/screen-racefuel.js` (route `racefuel`), `data/strings/rfuel.js`; the fourth choice
-  «Старт» on the Phase screen opens it. One decision `ST.food.race` in SYNC_DECISIONS. `dayTargets` now wraps `dayTargetsBase` and
+- Built: `domain/race-fuel.js` (RFUEL, S730), `ui/screen-racefuel.js` (route `racefuel`), `data/strings/rfuel.js`; a row
+  «Харчування на старт» under the three goals on the Phase screen opens it (a 4th segment broke goal-names and was 39 px on SE). One decision `ST.food.race` in SYNC_DECISIONS. `dayTargets` now wraps `dayTargetsBase` and
   calls `rfTargets`: while the goal is on, a cut is held at maintenance from 14 days before to the day after, the 2 days before a start
   over 90 min get 10 g/kg (1 day at 7 for 60–90 min), the race day at least the plan's grams (breakfast + way) or 8 g/kg over 4 h.
   Nothing changes for anyone who does not switch it on. `rf` on the targets says why; `kind` stays one of the old values.

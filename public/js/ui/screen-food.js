@@ -305,7 +305,6 @@ function phaseRead(){
   [['ph_bf','bf'],['ph_m','meals']].forEach(function(x){const e=$('#'+x[0]);if(e)PH[x[1]]=e.value});
 }
 function phaseKind(k){
-  if(k==='start'){go('racefuel');return}
   /* Under 18 no calorie deficit (domain/age-policy.js): the cut is not chosen, and says why. */
   if(dietKind(k)==='cut'&&typeof ageMinorNow==='function'&&ageMinorNow()){toast(t('age.noDeficit'));return}
   if(ageCutAsk(k,function(){phaseKind(k)}))return;   // no deficit before the age is known
@@ -351,8 +350,10 @@ function phaseInfo(k){
 function phaseBody(){
   const w=trendAt(trendSeries(30),today()), cur=dietPresets(PH.kind).find(p=>p.id===PH.preset);
   /* The kit's one switch (uiSeg): a value picker inside the screen, not pinned. */
-  /* the fourth choice, a start (Ivan, 29 Dec): food for a race on its own screen, the phase under it paused around it */
-  let h=uiSeg({items:DIET_KINDS.map(k=>[k,tr(DIET_KIND_N[k])]).concat([['start',t('rfuel.seg')]]),cur:PH.kind,label:t('food.phTitle'),act:'phaseKind({v})',id:'phkind'})+
+  /* Food for a race (Ivan, 29 Dec) is a row under the three goals, not a fourth goal: it opens its own screen, and the
+     phase under it is paused around the race. */
+  let h=uiSeg({items:DIET_KINDS.map(k=>[k,tr(DIET_KIND_N[k])]),cur:PH.kind,label:t('food.phTitle'),act:'phaseKind({v})',id:'phkind'})+
+    uiList([uiRow({label:t('rfuel.title'),raw:false,onclick:"go('racefuel')",chev:true,cls:'rf-entry'})])+
     (PH.kind===PH.was?phaseNowCard():phaseLookCard())+
     '<div class="sectitle">'+esc(t('food.phPace'))+'</div>'+phasePaceCard(w);
   if(cur&&cur.why&&cur.why.length)

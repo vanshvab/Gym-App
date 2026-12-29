@@ -1,7 +1,6 @@
 /* OVERHUMAN — strings: food for a start (ui/screen-racefuel.js, domain/race-fuel.js)
    English first, Ukrainian beside it (core/lang.js). One key per sentence; numbers are {placeholders}. */
 strings('rfuel',{
-  seg:          ['Race', 'Старт'],
   title:        ['Race fuelling', 'Харчування на старт'],
   none:         ['No race in your calendar yet', 'У календарі ще немає старту'],
   noneSub:      ['Add a run, ride or swim as a race, and the plan is built for it.', 'Додай забіг, заїзд чи заплив як старт, і план складеться під нього.'],
