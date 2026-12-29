@@ -213,3 +213,5 @@ Ivan, 21 Dec, on the three brain ideas (spec `docs/redesign/brain-ideas-2026-12-
   first, the week after, one card at a time. `staFits` is the stricter of the two (no heavy one beside any hard day),
   so a day's move makes no week clash. Not measured on people together: read from the code only.
 - Not done: the long-day card as a week strip (`out/long-day.jpg`), the armchair overlap in `owner-rest.jpg`.
+
+- 29 Dec, later: `WKO_ON.ahead` and `WKO_ON.why` are ON (Ivan's yes to the picture, on condition of a source check; the check is the "third pass" in `docs/team/specs/load-rules.md`). The other eight stay off. Lamp button + advice page: Ivan's yes 29 Dec, not built yet.
