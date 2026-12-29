@@ -4,7 +4,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 const ctx={console,Math,Object,Array,String,Number,JSON};vm.createContext(ctx);
 vm.runInContext(['domain/share-things.js','domain/share-far.js'].map(f=>fs.readFileSync(path.join(ROOT,f),'utf8')).join('\n;\n')+
-  '\n;globalThis.__a={farPick,farList,farOfActs,FAR_LINE,FAR_RACE,FAR_SWIM,FAR_SPACE};',ctx);
+  '\n;globalThis.__a={farPick,farList,farOfActs,FAR_LINE,FAR_RACE,FAR_SWIM,FAR_SPACE,FAR_SPAN};',ctx);
 const A=ctx.__a;
 let pass=0,fail=0;
 function t(n,f){try{f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message);fail++}}
@@ -36,6 +36,12 @@ t('several sports together, 10,000 km: a share of the way round the Earth may be
   const f=[];for(let i=0;i<60;i++)f.push(A.farPick('sum',10000,'s'+i,[]));
   const p=f.find(x=>x.how==='pct');ok(p,'never the equator');ok(Math.abs(p.n-10000/40075)<1e-9,'n='+p.n);
   ok(A.farPick('run',10000,'s',[]).how!=='pct','one sport alone told as a share');
+});
+t('8 km of running crosses the Øresund Bridge once (7.845 km, 2 % off); 16 km is it twice; a swim never is',function(){
+  is(A.FAR_SPAN.oresund,7.845);
+  is(A.farPick('run',8,'x',[]),{id:'oresund',d:7.845,g:'span',n:1,how:'times'});
+  is(A.farPick('bike',15.7,'x',[]),{id:'oresund',d:7.845,g:'span',n:2,how:'times'});
+  ok(!A.farList('swim').some(x=>x.id==='oresund'),'a swim is held against the bridge');
 });
 t('nothing is said of no distance, and a place passed over is not told',function(){
   is(A.farPick('run',0,'x',[]),null);
