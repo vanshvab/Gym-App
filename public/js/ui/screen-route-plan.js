@@ -61,7 +61,7 @@ function rpState(){
   if(P.busy)return uiWait(t('rplan.laying'));
   if(P.err)return'<p class="muted">'+esc(t({far:'rplan.far',out:'rplan.out',none:'rplan.none',net:'rplan.net'}[P.err]))+'</p>'+(P.err==='net'?uiBtn(t('rplan.again'),'rpLay()',''):'');
   if(!P.r)return P.b&&rpMeA()?'<p class="rp-say">'+icon('locate',20)+'<span>'+esc(t('rplan.atStart'))+'</span></p>':'';
-  return uiTiles([{label:t('rplan.len'),value:t('trails.km',{n:rtKm(P.r.km)})},{label:t('rplan.turns'),value:fmtNum(rpTurns(P.r))}]);
+  return'<p class="rp-sum"><b>'+esc(t('trails.km',{n:rtKm(P.r.km)}))+'</b><span>'+esc(t('rplan.turnsN',{n:rpTurns(P.r)}))+'</span></p>';
 }
 function viewRoutePlan(){
   if(!RP)RP={a:null,b:null,r:null,busy:false,err:'',pick:''};
@@ -73,9 +73,9 @@ function viewRoutePlan(){
   const ready=!!(P.r&&!P.busy);
   return sportIn(rtSport(k),'<div class="rt rt-plan">'+uiScreen({title:t('rplan.title'),compact:true,
     body:mapSlot({cls:'rt-map rp-map'+(P.pick?' rp-picking':''),label:t('rplan.map')})+
-      uiList([rpEnd('a'),rpEnd('b'),P.a&&P.b?uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('rplan.swap')),onclick:'rpSwap()'}):''].filter(Boolean))+
+      rpState()+
       uiSeg({key:'routes.plan',items:RP_KINDS.map(x=>[x,t(RT_KIND_W[x]),smoIc(x)]),cur:k,label:t('rplan.kinds'),act:'rpKindSet({v})'})+
-      rpState(),
+      uiList([rpEnd('a'),rpEnd('b'),P.a&&P.b?uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('rplan.swap')),onclick:'rpSwap()'}):''].filter(Boolean)),
     bar:ready?uiBtn(t('rplan.save'),'rpKeep(this,0)','')+uiBtn(t('trails.go'),'rpKeep(this,1)','primary wkstart'):
       P.b&&rpMeA()&&P.a.lat==null&&!P.pick?uiBtn(t('trails.go'),'rpGoNow(this)','primary wkstart'):''})+'</div>');
 }
@@ -84,7 +84,7 @@ async function rpKeep(btn,go1){
   const P=RP; if(!P||!P.r)return;
   const name=t('rplan.name',{to:P.b.n});
   const r=routeOf({src:'own',ext:'own:'+uid(),kind:rpKind(),name:name,pts:P.r.pts}); if(!r){toast(t('trails.addBad'),{kind:'warn'});return}
-  const row=routePack(r);
+  const row=routePack(r); row.st=P.r.steps;      // the turns with their streets, for the voice on the way (kept on the phone with the route)
   try{await uiBusy(btn,()=>mapOwnPut(row))}catch(e){toast(t('trails.addBad'),{kind:'warn'});return}
   trailSet(row.id,{own:true},row); haptic('ok');
   RP=null; NAV.pop();

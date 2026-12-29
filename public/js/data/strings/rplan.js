@@ -19,7 +19,7 @@ strings('rplan',{
   kinds:     ['How you go','Як рухаєшся'],
   laying:    ['Finding the way','Шукаю дорогу'],
   len:       ['Length','Довжина'],
-  turns:     ['Turns','Поворотів'],
+  turnsN:    {en:{one:'{n} turn',other:'{n} turns'},uk:{one:'{n} поворот',few:'{n} повороти',many:'{n} поворотів',other:'{n} повороту'}},
   save:      ['Save','Зберегти'],
   kept:      ['Route saved','Маршрут збережено'],
   name:      ['To {to}','До {to}'],
