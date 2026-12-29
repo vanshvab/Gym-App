@@ -81,7 +81,7 @@ function viewSplanSeason(q){
   const last=l.length?l[l.length-1].x.date:p?p.to:today(), mon=d=>fmtDate(d,{month:'long'}), cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
   const pic='<div class="card"><div class="spw-hd"><b>'+esc(cap(t('season.span',{a:mon(p&&p.from>today()?p.from:today()),b:mon(last)})))+'</b><span>'+esc(t('season.rowN',{n:l.length}))+'</span></div>'+seaChart(sc,p,l)+
     '<div class="spw-lg">'+seaKey('var(--sport)','season.lgPlan')+seaKey('var(--fg-3)','season.lgRest')+(l.some(s=>s.gap&&(s.gap.k==='short'||s.gap.k==='full'))?seaKey('transparent;border:1.6px dashed var(--sport);height:10px;width:14px;box-sizing:border-box','season.lgNext'):'')+seaKey('var(--fg)','season.lgMain')+seaKey('var(--fg)','season.lgOther',1)+'</div></div>';
-  return splWrap(sc,{title:t('season.title'),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('season.howT'))+'" onclick="seaHow()">'+icon('info',20)+'</button>',
+  return splWrap(sc,{title:t('season.title'),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('season.howT'))+'" onclick="seaHow()">'+uiInfoGlyph()+'</button>',
     body:'<div class="spw">'+pic+seaNotes(l,p)+splGroup(t('season.starts'),'<div class="spw-ev">'+(l.map(row).join('')||'')+'</div>'+(l.length<2?'<p class="spl-p">'+esc(t('season.none'))+'</p>':''))+'</div>',
     bar:uiBtn(t('season.add'),"go('seaAdd',{sc:'"+sc+"'})",'primary grow')});
 }
