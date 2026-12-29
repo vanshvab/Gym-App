@@ -25,3 +25,26 @@ GDPR, the store rules and the laws of Norway and the EU, not limited to what he 
 
 ## Not repeated here
 Gear photos to AI (memory `gear-ai-legal.md`, PR 765) and live position for family (project files `family-live-2026-12-29/`).
+
+## Consent journal (29 Dec 2026, built)
+`consents` kept only the latest answer, so an earlier yes could not be shown (GDPR Art. 7(1)). `worker/consent.js` now writes
+every answer to `consent_log` as well, in the same batch: kind, yes or no, when, the wording's version. Never changed, read only
+by the person (`GET /api/consents?log=1`), erased with the account. No migration: the Worker creates the table on first use.
+Answers given before this ships are not in it. The privacy page already says the answer, its time and its wording version are
+kept; that the earlier answers are kept too is one more clause for Ivan's yes. Tests: `test/worker-consent.test.js`.
+
+## The database in the EU: what a move would take (nothing was changed)
+Cloudflare's note of 5 Nov 2025: a D1 jurisdiction (`eu`) can be set only when a database is created, never on an existing one;
+it binds where the database runs and stores data, while Workers may still reach it from anywhere. So a move means a new database:
+1. `wrangler d1 create <name> --jurisdiction eu`, then the schema.
+2. Stop writes (the Worker answers "back in a minute" to every write), export the old database, import it into the new one,
+   compare row counts per table and a checksum of `user_state_parts`.
+3. Point `database_id` in `wrangler.toml` at the new one, deploy, let writes in again. The old database stays untouched
+   (ground rule 7.3) and is the way back.
+What could go wrong: a write that lands during the copy is lost unless writes are really stopped; the export can hit D1's size
+and time limits on the largest tables and needs splitting; the 30-day point-in-time history does not come along; a device that
+pushed against the old revision numbers must not be confused (the revisions are copied, so it is not, if nothing was written in
+between); the `MAPS` bucket and the Durable Object have their own location and are not moved by this. What it does not solve:
+requests are still handled at Cloudflare's edge worldwide and Cloudflare stays a US company, so the transfer line on the
+privacy page is needed either way. The benefit is narrower than it sounds; worth doing while the database is small, before the
+store launch, on Ivan's word. Cloudflare's own page could not be opened from this session (host not allowed): read it before acting.
