@@ -140,7 +140,7 @@ function cardioBegin(k,over){
 }
 
 /* ---------- the clock and the result ---------- */
-function cardioTurn(){const r=smoRun();if(!r)return;if(r.tp)cardioGo();else cardioPause();haptic('tap');render()}
+function cardioTurn(){const r=smoRun();if(!r)return;const on=!r.tp;if(on)cardioPause();else cardioGo();pltPauseSay(on);render()}  // heard and felt (ui/play-tiles.js)
 function viewCardioRun(r){
   const k=r.c.k, d=cardioDef(k), src=smoSource(), a=smoHM(r.c.s0||r.t0);
   if(r.t1)return cardioDone(r);
