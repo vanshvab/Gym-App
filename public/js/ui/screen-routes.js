@@ -402,8 +402,11 @@ function rtMoved(p){
 }
 /* The mark: an old position loses its arrow and its colour. */
 /* A route with its turns (one planned here) is followed heading-up and close; any other as before. */
-function rtMark(follow){const G=RT_GO;if(G&&G.at){G.at.old=!!(G.gone||G.fail);if(G.at.old)G.at.dir=null;
-  if(follow&&RT_CUR&&RT_CUR.row&&RT_CUR.row.st)mapNav(G.at,G.at.dir,16.5);else mapMe(G.at,follow)}}
+function rtMark(follow){
+  const G=RT_GO; if(!G||!G.at)return;
+  G.at.old=!!(G.gone||G.fail); if(G.at.old)G.at.dir=null;
+  if(follow&&RT_CUR&&RT_CUR.row&&RT_CUR.row.st)mapNav(G.at,G.at.dir,16.5);else mapMe(G.at,follow);
+}
 /* Every few seconds: silence is not "still here". The phone is asked anew first, and what it gave last is called old in time. */
 function rtBeat(){
   const G=RT_GO; if(!G||!G.at)return;

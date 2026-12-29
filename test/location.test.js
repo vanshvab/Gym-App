@@ -263,7 +263,11 @@ t('the Geolocation API: one getCurrentPosition, in ui/screen-location.js',()=>{
   is((ui.match(/locPosition\(\)/g)||[]).length,1,'called once in ui/screen-location.js (locGpsWork)');
   is((ui.match(/function locPosition\(exact,fresh\)/g)||[]).length,1,'defined once');
   const calls={};files.filter(f=>f.endsWith('.js')).forEach(f=>{const s=fs.readFileSync(f,'utf8').replace(/function locPosition\(/g,'');const n=(s.match(/locPosition\(/g)||[]).length;if(n)calls[path.basename(f)]=n});
-  is(calls,{'screen-gyms.js':2,'screen-location.js':1,'weather.js':2},'who asks where the phone is');
+  /* and the Start of a planned route from "My location": asked in that tap, the moment guidance begins (Ivan, 24 Dec: GPS only
+     from Start to Finish; ui/screen-route-plan.js rpGoNow), never while planning */
+  is(calls,{'screen-gyms.js':2,'screen-location.js':1,'screen-route-plan.js':1,'weather.js':2},'who asks where the phone is');
+  const rp=fs.readFileSync(path.join(ROOT,'public','js','ui','screen-route-plan.js'),'utf8');
+  const go=rp.slice(rp.indexOf('async function rpGoNow('),rp.indexOf('\n}',rp.indexOf('async function rpGoNow('))); ok(go.indexOf('locPosition()')>0&&rp.split('locPosition(').length===2,'the planner asks only in its Start');
   ok(!/locGps\(|locPosition\(/.test(ui.slice(ui.indexOf('async function locOnOpen'))),'the check on app open reaches the Geolocation API');
 });
 
