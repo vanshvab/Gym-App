@@ -68,7 +68,7 @@ const GR_TIP={Shoe:'gear.uShoe',Boot:'gear.uBoot',Chain:'gear.uChain',Cassette:'
   Wax:'gear.uWax',Edge:'gear.uEdge',Tune:'gear.uTune',Calib:'gear.uCalib'};
 function grUsualSay(u){
   if(!u)return'';
-  const r=u.alt?t('gear.uKm2',{lo:fmtNum(u.lo),hi:fmtNum(u.hi),lo2:fmtNum(u.alt.lo),hi2:fmtNum(u.alt.hi)}):u.m?t(GR_U[u.m],{lo:fmtNum(u.lo),hi:fmtNum(u.hi)}):'', tip=GR_TIP[u.tip]?t(GR_TIP[u.tip]):'';
+  const r=u.mix?t('gear.uMix',{lo:fmtNum(u.lo),hi:fmtNum(u.hi),k:u.mix.hard,n:u.mix.n}):u.alt?t('gear.uKm2',{lo:fmtNum(u.lo),hi:fmtNum(u.hi),lo2:fmtNum(u.alt.lo),hi2:fmtNum(u.alt.hi)}):u.m?t(GR_U[u.m],{lo:fmtNum(u.lo),hi:fmtNum(u.hi)}):'', tip=GR_TIP[u.tip]?t(GR_TIP[u.tip]):'';
   return r&&tip?r+' · '+tip:r||tip;
 }
 const grUsualLine=x=>{const s=grUsualSay(gearUsual(x));return s?'<span class="gr-usual">'+esc(s)+'</span>':''};
@@ -298,9 +298,6 @@ function viewGearEdit(p){
   h+=grField('gr_name',t('gear.name'),x?x.name:'',{max:GR_NAME_MAX,ph:t('gear.namePh')});
   h+='<div class="k-stack">'+grTwo(snow?grField('gr_days',t('gear.baseDays'),grNumV(b.days),{mode:'numeric',ph:'0',max:6}):grField('gr_km',t('gear.baseKm'),grNumV(b.km),{mode:'decimal',ph:'0',max:8}),grField('gr_h',t('gear.baseH'),grNumV(b.h),{mode:'decimal',ph:'0',max:7}))+grNote(t('gear.baseSub'))+'</div>';
   h+=grField('gr_from',t('gear.from'),x?x.from:'',{type:'date',max:today()});
-  /* where the bike is ridden: it picks the chain's range (domain GEAR_USUAL `by`) */
-  if(kind==='bike'){const r0=x&&x.ride||'-', r=grVal('gr_ride',r0);
-    h+='<div class="k-stack">'+uiHidden('gr_ride',r0)+uiSeg({id:'grride',label:t('gear.ride'),cur:r,act:"grSet('gr_ride',{v})",items:[['road',t('gear.rideRoad')],['mud',t('gear.rideMud')]]})+grNote(t('gear.rideSub'))+'</div>'}
   B.push('<div class="k-stack gr-form">'+h+'</div>');
   const has=x?x.pic==='own':!!grVal('gr_pic',''), src=x?'gear-'+x.id:'gear-new';
   B.push((x?'':uiHidden('gr_pic',''))+uiList([uiRow({pic:'<span class="k-ic" aria-hidden="true">'+icon('camera',20)+(has?'<img data-photo="'+safeId(src)+'" alt="">':'')+'</span>',raw:true,label:esc(t('gear.photo')),sub:esc(t('gear.photoSub')),value:t(has?'gear.photoNew':'gear.photoAdd'),chev:true,onclick:grJs('gearPhoto',id||'')}),
@@ -328,7 +325,6 @@ function gearSave(){
   if(from&&!gearWhen(from))return void grStop('gr_from',t('gear.badDate'));
   const o={kind:kind,name:V.gr_name.trim(),from:from,base:Object.assign({},x&&x.base,snow?{days:d}:{km:d},{h:h})}, fid=grFormId();
   if(V.gr_sp)o.sports=grPicks(V.gr_sp);
-  if(kind==='bike'&&V.gr_ride!=null)o.ride=V.gr_ride==='-'?'':V.gr_ride;
   if(x){gearEdit(id,o);uiFormDone(fid);grDone();return}
   const ev=kind==='bike'?null:grEveryRead(); if(ev===false)return;
   const nid=gearAdd(o); if(!nid)return;

@@ -255,11 +255,8 @@ strings('gear',{
   /* what such a thing usually gives, and the check that decides (domain/gear.js GEAR_USUAL, sources S741) */
   uKm:      ['Usually {lo}–{hi} km','Зазвичай {lo}–{hi} км'],
   uKm2:     ['Usually {lo}–{hi} km on a dry road, {lo2}–{hi2} km in mud and rain','Зазвичай {lo}–{hi} км на сухій дорозі, {lo2}–{hi2} км у бруді й дощі'],
+  uMix:     [{one:'Usually {lo}–{hi} km the way you ride: {k} of {n} ride in rain or off road',other:'Usually {lo}–{hi} km the way you ride: {k} of {n} rides in rain or off road'},{one:'Зазвичай {lo}–{hi} км, як ти їздиш: {k} з {n} поїздки в дощ чи поза дорогою',few:'Зазвичай {lo}–{hi} км, як ти їздиш: {k} з {n} поїздок у дощ чи поза дорогою',many:'Зазвичай {lo}–{hi} км, як ти їздиш: {k} з {n} поїздок у дощ чи поза дорогою'}],
   uBoot:    ['the liner softens slowly, and you may not notice it','устілка-лайнер м’якшає поступово, і цього можна не помітити'],
-  ride:     ['Where you ride it','Де їздиш'],
-  rideRoad: ['Road','Дорога'],
-  rideMud:  ['Mud and rain','Бруд і дощ'],
-  rideSub:  ['It changes how long a chain usually lasts.','Від цього залежить, скільки зазвичай живе ланцюг.'],
   uDays:    ['Usually every {lo}–{hi} days on snow','Зазвичай кожні {lo}–{hi} днів на снігу'],
   uChains:  ['Usually {lo}–{hi} chains','Зазвичай {lo}–{hi} ланцюги'],
   uCassettes:['Usually {lo}–{hi} cassettes','Зазвичай {lo}–{hi} касети'],

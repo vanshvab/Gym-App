@@ -176,7 +176,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - 29 Dec, second pass (Ivan on the call): chains in turn (`gearAddPart(…,{queue:true})` puts a part in the bike's queue for no
   time; `gearQueue(g)`, `gearRotate(id,next,when)`; each chain keeps its own km; the bike's care `rotate` is done on a turn);
   groupsets (`set` on a drivetrain part, `GEAR_SET_KINDS`; moving the groupset moves its parts; replacing it re-points them);
-  part `crank`; a bike's `ride` ('road' | 'mud') picks the chain's range (`gearUsualOn`; no answer says both). Ranges moved off
+  part `crank`. The chain's grey line follows the part's own rides (`gearCond`, `gearMix`, `gearUsualOn`): a gravel,
+  cyclocross or mountain ride (the watch's gtype) or a wet day (>= 1 mm in the phone's rain log, `wet` in
+  core/weather-place.js, kept from the forecasts already fetched, never sent) wears like mud; indoor is dry; no ride known
+  says both ranges. Ivan replaced the bike's «Дорога / Бруд і дощ» question with this on the call (29 Dec); the person's own
+  reminder number always stays theirs, ours is the faint note with «Use». Ranges moved off
   the shop 3 000–5 000: dry road with drip lube 3 500–6 000 (Zero Friction Cycling's lab), mud and rain 300–1 000 (BIKE magazin,
   riders' reports); snowboard boots 50–100 days (Burton). Gear list grouped by kind (`GR_GROUPS`); a row in More
   (`gearMoreRow`, screen-profile.js); the sport row says how many workouts have no gear and opens the bulk choice.

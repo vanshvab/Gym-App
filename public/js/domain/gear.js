@@ -34,16 +34,18 @@ const GEAR_KINDS={
   snowboots:{foot:true, sports:['snowboard','ski'],   parts:['insole','other'],         care:['proof','check','other']},
   other:    {sports:[],                  parts:['other'],                     care:['service','check','other']}
 };
-/* Where a bike is ridden, the person's answer: on the road, or in mud, sand and rain (gravel, mountain, every weather). */
-const GEAR_RIDES=['road','mud'];
+/* What wears a chain fast, read off each ride by itself (Ivan, 29 Dec: tied to where the person rides, the weather
+   doing the rest by itself): a ride off the road (the watch's gravel, cyclocross, mountain), or a
+   day with rain where the forecast is kept (WET mm in the day, the meteorologists' «rain day»). Indoor rides are dry. */
+const GEAR_OFFROAD=['gravel','cyclocross','mtb'];
 /* What such a thing or part usually gives, and the check that really decides (Ivan, 29 Dec: «коли його міняти … щоб це все
    було професійно»). Shown in grey under it and offered for its reminder; the person's own number always wins, and the app
    still says «time to check», never «worn» or «safe». Wear moves with weather, weight and care, so it is a range, never one
    figure. Key: a thing's kind; '<thing>/<part>' for a part; '<thing>@<care>' for a care of the thing.
    {m, lo, hi}: a range in a measure of GEAR_MEASURES, or 'chains' / 'cassettes' / 'season' said in words only; tip: the
-   check that decides, a key of strings/gear.js `u*`. A part's «check» takes its part's line. by: the range where the bike is
-   ridden in mud, sand and rain (its `ride`, the person's answer); with no answer both are said, the dry one first. The ride
-   on the dry road is the road range; Ivan, 29 Dec: «це брехня, воно так не живе» of 3 000–5 000 for every chain.
+   check that decides, a key of strings/gear.js `u*`. A part's «check» takes its part's line. by.mud: the range in mud, sand
+   and rain; the part's own rides mix the two by their km (gearMix). WET: millimetres in a day that make it a wet one.
+   Ivan, 29 Dec: «це брехня, воно так не живе» of 3 000–5 000 for every chain.
    @source S741 */
 const GEAR_USUAL={
   runshoes:          {m:'km',lo:500,hi:800,tip:'Shoe'},
@@ -60,19 +62,45 @@ const GEAR_USUAL={
   'ski@edge':        {tip:'Edge'},
   'snowboard@service':{m:'season',lo:1,hi:2,tip:'Tune'},
   'ski@service':     {m:'season',lo:1,hi:2,tip:'Tune'},
-  'trainer@calib':   {tip:'Calib'}
+  'trainer@calib':   {tip:'Calib'},
+  WET:1
 };
-/* The usual line of a kind of part on this thing, by where the thing is ridden. */
-function gearUsualOn(h,kind){
+/* How a ride was: 'off' off the road, 'wet' in a wet day, 'dry' indoors or on a dry day, '' not known. */
+function gearCond(r){
+  const g=r&&r.gt||'';
+  if(r&&r.type==='spin')return'dry';
+  const sub=g&&typeof sportOf==='function'?(sportOf(g)||{}).sub:'';
+  if(sub==='indoor'||sub==='virtual')return'dry';
+  if(GEAR_OFFROAD.indexOf(sub)>=0)return'off';
+  const w=gearWetDay(r&&r.date); return w==null?'':w?'wet':'dry';
+}
+/* Was this a wet day where the forecast is kept: true, false, or null when no forecast covered it. Read only. */
+function gearWetDay(date){
+  const m=typeof wxMine==='function'?wxMine():null, d=m&&m.wet&&m.wet[date];
+  return d&&d.h>0?d.p>=GEAR_USUAL.WET:null;
+}
+/* The rides' mix: {km, off, known}: km in all, km off the road or in the wet, km whose way is known. */
+function gearMix(rides){
+  let km=0,off=0,known=0,n=0,hard=0;
+  rides.forEach(r=>{const c=gearCond(r);km+=r.km;if(c){known+=r.km;n++;if(c!=='dry'){off+=r.km;hard++}}});
+  return{km:km,off:off,known:known,n:n,hard:hard,all:rides.length};
+}
+/* The usual line of a kind of part on this thing: the road range and the mud range mixed by the share of the km that went
+   off the road or in the wet; each km wears its own share of a chain's life, so the mix is by the lives' reciprocals. No ride
+   known: both ranges are said. rides: the part's own; a new part reads the thing's. */
+function gearUsualOn(h,kind,rides){
   const u=h&&GEAR_USUAL[h.kind+'/'+kind]; if(!u)return null;
-  if(!u.by)return u; const r=h.ride||'';
-  return r==='road'?{m:u.m,tip:u.tip,lo:u.lo,hi:u.hi}:u.by[r]?Object.assign({m:u.m,tip:u.tip},u.by[r]):Object.assign({},u,{alt:u.by.mud});
+  if(!u.by)return u;
+  const x=gearMix(rides||gearRidesOf(h.id)), b=u.by.mud;
+  if(!x.known)return Object.assign({},u,{alt:b});
+  const f=x.off/x.known, mix=(r,m)=>Math.round(1/((1-f)/r+f/m)/100)*100;
+  return{m:u.m,tip:u.tip,lo:mix(u.lo,b.lo),hi:mix(u.hi,b.hi),mix:{n:x.n,hard:x.hard,all:x.all}};
 }
 /* The usual line of a thing, a part or a care: null where nothing sourced is known. */
 function gearUsual(x){
   if(!x)return null;
   if(x.k==='thing')return GEAR_USUAL[x.kind]||null;
-  if(x.k==='part')return gearUsualOn(gearGet((x.on||[]).length?x.on[x.on.length-1].g:''),x.kind);
+  if(x.k==='part'){const r=gearRidesOf(x.id);return gearUsualOn(gearGet((x.on||[]).length?x.on[x.on.length-1].g:''),x.kind,r.length?r:null)}
   if(x.k==='care'){const of=gearGet(x.of);if(!of)return null;if(of.k==='part'||x.kind==='check')return gearUsual(of);return GEAR_USUAL[of.kind+'@'+x.kind]||null}
   return null;
 }
@@ -126,7 +154,7 @@ function gearDefs(){
   return by;
 }
 const gearDefAt=(defs,type,when)=>{let g='';(defs[type]||[]).forEach(d=>{if(d.when<=when)g=d.g});return g};
-/* [{key, keys, id, sess, date, when, type, km, min, down, g, how, foot, footHow, file}] — foot: the footwear. how: 'hand' chosen on the workout, 'file' by the
+/* [{key, keys, id, sess, date, when, type, km, min, down, gt (the watch's word for the sport), g, how, foot, footHow, file}] — foot: the footwear. how: 'hand' chosen on the workout, 'file' by the
    name in the file, 'ask' the file names one nobody has matched yet, 'def' the default of the day, '' none. */
 const gearRides=()=>stMemo('gearRides',[],function(){
   const use=gearMap('use'), names=gearMap('name'), defs=gearDefs(), seen={}, out=[];
@@ -145,7 +173,7 @@ const gearRides=()=>stMemo('gearRides',[],function(){
     };
     const [g,how]=pick('',!!file&&!shoe), [foot,footHow]=pick('foot',shoe);
     out.push({key:keys[0],keys:keys,id:a.id,act:a.via?a.id:'',sess:!!a.sessRec,date:a.date,when:when,type:a.type,km:+a.dist>0?+a.dist:0,min:+a.dur>0?+a.dur:0,
-      down:+a.down>0?+a.down:0,g:g,how:how,foot:foot,footHow:footHow,file:how==='ask'?String(a.gearN).trim():''});
+      down:+a.down>0?+a.down:0,gt:String(a.gtype||''),g:g,how:how,foot:foot,footHow:footHow,file:how==='ask'?String(a.gearN).trim():''});
   });
   return out.sort((a,b)=>a.when<b.when?-1:a.when>b.when?1:0);
 });
@@ -251,7 +279,7 @@ function gearAdd(p){
   const K=p&&Object.prototype.hasOwnProperty.call(GEAR_KINDS,p.kind)&&GEAR_KINDS[p.kind], from=p&&p.from?gearWhen(p.from):'';
   if(!K||!gearText(p.name)||from===null)return null;
   return gearPut([{id:uid(),k:'thing',off:false,made:Date.now(),kind:p.kind,name:gearText(p.name),pic:p.pic||'',note:gearText(p.note),from:from.slice(0,10),
-    base:gearBase(p.base),sports:gearSports(p.sports||K.sports),out:'',ride:p.kind==='bike'&&GEAR_RIDES.indexOf(p.ride)>=0?p.ride:''}])[0];
+    base:gearBase(p.base),sports:gearSports(p.sports||K.sports),out:''}])[0];
 }
 /* A part on a thing. from: a day or a moment, now when left out, '' for since the thing was new. */
 function gearAddPart(g,p){
@@ -286,7 +314,6 @@ function gearEdit(id,p){
     if(has('sports'))o.sports=gearSports(p.sports);
     if(has('note'))o.note=gearText(p.note);
     if(has('pic'))o.pic=p.pic||'';
-    if(has('ride')&&x.kind==='bike')o.ride=GEAR_RIDES.indexOf(p.ride)>=0?p.ride:'';
   }
   if(x.k==='care'&&has('every')){if(p.every&&!gearEvery(p.every))return false;o.every=gearEvery(p.every)}
   gearPut([o]);
