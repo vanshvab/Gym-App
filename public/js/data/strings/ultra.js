@@ -57,7 +57,7 @@ strings('ultra',{
   effortT:    ['Effort','Зусилля'],
   effortRun:  ['By feel: you can still speak in full sentences through the first half. Walk the climbs.','За відчуттям: першу половину можеш говорити повними реченнями. Підйоми йди пішки.'],
   effortHr:   ['Pulse no higher than {a}–{b} through the first third: later the pulse drops by itself and stops telling the truth.','Пульс не вище {a}–{b} першу третину: далі пульс падає й уже не підказує.'],
-  effortBike: ['{a}–{b} W on the flat ({p} % of your FTP), up to {c} W on climbs. Even all day: the steadiest finish best.','{a}–{b} Вт на рівному ({p} % від FTP), до {c} Вт на підйомах. Рівно весь день: найрівніші фінішують найкраще.'],
+  effortBike: ['{a}–{b} W on the flat ({p} % of your FTP), up to {c} W on climbs. Even all day: the steadiest finish best.','{a}–{b} Вт на рівному ({p} % від порогової потужності), до {c} Вт на підйомах. Рівно весь день: найрівніші фінішують найкраще.'],
   effortBikeF:['Easy enough to talk all day; no more than a hard breath on climbs. Even all day: the steadiest finish best.','Так легко, щоб розмовляти весь день; на підйомах не більше, ніж важке дихання. Рівно весь день: найрівніші фінішують найкраще.'],
 
   stopsT:     ['Stops','Зупинки'],
