@@ -15,11 +15,25 @@ const MYR_MARKS=[10,25,50,75,100]; /* @source S653 — the marks of a place, per
 /* Metres of a line of {lat, lon} */
 function myrLen(pts){let m=0;for(let i=1;i<pts.length;i++)m+=locKm(pts[i-1].lat,pts[i-1].lon,pts[i].lat,pts[i].lon)*1000;return m}
 
-/* One row per track: {id, k, at, m, up, newM, newN}. tracks [{id, k, at, pts}]; acts: the workouts (for the climb);
-   gain: {id: {m, n}} of the place (K.gain). */
+/* One row per workout: {id, ids, k, at, m, up, newM, newN}. tracks [{id, k, at, pts}]; acts: the workouts (for the climb,
+   and to know which tracks are one workout); gain: {id: {m, n}} of the place (K.gain).
+   A run the phone recorded and the watch's file of the same run are one workout with two tracks (the phone's ext and the
+   file's among its srcs). It counts once: the line of the device made for it, as the workout's own distance and the map take
+   it (domain/act-merge.js actTake), so not the phone's while there is another; what either opened is added up, since each
+   counted only what the other had not. ids holds every track of it, so deleting the route deletes them all. */
 function myrRows(tracks,acts,gain){
-  const up={}; (acts||[]).forEach(a=>{const e=+a.elev;if(e>0)[a.ext].concat((a.srcs||[]).map(x=>x&&x.ext)).filter(Boolean).forEach(x=>{up[x]=e})});
-  return tracks.map(function(t){const g=(gain||{})[t.id]||{};return{id:t.id,k:t.k,at:String(t.at||''),m:myrLen(t.pts||[]),up:up[t.id]||0,newM:g.m||0,newN:g.n||0}});
+  const up={},of={},phone={};
+  (acts||[]).forEach(function(a,i){if(!a)return;const x=[a.ext].concat((a.srcs||[]).map(s=>s&&s.ext)).filter(Boolean),e=+a.elev;
+    x.forEach(id=>{if(of[id]==null)of[id]=i;if(e>0)up[id]=e});
+    if(a.ext&&a.source==='file'&&(a.phone===1||a.dev==='Bluetooth'))phone[a.ext]=1});
+  const one=function(t){const g=(gain||{})[t.id]||{};return{id:t.id,k:t.k,at:String(t.at||''),m:myrLen(t.pts||[]),up:up[t.id]||0,newM:g.m||0,newN:g.n||0}};
+  const by={},out=[];
+  tracks.forEach(function(t){const r=one(t),w=of[t.id]!=null?'a'+of[t.id]:'t'+t.id;if(!by[w]){by[w]=[];out.push(by[w])}by[w].push(r)});
+  const own=r=>{const a=(acts||[])[of[r.id]];return a&&a.ext===r.id};
+  return out.map(function(g){
+    const keep=g.slice().sort((a,b)=>(phone[a.id]?1:0)-(phone[b.id]?1:0)||(own(b)?1:0)-(own(a)?1:0)||b.m-a.m)[0];
+    return Object.assign({},keep,{ids:g.map(r=>r.id),newM:g.reduce((s,r)=>s+r.newM,0),newN:g.reduce((s,r)=>s+r.newN,0)});
+  });
 }
 /* The best four, each a row or null: the longest, the one that opened most, the biggest climb, the shortest of MYR_SHORT m
    or more. A tie goes to the earlier one: it got there first. */

@@ -45,6 +45,21 @@ const len=pts=>pts.slice(1).reduce((s,p,i)=>s+hav(pts[i],p),0);
     const s=unpack(RIDGE), c=X.myrCut(s); ok(len(s)>500,'a long trail');
     near(len(c),len(s)-400,1,'way kept');
   });
+  await t('a run the phone recorded and the watch\'s file of it are one route: the watch\'s line, the streets either opened, one count',()=>{
+    /* by hand: the phone's track is 1 000 m north, the watch's 980 m (it cut the corner); the phone opened 3 streets (400 m)
+       first, the watch's file 1 more (50 m) that the phone had missed. One workout, ext file:1 (phone) and file:2 among its srcs. */
+    const tr=[{id:'file:1',k:'run',at:'2026-12-10T08:00:00Z',pts:line(0,1000,10)},{id:'file:2',k:'run',at:'2026-12-10T08:00:04Z',pts:line(0,980,10)},
+      {id:'file:3',k:'bike',at:'2026-12-11T08:00:00Z',pts:line(0,2000,10)}];
+    const acts=[{ext:'file:1',source:'file',phone:1,dev:'Bluetooth',elev:30,srcs:[{ext:'file:2'}]}];
+    const rows=X.myrRows(tr,acts,{'file:1':{m:400,n:3},'file:2':{m:50,n:1}});
+    is(rows.map(r=>[r.id,r.ids,r.newN,r.newM,r.up]),[['file:2',['file:1','file:2'],4,450,30],['file:3',['file:3'],0,0,0]]);
+    near(rows[0].m,980,.5,'the watch\'s 980 m, not the phone\'s 1 000');
+    /* a phone ride from before the phone mark says only "Bluetooth": still the phone's */
+    is(X.myrRows(tr.slice(0,2),[{ext:'file:1',source:'file',dev:'Bluetooth',srcs:[{ext:'file:2'}]}],{})[0].id,'file:2');
+    /* two files of one workout and no phone among them: the workout's own file */
+    is(X.myrRows(tr.slice(0,2),[{ext:'file:2',source:'file',dev:'Edge',srcs:[{ext:'file:1'}]}],{})[0].id,'file:2');
+    is(X.myrRows(tr.slice(0,2),[{ext:'file:1',source:'file',dev:'Edge',srcs:[{ext:'file:2'}]}],{})[0].id,'file:1');
+    is(X.myrRows(tr,[],{}).length,3,'no workout joins them: three routes')});
   await t('the drawing keeps north up and the line inside its box',()=>{
     const d=X.myrShape([{lat:60,lon:10},{lat:60.01,lon:10}],40,40,5), n=d.match(/-?\d+(\.\d+)?/g).map(Number);
     ok(n[1]>n[3],'the north end is drawn higher'); ok(n.every(v=>v>=5-1e-9&&v<=35+1e-9),'inside the pad: '+d)});
@@ -111,6 +126,20 @@ const len=pts=>pts.slice(1).reduce((s,p,i)=>s+hav(pts[i],p),0);
     const pl=await txt('.k-group');ok(/Kyiv/.test(pl)&&/Ukraine/.test(pl)&&/near /.test(pl),pl.slice(0,400));
     await ev(()=>{NAV.push({screen:'myRoute',params:{id:'file:20'}});render()});await p.waitForSelector('.myr-map');
     is(await ev(()=>[...document.querySelectorAll('.myr-tiles .k-tlabel')].map(e=>e.textContent)),['distance']);
+  });
+  await t('the phone and the watch of one run are one route in the list, and deleting it takes both tracks',async()=>{
+    /* the longest street of Torshov as the phone recorded it (file:30) and as the watch's file of the same run (file:31) */
+    await ev(async a=>{await trackPut({id:'file:30',k:'run',at:today()+'T05:00:00.000Z',p:a});await trackPut({id:'file:31',k:'run',at:today()+'T05:00:03.000Z',p:a});
+      ST.activities.push({id:'w30',type:'run',date:today(),dist:1,dur:10,source:'file',phone:1,dev:'Bluetooth',ext:'file:30',srcs:[{ext:'file:31'}]});save();
+      MYR=null;NAV=[{screen:'myRoutes',params:{}}];render()},S[1].p);
+    await p.waitForFunction(()=>MYR&&!MYR.wait,null,{timeout:60000});
+    is(await ev(()=>MYR.rows.filter(r=>r.id==='file:30'||r.id==='file:31').map(r=>[r.id,r.ids])),[['file:31',['file:30','file:31']]]);
+    await ev(()=>{NAV.push({screen:'myRoute',params:{id:'file:31'}});render()});await p.waitForSelector('.myr-map');
+    await ev(()=>myrMore());await p.waitForSelector('#scrim .k-row');await p.click('#scrim .k-row');
+    await p.waitForFunction(()=>/Delete this route\?/.test(document.getElementById('scrim').innerText));
+    await ev(()=>[...document.querySelectorAll('#scrim button')].find(b=>b.textContent.trim()==='Delete').click());
+    await p.waitForFunction(()=>NAV[NAV.length-1].screen==='myRoutes');
+    is(await ev(()=>trackIds().then(l=>l.filter(x=>x==='file:30'||x==='file:31'))),[]);
   });
   await t('no errors in the page',()=>is(errs,[]));
   await P.close();
