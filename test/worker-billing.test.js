@@ -802,6 +802,41 @@ async function stand(env, o) {
     await retentionSweep(W.env, n); is(W.rows('SELECT ext_id FROM billing_events'), [{ ext_id: 'evt_b' }]);
   });
 
+  /* ---------- the price of each country (Ivan, 28 Dec: the table of 16 countries, «звучить розумно») ---------- */
+  await t('prices by country: the person sees the prices of the country they are in; ordered only where the shop sells in that money', async () => {
+    const W = await stand(Object.assign({ PRO_LAUNCH: LONG_AGO, PRO_YEARLY: '1' }, LIVE)), a = W.user('anna');
+    const at = async cc => (await W.call('GET', 'billing/me', undefined, a, cc ? { cf: { country: cc } } : undefined)).data;
+    /* the agreed rows, read off the table by hand: 219 ₴ and 1 690 ₴, $11.99 and $89.99, €12.49, £10.99 */
+    const ua = await at('UA');
+    is([ua.prices.currency, ua.prices.month, ua.prices.year, ua.prices.max.month, ua.prices.famPro.year, ua.canBuy], ['UAH', 21900, 169000, 33900, 429000, false]);
+    const us = await at('US');
+    is([us.prices.currency, us.prices.month, us.prices.year, us.prices.max.year, us.canBuy, us.maxShop], ['USD', 1199, 8999, 13999, false, false]);
+    is([(await at('GB')).prices.month, (await at('GB')).prices.currency], [1099, 'GBP']);
+    is([(await at('NL')).prices.currency, (await at('NL')).prices.month], ['EUR', 1249], 'a euro country not in the table');
+    is([(await at('JP')).prices.currency, (await at('JP')).prices.month], ['USD', 1199], 'any other country');
+    const no = await at('NO');
+    is([no.prices.currency, no.prices.month, no.prices.year, no.canBuy], ['NOK', 12900, 99000, true]);
+    is([(await at()).prices.currency, (await at()).canBuy], ['NOK', true], 'no country known: the shop\'s own');
+    /* in another money nothing is ordered: Stripe holds NOK prices only */
+    const r = await W.call('POST', 'billing/checkout', { plan: 'month', now: true, lang: 'en' }, a, { cf: { country: 'US' } });
+    is([r.status, W.S.calls.filter(c => c.path === 'checkout/sessions').length], [503, 0]);
+  });
+  await t('prices by country: Norway\'s row is the shop\'s; a family never costs more than half of five single plans; a year is cheaper than 12 months', async () => {
+    const B = await import(path.join(ROOT, 'worker/billing.js'));
+    is(B.pricesFor('NO'), Object.assign({ currency: B.BILL.prices.currency }, B.BILL.prices));
+    is(Object.keys(B.PRICE_ROWS).length, 16);
+    for (const [cc] of Object.entries(B.PRICE_ROWS)) {
+      const p = B.pricesFor(cc);
+      ok(p.year < 12 * p.month && p.max.year < 12 * p.max.month, cc + ': year');
+      ok(p.max.month > p.month && p.max.year > p.year, cc + ': Max above Pro');
+      /* half of 5 single plans of the same length, rounded UP to a store price: at least half, never more than 5 single */
+      for (const [f, s] of [[p.famPro, p], [p.famMax, p.max]]) {
+        ok(f.half * 2 >= 5 * 6 * s.month && f.half < 5 * 6 * s.month, cc + ': 6 months ' + f.half);
+        ok(f.year * 2 >= 5 * s.year && f.year < 5 * s.year, cc + ': family year ' + f.year);
+      }
+    }
+  });
+
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);
 })();

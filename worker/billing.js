@@ -106,6 +106,41 @@ export const BILL = {
   bodyMax: 512 * 1024,            // a notification, in characters
   sweep: 20,                      // subscriptions handled in one cron run, per job
 };
+
+/* Every country's prices (Ivan, 28 Dec 12:12 UTC, of the table of 16 countries: «звучить розумно»; the families at
+   12:31, half of five single plans of the same length). Hundredths, VAT included, written from the project file
+   group-pro-2026-12-28/prices-by-country.json:
+     [currency, Pro month, Pro year, Max month, Max year, family Pro 6 months, family Pro year, family Max 6 months, family Max year]
+   Norway's row is BILL.prices, the shop's own. A country of the euro not in the table pays the euro row, any other the
+   dollar row, and an unknown one (XX, T1, none) Norway's. Shown in the person's money; ordered only where the shop
+   sells in that money (Stripe holds NOK prices only: shopHere). */
+export const PRICE_ROWS = {
+  NO: ['NOK', 12900, 99000, 19900, 149000, 199000, 249000, 299000, 379000],
+  SE: ['SEK', 12900, 99000, 19900, 149000, 199000, 249000, 299000, 379000],
+  DK: ['DKK', 9500, 69000, 14900, 109000, 149000, 179000, 229000, 279000],
+  CH: ['CHF', 1190, 8990, 1790, 13490, 17990, 22490, 26990, 33990],
+  US: ['USD', 1199, 8999, 1799, 13999, 17999, 22499, 26999, 34999],
+  GB: ['GBP', 1099, 8499, 1699, 12999, 16499, 21499, 25499, 32499],
+  DE: ['EUR', 1249, 9499, 1899, 14499, 18999, 23999, 28499, 36499],
+  FR: ['EUR', 1249, 9499, 1899, 14499, 18999, 23999, 28499, 36499],
+  FI: ['EUR', 1249, 9499, 1899, 14499, 18999, 23999, 28499, 36499],
+  IT: ['EUR', 1249, 9499, 1899, 14499, 18999, 23999, 28499, 36499],
+  ES: ['EUR', 1249, 9499, 1899, 14499, 18999, 23999, 28499, 36499],
+  PT: ['EUR', 1249, 9499, 1899, 14499, 18999, 23999, 28499, 36499],
+  PL: ['PLN', 5799, 44999, 8899, 67999, 86999, 112999, 133999, 169999],
+  BR: ['BRL', 2290, 17490, 3490, 26990, 34490, 43990, 52490, 67490],
+  IN: ['INR', 14900, 113900, 22900, 175900, 223900, 284900, 343900, 439900],
+  UA: ['UAH', 21900, 169000, 33900, 259000, 329000, 429000, 509000, 649000],
+};
+const EURO = /^(AT|BE|CY|EE|GR|HR|IE|LT|LU|LV|MT|NL|SI|SK)$/;
+export function pricesFor(country) {
+  const c = String(country || '').toUpperCase();
+  const r = PRICE_ROWS[c] || (EURO.test(c) ? PRICE_ROWS.DE : /^[A-Z]{2}$/.test(c) && c !== 'XX' && c !== 'T1' ? PRICE_ROWS.US : PRICE_ROWS.NO);
+  return { currency: r[0], month: r[1], year: r[2], max: { month: r[3], year: r[4] },
+    famPro: { half: r[5], year: r[6] }, famMax: { half: r[7], year: r[8] } };
+}
+/* the shop sells in this country's money: until then the price is shown, not ordered */
+const shopHere = p => p.currency === BILL.prices.currency;
 const API = 'https://api.stripe.com/v1/';
 const API_VERSION = '2026-12-16.endive';
 
@@ -575,25 +610,25 @@ async function idsOf(env, userId) {
 const withdrawable = (rows, t) => rows.find(r => r.source === 'stripe' && !r.withdraw_at && !r.refunded_at && !r.kill &&
   r.status !== 'incomplete' && t < withdrawEnd(r.started_at));
 
-export async function billingMe(env, me, dep) {
-  const t = Date.now(), e = await entitlement(env, me.id, t), rows = await rowsOf(env, me.id), ids = await idsOf(env, me.id);
-  let canBuy = shopOpen(env, me.id, t) && !rows.some(alive);
+export async function billingMe(env, me, dep, country) {
+  const t = Date.now(), e = await entitlement(env, me.id, t), rows = await rowsOf(env, me.id), ids = await idsOf(env, me.id), P = pricesFor(country);
+  let canBuy = shopOpen(env, me.id, t) && shopHere(P) && !rows.some(alive);
   if (canBuy) canBuy = (await dep.ageOf(env, me.id)).cls === 'adult';
   const w = env.STRIPE_SECRET_KEY ? withdrawable(rows, t) : null;
   return Object.assign({ shown: proShown(env), launched: launched(env, t), canBuy, shop: shopOpen(env, me.id, t), enforced: enforced(env, t), rehearsal: rehearsal(env, me.id) }, e,
-    { free: await freePlan(env), prices: { month: BILL.prices.month, year: yearly(env) ? BILL.prices.year : null, currency: BILL.prices.currency,
+    { free: await freePlan(env), prices: { month: P.month, year: yearly(env) ? P.year : null, currency: P.currency,
         /* Max and the family are shown with their prices; ordering them waits for their own Stripe prices (maxShop) */
-        max: { month: BILL.prices.max.month, year: yearly(env) ? BILL.prices.max.year : null },
-        famPro: BILL.prices.famPro, famMax: BILL.prices.famMax }, maxShop: maxSet(env), famShop: false,
+        max: { month: P.max.month, year: yearly(env) ? P.max.year : null },
+        famPro: P.famPro, famMax: P.famMax }, maxShop: maxSet(env) && shopHere(P), famShop: false,
       manage: ids.customer && env.STRIPE_SECRET_KEY && rows.some(r => r.source === 'stripe') ? 'stripe' : null,
       /* the first moment billing/withdraw is no longer taken, or null: when to draw it */
       withdrawUntil: w ? withdrawEnd(w.started_at) : null });
 }
 
 const LOCALE = { en: 'en', no: 'nb' };                       // Checkout has no Ukrainian: 'auto' follows the browser
-async function checkout(env, me, url, body, dep) {
+async function checkout(env, me, url, body, dep, country) {
   const t = Date.now();
-  if (!shopOpen(env, me.id, t)) return fail('billing.off', 503);
+  if (!shopOpen(env, me.id, t) || !shopHere(pricesFor(country))) return fail('billing.off', 503);
   if (body.plan !== 'month' && !(body.plan === 'year' && yearly(env))) return fail('billing.plan');
   /* tier 'max' only with its own prices; a family is not sold yet (no places to share) */
   const max = body.tier === 'max';
@@ -655,7 +690,7 @@ async function checkout(env, me, url, body, dep) {
    With confirm = that agreement's id: the withdrawal is made. It counts from
    this moment: written down first, so a Stripe that does not answer delays the
    money, never the withdrawal (the cron finishes it). */
-async function withdraw(env, me, body, dep) {
+async function withdraw(env, me, body, dep, country) {
   const rows = await rowsOf(env, me.id), t = Date.now();
   const done = rows.find(r => r.withdraw_at && r.id === body.confirm);
   const row = done || withdrawable(rows, t);
@@ -668,16 +703,16 @@ async function withdraw(env, me, body, dep) {
   const now = await env.DB.prepare('SELECT * FROM billing_subs WHERE id = ?1').bind(row.id).first();
   await say(env, now, 'withdraw', '1', dep, { lang: body.lang });
   const back = await finishRow(env, now, dep).catch(() => false);
-  return json(Object.assign({ ok: true, at: now.withdraw_at, refund: back ? 'done' : 'pending' }, await billingMe(env, me, dep)));
+  return json(Object.assign({ ok: true, at: now.withdraw_at, refund: back ? 'done' : 'pending' }, await billingMe(env, me, dep, country)));
 }
 
 /* The signed-in routes. dep: { ageOf(env, id), mail(env, to, letter) → sent?,
    ownerAlert(env, key, subject, text) }. */
-export async function billingRoute({ env, url, p, body, me }, dep) {
-  if (p === 'billing/me') return json(await billingMe(env, me, dep));
-  if (p === 'billing/checkout') return checkout(env, me, url, body, dep);
+export async function billingRoute({ env, url, p, body, me, country }, dep) {
+  if (p === 'billing/me') return json(await billingMe(env, me, dep, country));
+  if (p === 'billing/checkout') return checkout(env, me, url, body, dep, country);
   if (!env.STRIPE_SECRET_KEY) return fail('billing.off', 503);
-  if (p === 'billing/withdraw') return withdraw(env, me, body, dep);
+  if (p === 'billing/withdraw') return withdraw(env, me, body, dep, country);
   if (p === 'billing/portal') {
     const ids = await idsOf(env, me.id);
     if (!ids.customer) return fail('billing.none', 409);
@@ -693,7 +728,7 @@ export async function billingRoute({ env, url, p, body, me }, dep) {
     if (!r.ok) return fail('billing.retry', 503);
     await storeSub(env, r.data, at, dep);
   }
-  return json(Object.assign({ ok: true }, await billingMe(env, me, dep)));
+  return json(Object.assign({ ok: true }, await billingMe(env, me, dep, country)));
 }
 
 /* ---------- the webhook ---------- */

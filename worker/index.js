@@ -2454,11 +2454,11 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'billing/webhook/stripe', auth: 'public', rate: 'stripe', raw: true, handler: async ({ req, env, body }) => stripeWebhook(env, body, req.headers, BILL_DEP) },
   /* what the free plan holds, the same for everyone: the Pro screen of someone not signed in */
   { method: 'GET', path: 'billing/plan', auth: 'public', handler: async ({ env }) => json({ free: await freePlan(env), shown: proShown(env) }) },
-  { method: 'GET', path: 'billing/me', auth: 'user', ageOpen: true, handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
-  { method: 'POST', path: 'billing/checkout', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
-  { method: 'POST', path: 'billing/portal', auth: 'user', ageOpen: true, rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
-  { method: 'POST', path: 'billing/cancel', auth: 'user', ageOpen: true, rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
-  { method: 'POST', path: 'billing/withdraw', auth: 'user', ageOpen: true, rate: 'billing', handler: async ({ env, url, p, body, me }) => billingRoute({ env, url, p, body, me }, BILL_DEP) },
+  { method: 'GET', path: 'billing/me', auth: 'user', ageOpen: true, handler: async ({ env, url, p, body, me, req }) => billingRoute({ env, url, p, body, me, country: req && req.cf && req.cf.country }, BILL_DEP) },
+  { method: 'POST', path: 'billing/checkout', auth: 'user', rate: 'billing', handler: async ({ env, url, p, body, me, req }) => billingRoute({ env, url, p, body, me, country: req && req.cf && req.cf.country }, BILL_DEP) },
+  { method: 'POST', path: 'billing/portal', auth: 'user', ageOpen: true, rate: 'billing', handler: async ({ env, url, p, body, me, req }) => billingRoute({ env, url, p, body, me, country: req && req.cf && req.cf.country }, BILL_DEP) },
+  { method: 'POST', path: 'billing/cancel', auth: 'user', ageOpen: true, rate: 'billing', handler: async ({ env, url, p, body, me, req }) => billingRoute({ env, url, p, body, me, country: req && req.cf && req.cf.country }, BILL_DEP) },
+  { method: 'POST', path: 'billing/withdraw', auth: 'user', ageOpen: true, rate: 'billing', handler: async ({ env, url, p, body, me, req }) => billingRoute({ env, url, p, body, me, country: req && req.cf && req.cf.country }, BILL_DEP) },
   { method: 'POST', path: 'admin/pro/grant', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
   { method: 'GET', path: 'admin/pro/given', auth: 'owner', rate: 'admin', handler: async ({ env, p, body, me }) => giveRoute({ env, p, body, me }) },
   /* Pro given to a friend or an email (worker/gift.js): only the account's own gifts, never anyone else's */
