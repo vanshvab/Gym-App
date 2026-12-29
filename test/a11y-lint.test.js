@@ -58,6 +58,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     ...require('./vol-seed.js').SCREENS.filter(x=>!/first|cols/.test(x.id)),
     ...require('./start-plan-seed.js').SCREENS,
     ...require('./race-fuel-seed.js').SCREENS,
+    ...require('./stage-seed.js').SCREENS,
     ...require('./weather-seed.js').SCREENS,
     {id:'history',  go:"NAV=[{screen:'history'}]"},
     {id:'day',      go:"NAV=[{screen:'day'}]"},
