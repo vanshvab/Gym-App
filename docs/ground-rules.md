@@ -163,6 +163,7 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 ### 6.4 Before coaches, nutritionists, maps with guidance, or Pro
 Ivan decides on the company form and insurance first. Then: a separate agreement for coaches; the athlete's consent for each
 coach, which can be taken back; coaches are 18 or over; for Pro a simple cancellation, the right of withdrawal and refunds.
+Before payments are switched on (legal review, 29 Dec): while an App Store or Google Play app is live, Pro and Max are sold inside it too (the in-app purchase of `docs/team/handoffs/store-app.md`): Apple 3.1.3(b) and Google Play billing let a plan bought on the website open in the app only when it can also be bought there. `public/terms.html` gets its paid part, approved by Ivan. Sales stay in Norway and the EEA (6.1): today only NOK can be ordered (`shopHere`); whether people elsewhere may be refused (geo-blocking) goes to a lawyer first. The prices of other countries are shown, not sold.
 
 ## 7. Security and access
 
