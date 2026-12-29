@@ -82,6 +82,10 @@ const SCREEN_OF={
   'pro-free':'pro','pro-soon':'pro','pro-hold':'pro','pro-thanks':'pro','me-pro':'viewMe','me-tester':'viewMe','pro-tester':'pro','pro-order':'proorder','pro-need':'proorder','pro-month':'proorder','pro-off':'pro','pro-early':'pro','pro-paid':'pro','pro-ending':'pro','pro-failing':'pro','pro-gift':'pro','pro-none':'pro','pro-left':'pro','pro-age':'pro',
   'pro-conn':'pro','pro-prog':'pro','pro-why':'pro','pro-stats':'stats','pro-row':'viewMe','pro-weekly':'weekly','pro-swap':'swap','pro-supp':'suppOwn','suppOwn short':'suppOwn','sheet:supplement':'suppOwn','sheet:pro cancel':'pro','sheet:pro withdraw':'pro','sheet:pro why':'coachSheet',
   'crew-feed':'crew',athletes:'athletes',post:'post','sheet:vis first':'visSheet','sheet:vis teen':'visSheet',
+  /* routes on the real map (ui/screen-routes.js); off until Ivan's word */
+  'route one':'trail','route follow':'trailGo','route safety':'trailSafe','routes mine':'trailsMine','map credits':'mapBy',
+  'my map city':'explored','my map hills':'explored','my map full':'exploredMap','my map all places':'exploredAll','sheet:my map counted':'explored','sheet:my map delete':'explored',
+  'sheet:route worked out':'trail','sheet:route safety':'trail','sheet:routes filter':'routes','sheet:routes order':'routes',
   /* the "⋯" of a post and of a person (Ivan, 22 Dec): one sheet over the Feed or the profile, its steps drawn into it */
   'friend followed':'friend','friend full':'friend','friend stranger':'friend','friend program':'friendProg','friend workouts':'friendWork',
   /* what others see in one's profile (Ivan, 27 Dec; ui/screen-profvis.js) */

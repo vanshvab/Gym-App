@@ -159,6 +159,9 @@ function is(a, b, m) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Er
          the name and nickname behind a live 128-bit token the inviter chose
          to send, rate-limited per network (worker/invite.js inviteWho). */
       'GET invite/who',
+      /* The map's files: open data, the same bytes for everyone, nothing about
+         the caller read or kept (worker/map.js, test/map-file.test.js). */
+      'GET /^map\\/((?:[a-z0-9][a-z0-9_-]{0,40}\\/){0,2}-?[a-z0-9][a-z0-9_-]{0,60}\\.(pmtiles|json))$/i',
       /* Stripe has no session; its body is signed, checked over the raw bytes in
          constant time (worker/billing.js stripeSigned). */
       'POST billing/webhook/stripe',

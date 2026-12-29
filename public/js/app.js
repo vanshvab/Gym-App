@@ -255,6 +255,16 @@ function viewFor(cur,ob){
     if(cur.screen==='bodyRoutine')return viewBodyRoutine();
     if(cur.screen==='doctor')return viewDoctor();              // when to see a doctor (ui/screen-doctor.js)
     /* my gyms (ui/screen-gyms.js) */
+    /* real routes on a real map (ui/screen-routes.js, ui/map-view.js) */
+    if(cur.screen==='routes')return viewRoutes();
+    if(cur.screen==='trail')return viewTrail(cur.params);
+    if(cur.screen==='trailsMine')return viewTrailsMine();
+    if(cur.screen==='trailGo')return viewTrailGo(cur.params);
+    if(cur.screen==='trailSafe')return viewTrailSafe(cur.params);
+    if(cur.screen==='explored')return viewExplored();
+    if(cur.screen==='exploredMap')return viewExploredMap();
+    if(cur.screen==='exploredAll')return viewExploredAll();
+    if(cur.screen==='mapBy')return viewMapBy();
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
     if(cur.screen==='gymName')return viewGymName(cur.params);
@@ -442,6 +452,7 @@ function render(){
   try{renderWorkoutBar();drawRest();hydratePhotos();vcReveal()}catch(e){}
   try{deskLogDraw()}catch(e){}       // the workout's side column on a computer (ui/desk-log.js)
   try{hydrateAvas()}catch(e){}
+  try{routesAfterRender(now)}catch(e){}        // the one map goes into its place; the position is asked only while a route is followed
   if(now==='log'&&was!=='log')window.scrollTo(0,LOGY);       // back where they were
   else if(now==null&&was!=null&&TAB===SCREENTAB&&ROOTY[TAB]!=null)window.scrollTo(0,ROOTY[TAB]);
   else if(popped&&now!=null&&now!==was&&UIYS[NAV.length]!=null){RESUME_Y=UIYS[NAV.length];resumeScroll()}
