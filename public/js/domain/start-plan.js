@@ -29,10 +29,13 @@ const STP_LIGHT={EACH:4,WEEK:.75,LONG:.6};
 /* The weeks before the start, the last one last: shares of the biggest week. @source S403 */
 const STP_TAPER={1:[.5],2:[.6,.4],3:[.75,.55,.4]};
 /* Goals: [km of the start, weeks of taper, least week, least longest, then for each size: week, longest], in km.
+   The ultras, 50, 100 and 161 km (domain/ultra.js), from the catalogue plans of coaches (S974).
    @source S404 */
-const STP_RUN=[[5,1,6,3,16,7,26,10,40,12],[10,1,8,4,22,10,35,14,50,16],[21.1,2,14,7,30,16,42,19,60,21],[42.2,3,22,10,50,28,62,30,80,32]];
-/* @source S405 */
-const STP_BIKE=[[50,1,25,15,75,40,110,45,150,55],[100,1,50,30,130,75,180,85,240,100],[160,2,90,50,180,115,240,130,320,150],[200,2,110,65,210,140,280,155,370,170]];
+const STP_RUN=[[5,1,6,3,16,7,26,10,40,12],[10,1,8,4,22,10,35,14,50,16],[21.1,2,14,7,30,16,42,19,60,21],[42.2,3,22,10,50,28,62,30,80,32],
+  [50,2,30,18,55,30,70,33,90,36],[100,3,45,24,80,40,100,45,125,50],[161,3,55,28,95,45,115,50,140,55]];
+/* The long rides, 300, 400 and 600 km (domain/ultra.js; S974). @source S405 */
+const STP_BIKE=[[50,1,25,15,75,40,110,45,150,55],[100,1,50,30,130,75,180,85,240,100],[160,2,90,50,180,115,240,130,320,150],[200,2,110,65,210,140,280,155,370,170],
+  [300,2,120,100,220,150,280,180,350,200],[400,2,150,130,260,180,320,210,400,240],[600,3,180,160,300,200,380,240,460,280]];
 /* Swimming, the same columns in km: the swims of a sprint, an Olympic, a half and a full triathlon. @source S473 */
 const STP_SWIM=[[.75,1,1.5,.5,3,1,4.5,1.2,6,1.5],[1.5,1,3,1,5,1.8,7,2.2,9,2.5],[1.9,1,4,1.2,6,2.2,8,2.6,10.5,3],[3.8,2,6,2,9,3.8,12,4.2,15,4.5]];
 /* The level from twelve weeks: running by km a week, cycling by hours. @source S406 */
@@ -304,7 +307,12 @@ function stpBuild(o){
   const room=d=>{const m=d>4?Q.tWe:Q.tWk;return m?m/60*v*.96:Infinity}, firm=stpFirmOk(o)?Q.longKind:null, away=d=>(Q.away||[]).find(a=>d>=a.from&&d<=a.to), kinds=Q.kinds&&Q.kinds.length?Q.kinds:null;
   const log=B.acts.slice(), nTap=Math.min(G.taper,n), nBase=clamp(Math.floor(whole/4),1,STP_LIGHT.EACH), out=[];
   /* the other starts on the way: what each day around them allows, by how each is run (domain/season.js) */
-  const main={date:o.date,km:o.km,sport:sp}, ways=(o.races||[]).filter(r=>r.date<o.date), SM=seaMarks(sp,ways,{main:main,kmh:B.kmh,level:B.level,age:ageNow()}), mk=d=>SM[d]||{};
+  const main={date:o.date,km:o.km,sport:sp}, ways=(o.races||[]).filter(r=>r.date<o.date), SM=seaMarks(sp,ways,{main:main,kmh:B.kmh,level:B.level,age:ageNow()}),
+    /* the days after an ultra of any sport but this plan's own start: rest, calm, back (domain/ultra.js) */
+    UM=ultraMarks(sp,String(o.raceId||o.race||'')), mk=d=>SM[d]||UM[d]?Object.assign({},UM[d],SM[d]):{};
+  /* an ultra: the longest by hours, back-to-back days, the night (domain/ultra.js) */
+  const UL=o.ultra||null, uLong=UL?ultraLongH(UL)*v:Infinity;
+  let nightN=0, nightDue=false;
   /* nothing done or planned in the thirty days before: the shortest one */
   const lim=d=>STP_LONG.UP*Math.max(0,...log.filter(a=>a.date<d&&dayGap(a.date,d)<=STP_LONG.DAYS).map(a=>a.km))||STP_DAY.MIN[sp];
   /* fullRun: full weeks in a row, so that lining up with another plan never leaves more than three of them */
@@ -332,18 +340,33 @@ function stpBuild(o){
     /* the days still open: not behind, not the start or the day before it, not beside another start */
     const open=days.filter(d=>{const x=addDays(from,d);return x>=T&&x<addDays(o.date,-1)&&off.indexOf(d)<0&&!mk(x).none}), hasL=!race&&!instead&&!raced&&!mk(addDays(from,ld)).noLong&&open.indexOf(ld)>=0&&!(k===0&&o.lastLong&&(o.lastLong>=from||dayGap(o.lastLong,addDays(from,ld))<STP_DAY.APART));
     const f=tap?STP_TAPER[G.taper][G.taper-1-left]:1;
-    let W=tap?(topW||full)*f:light?full*(back?1:STP_LIGHT.WEEK):Math.min(P.week,Math.max(full*(1+U.by),full+U[sp])), L=0;
+    let cut=false, W=tap?(topW||full)*f:light?full*(back?1:STP_LIGHT.WEEK):Math.min(P.week,Math.max(full*(1+U.by),full+U[sp])), L=0;
     if(off.length)W*=(days.length-off.length)/days.length;
-    const cap=Math.min(lim(addDays(from,ld)),room(ld)), least=STP_DAY.MIN[sp]/2;
+    const cap=Math.min(lim(addDays(from,ld)),room(ld),uLong), least=STP_DAY.MIN[sp]/2;
     if(hasL){
       L=tap?(topL||B.long)*Math.min(f,STP_LIGHT.LONG):light?Math.max((topL||B.long)*STP_LIGHT.LONG,W/days.length):P.long;
-      if(!tap&&!light&&big&&Math.min(L,cap)/v>STP_DAY.SECOND[sp])L=L*2/3;
+      if(!tap&&!light&&big&&Math.min(L,cap)/v>STP_DAY.SECOND[sp]){L=L*2/3;cut=true}
       L=Math.min(L,cap,days.length>1?W*STP_DAY.SHARE:W,Math.max(0,W-(k?0:o.done||0)));
       const q=stpDn(L,step);L=!tap&&!light&&q<=stpDn(topL||B.long,step)&&L>(topL||B.long)+.05?stpDn(L,.1):q||stpDn(L,.1);if(L<least)L=0;
     }
+    /* back-to-back: the long days beside the longest, carved out of the week (domain/ultra.js ULTRA_B2B). Never for a
+       beginner, never after a longest with a firm part, in the easy size every second full week; the three days once,
+       three weeks before the taper, for an event of three days or more. */
+    const b2b=[];
+    if(UL&&L>0&&!tap&&!light&&!firm&&B.level!=='new'&&(phase==='build'||phase==='peak'||UL.multi)&&(o.size!=='easy'||w%2===0)){
+      const parts=UL.n>=3&&left===nTap+3?[ULTRA_B2B.PART,ULTRA_B2B.THIRD]:[ULTRA_B2B.PART];
+      let lo=ld, hi=ld, room2=Math.max(0,ULTRA_B2B.PAIR*W-L);
+      parts.forEach(function(f2){
+        const c=[hi+1,lo-1].find(d=>d>=0&&d<=6&&open.indexOf(d)>=0); if(c==null)return;
+        const km=stpDn(Math.min(L*f2,room2,lim(addDays(from,c)),room(c),uLong),step); if(km<STP_DAY.MIN[sp]*2)return;
+        b2b.push([c,km]);room2-=km;if(c>hi)hi=c;else lo=c;
+      });
+    }
+    /* the night: two long ones of the last ten weeks before the taper end after dark */
+    if(UL&&UL.night&&!tap&&left-nTap<=ULTRA_NIGHT.WEEKS&&(left-nTap)%4===2)nightDue=true;
     /* the rest over the other days; none longer than PART of the longest */
-    const ref=L||topL||B.long, free=open.filter(d=>d!==ld||!hasL), most=Math.min(ref*(race?f:STP_DAY.PART),cap,...free.map(d=>lim(addDays(from,d))),Q.easyMax||Infinity);
-    let rest=Math.max(0,W-L-(k?0:o.done||0)-(other?other.km:0));
+    const ref=L||topL||B.long, free=open.filter(d=>(d!==ld||!hasL)&&!b2b.some(x=>x[0]===d)), most=Math.min(ref*(race?f:STP_DAY.PART),cap,...free.map(d=>lim(addDays(from,d))),Q.easyMax||Infinity);
+    let rest=Math.max(0,W-L-stpSum(b2b.map(x=>x[1]))-(k?0:o.done||0)-(other?other.km:0));
     let m=most<least?0:Math.min(free.length,Math.max(Math.ceil(rest/most-1e-6),Math.floor(rest/STP_DAY.MIN[sp])),Math.floor(rest/least));
     /* days with less time than that: more of them, and no more than they hold */
     const fit=n=>free.map(d=>Math.min(most,stpDn(room(d),step))).sort((a,b)=>b-a).slice(0,n);
@@ -354,7 +377,9 @@ function stpBuild(o){
     const soft=B.level==='new'||o.pain, own=!tap&&!light&&!soft&&days.length>=4&&(diff==='hard'||diff==='mid'&&B.level==='adv'&&days.length>=5)?2:1,
       nh0=Math.min(fastLeft,other&&oth!=='train'||off.length||soft&&phase==='base'||m<1?0:o.fast==null?own:Math.min(o.fast,tap||light?1:stpFastMax(B.level,o.pain,days))),
       /* a start run as a workout is that week's hard work: one fewer */
-      nh=other&&oth==='train'?Math.max(0,nh0-1):nh0;
+      nh1=other&&oth==='train'?Math.max(0,nh0-1):nh0,
+      /* a week of back-to-back long days holds one fast workout at most: the long days are its key work (S967) */
+      nh=b2b.length?Math.min(1,nh1):nh1;
     const pick=stpPick(free,m,nh,hasL?ld:null,legs,left<2?rd+7*left:null,k===0&&o.lastHard?dayGap(from,o.lastHard)+1:sunFast?0:null,{firm:!!firm,want:Q.fastOn,at:at,ban:d=>!!mk(addDays(from,d)).noHard}), units=Math.round(rest/step), base=m?Math.floor(units/m):0, over=m?units-base*m:0;
     const order=pick.hard.concat(pick.days.filter(d=>pick.hard.indexOf(d)<0)), kms={};
     order.forEach((d,i)=>{kms[d]=stpR(Math.min((base+(i<over?1:0))*step,stpDn(most,step)||base*step,room(d)===Infinity?1/0:stpDn(room(d),step)))});
@@ -370,7 +395,8 @@ function stpBuild(o){
       return s;
     });
     /* the longest on a leg day or the day after is said like a hard one (check 7 point 4: 23 of 66 people had it, never marked) */
-    if(end){if(stpLeg(end.d,legs))end.leg=true;slots.push(end)}
+    if(end){if(stpLeg(end.d,legs))end.leg=true;if(nightDue&&nightN<ULTRA_NIGHT.N&&!light){end.night=true;nightN++;nightDue=false}slots.push(end)}
+    b2b.forEach(([d,km])=>slots.push(Object.assign(stpSlot(sp,o.by,v,d,'long',km,0),{b2b:true},stpLeg(d,legs)?{leg:true}:{})));
     if(off.length&&!race)stpShort(off,from,Q,T,o,ref,(x,d)=>Math.min(lim(x),room(d)),step).forEach(([d,km])=>slots.push(stpSlot(sp,o.by,v,d,'easy',km,0)));
     slots.sort((a,b)=>a.d-b.d);
     /* the exact share of fast work, once the paces are known */
@@ -379,7 +405,7 @@ function stpBuild(o){
     if(other)log.push({date:other.date,km:Math.min(other.km,lim(other.date))});
     out.push(Object.assign({w:w,from:from,phase:phase,light:light,slots:slots},off.length?{away:true}:{}));
     const sum=stpSum(slots.map(s=>s.km))+(k?0:o.done||0)+(other?other.km:0);
-    if(!tap&&!light&&!(k===0&&(T>from||o.lastLong)&&!hasL)){if(!other)full=sum;topW=Math.max(topW,sum);topL=Math.max(topL,L);big=L/v>STP_DAY.SECOND[sp]}
+    if(!tap&&!light&&!(k===0&&(T>from||o.lastLong)&&!hasL)){if(!other)full=sum;topW=Math.max(topW,sum);topL=Math.max(topL,L);big=!cut&&L/v>STP_DAY.SECOND[sp]}
   }
   const ok=topW>=P.week*STP_NEED.FIT&&topL>=P.long*STP_NEED.FIT;
   return{weeks:out,ok:ok,why:ok?null:tight&&topL>=P.long*STP_NEED.FIT?'days':'time',top:{week:stpR(topW),long:stpR(topL)},peak:P,n:n};
@@ -391,9 +417,12 @@ const stpFrom=()=>{const T=today(), m=weekStart(T);return m===T?T:addDays(m,7)};
 const stpRaces=(sp,date,not)=>calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sp&&x.id!==not&&x.date>=today()&&x.date<date&&x.dist>0).map(x=>({date:x.date,km:x.dist,prio:x.prio==='train'?'train':'second'}));
 /* Everything a build needs, from what was asked: {sport, km, date, days, pain, race}. */
 function stpAll(q){
-  const from=stpFrom();
-  return Object.assign({base:stpBase(q.sport),from:from,gym:stpGym(),by:stpBy(q.sport,today()),races:stpRaces(q.sport,q.date,q.race)},wkoFor(q.sport,from,stpLast(),(stpOn(q.sport)||{}).id),q);
+  const from=stpFrom(), x=q.race?calGet(q.race):null, u=q.ultra!==undefined?q.ultra:ultraOf(x&&x.kind==='race'?x:{sport:q.sport,km:q.km,date:q.date,hours:q.hours,stages:q.stages||stpStagesQ(q)});
+  /* a start of several days is counted towards one longest stage and the days after it (domain/ultra.js) */
+  return Object.assign({base:stpBase(q.sport),from:from,gym:stpGym(),by:stpBy(q.sport,today()),races:stpRaces(q.sport,q.date,q.race)},wkoFor(q.sport,from,stpLast(),(stpOn(q.sport)||{}).id),q,{ultra:u},u&&u.multi?{km:ultraGoalKm(u),total:q.km}:{});
 }
+/* The ultra a plan in force is counted towards, or null (domain/ultra.js). */
+const stpUltra=p=>{const x=stpRace(p);return ultraOf(x||{sport:p.sports[0],km:p.goal.km,date:p.to})};
 const stpWeeksTo=(from,date)=>Math.round(dayGap(from,weekStart(date))/7)+1;
 /* Why a goal is closed whatever the size, or null. */
 function stpShut(o){
@@ -401,6 +430,10 @@ function stpShut(o){
   const G=stpGoal(o.sport,o.km); if(!G)return{code:'far',km:stpGoals(o.sport).slice(-1)[0][0]};
   if(o.date<=o.from||stpWeeksTo(o.from,o.date)<G.taper+2)return{code:'near',date:addDays(o.from,7*(G.taper+2)-1)};
   if(stpWeeksTo(o.from,o.date)>STP_NEED.MAX)return{code:'early',date:addDays(weekStart(o.date),-7*(STP_NEED.MAX-1))};
+  /* an ultra: the weeks it takes, and what the person has already done (domain/ultra.js) */
+  const u=o.ultra||null;
+  if(u&&stpWeeksTo(o.from,o.date)<ultraWeeks(u))return{code:'near',date:addDays(o.from,7*ultraWeeks(u)-1),ultra:true};
+  const ug=u&&ultraGate(o.sport,u,o.base); if(ug)return ug;
   if(o.base.week<G.week||o.base.long<G.long)return{code:'least',week:G.week,long:G.long,hasW:o.base.week,hasL:o.base.long};
   return null;
 }
@@ -433,7 +466,7 @@ function stpNearer(o){
 }
 function stpSizes(q){
   if(q.up>0&&!q.eff){const S=stpSizes(Object.assign({},q,{km:stfEff(q.km,q.up),eff:q.km,own:stfTrailOwn(q.own)}));S.list.forEach(r=>{if(r.b)r.b.top=stfTrailTop(r.b,q.km,q.up)});return S}
-  const o=stpAll(q), stop=stpStop(o.sport)||stpShut(o); if(stop)return{o:o,stop:stop,nearer:['least','near','minor','far'].indexOf(stop.code)>=0?stpNearer(o):null,list:[],pick:null};
+  const o=stpAll(q), stop=stpStop(o.sport)||stpShut(o); if(stop)return{o:o,stop:stop,nearer:stop.code==='ultra'?stop.stone:['least','near','minor','far'].indexOf(stop.code)>=0?stpNearer(o):null,list:[],pick:null};
   const list=STP_SIZES.map(s=>stpSize(o,s)), by=k=>list.find(x=>x.size===k), B=o.base, E=by('easy'), M=by('mid'), H=by('hard');
   list.forEach(r=>{if(r.shut&&r.shut.code==='time')r.shut.date=stpWhen(o,r.size)});
   const calm=o.pain||B.gap>=BACK.GAP||B.held<STP_SAY.SURE, first=H.b?stpKm(H.b.weeks[0]):0;
@@ -454,7 +487,10 @@ const stpOk=p=>!!(p&&p.goal&&p.goal.km>0&&Array.isArray(p.sports)&&STP_SPORTS.in
 const stpOn=sp=>prepList().filter(p=>prepLive(p)&&stpOk(p)&&p.sports[0]===sp).sort((a,b)=>b.made-a.made)[0]||null;
 const stpRace=p=>calGet(String(p.race||'').slice(2));
 /* The kilometres a plan is counted towards: a trail start's flat distance of the same effort (domain/start-free.js). */
-const stpGk=p=>p.goal.up>0?stfEff(p.goal.km,p.goal.up):p.goal.km;
+/* A start of several days: the km of one longest stage and the days after it (goal.tk, domain/ultra.js). */
+const stpGk=p=>p.goal.tk>0?p.goal.tk:p.goal.up>0?stfEff(p.goal.km,p.goal.up):p.goal.km;
+/* The days of a start of several days asked for (q.n), km shared evenly; null for one day. */
+const stpStagesQ=q=>q.n>1?Array.from({length:Math.min(7,Math.round(q.n))},(_,i)=>({date:addDays(q.date,i),t:null,dur:q.hours>0?Math.round(q.hours*60/q.n):null,dist:Math.round(q.km/q.n*10)/10})):null;
 const stpWeekOf=(p,d)=>{const i=p.weeks.findIndex(w=>d>=w.from&&d<=addDays(w.from,6));return i<0?d<p.weeks[0].from?0:p.weeks.length-1:i};
 const stpKeep=B=>({week:{v:B.week,src:B.src},long:{v:B.long,src:B.src},kmh:B.kmh,held:B.held,n:B.n});
 /* q: {sport, km, date, days, pain, race, size, sec, name}. race: the calendar entry of the start, or '' for a new one. */
@@ -462,9 +498,9 @@ const stpKeep=B=>({week:{v:B.week,src:B.src},long:{v:B.long,src:B.src},kmh:B.kmh
 function stpMake(q){
   const up=q.up>0&&q.sport==='run'?Math.round(q.up):0, S=stpSizes(Object.assign({},q,{up:up})), r=S.list.find(x=>x.size===q.size); if(!r||r.shut)return null;
   const old=stpOn(q.sport), o=S.o; let x=q.race?calGet(q.race):null;
-  if(!x)x=calPut({date:q.date,sport:q.sport,kind:'race',dist:q.km,name:q.name||''}); if(!x)return null;
+  if(!x)x=calPut(Object.assign({date:q.date,sport:q.sport,kind:'race',dist:q.km,name:q.name||''},q.hours>0?{dur:Math.round(q.hours*60)}:{},q.n>1?{stages:stpStagesQ(q)}:{})); if(!x)return null;
   if(old)prepStop(old.id);
-  return prepMake(Object.assign({goal:Object.assign({km:q.km,sec:q.sec||null,name:x.name||''},up?{up:up}:{}),race:'c:'+x.id,sports:[q.sport],level:o.base.level,from:o.from,to:q.date,by:{[q.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
+  return prepMake(Object.assign({goal:Object.assign({km:q.km,sec:q.sec||null,name:x.name||''},up?{up:up}:{},o.total?{tk:o.km}:{}),race:'c:'+x.id,sports:[q.sport],level:o.base.level,from:o.from,to:q.date,by:{[q.sport]:o.by},base:stpKeep(o.base),gym:o.gym,
     size:q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:up?stfTrail(r.b.weeks,q.km,up):r.b.weeks},up?{own:stfTrailOwn(null)}:{},q.solo?{free:'solo'}:{},q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{},q.fast!=null?{fast:q.fast}:{}));
 }
 
@@ -515,7 +551,7 @@ function stpAgain(p,change,x){
   if(!G||!(B.week>0)||!B.acts.length||!(B.kmh>0))return null;
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T,c.own.aim), race=String(p.race||'').slice(2), done=begun?stpDone(sp,mon,T):0;
   const day=begun?(stpActs(sp,T,T).length?addDays(T,1):T):from, last=f=>[].concat(...p.weeks.map(w=>(w.slots||[]).filter(f).map(s=>addDays(w.from,s.d)))).filter(d=>d<day).pop()||'';
-  const o={sport:sp,km:stpGk(p),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:stpBusySwap(wkoBusy(sp,addDays(from,-1),c.date),x),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
+  const o={sport:sp,km:stpGk(p),ultra:stpUltra(p),raceId:String(p.race||'').slice(2),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:stpBusySwap(wkoBusy(sp,addDays(from,-1),c.date),x),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stfTrail(b.weeks,p.goal.km,p.goal.up);
   if(base){b.weeks=b.weeks.slice(0,Math.max(1,p.weeks.length-i));b.ok=true;c.date=p.to}
