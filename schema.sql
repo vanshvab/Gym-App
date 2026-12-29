@@ -374,6 +374,8 @@ CREATE TABLE IF NOT EXISTS live_contacts (user_id TEXT NOT NULL, id TEXT NOT NUL
 -- One stable stop key per address and sender, kept past a removal so an old letter still stops; when this sender last asked.
 CREATE TABLE IF NOT EXISTS live_mail (email_hash TEXT NOT NULL, from_id TEXT NOT NULL, out_key TEXT NOT NULL UNIQUE,
   asked_at INTEGER, yes_hash TEXT, PRIMARY KEY (email_hash, from_id));
+-- Whom a person shows it to (worker/live.js live/picks): family handles and contact ids, so the phone keeps no list.
+CREATE TABLE IF NOT EXISTS live_picks (user_id TEXT PRIMARY KEY, to_h TEXT NOT NULL DEFAULT '[]', mail_ids TEXT NOT NULL DEFAULT '[]', at INTEGER NOT NULL);
 -- Letters to one address today, from all senders together (twelve at most); yesterday's rows are swept.
 CREATE TABLE IF NOT EXISTS live_mail_day (email_hash TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS live_links (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, contact_id TEXT NOT NULL,

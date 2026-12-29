@@ -26,14 +26,32 @@ Fable check 2 (project files family-live-2026-12-29/fable-check-2.md), applied:
 - `live/at {off:true}` from the web version: a quiet map says the screen went dark (the phone part has to send it on `visibilitychange`).
 Owner step before it goes on: Resend open and click tracking must be off for the sending domain.
 
+Fable check 3 CONFIRMED the wording (Claude Doc rev 18; rev 19 only makes one Ukrainian clause gender-free:
+«і які на це погодилися»), the server and the relatives' page. It did not read the DPIA text or the phone part.
+
+Phone part BUILT, switched OFF (`LIVE_UI = false` in `data/live.js`; app.js routes and every row check it):
+- `data/live.js`: liveGo(k) at Start, liveFix(p, km, s) per GPS fix (batch every 15 s, memory only), liveEnd(done) at
+  Finish (true) or discard / Stop (false); contacts and picks are read from the server (`live/picks`, stored there, not
+  in the state: VIEW_MAX is 40 chars and a pick list is not a view choice); on/off is `viewOf('live.on')`;
+- `ui/live-share.js`: the row before Start, screen `liveSet` (switch, family ticks, addresses with state and trash),
+  `liveAdd` (email, form draft `liveadd`), `liveSee` (one of my family out now: the way as SVG + last place to copy),
+  the consent sheet (kind `live`, v1, `consentSet`), rows in Family › Shared, Stop in the running workout's settings;
+  `visibilitychange` sends `{off:true}`;
+- hooks, typeof-guarded, agreed with the recording thread on 29 Dec: `viewCardioReady` and `cardioBegin` (ui/cardio.js),
+  `smoSaveRun` / `smoDiscard` (ui/sport-modes.js), `gpsFix` (data/gps.js); plus one row in `viewPset` (ui/play-tiles.js)
+  for Stop beside Finish, which the Fable check asked for;
+- `test/live-share.test.js` (7, the real app against the real Worker; mutations checked: consent sheet skipped, batch never sent).
+Screens: project files family-live-2026-12-29/built/app/ (uk-dark-*, en-light-*); script /home/user/qa/live/app-shots.js.
+
+Not done yet, before switching on: layout-lint / a11y-lint / ui-inventory / sweep do not open LIVE_UI yet (add it to
+test/sweep.js like GEAR_OPEN and grow the baselines then); a `state-persists` row for `live.on`; a push at Start/Finish.
+
 Open, after the yes:
 - `public/live.html` BUILT (test/live-page.test.js): states live / quiet / done / stopped / gone, the way drawn as SVG on plain
   ground with the last place as coordinates to copy, yes and stop as POST buttons. No map tiles yet: they come from our own
   server once the R2 bucket MAPS exists (the same owner step as region downloads); never from an outside tile host;
-- the phone: a row «Показувати рідним» before Start (`ui/play-*`), sends `data/gps.js` fixes every ~15 s while the
-  recording runs, `live/stop` at Finish; the viewer's map in the Family page; a push at Start and Finish (sport only);
-- consent kind `live` with version and date (`worker/consent.js`), privacy page lines in EN/UK/NO from the doc, the
+- LIVE_OPEN and LIVE_UI to true; privacy page lines in EN/UK/NO from the doc, the
   exceptions in privacy lines «never a history of places» and «the places are not sent anywhere»;
 - ground-rules.md: the 24 Dec line «the track stays on the phone» gets this exception, with Ivan's date;
-- a short DPIA (location + training) in docs/legal before it goes live;
+- the DPIA (docs/legal/dpia-live-location.md) read by the legal check;
 - store app: background location Start→Finish, the same permission as the voice coach (`store-app.md`).

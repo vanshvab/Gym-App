@@ -47,6 +47,9 @@ function viewFor(cur,ob){
     if(cur.screen==='faminvite')return viewFamInvite();
     if(cur.screen==='famlog')return viewFamLog();
     if(cur.screen==='famitem')return viewFamItem();
+    if(LIVE_UI&&cur.screen==='liveSet')return viewLiveSet();   // who sees where you are during a workout (ui/live-share.js)
+    if(LIVE_UI&&cur.screen==='liveAdd')return viewLiveAdd();
+    if(LIVE_UI&&cur.screen==='liveSee')return viewLiveSee(cur.params);   // one of my family out now: the way and the last place
     if(cur.screen==='mealedit')return viewMealEdit();
     if(cur.screen==='water')return viewWater();
     if(cur.screen==='weekAn')return viewWeekAn(cur.params);   // the week's analysis, on Strategy (ui/screen-week-an.js)
@@ -437,6 +440,7 @@ function render(){
   try{postAfterRender()}catch(e){}   // the post screen's comment field keeps what is typed (ui/screen-crew.js)
   try{chatFit()}catch(e){}
   try{plansAfterRender(now)}catch(e){}  // the folder name form keeps what is typed (ui/screen-plans.js)
+  try{liveAfterRender(now)}catch(e){}   // a relative's address keeps what is typed (ui/live-share.js)
   try{gymsAfterRender(now)}catch(e){}   // my gyms: the cards' place, the name form (ui/screen-gyms.js)
   try{yearAfterRender(now)}catch(e){}   // a period of the year plan keeps what is typed (ui/screen-year.js)
   try{ownApiAfterRender(now)}catch(e){} // the name of a new key, the key itself once its screen is left (ui/screen-own-api.js)

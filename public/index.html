@@ -7294,6 +7294,11 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .rcp-shoprc .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
 .rcp-shrow{padding:0;gap:0}
 .rcp-shopadd{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-4);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--tile-2);color:var(--fg-3);font:inherit;text-align:left}
+/* Where someone of my family is now (ui/live-share.js): the way on plain ground, no map tiles; the last place a rounded square. */
+.lv-card{padding:var(--sp-2);color:var(--fg)}
+.lv-way{display:block;width:100%;height:auto}
+.lv-from{fill:var(--fg-3)}
+.lv-now{fill:var(--fg);stroke:var(--bg);stroke-width:3}
 /* A family's list (ui/screen-family.js): the faces of the family in a row, who added and who has it in the bag under a
    line, a change that waits for a connection. Faces are photos or our animals (data/avatars.js), never letters. */
 .fam-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--tap);padding:var(--sp-3) var(--sp-4);border:0;color:var(--fg);font:inherit;text-align:left}
@@ -9502,6 +9507,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/coach.js"></script>
 <script src="js/data/strings/compete.js"></script>
 <script src="js/data/strings/consent.js"></script>
+<script src="js/data/strings/live.js"></script>
 <script src="js/data/strings/crew.js"></script>
 <script src="js/data/strings/crewlook.js"></script>
 <script src="js/data/strings/curve.js"></script>
@@ -9810,6 +9816,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/place-source.js"></script>
 <script src="js/data/trainer.js"></script>
 <script src="js/data/gps.js"></script>
+<script src="js/data/live.js"></script>
 <script src="js/data/avatars.js"></script>
 <script src="js/data/body-photocheck.js"></script>
 <script src="js/data/ex-match.js"></script>
@@ -9964,6 +9971,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-family.js"></script>
+<script src="js/ui/live-share.js"></script>
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-start.js"></script>
 <script src="js/ui/run-strength.js"></script>

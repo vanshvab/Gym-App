@@ -26,17 +26,19 @@
      POST /api/live/at {pts:[{t,lat,lon}…], km, s, off}                  → {live}
      POST /api/live/stop {done, lang, tz}                                → {live:null}  done: Finish, else Stop
      GET  /api/live                                                      → {mine, them:[…]}
-     GET  /api/live/contacts · POST {email, name, lang} · POST live/contacts/drop {id}
+     GET  /api/live/contacts · POST {email, lang} · POST live/contacts/drop {id} → {contacts, max, picks}
+     POST /api/live/picks {to:[handle…], mail:[contact id…]}            → whom live/start {sport} shows it to
    Public, from a letter (rate 'live'):
      GET  /api/live/open, key in x-live-key → {state:'live'|'quiet'|'done'|'stopped'|'gone', …}
      POST /api/live/yes, key in x-live-key → the address says yes to letters from this person
      POST /api/live/out, x-live-key or ?k= (List-Unsubscribe only) → no more letters from this person (also the RFC 8058 one-click List-Unsubscribe-Post)
-   Errors: live.off (404), live.none (404), live.to, live.bad, live.mail (400), live.full, live.have, live.out (409). */
+   Errors: live.consent (403, no yes to the wording), live.off (404), live.none (404), live.to, live.bad, live.mail (400), live.full, live.have, live.out (409). */
 
 import { json, fail } from './lib/http.js';
 import { once } from './lib/db.js';
 import { profPrefs, profOpen } from './profile.js';
 import { sha256Hex, randomHex, uid } from './lib/crypto.js';
+import { consentGranted } from './consent.js';
 
 export const LIVE_OPEN = false;     // Ivan's yes to the finished screens and the revised wording first (29 Dec)
 export const LIVE_TRAIL = true;     // the way too, not only the last place (Ivan, 29 Dec: «Місце і шлях»)
@@ -63,6 +65,8 @@ export async function liveTables(env) {
     /* one stable stop key per address and sender, kept past a drop so an old letter still stops; and when we last asked */
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_mail (email_hash TEXT NOT NULL, from_id TEXT NOT NULL, out_key TEXT NOT NULL UNIQUE,
       asked_at INTEGER, yes_hash TEXT, PRIMARY KEY (email_hash, from_id))`),
+    /* whom the phone shows it to, kept here so the choice needs no state on the phone: family handles and contact ids */
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_picks (user_id TEXT PRIMARY KEY, to_h TEXT NOT NULL DEFAULT '[]', mail_ids TEXT NOT NULL DEFAULT '[]', at INTEGER NOT NULL)`),
     /* letters to one address today, from everyone together */
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_mail_day (email_hash TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0)`),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_links (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, contact_id TEXT NOT NULL,
@@ -239,7 +243,8 @@ async function contactsOf(env, me) {
     const st = await env.DB.prepare('SELECT 1 FROM live_optout WHERE from_id = ?1 AND email_hash = ?2').bind(me.id, await mailHash(c.email)).first();
     out.push({ id: c.id, email: c.email, state: st ? 'out' : c.ok ? 'ok' : 'wait' });   // the sharer is told when someone stopped
   }
-  return { contacts: out, max: LIVE_MAILS };
+  const pk = await env.DB.prepare('SELECT to_h, mail_ids FROM live_picks WHERE user_id = ?1').bind(me.id).first();
+  return { contacts: out, max: LIVE_MAILS, picks: pk ? { to: JSON.parse(pk.to_h), mail: JSON.parse(pk.mail_ids) } : { to: [], mail: [] } };
 }
 
 /* ---------- a relative without the app, from a letter: no account ---------- */
@@ -288,9 +293,26 @@ export async function liveRoute(env, me, p, method, body, url, dep) {
   const origin = url && url.origin || 'https://overhuman.app', lang = langOf(body.lang);
   const own = () => env.DB.prepare('SELECT * FROM family_live WHERE user_id = ?1').bind(me.id).first();
 
+  if (p === 'live/picks' && method === 'POST') {
+    const ids = a => Array.isArray(a) ? [...new Set(a.filter(h => typeof h === 'string' && h.length <= 64))].slice(0, 5) : [];
+    await env.DB.prepare(`INSERT INTO live_picks (user_id, to_h, mail_ids, at) VALUES (?1, ?2, ?3, ?4)
+      ON CONFLICT(user_id) DO UPDATE SET to_h = ?2, mail_ids = ?3, at = ?4`).bind(me.id, JSON.stringify(ids(body.to)), JSON.stringify(ids(body.mail)), now).run();
+    return json(await contactsOf(env, me));
+  }
   if (p === 'live/start' && method === 'POST') {
     const sport = SPORTS.indexOf(body.sport) >= 0 ? body.sport : null; if (!sport) return fail('live.bad', 400);
+    /* the person's own yes to the wording, kept with its version (GDPR Art. 7(1)); a no or none, and nothing starts */
+    if (!await consentGranted(env, me.id, 'live')) return fail('live.consent', 403);
     const f = await famId(env, me.id) || { family_id: '' };
+    /* no list in the call: the people picked last time (live/picks), still in the family and still on the list */
+    if (!Array.isArray(body.to) && !Array.isArray(body.mail)) {
+      const pk = await env.DB.prepare('SELECT to_h, mail_ids FROM live_picks WHERE user_id = ?1').bind(me.id).first();
+      const fam = (await env.DB.prepare('SELECT u.handle FROM users u JOIN family_members m ON m.user_id = u.id WHERE m.family_id = ?1 AND u.id != ?2')
+        .bind(f.family_id, me.id).all()).results || [];
+      const mine = (await env.DB.prepare('SELECT id FROM live_contacts WHERE user_id = ?1').bind(me.id).all()).results || [];
+      body.to = pk ? JSON.parse(pk.to_h).filter(h => fam.some(x => x.handle === h)) : [];
+      body.mail = pk ? JSON.parse(pk.mail_ids).filter(i => mine.some(x => x.id === i)) : [];
+    }
     const handles = Array.isArray(body.to) ? [...new Set(body.to.filter(h => typeof h === 'string'))].slice(0, 5) : [];
     const mailIds = Array.isArray(body.mail) ? [...new Set(body.mail.filter(h => typeof h === 'string'))].slice(0, LIVE_MAILS) : [];
     if (!handles.length && !mailIds.length) return fail('live.to', 400);
