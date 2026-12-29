@@ -118,7 +118,7 @@ const ALL=['endurance','recovery','sweetspot','threshold','vo2'];
     await clean(); await forget(); await pair(['Test Trainer','Test Pedals']); await clean(); await E(()=>{__fake.pmK=1.1});
     await lib(3); await tap('#cd_start'); await run(4000); eq(await held(),150,'before it has learnt, the target goes as it is');
     await run(40000); const h=await held(); if(!(Math.abs(h-165)<=1))throw new Error('the trainer holds '+h+', expected 165 ± 1 (the pedals report whole watts)');
-    const w=await E(()=>[trnNowLive().w,trnStatusOf('w').name]); if(!(Math.abs(w[0]-150)<=1&&w[1]==='Test Pedals'))throw new Error('shown '+JSON.stringify(w));
+    const w=await E(()=>[trnNowLive().w,trnStatusOf('w').name]); if(!(Math.abs(w[0]-150)<=1&&w[1]==='Test Pedals'))throw new Error('shown '+JSON.stringify(w)); eq(await text('trn_say'),'It holds 150 W','the words say the pedals\' watts, not the trainer\'s 165');
     await E(()=>trnSrcSet('w','ftms')); await run(8000); eq(await held(),150,'the trainer chosen for the watts: nothing to match'); await E(()=>trnSrcSet('w',''));
     await tap('#cd_pause'); await tap('#sr_stop'); await run(1000); await E(()=>{ST.settings.sportRun='';NAV=[];render()});
   });

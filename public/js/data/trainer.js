@@ -194,7 +194,7 @@ function trnBeat(){
     /* power match: the pedals' watts are the ones held, the trainer is told what it must read for them */
     const pm=trnMatchOf(TRNM.L,TRNM.tid,now,trnPick());
     if(pm){if(!TRNM.M||TRNM.M.pair!==pm.pair)TRNM.M=trnMatchNew(pm.pair);if(on&&!r.tp)trnMatchAdd(TRNM.M,pm.tw,pm.pw,Math.floor(now/1000))}
-    const w=o?trnMatched(pm&&TRNM.M,trnWatts(o)):null, id=on?r.c.s0||r.t0:0;
+    const want=o?trnWatts(o):null, w=trnMatched(pm&&TRNM.M,want), id=on?r.c.s0||r.t0:0; TRNM.ask={w:want,to:w};
     if(on&&TRNM.ride!==id){TRNM.ride=id;if(T.end)trnAgain(T)}
     if(!on&&!T.end&&(T.held||T.ctl==='ok'||T.wait))T.end=1;
     /* the control is asked for only when there are watts to hold: a ride by feel leaves the trainer to its own app or buttons */
