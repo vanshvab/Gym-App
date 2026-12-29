@@ -42,13 +42,11 @@ const HR=36e5;
   const rows=async tb=>(await W.DB.prepare('SELECT COUNT(*) AS n FROM '+tb).first()).n;
   const back=async ms=>W.DB.prepare('UPDATE family_live SET started_at = started_at - ?1, at = at - ?1, ended_at = CASE WHEN ended_at IS NULL THEN NULL ELSE ended_at - ?1 END').bind(ms).run();
 
-  await t('switched off: live.off, nothing kept',async()=>{
+  await t('switched on (Ivan, 29 Dec): with no test switch, Start reaches the consent check, not live.off',async()=>{
     const r=await W.call('POST','live/start',{sport:'run',to:['olia']},ivan);
-    is(r.status,404); is(r.data.error,'live.off');
-    is((await W.call('GET','live',undefined,olia)).data.error,'live.off');
-    is((await W.fetchRaw(new Request('https://overhuman.app/api/live/open?k='+'a'.repeat(48)))).status,404);
-    const tb=await W.DB.prepare("SELECT name FROM sqlite_master WHERE name='family_live'").first();
-    if(tb)is(await rows('family_live'),0,'a row kept while off');
+    is([r.status,r.data.error],[403,'live.consent']);
+    is((await W.call('GET','live',undefined,olia)).status,200);
+    is(await rows('family_live'),0,'a row kept without the consent');
   });
 
   W.env.LIVE_TEST=1;
