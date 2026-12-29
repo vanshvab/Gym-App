@@ -246,6 +246,7 @@ const SCREENS=[
   {id:'say cam',   go:SAY_CAM},
   {id:'say scan',  go:SAY_SCAN},
   {id:'say photo', go:SAY_PHOTO},
+  {id:'say meals', go:"TAB='food';SAY=null;NAV=[{screen:'say'}];SAY=sayNow();SAY.t='Tomorrow for breakfast porridge and a banana, for lunch rice, for dinner salmon'"},
   {id:'say found', go:SAY_SEED+"NAV=[{screen:'say'}]", input:'#sy_t'},
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */

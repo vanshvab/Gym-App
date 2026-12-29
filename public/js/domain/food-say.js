@@ -5,7 +5,9 @@
    Nothing here asks a server, and nothing is written: the screen (ui/screen-say.js) shows the list and the person adds it.
 
    sayRead(text, langs) -> {lang, when:{day, meal, t}, lines:[…]}
-     day   0, -1, -2: today, yesterday, the day before; null when not said
+     day   how many days from today: 0 today, -1 yesterday, 1 tomorrow; a weekday, a date and "in two days" come out as
+           the same number; null when not said
+     part  m n e x: morning, midday, evening, before sleep; it gives the meal when no meal and no clock was said
      meal  b l d s, or null         t   minutes from midnight, or null
    A line: {said, state, o, q, guess, last, alts, part, need}
      state  'ok' a food is chosen; 'ask' several could be meant, alts are the choices; 'none' not known here
@@ -24,6 +26,7 @@
    data/food-say.js. The person's own foods come before the base.
 
    Layer rule: files under domain/ never touch the DOM. */
+const SAY_SLEEP=22*60;   // @source S495 "before bed", when no hour is said
 let SAYV={};   // the lists of a language, folded once
 const sayLow=s=>String(s||'').toLowerCase().replace(/['\u2019\u02bc`]/g,'');
 function sayVocab(l){
@@ -31,7 +34,7 @@ function sayVocab(l){
   const D=FOOD_SAY[l], seq=function(s){return sayTok(s).map(function(x){return x.w})};
   const list=function(a){return(a||[]).map(seq).filter(function(x){return x.length})}, set=function(a){const o={};(a||[]).forEach(function(w){o[sayLow(w)]=1});return o};
   const V={num:{},unit:[],join:set(D.join),with:set(D.with),less:set(D.less),skip:set(D.skip),not:set(D.not),half:set(D.half),soft:(D.soft||[]).map(foodFold),hard:(D.hard||[]).map(foodFold),
-    ends:{'':1},halfAfter:list(D.halfAfter),halfTo:list(D.halfTo),halfPast:list(D.halfPast),at:set(D.at),am:list(D.am),pm:list(D.pm),hour:{},meal:{},day:{},plain:[]};
+    ends:{'':1},halfAfter:list(D.halfAfter),halfTo:list(D.halfTo),halfPast:list(D.halfPast),at:set(D.at),am:list(D.am),pm:list(D.pm),hour:{},meal:{},day:{},part:{},bare:{},dadj:{},atPart:set(D.atPart),hourW:set(D.hourW),wday:{},mon:{},wpre:set(D.wpre.concat(D.wnext,D.wlast)),wnext:set(D.wnext),wlast:set(D.wlast),wadj:set(D.wnext.filter(function(x){return D.wpre.indexOf(x)<0})),th:set(D.th),thOnly:set(D.thOnly),rel:{},plain:[]};
   D.ends.split(' ').forEach(function(e){V.ends[foodFold(e)]=1});
   Object.keys(D.num).forEach(function(k){V.num[sayLow(k)]=D.num[k]});
   D.unit.forEach(function(u){u[1].split(' ').forEach(function(w){V.unit.push([seq(w.replace(/_/g,' ')),u[0]])})});
@@ -39,6 +42,12 @@ function sayVocab(l){
   D.hours.forEach(function(ws,i){ws.forEach(function(w){V.hour[sayLow(w)]=i+1})});
   ['b','l','d','s'].forEach(function(k){V.meal[k]=list(D.meal[k])});
   Object.keys(D.day).forEach(function(k){V.day[k]=list(D.day[k])});
+  Object.keys(D.part).forEach(function(k){V.part[k]=list(D.part[k])});
+  Object.keys(D.dadj||{}).forEach(function(k){D.dadj[k].forEach(function(w){V.dadj[sayLow(w)]=+k})});
+  Object.keys(D.bare||{}).forEach(function(k){V.bare[k]=list(D.bare[k])});
+  D.wday.forEach(function(ws,i){ws.split(' ').forEach(function(w){V.wday[sayLow(w)]=i+1})});
+  D.mon.forEach(function(w,i){V.mon[sayLow(w)]=i+1});
+  Object.keys(D.rel).forEach(function(k){V.rel[k]=set(D.rel[k])});
   D.plain.forEach(function(p){p[0].split(' ').forEach(function(w){V.plain.push([w.split('_').map(foodFold),p[1].split('|')])})});
   return SAYV[l]=V;
 }
@@ -104,36 +113,112 @@ function sayHour(T,i,V,strict){
   const m=T[i+1]&&!T[i+1].sep?(/^\d\d$/.test(T[i+1].w)?+T[i+1].w:V.num[T[i+1].w]):null;
   return m>=10&&m<60&&!sayUnit(T,i+2,V)?{t:h*60+m,len:2}:{t:h*60,len:1};
 }
-/* The day, the meal and the clock, taken out of the words; each leaves a cut where it stood. */
-function sayWhen(T,V){
-  const when={day:null,meal:null,t:null,half:false}, out=[];
+/* The days from today to a date, whole. */
+const sayGap=(y,m,d)=>Math.round((Date.UTC(y,m-1,d)-Date.parse(today()+'T00:00:00Z'))/864e5);
+/* A day at i that is counted, not named: "in two days", "a week ago", "on Friday", "8 January", "the 8th" -> {day, len} or null.
+   A weekday with nothing beside it is the nearest one: a diary is filled for the last days and planned for the next.
+   A date is the nearest such date. */
+function sayDayAt(T,i,V,L){
+  const w=function(k){return T[k]&&!T[k].sep?T[k].w:''}, R=V.rel;
+  /* so many days or weeks from now, or ago */
+  const inn=R.in[w(i)]?1:0, a=inn||R.lead[w(i)]?1:0, n=sayNum(T,i+a,V,L), u=i+a+(n?n.len:0), v=w(u), many=n?n.n:1;
+  if((R.days[v]||R.week[v])&&Number.isInteger(many)&&many>0&&many<100){
+    const d=many*(R.week[v]?7:1);
+    if(R.ago[w(u+1)])return{day:-d,len:u+2-i};
+    if(inn)return{day:d,len:u+1-i};
+  }
+  /* a day of the week */
+  let k=i, next=false, last=false, adj=false;
+  while(V.wpre[w(k)]&&k<i+3){if(V.wnext[w(k)])next=true;if(V.wadj[w(k)])adj=true;if(V.wlast[w(k)])last=true;k++}
+  if(V.wday[w(k)]){
+    const now=new Date(today()+'T00:00:00Z').getUTCDay()||7, f=(V.wday[w(k)]-now+7)%7;
+    return{day:last?(f||0)-7:next?f||(adj?7:0):f>3?f-7:f,len:k+1-i};
+  }
+  /* a date */
+  k=i; while(V.wpre[w(k)]&&k<i+2)k++;
+  if(L==='en'&&w(k)==='the')k++;
+  const num=function(j){return/^\d{1,2}$/.test(w(j))&&+w(j)>=1&&+w(j)<=31?+w(j):0};
+  let d=num(k), m=0, end=k+1;
+  if(d){
+    let th=false; if(V.th[w(end)]){th=V.thOnly[w(end)]||L==='en';end++;if(V.thOnly[w(end)]){th=true;end++}}
+    let q=end; if(L==='en'&&w(q)==='of')q++;if(L==='no'&&T[q]&&T[q].sep)q++;
+    if(V.mon[w(q)]){m=V.mon[w(q)];end=q+1}else if(!th)return null;
+  }else if(L==='en'&&V.mon[w(k)]&&num(k+1)&&!sayUnit(T,k+2,V)){m=V.mon[w(k)];d=num(k+1);end=k+2;if(V.th[w(end)])end++}
+  else return null;
+  const Y=+today().slice(0,4), M=+today().slice(5,7);
+  const may=(m?[Y-1,Y,Y+1].map(function(y){return[y,m]}):[-1,0,1].map(function(x){const z=M-1+x;return[Y+Math.floor(z/12),(z+12)%12+1]}))
+    .filter(function(p){return d<=new Date(Date.UTC(p[0],p[1],0)).getUTCDate()}).map(function(p){return sayGap(p[0],p[1],d)});
+  return may.length?{day:may.sort(function(x,y){return Math.abs(x)-Math.abs(y)})[0],len:end-i}:null;
+}
+/* The day, the meal and the clock, taken out of the words; each leaves a cut where it stood.
+   Several meals in one sentence ("tomorrow for breakfast porridge, for lunch rice") -> when.list: {from, day, meal, t, …}
+   each, from: the letter it begins at. Said after the food ("rice for lunch, salmon for dinner") each reaches back. */
+function sayWhen(T,V,L){
+  const when=SAY_NOWHEN(), out=[], S=[]; let dayEnd=-1, food=true, first=false;
   const cut=function(){if(out.length&&!out[out.length-1].sep)out.push({sep:1,w:','})};
   for(let i=0;i<T.length;){
     if(T[i].sep){out.push(T[i++]);continue}
-    let n=0;
-    for(const d in V.day){const k=sayAt(T,i,V.day[d]);if(k>n){n=k;when.day=+d}}
-    if(!n)for(const m in V.meal){const k=sayAt(T,i,V.meal[m]);if(k>n){n=k;when.meal=m}}
+    let n=0; const w={};
+    for(const d in V.day){const k=sayAt(T,i,V.day[d]);if(k>n){n=k;w.day=+d}}
+    if(!n&&i===dayEnd)for(const p in V.bare){const k=sayAt(T,i,V.bare[p]);if(k>n){n=k;w.part=p}}
+    for(const p in V.part){const k=sayAt(T,i,V.part[p]);if(k>=n&&k){n=k;w.part=p}}
+    if(!n&&V.dadj[T[i].w]!=null&&['b','l','d','s'].some(function(m){return sayAt(T,i+1,V.meal[m])})){n=1;w.day=V.dadj[T[i].w]}
+    if(!n){const x=sayDayAt(T,i,V,L);if(x){n=x.len;w.day=x.day}}
+    if(w.day!=null)dayEnd=i+n;
+    if(!n)for(const m in V.meal){const k=sayAt(T,i,V.meal[m]);if(k>n){n=k;w.meal=m}}
     if(!n){
       const back=sayAt(T,i,V.halfTo), past=sayAt(T,i,V.halfPast), at=V.at[T[i].w]?1:0;
-      let h=null, from=0;
+      let h=null, from=0, need=false;
       if(back){h=sayHour(T,i+back,V,true)||(at?sayHour(T,i+back,V):null);from=back;if(h)h.t-=30}
       else if(past){h=sayHour(T,i+past,V);from=past;if(h)h.t+=30}
       else if(at){
         const b=sayAt(T,i+1,V.halfTo), p=sayAt(T,i+1,V.halfPast);
         h=sayHour(T,i+1+b+p,V,/^[\u0432\u0443]$/.test(T[i].w));from=1+b+p;if(h&&b)h.t-=30;if(h&&p)h.t+=30;
       }else if(/^\d{1,2}:\d\d$/.test(T[i].w))h=sayHour(T,i,V);
+      else if(V.atPart[T[i].w]){h=sayHour(T,i+1,V);from=1;need=true}
       if(h){
-        n=from+h.len;when.t=h.t;when.half=h.t<=12*60+59;
-        const p=sayAt(T,i+n,V.pm), a=p?0:sayAt(T,i+n,V.am);
-        if(p){if(when.t<12*60)when.t+=12*60;when.half=false}
-        if(a){if(when.t>=12*60)when.t-=12*60;when.half=false}
-        n+=p||a;
+        let k=from+h.len; if(T[i+k]&&V.hourW[T[i+k].w])k++;
+        w.t=h.t;w.half=h.t<=12*60+59;
+        const p=sayAt(T,i+k,V.pm), a=p?0:sayAt(T,i+k,V.am);
+        if(p){if(w.t<12*60)w.t+=12*60;w.half=false}
+        if(a){if(w.t>=12*60)w.t-=12*60;w.half=false}
+        if(need&&!p&&!a){delete w.t;delete w.half}else n=k+(p||a);
       }
     }
-    if(n){cut();i+=n;continue}
+    if(n){
+      if(!S.length)first=!food;
+      if(food||!S.length)S.push(Object.assign(SAY_NOWHEN(),{from:T[i].i}));
+      Object.assign(S[S.length-1],w,{to:T[i+n-1].j});Object.assign(when,w);
+      food=false;cut();i+=n;continue;
+    }
+    if(!V.skip[T[i].w]&&!V.join[T[i].w])food=true;
+    else if(!S.length&&out.every(function(x){return x.sep||V.skip[x.w]||V.join[x.w]}))food=false;
     out.push(T[i++]);
   }
+  /* more than one meal, day or hour, each with its own food */
+  const more=S.length>1&&['meal','day','part','t'].some(function(k){const v=S.map(function(x){return x[k]}).filter(function(x){return x!=null});return v.some(function(x){return x!==v[0]})});
+  if(more){
+    const after=!first&&!food; let day=null, end=0;
+    const days=S.filter(function(x){return x.day!=null});
+    S.forEach(function(x,i){
+      if(x.day!=null)day=x.day;else x.day=days.length===1?days[0].day:day;
+      if(after){const e=x.to;x.from=end;end=e}else if(!i)x.from=0;
+      delete x.to;sayPart(x);
+    });
+    when.list=S;Object.assign(when,S[0]);delete when.from;
+  }else sayPart(when);
   return{when:when,T:out};
+}
+const SAY_NOWHEN=()=>({day:null,meal:null,part:null,t:null,half:false});
+/* "at eight, in the evening": the part of the day settles the clock; alone it names the meal */
+function sayPart(w){
+  const P=w.part; if(!P)return;
+  if(w.t!=null&&w.half){const a=w.t%(12*60);w.t=P==='m'||P==='n'&&a>=10*60||P==='x'&&a<6*60?a:a+12*60;w.half=false}
+  else if(w.t==null&&!w.meal){if(P==='x')w.t=SAY_SLEEP;else w.meal={m:'b',n:'l',e:'d'}[P]}
+}
+/* The one a food belongs to, by the letter it begins at. */
+function sayWhenAt(when,i){
+  let r=when; (when.list||[]).forEach(function(x){if(i!=null&&i>=x.from)r=x}); return r;
 }
 /* "At eight" with no morning or evening: the evening one for dinner, else the last eight o'clock that has passed.
    now: minutes of the day, or null for another day. */
@@ -292,7 +377,7 @@ function sayChoose(line,o){
 
 /* ---------- the reading ---------- */
 function sayReadIn(text,L){
-  const V=sayVocab(L), all=sayTok(text), W0=sayWhen(all,V), T=W0.T, lines=[], memo={mine:sayMine()};
+  const V=sayVocab(L), all=sayTok(text), W0=sayWhen(all,V,L), T=W0.T, lines=[], memo={mine:sayMine()};
   /* "I did not eat the bread": left out up to the next cut */
   const K=[]; let off=false;
   for(let i=0;i<T.length;i++){

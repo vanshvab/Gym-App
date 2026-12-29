@@ -357,6 +357,22 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     await N.p.fill('#sy_t','two eggs toast and coffee');await N.z(400);await N.p.tap('#sy_add');await N.z(300);
     is((await N.diary()).map(x=>x[1]),[100,25,237]);is(N.P.errors,[]);
   });
+  await t('"tomorrow for lunch" is written down on tomorrow, and the words after Add say so; several meals go each to its own',async()=>{
+    const put=async x=>{await N.run(()=>{SAY=null;formDraftDrop('say');ST.food.log=ST.food.log.filter(e=>e.date<today());NAV=[{screen:'say'}];render()});await N.p.fill('#sy_t',x);await N.z(400)};
+    const kept=()=>N.run(()=>ST.food.log.filter(e=>e.date>=today()).map(e=>[e.date===today()?0:e.date===addDays(today(),1)?1:e.date,e.mid]));
+    await put('tomorrow for lunch rice');
+    is(await N.p.textContent('.sywhen'),'Lunchtomorrow');
+    await N.p.tap('#sy_add');await N.z(400);
+    is(await kept(),[[1,'l']]);
+    ok(await N.run(()=>document.body.textContent.includes('Added: Lunch, tomorrow')),'it does not say where the food went');
+    await N.p.tap('.iact');await N.z(300);is(await kept(),[],'Undo left it on tomorrow');
+    await put('tomorrow for breakfast porridge, for lunch rice, for dinner salmon');
+    is(await N.run(()=>[...document.querySelectorAll('.sygrp')].map(x=>x.textContent)),['Breakfasttomorrow','Lunchtomorrow','Dinnertomorrow']);
+    await N.p.tap('#sy_add');await N.z(400);
+    is(await kept(),[[1,'b'],[1,'l'],[1,'d']]);
+    await put('in three weeks for lunch rice');
+    ok((await N.p.textContent('.syhint')).includes('a week ahead'),'a day out of reach is not said');is(N.P.errors,[]);
+  });
   await N.P.close();
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })().catch(e=>{console.error(e);process.exit(1)});
