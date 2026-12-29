@@ -228,6 +228,15 @@ const gps=fix=>{
     }
     await p.setViewportSize({width:W,height:H}); await E(()=>{if(smoRun().tp)cardioGo();viewSet('ride.page.ride','main');render()}); await run(300);
   });
+  /* Ivan, 29 Dec: «звук на колах … своя вібрація». A lap, tapped or ended by a kilometre, buzzes three times, unlike a pause, and plays
+     its three notes. */
+  await t('a lap, tapped or by distance, has its own buzz and its own three notes',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await run(8000);
+    await E(()=>{window.__hz=[];window.__tn=0;const h=haptic,s=sndTone;haptic=k=>{__hz.push(k);h(k)};sndTone=function(){__tn++;return s.apply(this,arguments)};sndCtx=()=>({state:'running',currentTime:0,createOscillator:()=>({type:'',frequency:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){},start(){},stop(){}}),createGain:()=>({gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}),destination:{}})});
+    await tap('#plt_lap'); await run(1500); eq(await E(()=>[__hz.includes('lap'),__tn]),[true,3],'tapped');
+    await E(()=>{__hz.length=0;__tn=0;pltLap(500)}); await run(500); eq(await E(()=>[__hz[0],__tn>=3]),['lap',true],'by distance');
+    eq(await E(()=>JSON.stringify(HAPTIC_MS.lap)!==JSON.stringify(HAPTIC_MS.heavy)&&Array.isArray(HAPTIC_MS.lap)&&HAPTIC_MS.lap.filter((x,i)=>i%2===0).length),3,'three buzzes, not the pause');
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});

@@ -218,6 +218,13 @@ if(typeof document!=='undefined'&&document.addEventListener){
   document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
   document.addEventListener('contextmenu',function(e){if(e.target.closest&&e.target.closest('.plr-free :is(.plt,.plt-hero),.plt-wig'))e.preventDefault()});
 }
+/* A lap is heard and felt its own way, whether it was tapped or a kilometre ended it (Ivan, 29 Dec: «звук на колах … своя
+   вібрація»): three notes up, three short buzzes. */
+function pltLapSay(){
+  haptic('lap');
+  try{if(sndChoice('rest')==='none')return;const a=sndCtx();if(!a||a.state!=='running')return;
+    [784,988,1175].forEach((f,i)=>sndTone(a,f,0.14,a.currentTime+i*0.12,null,0.2))}catch(e){}
+}
 function viewFree(r){
   const s=pltSrc(r,null), d=cardioDef(r.c.k), pages=pltPages(r,null,s), page=pltPage(r,pages), l=snowTiles(plfTiles(r.c.k,'main',s,pltCan(r)),s), snow=snowOn(r);
   const wig=page==='main'&&pltWigOn(r); if(!wig)PLTWIG=false;
@@ -248,7 +255,7 @@ function pltState(r){
 function pltLap(at){
   const r=smoRun(); if(!r)return; const s=pltSrc(r,null), now=Date.now();
   if(!lapAdd(now,at>0?at:s.live.m))return;
-  PLTSEEN=now; haptic('success'); if(at>0)sndStep(true);
+  PLTSEEN=now; pltLapSay();
   if(document.querySelector('.plr-free'))at>0?renderBg():render();
 }
 
