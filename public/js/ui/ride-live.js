@@ -2,9 +2,9 @@
    (Ivan, 29 Dec: «карти нема… я не бачу, куди я їду»; picture 2 approved, the map with tiles). No planned route and no turns:
    those wait on their own branch for the company form (ground rules 6.4).
 
-   The line ridden is kept in memory only while the ride lasts, thinned to a point every RL_STEP metres, and dropped when the
-   ride ends or the page is closed: never written, never sent (data/gps.js keeps only the last seconds; this is the same
-   promise, longer). Under it, where the person is in one of My map's towns, that town's streets from the files that come
+   The line ridden is the workout's one line, gpsTrack() in data/gps.js: in memory while the ride lasts, kept on the phone
+   for My map only when My map is on, never sent. This file keeps only the last point and the heading (RL_STEP metres apart,
+   so standing still does not spin the map). Under it, where the person is in one of My map's towns, that town's streets from the files that come
    with the app (public/data/explore); elsewhere the line alone, on the map's ground.
 
    For the ride's pages (ui/play-tiles.js):
@@ -13,14 +13,14 @@
      rideLiveDraw()      after the page is drawn: heading-up and close on the person
      rideLiveEnd()       the ride is over: the line is dropped */
 const RL_STEP=8, RL_ZOOM=16;
-let RL=null;      // {key, pts:[{lat,lon}], at, dir, town:{id, lines}|null, asked}
+let RL=null;      // {key, last:{lat,lon}, n, at, dir, town:{id, lines}|null, asked}
 function rideLiveFix(key,p){
   if(!p||p.lat==null||!isFinite(p.lat)||!isFinite(p.lon))return;
-  if(!RL||RL.key!==key)RL={key:key,pts:[],at:null,dir:null,town:null,asked:false};
-  const last=RL.pts[RL.pts.length-1];
+  if(!RL||RL.key!==key)RL={key:key,last:null,n:0,at:null,dir:null,town:null,asked:false};
+  const last=RL.last;
   if(!last||locKm(last.lat,last.lon,p.lat,p.lon)*1000>=RL_STEP){
     if(last)RL.dir=rlBearing(last,p);
-    RL.pts.push({lat:p.lat,lon:p.lon});
+    RL.last={lat:p.lat,lon:p.lon}; RL.n++;      // n: how often the person has moved on, so the page knows to turn the map
   }
   RL.at={lat:p.lat,lon:p.lon,acc:p.acc,dir:RL.dir};
   if(!RL.asked){RL.asked=true;rideLiveTown(RL)}
@@ -38,8 +38,8 @@ async function rideLiveTown(R){
   }catch(e){}
 }
 function rideLive(o){
-  const R=RL;
-  mapWant({key:'live/'+(R?R.key:''),live:true,sport:'bike',routes:R&&R.pts.length>1?[{id:'trk',pts:R.pts}]:[],on:'trk',me:true,
+  const R=RL, pts=R&&typeof gpsTrack==='function'?gpsTrack():[];
+  mapWant({key:'live/'+(R?R.key:''),live:true,sport:'bike',routes:pts.length>1?[{id:'trk',pts:pts}]:[],on:'trk',me:true,
     streets:R&&R.town?R.town.lines:null,at:R&&R.at?{lat:R.at.lat,lon:R.at.lon,z:RL_ZOOM}:{lat:59.91,lon:10.75,z:12}});
   return mapSlot({cls:'rlv-map'+(o&&o.compact?' compact':''),label:t('rlive.map')});
 }
