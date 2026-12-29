@@ -62,13 +62,17 @@ if(typeof addEventListener==='function'){
   addEventListener('pagehide',gpsTrackKeep);
   if(typeof setInterval==='function')setInterval(function(){if(gpsOn())gpsTrackKeep()},30000);      // a page thrown away without pagehide loses half a minute at most
 }
+/* The phone's position is asked for here and nowhere else: the workout's own watch, and the wait for a fix before an outdoor
+   start (ui/cardio.js cardioGpsWarm), which takes from it only when and how sure (test/location.test.js counts the callers). */
+function gpsWatch(fix,err){return navigator.geolocation.watchPosition(fix,err,{enableHighAccuracy:true,maximumAge:0,timeout:30000})}
+function gpsUnwatch(id){try{navigator.geolocation.clearWatch(id)}catch(e){}}
 function gpsKeep(){
   const on=gpsOn();
-  if(!on){if(GPSM.id!=null){navigator.geolocation.clearWatch(GPSM.id);GPSM.id=null;GPSM.G=null;GPSM.st=''}return}
+  if(!on){if(GPSM.id!=null){gpsUnwatch(GPSM.id);GPSM.id=null;GPSM.G=null;GPSM.st=''}return}
   const r=smoRun(), ride=r.c.s0||r.t0; if(GPSM.ride!==ride){GPSM.trk=[]}if(GPSM.ride!==ride||!GPSM.G){GPSM.ride=ride;GPSM.G=gpsNew()}
   if(GPSM.id!=null)return;
   GPSM.st='wait';
-  GPSM.id=navigator.geolocation.watchPosition(gpsFix,function(e){GPSM.st=e&&e.code===1?'denied':'wait'},{enableHighAccuracy:true,maximumAge:0,timeout:30000});
+  GPSM.id=gpsWatch(gpsFix,function(e){GPSM.st=e&&e.code===1?'denied':'wait'});
   if(navigator.getBattery)navigator.getBattery().then(function(b){const say=()=>{GPSM.batt=Math.round(b.level*100)};say();b.addEventListener('levelchange',say)}).catch(function(){});
 }
 if(typeof setInterval==='function'&&typeof document!=='undefined')setInterval(gpsKeep,1000);

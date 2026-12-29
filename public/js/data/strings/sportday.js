@@ -59,12 +59,14 @@ strings('spd',{
   treadOn:   ['The goal is now in km/h','Ціль тепер у км/год'],
   treadOff:  ['The goal is now a pace','Ціль тепер у темпі'],
   /* a ride (Ivan, 28 Dec, of the picture bike-2026-12-28) */
-  trainer:   ['Indoor trainer','Велостанок'],
+  trainer:   ['Smart trainer','Смарт-тренажер'],
+  /* the sheet of the place on a page with no plan's card: the other kinds of the sport (ui/sport-day-card.js spdPlaceSheet) */
+  otherKind: ['Another kind','Інший вид'],
   where_bike:['Where you ride','Де їздиш'],
-  whereSub_bike:['Start opens a ride outside or on the trainer.','«Почати» відкриє їзду надворі або на велостанку.'],
-  onTrainer: ['Ride on the trainer','Їхати на велостанку'],
+  whereSub_bike:['Start opens a ride outside or on your smart trainer.','«Почати» відкриє їзду надворі або на смарт-тренажері.'],
+  onTrainer: ['Ride on the smart trainer','Їхати на смарт-тренажері'],
   onOut_bike:['Ride outside','Їхати надворі'],
-  trainerOn: ['Today is a ride on the trainer','Сьогодні їзда на велостанку'],
+  trainerOn: ['Today is a ride on the smart trainer','Сьогодні їзда на смарт-тренажері'],
   trainerOff:['Today is a ride outside','Сьогодні їзда надворі'],
   noRun_bike:['No ride','Без їзди'],
   nextOn_bike:['Next ride: {day}','Наступна їзда: {day}'],

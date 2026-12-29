@@ -3736,6 +3736,7 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .cd-tile[aria-pressed="true"]{border-color:var(--sport)}
 .cd-fig{position:relative;flex:none;display:block;width:80px;height:80px;border-radius:var(--r-sm);overflow:hidden;background:var(--pic-tile,var(--tile-2))}
 .cd-tile .cd-fig{width:64px;height:64px}
+.cd-tile>small{margin-top:-6px;color:var(--fg-2);font-size:12px;line-height:16px;text-align:center;text-wrap:balance}
 /* the result of a cardio session: one card, the time large, the counted figures in lines under it */
 .k-stack.cd-done{gap:var(--sp-4)}
 .cd-sum{display:grid;gap:var(--sp-3);padding:var(--sp-4)}
@@ -8600,6 +8601,25 @@ img.gy-sc{object-fit:contain!important}
 .gy-dots{display:flex;gap:6px;justify-content:center;align-items:center;height:4px}
 .gy-dots b{width:18px;height:4px;border-radius:2px;background:var(--fg-2);opacity:.35;transition:width .3s,opacity .3s}
 .gy-dots b.on{width:34px;background:var(--acc);opacity:1}
+/* the kind of a sport in a popup that slides like «Мої зали» (ui/cardio.js cardioKindSheet) */
+.cdk{display:flex;flex-direction:column;gap:var(--sp-4)}
+.cdk .gy-car{height:clamp(150px,26vh,220px)}
+.cdk .gy-in.cdk-s{display:grid;place-items:center;background:none;border:0;padding:0;min-height:0;cursor:pointer}
+.cdk .cdk-s>img{position:absolute;inset:0;left:0;width:100%;height:100%;max-width:none;object-fit:contain}
+.cdk .cdk-s>.cd-emo{font-size:96px;line-height:1;color:var(--fg-2)}
+.cdk .cdk-s>.cd-ic svg{width:96px;height:96px}
+.cdk .gy-now{min-height:0}
+.cdk .pic-lt{background:none}
+.cdk .gy-dots b.on{background:var(--sport,var(--acc))}
+/* the place beside Start on a sport's page (ui/cardio.js cardioGoRow) */
+.spd-gorow{display:flex;gap:var(--sp-2);align-items:stretch}
+.spd-gorow>.endact{flex:1 1 auto;min-width:0;margin:0}
+.spd-gorow>.endact>.k-btn{width:100%}
+.spd-gorow>.spd-pin{flex:0 1 auto;max-width:58%;min-width:0;margin:0;padding:0 var(--sp-3);border-radius:var(--r-sm);background:var(--ctl)}
+.spd-gorow>.spd-pin b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* on a wide screen the button is a button again, beside the place, as #sportgo above (desk-pages, 24 Dec) */
+@media(min-width:768px){.spd-gorow>.endact{flex:0 0 auto}.spd-gorow>.endact>.k-btn{width:auto;min-width:240px}}
+.cdk .gy-dots button{width:var(--tap);height:var(--tap);display:grid;place-items:center;background:none}
 /* settings */
 .gy-who{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-1)}
 .gy-pic1{position:relative;display:block;width:min(100%,280px);height:230px;margin-bottom:var(--sp-2);background:none}
