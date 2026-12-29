@@ -45,10 +45,12 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Asked only when the person scans a barcode or takes a photo, or taps "find my city" / a gym's place. -->
+    <!-- Asked only when the person scans a barcode or takes a photo, or taps "find my city" / a gym's place, or records an outdoor workout. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Asked only when the person taps the microphone to add food or to log a set or steer a workout by voice. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <!-- Asked when the person looks for a trainer or a sensor; what is found is never used to tell where they are. -->
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" tools:targetApi="s" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" tools:targetApi="s" />
@@ -57,4 +59,5 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.location" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

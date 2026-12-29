@@ -41,11 +41,17 @@ t('the same id in the config, in both projects and in Android\'s package; portra
 });
 t('every permission the app\'s pages can ask for has its reason on iPhone, in both languages (without one iOS stops the app)', () => {
   const plist = fs.readFileSync(path.join(ROOT, 'native/ios/App/App/Info.plist'), 'utf8'), cat = JSON.parse(fs.readFileSync(path.join(ROOT, 'native/ios/App/App/InfoPlist.xcstrings'), 'utf8')).strings;
-  for (const k of ['NSBluetoothAlwaysUsageDescription', 'NSCameraUsageDescription', 'NSLocationWhenInUseUsageDescription', 'NSPhotoLibraryAddUsageDescription']) {
+  for (const k of ['NSBluetoothAlwaysUsageDescription', 'NSCameraUsageDescription', 'NSLocationWhenInUseUsageDescription', 'NSMicrophoneUsageDescription', 'NSPhotoLibraryAddUsageDescription']) {
     const en = cat[k].localizations.en.stringUnit.value;
     ok(plist.includes('<key>' + k + '</key>') && plist.includes('<string>' + en + '</string>'), k);
     ok(/[а-яіїє]/i.test(cat[k].localizations.uk.stringUnit.value), k + ' uk');
   }
+  // The microphone of food and workouts by voice (ui/voice-mic.js): without its reason iOS stops the app the moment it asks.
+  const man = fs.readFileSync(path.join(ROOT, 'native/android/app/src/main/AndroidManifest.xml'), 'utf8');
+  ok(man.includes('android.permission.RECORD_AUDIO'), 'Android RECORD_AUDIO');
+  ok(/android\.hardware\.microphone" android:required="false"/.test(man), 'a phone without a microphone can still install it');
+  // The location text names what location really does: an outdoor workout's track and the weather too.
+  ok(/workout/.test(cat.NSLocationWhenInUseUsageDescription.localizations.en.stringUnit.value), 'location names the workout');
 });
 
 t('TestFlight: only by hand and from main, keys only from GitHub\'s own store, the log keeps names covered, and the build is for our testers only', () => {
