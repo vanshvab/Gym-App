@@ -146,7 +146,7 @@ function viewCardioRun(r){
   if(r.t1)return cardioDone(r);
   const o=plrNow(); if(o)return swimIs(r)&&!o.pos.end?viewSwim(r,o):viewPlay(r,o);          // it follows a workout: step by step (ui/step-play.js)
   if(/^(bike|run|swim)$/.test(d.mode)||pltAny(pltSrc(r,null)))return viewFree(r);   // the figures there are and the laps: time alone too (Ivan, 28 Dec: «Взагалі немає нічого»)
-  return uiScreen({title:cardioName(k),body:sportIn(d.fam,'<div class="k-stack smorun">'+
+  return uiScreen({title:cardioName(k),right:vcmdBtn('sport'),body:sportIn(d.fam,'<div class="k-stack smorun">'+
       '<p class="sm muted">'+esc(t(r.tp?'cardio.paused':'cardio.time'))+'</p>'+
       '<b class="num smoclock" id="sr_clock" role="timer" aria-live="off">'+esc(smoClock(r))+'</b>'+
       trnLive(r,null)+
