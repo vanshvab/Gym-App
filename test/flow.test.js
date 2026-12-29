@@ -122,6 +122,9 @@ function ok(c,label){if(!c)throw new Error(label||'assertion failed')}
 function atFirst(){
   const a=app();
   is([a.tabs,a.st.onboard.done],[false,false]);
+  /* Since 29 Dec a first run opens on the sports and the history (ui/screen-onboard-sports.js, walked by
+     test/first-launch-sports.test.js); these walks are about the gym's own first screen, which follows them. */
+  a.js("ST.onboard.at='welcome';render()");
   return a;
 }
 const atWhat=()=>{const a=atFirst();a.tap('Маю програму');is([a.top,at(a)],['progImport','welcome']);return a};

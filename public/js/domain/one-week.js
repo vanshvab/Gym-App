@@ -94,8 +94,11 @@ function wkoPlan(x,st){
   const gym=x.sport==='gym', P=calPlan(x), l=gym?wkoMeso(x):null, h=gym||x.kind==='race'?'':x.prep?staFast(x)?'hard':x.kind==='long'?'long':'easy':calHard(x);
   /* steps with no target of their own (a plan told by feel) have no Load to read: then the person's usual Load per hour
      of this sport, as calPlan takes it for an entry without steps; est says so */
-  const rate=P.load==null&&P.min>0&&!gym?calRate(x.sport):null, load=P.load!=null?P.load:rate!=null?P.min/60*rate:null;
-  return{date:x.date,sport:x.sport,st:st,kind:gym?'gym':x.kind==='race'?'race':h,min:P.min,km:P.dist,load:load,est:P.load==null&&load!=null,legs:gym&&staLegs(l),
+  /* steps told by distance alone (a swim with drills) give no minutes: then the entry's own length, which is what its
+     plan row says, so that the week and the food do not read such a workout as nothing */
+  const min=P.min!=null?P.min:x.dur>0?x.dur:null;
+  const rate=P.load==null&&min>0&&!gym?calRate(x.sport):null, load=P.load!=null?P.load:rate!=null?min/60*rate:null;
+  return{date:x.date,sport:x.sport,st:st,kind:gym?'gym':x.kind==='race'?'race':h,min:min,km:P.dist,load:load,est:P.load==null&&load!=null,legs:gym&&staLegs(l),
     mus:gym?wkoGymMus(l):cardioMuscles(x.sport),plan:x.prep?x.prep.id:'',id:x.id};
 }
 function wkoRows(from,to){
@@ -119,6 +122,8 @@ function wkoRows(from,to){
         out.push(wkoPlan(e,'plan'));
       });
     }));
+    /* strength a run plan carries, once the person added it (domain/run-strength.js) */
+    if(typeof rsWkoRows==='function')rsWkoRows(from,to).forEach(r=>out.push(r));
     return out.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.id<b.id?-1:a.id>b.id?1:0);
   });
 }

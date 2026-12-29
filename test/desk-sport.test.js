@@ -82,9 +82,9 @@ jobs.push(async()=>{
     const r=await pg.evaluate(()=>{const i=[].concat(...[1,2,3,4].map(k=>calItems(addDays(today(),k),addDays(today(),k),'all'))).find(i=>i.plan&&i.plan.src==='stw'&&i.plan.sport==='run');dksPick(calKey(i),i.date);
       const a=document.querySelector('.dsp .dt .ln').getBoundingClientRect(),b=[...document.querySelectorAll('.dsp .dt .gr rect')].map(e=>e.getBoundingClientRect().top);return Math.min(...b)-a.bottom});ok(r>0&&r<30,r)});
   await t('the sidebar holds the pages of Sport, each opens and is marked, and they go with the tab',async()=>{
-    const r=await pg.evaluate(()=>{const v=()=>[...document.querySelectorAll('#tabbar .tsub button')].filter(e=>e.getClientRects().length), out={n:v().map(e=>e.textContent),go:[]};
+    const r=await pg.evaluate(()=>{GEAR_OPEN=false;render();const v=()=>[...document.querySelectorAll('#tabbar .tsub button')].filter(e=>e.getClientRects().length), out={n:v().map(e=>e.textContent),go:[]};
       for(const k of ['plans','exList','meso']){document.querySelector('#tabbar [data-sub='+k+']').click();out.go.push([NAV.length,NAV[0].screen,v().filter(e=>e.getAttribute('aria-current')).map(e=>e.dataset.sub).join()].join())}
-      setTab('food');out.food=v().length;setTab('train');GEAR_OPEN=true;render();out.gear=v().length;GEAR_OPEN=false;render();return out});
+      setTab('food');out.food=v().length;setTab('train');GEAR_OPEN=true;render();out.gear=v().length;return out});
     await pg.setViewportSize({width:390,height:844});const ph=await pg.evaluate(()=>[...document.querySelectorAll('#tabbar .tsub button')].filter(e=>e.getClientRects().length).length);
     ok(r.n.join()==='Мої програми,Вправи,План і обʼєм'&&r.go.join('|')==='1,plans,plans|1,exList,exList|1,mesoEdit,meso'&&r.food===0&&r.gear===4&&ph===0,[r,ph])});
   await t('no page errors here',async()=>ok(P.clean(),P.errors.join(' | ')));await P.close();

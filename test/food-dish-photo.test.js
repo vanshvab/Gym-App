@@ -35,7 +35,7 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 
   await t('a photo chosen on the dish screen is shrunk, stored on this device and the dish carries ph:1',async()=>{
     await makeDish('Rice bowl');
-    await pg.setInputFiles('#rc_photo',PHOTO);await settle();
+    await pg.setInputFiles('#rc_photo',PHOTO);await pg.waitForSelector('#rc_form img.fimg, #rc_form .rcph img',{timeout:15000}).catch(()=>{});
     eq(await ev(()=>!!document.querySelector('#rc_form img.fimg, #rc_form .rcph img')),true,'preview on the form');
     await ev(()=>rcSave());await settle();
     const d=await dish(); eq(d.ph,1,'ph');
@@ -66,7 +66,9 @@ function eq(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
   await t('a copy of a dish with a photo starts without one',async()=>{
     const id=(await dish()).id;
     await ev(i=>openRecipe(dishById(i)),id);await settle();
-    await pg.setInputFiles('#rc_photo',PHOTO);await settle();
+    /* The photo is shrunk off the main thread: save once its preview is on the form, not after a fixed pause
+       (on a loaded CI machine 400 ms was not always enough, and the dish was saved without it). */
+    await pg.setInputFiles('#rc_photo',PHOTO);await pg.waitForSelector('#rc_form img.fimg, #rc_form .rcph img',{timeout:15000});
     await ev(()=>rcSave());await settle();
     eq((await dish()).ph,1);
     const c=await ev(i=>{const d=dupDish(i,'Copy');return{id:d.id,ph:d.ph}},id);

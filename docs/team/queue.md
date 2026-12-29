@@ -38,6 +38,7 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (c) Ivan: ten sentences and a few photos through Admin › Voice check on his iPhone, in Safari and from the home screen; then `VOICE_ON = "1"`. Too many wrong: Azure, by a key.
 - (c2) The card stands on the owner's own Add food while `VOICE_ON` is "0" (`voiceSeen`, ground rule: the owner has everything whatever the switches say); Ivan, 29 Dec: «Голосу ж не з'явилося».
 - (d) `later`: adding what was said to the plate (PR 703).
+- (c3) `foodui`, Ivan, 29 Dec, after trying it: «Українську набагато гірше розуміє», «треба мати можливість його якось змінити… швиденько поправити», «описати страву. AI буде сам робити це все», «із того всього наговореного виділити тільки їжу», «швидше повинен вмикатися мікрофон», voice and photo «входить в Pro та Max». Done: a sentence with anything unsettled goes to Claude whole (`worker/meal.js` {text, lang} → {w, names, g, said, sure}), which drops the talk around the food and reads misheard words by sense; the phone still reads each found food by its own words; a typed description is read the same way 1.4 s after the typing stops; the field grows to show the whole sentence; the microphone and its module open in parallel; `voice` is a Pro item (worker/billing.js). Measured 29 Dec on 25 Ukrainian sentences (synthetic voices, 22 dB noise): Whisper large-v3 is no better than turbo (13 % vs 11 % words wrong), so the fix is in the reading, not the model. Then: Ivan's yes, then `VOICE_ON = "1"`.
 - (e) `foodui`: the shopping list by voice, own and family: several products in one sentence, checked before they are added. Ivan, 29 Dec: «список покупок теж голосом було б гарно додавати». After (c); not built.
 
 ## Voice coach on runs and rides (Ivan, 29 Dec 2026)
@@ -47,6 +48,17 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (c) Route thread (`ui/ride-route.js`, PR 757) and `ui/snow.js` speak through `voiceSay()`.
 - (d) Store app: locked screen, background GPS between Start and Finish, music ducks (`docs/team/handoffs/store-app.md` › «Voice coach»). Needs Ivan's word on background location.
 - (e) Open: Norwegian voice before the app has Norwegian.
+
+## Bluetooth trainers: everything that connects (Ivan, 29 Dec 2026)
+«Підключення тренажерів по Bluetooth: підготувати код для всього, що можна підключити.» Extend what exists (`domain/ble.js`, `domain/trainer.js`, `data/trainer.js`: bike trainers, power, cadence, heart rate), never redo it. One PR per item; tick it here when merged. Endurance zone, sensors thread. If the weekly limit runs out, stop at a finished item.
+- Not for people until the Bluetooth SIG question is answered (`docs/partner-applications.md` › «Bluetooth SIG», `docs/native.md`). The question was drafted 24 Dec for their web form; no sign that it was sent (29 Dec). On iPhone it works only in the store app (Safari has no Bluetooth).
+- [ ] (1) FTMS 0x1826 reading: treadmill (0x2ACD), rower (0x2AD1), cross trainer (0x2ACE), step climber (0x2ACF), stair climber (0x2AD0). `data/trainer.js` drops a treadmill and a rower today: fix it. Figures as the machine sends them: speed, incline, distance, pace, strokes, power, calories, heart rate, time.
+- [ ] (2) Concept2 PM5 (RowErg, SkiErg, BikeErg) over its own open Bluetooth protocol (concept2.com/support/software-development). Read Concept2's terms first.
+- [ ] (3) A session from these machines is recorded under the right sport, with no duplicate of the watch's record: builds on the rule of PR 805 (the dedicated device wins).
+- [ ] (4) Treadmill control (speed, incline): NOT built, read only. A safety question; Ivan decides.
+- [ ] (5) Closed systems (Peloton, iFit / NordicTrack, part of Technogym): official access only, nothing worked around. To check: whether each has a public developer programme or a partner route, and whether its machines also send standard FTMS.
+- [ ] (6) Tests on bytes taken from the specifications, plus the emulator (`test/fake-trainer.js`), since no real machine is at hand; and a list of what Ivan checks on real machines (`docs/native.md` › Bluetooth).
+- Ivan, 29 Dec: no Wahoo application for now, trainers connect directly over Bluetooth. ROUVY letter sent 29 Dec to support@rouvy.com (`docs/partner-applications.md`).
 
 ## For Claude Code (nobody in claude.ai works on these)
 - Live checks: body fat ± and one number (565fba05), short-night offer (661a28bf).

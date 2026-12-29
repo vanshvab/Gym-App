@@ -10,6 +10,7 @@
    icon(name,size,_,strong) returns the markup; an unknown name renders
    nothing rather than a broken box.                                        */
 const ICON={
+  panel:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',   // a side bar folded or open (ui/desktop.js deskLdFold)
 "expand": "<path d=\"M15 3h6v6\" /> <path d=\"m21 3-7 7\" /> <path d=\"m3 21 7-7\" /> <path d=\"M9 21H3v-6\" />",
 "plPace": "<path d=\"m5 6 6 6-6 6M13 6l6 6-6 6\" />",
 "plRoad": "<path d=\"M8 4 4 20M16 4l4 16M12 5v3M12 11v3M12 17v3\" />",
@@ -177,6 +178,11 @@ Object.assign(ICON,{
 "cafCup": "<path d=\"M3 14c.83 .642 2.077 1.017 3.5 1c1.423 .017 2.67 -.358 3.5 -1c.83 -.642 2.077 -1.017 3.5 -1c1.423 -.017 2.67 .358 3.5 1\" /><path d=\"M8 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /><path d=\"M12 3a2.4 2.4 0 0 0 -1 2a2.4 2.4 0 0 0 1 2\" /><path d=\"M3 10h14v5a6 6 0 0 1 -6 6h-2a6 6 0 0 1 -6 -6v-5\" /><path d=\"M16.746 16.726a3 3 0 1 0 .252 -5.555\" />",
 "cafMug": "<path d=\"M4.083 5h10.834a1.08 1.08 0 0 1 1.083 1.077v8.615c0 2.38 -1.94 4.308 -4.333 4.308h-4.334c-2.393 0 -4.333 -1.929 -4.333 -4.308v-8.615a1.08 1.08 0 0 1 1.083 -1.077\" /><path d=\"M16 8h2.5c1.38 0 2.5 1.045 2.5 2.333v2.334c0 1.288 -1.12 2.333 -2.5 2.333h-2.5\" />",
 "cafBolt": "<path d=\"M13 3l0 7l6 0l-8 11l0 -7l-6 0l8 -11\" />",
+/* the pool kit (ui/swim-drills.js), our own drawings: a kickboard with its grip, a pull buoy, a fin, a hand paddle */
+"sw_board": "<path d=\"M6 21.5V8.5a6 6 0 0 1 12 0v13z\" /><path d=\"M9.5 8.5h5\" />",
+"sw_buoy": "<rect x=\"6\" y=\"2.5\" width=\"12\" height=\"7.5\" rx=\"3.5\" /><rect x=\"6\" y=\"14\" width=\"12\" height=\"7.5\" rx=\"3.5\" /><path d=\"M9.5 10v4\" /><path d=\"M14.5 10v4\" />",
+"sw_fins": "<path d=\"M9.5 2.5h5l.8 6.5 3.6 10.6a1.5 1.5 0 0 1-1.4 1.9H6.5a1.5 1.5 0 0 1-1.4-1.9L8.7 9z\" /><path d=\"M8.7 9h6.6\" /><path d=\"m10.5 12-1.5 9\" /><path d=\"m13.5 12 1.5 9\" />",
+"sw_paddles": "<path d=\"M12 2.5c4 0 6.5 2.6 6.5 7v5.2c0 4.2-2.6 6.8-6.5 6.8s-6.5-2.6-6.5-6.8V9.5c0-4.4 2.5-7 6.5-7z\" /><path d=\"M9 9h6\" /><path d=\"M9 13h6\" />",
 "cafMoon": "<path d=\"M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454l0 .008\" />"
 });
 

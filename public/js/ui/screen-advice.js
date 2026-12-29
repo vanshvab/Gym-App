@@ -30,13 +30,13 @@ function advLampPaint(b){
   b.innerHTML=icon('bulb',22)+(ADV_LIT?'<i aria-hidden="true"></i>':'');
 }
 function advLampMark(){
-  ADV_DUE=0;const b=document.getElementById('barLamp'); if(!b||b.hidden)return;
+  ADV_DUE=0;const b=document.querySelector('#barLamp'); if(!b||b.hidden)return;
   const lit=adviceLit(); if(lit===ADV_LIT)return;
   ADV_LIT=lit;advLampPaint(b);
 }
 function advLampOpen(){go('advice')}
 function advLampSync(show){
-  const b=document.getElementById('barLamp'); if(!b)return;
+  const b=document.querySelector('#barLamp'); if(!b)return;
   b.hidden=!show; if(!show)return;
   b.onclick=advLampOpen;advLampPaint(b);
   if(!ADV_DUE)ADV_DUE=setTimeout(advLampMark,0);

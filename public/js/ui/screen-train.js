@@ -1887,7 +1887,7 @@ function finishPrompt(){
   let open=0, filled=0, done=0;
   d.entries.forEach(e=>e.sets.forEach(s=>{
     if(s.done){done++;return}
-    open++; if(s.w!==''&&s.w!=null&&s.reps!==''&&s.reps!=null)filled++;
+    open++; if(setTyped(s))filled++;
   }));
   if(!open){go('finish');return}
   const why='<details class="why"><summary>'+esc(tr('Як це вплине на план'))+'</summary>'+
@@ -1914,11 +1914,17 @@ function finishPrompt(){
     '</div>');
 }
 /* Sets with weight and reps typed in but not ticked: done, by the look of
-   them, and forgotten. They are ticked here only because the lifter said so. */
+   them, and forgotten. They are ticked here only because the lifter said so.
+   A set whose two numbers are both still the app's own suggestion (s.as: a
+   warm-up ramp, a planned top set) was never touched: the lifter typed
+   nothing into it, so it is not "filled in" and is not ticked (usability
+   review, 29 Dec: «Tick the filled-in ones (8)» recorded eight warm-ups
+   nobody did). One number typed over is enough to count. */
+const setTyped=s=>s.w!==''&&s.w!=null&&s.reps!==''&&s.reps!=null&&!(setSug(s,'w')&&setSug(s,'reps'));
 function finishTickFilled(){
   const d=ST.draft; if(!d)return;
   d.entries.forEach(e=>e.sets.forEach(s=>{
-    if(!s.done&&s.w!==''&&s.w!=null&&s.reps!==''&&s.reps!=null)s.done=true;
+    if(!s.done&&setTyped(s))s.done=true;
   }));
   save();closeSheet();go('finish');
 }

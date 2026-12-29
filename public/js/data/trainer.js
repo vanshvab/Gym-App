@@ -17,7 +17,7 @@
 const TRN_KEY='overhuman.sensors', TRN_SCAN=20000, TRN_RETRY=5000, TRN_REST=60000, TRN_KEEP=10000;
 /* bt: the word of state(). dev: id → {id, name, kinds, st: 'busy' | 'on' | 'away' | 'odd', again}. T: the trainer, tid whose it is.
    want: a screen that needs them is open; rest: when the last such one closed. */
-const TRNM={bt:'',scan:0,found:{},dev:{},T:null,tid:'',L:trnLiveNew(),want:false,rest:0,ride:0,kept:0,wheel:false,hold:false};
+const TRNM={bt:'',scan:0,found:{},dev:{},T:null,tid:'',L:trnLiveNew(),M:null,want:false,rest:0,ride:0,kept:0,wheel:false,hold:false};
 
 function trnLink(){return shellHas('ble')||trnWeb()}
 /* ---------- the browser's own Bluetooth ---------- */
@@ -191,7 +191,10 @@ function trnBeat(){
   if(TRNREC&&TRNREC.s.length&&now-TRNM.kept>TRN_KEEP&&r&&TRNREC.s.length!==TRNM.n){TRNM.kept=now;TRNM.n=TRNREC.s.length;trnRecKeep()}
   const T=TRNM.T, d=TRNM.dev[TRNM.tid];
   if(B&&T&&d&&d.st==='on'){
-    const w=o?trnWatts(o):null, id=on?r.c.s0||r.t0:0;
+    /* power match: the pedals' watts are the ones held, the trainer is told what it must read for them */
+    const pm=trnMatchOf(TRNM.L,TRNM.tid,now,trnPick());
+    if(pm){if(!TRNM.M||TRNM.M.pair!==pm.pair)TRNM.M=trnMatchNew(pm.pair);if(on&&!r.tp)trnMatchAdd(TRNM.M,pm.tw,pm.pw,Math.floor(now/1000))}
+    const want=o?trnWatts(o):null, w=trnMatched(pm&&TRNM.M,want), id=on?r.c.s0||r.t0:0; TRNM.ask={w:want,to:w};
     if(on&&TRNM.ride!==id){TRNM.ride=id;if(T.end)trnAgain(T)}
     if(!on&&!T.end&&(T.held||T.ctl==='ok'||T.wait))T.end=1;
     /* the control is asked for only when there are watts to hold: a ride by feel leaves the trainer to its own app or buttons */

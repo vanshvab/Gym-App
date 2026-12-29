@@ -138,7 +138,7 @@ const API_VERSION = '2026-12-16.endive';
    no row: it does. What is planned and not built (coaching) is not an item. */
 const PRO_ITEMS = [
   { k: 'explain', ai: ['explain'] }, { k: 'weekly', ai: ['weekly'] }, { k: 'swap', ai: ['swap'] }, { k: 'draft', ai: ['draft'] },
-  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'meal', ai: ['meal'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
+  { k: 'label', ai: ['label', 'supplabel'] }, { k: 'meal', ai: ['meal'] }, { k: 'voice', ai: ['voice'] }, { k: 'bodyfat', ai: ['bodyfat_photo'] },
   { k: 'mesocycles', free: 1 }, { k: 'programmes', free: 5 }, { k: 'workouts', free: 5, max: 1 }, { k: 'exercises', free: 5 }, { k: 'gyms', free: 2 },
   { k: 'recipes', free: 5 }, { k: 'statsMonths', free: 3 }, { k: 'periods' }, { k: 'year', max: 1 }, { k: 'strength' }, { k: 'start', max: 1 }, { k: 'startWeeks', free: 4, max: 1 },
   { k: 'integrations', free: 2 }, { k: 'api' },
@@ -160,9 +160,10 @@ const proLater = env => String(env.PRO_LATER || '').split(',').map(s => s.trim()
 const proItems = env => PRO_ITEMS.filter(i => !proLater(env).includes(i.k));
 const proOff = async env => { await billingTables(env); return ((await env.DB.prepare('SELECT k FROM pro_switch WHERE pro = 0').all()).results || []).map(r => r.k).concat(proLater(env)); };
 /* Kinds of AI call no plan ever closes: reading an imported file (Ivan, 21 Dec:
-   «не повинно лімітуватися Pro чи звичайною версією»), photo moderation, and speech turned into
-   words (worker/voice.js), which has its own number a day. */
-const PLAN_FREE = ['import', 'photo_mod', 'voice'];
+   «не повинно лімітуватися Pro чи звичайною версією») and photo moderation. Speech turned into words (worker/voice.js)
+   is Pro's and Max's, with its own number a day (Ivan, 29 Dec: «розпізнання по фото чи розпізнання по голосу… входить
+   в Pro та Max»). */
+const PLAN_FREE = ['import', 'photo_mod'];
 
 /* ---------- configuration ---------- */
 /* PRO_LAUNCH as a moment, or null. A date alone is midnight UTC. */
@@ -318,7 +319,7 @@ function standings(env, u, rows, seat, t) {
    asker may already see: the caller hands in no other id. Nobody before the launch. */
 export async function proAmong(env, ids, now) {
   const t = now || Date.now(), list = [...new Set((ids || []).filter(Boolean))];
-  if (!list.length || !launched(env, t)) return new Set();
+  if (!list.length || !launched(env, t)) return Object.assign(new Set(), { max: new Set() });
   await billingTables(env);
   const own = JSON.stringify(ownerIds(env)), j = JSON.stringify(list);
   const [us, rs, last] = await env.DB.batch([
@@ -329,8 +330,16 @@ export async function proAmong(env, ids, now) {
   ]);
   const end = (last.results || [])[0], owners = ownerIds(env);
   const seat = u => !owners.includes(u.id) && (!end || u.created_at < end.created_at || (u.created_at === end.created_at && u.id <= end.id));
-  return new Set((us.results || []).filter(u => standings(env, u, (rs.results || []).filter(r => r.user_id === u.id && (!r.test || rehearsal(env, u.id))), seat(u), t)
-    .some(x => x.pro)).map(u => u.id));
+  /* .max: those of them on Max, so the label beside the name says Max (Ivan, 29 Dec: «я надав людям Max, а у них ще
+     досі світиться Pro») */
+  const pro = new Set(), max = new Set();
+  for (const u of us.results || []) {
+    const all = standings(env, u, (rs.results || []).filter(r => r.user_id === u.id && (!r.test || rehearsal(env, u.id))), seat(u), t);
+    if (all.some(x => x.pro)) pro.add(u.id);
+    if (all.some(x => x.pro && x.tier === 'max')) max.add(u.id);
+  }
+  pro.max = max;
+  return pro;
 }
 
 export async function entitlement(env, userId, now) {

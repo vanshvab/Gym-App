@@ -135,12 +135,12 @@ function shareSportsCanvas(s){
 /* ---------- how far: one true distance and the place at its end ---------- */
 /* The place at the end of the way, one picture, from img/far/ or one of the things where it is already. The start
    and how many times are in the words. */
-const FAR_ART={londonBrighton:'pier',osloLillehammer:'lillehammer',osloBergen:'bergen',londonParis:'eiffel',kyivLviv:'lviv',
+const FAR_ART={oresund:'oresund',londonBrighton:'pier',osloLillehammer:'lillehammer',osloBergen:'bergen',londonParis:'eiffel',kyivLviv:'lviv',
   osloCopenhagen:'copenhagen',parisBerlin:'berlin',osloLondon:'london',kyivBerlin:'berlin',osloKyiv:'kyiv',lindesnesNordkapp:'lighthouse',
   osloRome:'rome',londonIstanbul:'istanbul',osloAthens:'athens',newYorkLosAngeles:'la',osloNewYork:'liberty',londonTokyo:'tokyo',
   osloCapeTown:'capetown',londonSydney:'sydney',lap:'stadium',half:'marathon',marathon:'marathon',pool:'pool',gibraltar:'channel',
   channel:'channel',equator:'earth'};
-const FAR_WAY={londonBrighton:'share.way.londonBrighton',osloLillehammer:'share.way.osloLillehammer',osloBergen:'share.way.osloBergen',
+const FAR_WAY={oresund:'share.way.oresund',londonBrighton:'share.way.londonBrighton',osloLillehammer:'share.way.osloLillehammer',osloBergen:'share.way.osloBergen',
   londonParis:'share.way.londonParis',kyivLviv:'share.way.kyivLviv',osloCopenhagen:'share.way.osloCopenhagen',parisBerlin:'share.way.parisBerlin',
   osloLondon:'share.way.osloLondon',kyivBerlin:'share.way.kyivBerlin',osloKyiv:'share.way.osloKyiv',lindesnesNordkapp:'share.way.lindesnesNordkapp',
   osloRome:'share.way.osloRome',londonIstanbul:'share.way.londonIstanbul',osloAthens:'share.way.osloAthens',newYorkLosAngeles:'share.way.newYorkLosAngeles',
@@ -160,7 +160,7 @@ function shspFarSay(f){
 function shspFarLen(f){
   if(f.g==='lap')return'';
   const v=fmtNum(Math.round(f.d*10)/10);
-  return t(f.id==='equator'?'share.lenEquator':f.g==='race'?'share.lenRace':'share.lenLine',{v});
+  return t(f.id==='equator'?'share.lenEquator':f.g==='race'?'share.lenRace':f.g==='span'?'share.lenSpan':'share.lenLine',{v});
 }
 /* The drawn animals in motion take the sport's own picture where they fit it (Ivan, 28 Dec: the giraffe on a bike «для швидкості»):
    a run as long as a race is the elephant breaking the tape with its 42, any ride the giraffe on its bike; else the place. */
@@ -170,7 +170,22 @@ function shspFarArt(f,kind,was){
   /* The period before showed this same picture: the place's own one instead, where it has one. */
   return was&&FAR_ART[f.id]&&shspFarArt(was,kind)===a?FAR_ART[f.id]:a;
 }
-function shspFarSrc(f,kind,was){const a=shspFarArt(f,kind,was);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
+/* The recap's screens take turns among several pictures per sport (Ivan, 28 Dec: «по кілька заготовок, типу різних, щоб не
+   повторювалося те саме»): the period's number picks one, so two periods side by side never show the same one. '' is the
+   place's own picture. A ride: the giraffe on its bike, the tortoise carrying its motorbike, the place; a swim: the place,
+   the hippo in its lane, a swimmer in a bathtub; a run as long as a race: the elephant, the race's own picture, the
+   alarm clock running in trainers; any other run: the place, the alarm clock, a pile of worn trainers with a flag on top
+   (the last three Ivan's yes of 29 Dec, «да, все публікуємо»). */
+const FAR_TURN={bike:['giraffebike','tortoisebike',''],swim:['','hippopool','bathswim'],race:[FAR_RACE_ART,'','clockrun'],
+  run:['','clockrun','shoepeak']};
+/* A run and a race take from two lists, so the period before's own pick (was, its comparison) is worked out and stepped past. */
+function shspFarTurn(f,kind,turn,was){
+  const L=FAR_TURN[kind==='run'&&f.g==='race'?'race':kind];
+  if(!L)return shspFarArt(f,kind);
+  const at=i=>L[Math.abs(Math.round(i))%L.length]||FAR_ART[f.id]||L.find(Boolean), before=was?shspFarTurn(was,kind,turn-1):null;
+  return at(turn)===before?at(turn+1):at(turn);
+}
+function shspFarSrc(f,kind,was,turn){const a=turn!=null?shspFarTurn(f,kind,turn,was):shspFarArt(f,kind,was);return(typeof shareArtUrl==='function'&&shareArtUrl(a))||'img/far/'+a+'.webp'}
 function shspFarSpec(X){
   const F=X.far;
   return{kind:'sportsfar',fmt:shspFmt(),title:'my-distance',head:X.title,km:fmtNum(F.km<100?Math.round(F.km*10)/10:Math.round(F.km)),

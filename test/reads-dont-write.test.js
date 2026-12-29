@@ -30,7 +30,7 @@ function ok(c,m){if(!c)throw new Error(m||'not true')}
 const SCREENS=[
   "TAB='train';NAV=[]", "TAB='food';NAV=[]", "TAB='prog';NAV=[]",
   "TAB='me';NAV=[]", "PROON=true;TAB='me';NAV=[{screen:'pro',params:{}}]", "PROON=true;TAB='me';NAV=[{screen:'proorder',params:{}}]", "TAB='crew';NAV=[]", "TAB='strat';NAV=[]",
-  "NAV=[{screen:'lib',params:{}}]", "NAV=[{screen:'exList',params:{}}]",
+  "NAV=[{screen:'lib',params:{}}]", "NAV=[{screen:'store',params:{}}]", "NAV=[{screen:'store',params:{sc:'swim'}}]", "NAV=[{screen:'exList',params:{}}]",
   "NAV=[{screen:'ex',params:{id:'s_bench_press'}}]",
   "NAV=[{screen:'acts',params:{}}]", "NAV=[{screen:'history',params:{}}]",
   "TAB='food';NAV=[{screen:'water',params:{}}]",
@@ -58,6 +58,7 @@ const SCREENS=[
   {set:PK_SEED(25),go:"NAV=[{screen:'peakTest',params:{}}]"}, {set:PK_SEED(10),go:"TAB='train';NAV=[]"},
   /* the plan to a start: running, cycling, a new one, too little data */
   ...require('./start-plan-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
+  ...require('./race-fuel-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
   ...require('./weather-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
   /* Friend competitions (ui/screen-compete.js), signed in, the board's data already arrived: the plan board with the
      consent card, the whole list, growth, the week's result and Compare. Last: they leave a session behind. */

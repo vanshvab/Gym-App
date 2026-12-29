@@ -7,14 +7,14 @@ const swimTitle=k=>k==='pool'?t('swplay.pool',{n:swimPool()}):cardioName(k);
 const swimLap=s=>s.s.dur.t==='lap';
 const swimName=s=>swimLap(s)?t(CAL_STEP[s.s.k]||CAL_STEP.work)+(s.n>1?' × '+s.n:''):s.n>1?t('swplay.set',{n:s.n,len:plrLen(s.s)}):plrLen(s.s);
 /* One word for a series: how hard a stretch of work is, else what it is for. */
-const swimWord=(o,s)=>{const z=s.s.k==='work'?plrZone(s.s,o.load):0;return(z?t(PLR_E[z]):swimLap(s)?t('build.lap'):plrName(o.x,s.s)).toLowerCase()};
+const swimWord=(o,s)=>{if(swdShown(s.s))return swdLabel(s.s);const z=s.s.k==='work'?plrZone(s.s,o.load):0;return(z?t(PLR_E[z]):swimLap(s)?t('build.lap'):plrName(o.x,s.s)).toLowerCase()};
 /* Every word and figure that changes while it runs, by the id it stands in. */
 function swimWords(o,w){
   const f=o.flat[o.pos.i], open=o.pos.left==null;
   return{sw_l:t(o.r.tp?'cardio.paused':!w.rest?open?'swplay.swim':'swplay.swimIn':open?'swplay.restNow':'swplay.rest'),sw_t:fmtClock(!f||open?o.pos.sec:Math.ceil(o.pos.left))};
 }
 function viewSwim(r,o){
-  const d=cardioDef(r.c.k), w=swimNow(o), a=plrAim(o,w.set.s), W=swimWords(o,w), n=w.set.n, wait=w.rest&&o.pos.left!=null, one=w.set.n===1, big=swimName(w.set), end=w.rest&&w.over;
+  const d=cardioDef(r.c.k), w=swimNow(o), a=swdAim(w.set.s,swdPlanOf(o.x))||plrAim(o,w.set.s), W=swimWords(o,w), n=w.set.n, wait=w.rest&&o.pos.left!=null, one=w.set.n===1, big=swimName(w.set), end=w.rest&&w.over;
   const at=end?t('swplay.end'):one?t(w.rest?'swplay.nextSet':'swplay.setNow',{i:w.k+1,n:w.sets.length}):t(w.rest?'swplay.next':'swplay.now',{i:w.rep,n:n});
   const g=/^(\S+)\s+(.*\/.*)$/.exec(a.v), l=w.last;
   return uiScreen({compact:true,title:swimTitle(d.k),right:r.tp?'':'<button type="button" class="iconbtn plain" id="cd_pause" aria-label="'+esc(t('cardio.pause'))+'" onclick="cardioTurn()">'+icon('pause',24)+'</button>',
@@ -23,7 +23,7 @@ function viewSwim(r,o){
       '<div class="sw-p"><div class="sw-r'+(n>12?' many':'')+'" aria-hidden="true">'+w.set.at.map((x,i)=>'<i class="'+(x<o.pos.i?'d':i===w.rep-1?'c':'')+'"></i>').join('')+'</div>'+
         '<button type="button" class="sw-a" id="sw_all" aria-label="'+esc(t('swplay.sets'))+'" onclick="go(\'swsets\')"><b role="status">'+esc(at)+'</b><span>'+esc(w.all?t('swplay.of',{m:fmtNum(w.done),all:fmtNum(w.all)}):t('swplay.i',{i:w.k+1,n:w.sets.length}))+icon('fwd',18)+'</span></button></div>'+
       '<div class="sw-c"><div><span id="sw_l">'+esc(W.sw_l)+'</span>'+(wait?'<button type="button" class="iconbtn" id="sw_early" aria-label="'+esc(t('swplay.goNow'))+'" onclick="swimDone(true)">'+icon('step',22)+'</button>':'')+'</div><b class="num" id="sw_t" role="timer" aria-live="off">'+esc(W.sw_t)+'</b></div>'+
-      '<div class="sw-2c"><div><span>'+esc(t('play.target'))+'</span><b>'+(g?esc(g[1])+' <small>'+esc(t('swplay.p100'))+'</small>':esc(a.v))+'</b></div>'+
+      '<div class="sw-2c"><div><span>'+esc(a.l||t('play.target'))+'</span><b>'+(g?esc(g[1])+' <small>'+esc(t('swplay.p100'))+'</small>':esc(a.v))+'</b></div>'+
         (l?'<div><span>'+esc(l.set.n>1?t('swplay.last',{i:l.rep}):t('swplay.lastSet'))+'</span><b class="num">'+esc(fmtClock(l.sec))+'</b></div>':'')+
         ((r.c.laps||[]).length?'<button type="button" class="iconbtn" id="sw_undo" aria-label="'+esc(t('swplay.undo'))+'" onclick="swimUndo()">'+icon('undo',22)+'</button>':'')+'</div>'+
       (g?'':'<p class="sm muted">'+esc(a.p)+'</p>')+'</div>'),
@@ -46,7 +46,7 @@ function viewSwsets(){
       (w.all?'<div class="sw-dn"><b>'+esc(t('swplay.m',{n:fmtNum(w.done)}))+'</b> '+esc(t('swplay.of',{m:'',all:fmtNum(w.all)}).trim())+'</div><div class="sw-br"><i style="width:'+(w.done/w.all*100).toFixed(1)+'%"></i></div>':'')+
       '<div class="sw-l">'+w.sets.map(function(s,k){
         const st=o.pos.end||k<w.k||w.over?'d':k===w.k?'c':'';
-        return'<div class="'+st+'"'+(st==='c'?' aria-current="step"':'')+'><div><b>'+esc(swimName(s)+' '+swimWord(o,s))+'</b><span>'+esc(s.rest?t('swplay.restOf',{t:sec(s.rest)}):plrAim(o,s.s).v)+'</span></div>'+
+        return'<div class="'+st+'"'+(st==='c'?' aria-current="step"':'')+'><div><b>'+esc(swimName(s)+' '+swimWord(o,s))+'</b><span>'+esc(s.rest?t('swplay.restOf',{t:sec(s.rest)}):(swdAim(s.s,swdPlanOf(o.x))||plrAim(o,s.s)).v)+'</span></div>'+
           (st==='d'?icon('check',26):st==='c'&&s.n>1?'<em>'+esc(t('swplay.i',{i:w.rep-1,n:s.n}))+'</em>':'')+'</div>'}).join('')+'</div>'+
       (plrLoads(o.flat)?'<div class="plr-l"><span>'+esc(t('play.load'))+'</span>'+step(-1,'minus','play.less',o.load>PLR.LO)+'<b aria-live="polite">'+o.load+' %</b>'+step(1,'plus','play.more',o.load<PLR.HI)+'</div>':'')+'</div>'),
     bar:'<button type="button" class="k-btn primary grow cd-go sw-back"'+sportAttr(d.fam)+' id="sw_back" onclick="navBack()">'+esc(t('swplay.back'))+'</button>'});

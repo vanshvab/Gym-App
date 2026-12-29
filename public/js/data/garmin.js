@@ -84,13 +84,16 @@ function garminWrite(pf,batch){
     /* what an activity already here lacks, from the archive; written down so
        undo takes exactly that back off (audit G2) */
     if((pf.fill||[]).length){
-      const by={}, twin={}; pf.fill.forEach(f=>{by[f.ext]=f.f;if(f.src)twin[f.ext]=f.src});
+      const by={}, twin={}, tk={}; pf.fill.forEach(f=>{by[f.ext]=f.f;if(f.src)twin[f.ext]=f.src;if(f.take)tk[f.ext]=f});
       batch.filled=batch.filled||[];
       acts().forEach(x=>{const f=x&&x.ext&&by[x.ext]; if(!f)return;
         const keys=Object.keys(f).filter(k=>x[k]===undefined||x[k]===null||x[k]==='');
         keys.forEach(k=>{x[k]=f[k]});
+        /* the watch's way in place of the phone's: the phone's is kept for undo */
+        const t=tk[x.ext], was={}; if(t)Object.keys(t.take).forEach(k=>{if(x[k]===t.was[k]){was[k]=x[k];x[k]=t.take[k];keys.push(k)}});
+        const back=Object.keys(was).length?{was:was}:{};
         const src=twin[x.ext]; if(src&&actExts(x).indexOf(src)<0)x.srcs=(x.srcs||[]).concat({ext:src,app:'Garmin'});
-        if(keys.length||src)batch.filled.push(src?{id:x.id,keys:keys,src:src}:{id:x.id,keys:keys});
+        if(keys.length||src)batch.filled.push(Object.assign(src?{id:x.id,keys:keys,src:src}:{id:x.id,keys:keys},back));
       });
     }
     acts().sort((x,y)=>(x.date+(x.t||''))<(y.date+(y.t||''))?1:-1);
@@ -188,8 +191,8 @@ function garminUndo(b,out){
   /* what this archive filled in on an activity that was here before it */
   (b.filled||[]).forEach(f=>{
     const x=(ST.activities||[]).find(a=>a.id===f.id); if(!x)return;
-    f.keys.forEach(k=>{x[k]=null});
-    if(f.src)noTrack(f.src.ext);
+    f.keys.forEach(k=>{x[k]=f.was&&f.was[k]!=null?f.was[k]:null});      // what the phone had before a watch's way took its place
+    if(f.src)noTrack(f.src);
     if(f.src){x.srcs=(x.srcs||[]).filter(s=>s&&s.ext!==f.src);gone.push(f.src)}
   });
   if(typeof traceDrop==='function')traceDrop(gone);

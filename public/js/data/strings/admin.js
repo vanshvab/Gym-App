@@ -234,6 +234,7 @@ strings('admin',{
   itDraft:    ['Drafts the next block', 'Складає чернетку блоку'],
   itLabel:    ['Label from a photo', 'Етикетка з фото'],
   itMeal:     ['Food from a photo or words', 'Їжа з фото чи слів'],
+  itVoice:    ['Food by voice', 'Їжа голосом'],
   itFat:      ['Body fat from photos', 'Відсоток жиру з фото'],
   itProg:     ['More programs', 'Більше програм'],
   itProgN:    ['Free plan: up to {n}', 'Безкоштовно: до {n}'],

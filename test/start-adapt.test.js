@@ -175,9 +175,11 @@ t('sore shoulders and back speak before a swim, sore legs before a run',()=>{
 t('the swim from nothing to a kilometre asks none of this: it does its week again',()=>{
   X.fresh(T);const p=X.stfC25kMake([1,3,5],'swim');ok(p&&p.sports[0]==='swim','ASSUMPTION BROKEN');X.at(WED);night(WED,300);is(X.stpAsk(p),null);X.at(FRI);night(FRI,300);is(X.stpAsk(p),null)});
 t('two fast swims felt hard: one piece of 100 m less, swum easy at the end, and not a metre lost',()=>{
-  /* 500 + 5 x 100 + 400 -> 500 + 4 x 100 + 500; the 20 s at the wall are no metres, with a running pace or without */
+  /* 400 + 2 x 50 drill + 5 x 100 + 400 -> the same with 4 x 100 and 500 at the end; the drill is cut out of the 500 m
+     warm-up since 29 Dec (domain/swim-drills.js: 7 % of 1400 m is 98 m, two pieces of 50); the 20 s at the wall are no metres,
+     with a running pace or without */
   for(const pace of [0,4]){const p=made(SWIM);if(pace)X.thrSet('pace','run',pace,'2026-01-01');const l=X.calList().filter(x=>x.prep);l.slice(0,2).forEach(x=>run(x.date,x.dist,{type:'swim'}));X.at(FRI);l.slice(0,2).forEach(x=>X.stpFeelSet(x.id,'hard'));
-    const r=X.stpSofter(p);ok(r,'ASSUMPTION BROKEN');is([metres(r.was.st),metres(r.now.st),r.now.st[1][0],r.now.st[2][1]],[1400,1400,4,500])}});
+    const r=X.stpSofter(p);ok(r,'ASSUMPTION BROKEN');is([metres(r.was.st),metres(r.now.st),r.now.st[0][1],r.now.st[1][0],r.now.st[2][0],r.now.st[3][1]],[1400,1400,400,2,4,500])}});
 t('every week, every set of missed days, every morning: one a day, nothing hard or long side by side, the week never bigger',()=>{
   let n=0, none=0;
   for(const o of [{},HALF,{km:21.1,days:[0,2,4,5]},{days:[1,2,3,5,6],size:'hard'},{sport:'bike',km:100,days:[1,3,5,6]},SWIM])for(const k of [0,1,3,5])for(let m=1;m<8;m++)for(const tired of [0,1]){

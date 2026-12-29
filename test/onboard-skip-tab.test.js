@@ -22,7 +22,7 @@ const shown=pg=>pg.evaluate(()=>{const b=document.querySelector('#tabbar > butto
 /* A fresh install on the first screen, where "Look around" is the way past the plan (Ivan's A2, 22 Dec). The plan step
    that used to hold it is gone (23 Dec); a library program still opens the "how it is run" step. */
 async function atPlanStep(classic){
-  const F=await boot({lang:'en',seed:'none',onboarded:false,page:VIEW});
+  const F=await boot({lang:'en',seed:'none',onboarded:false,state:"ST.onboard=Object.assign(ST.onboard||{},{at:'welcome'});",page:VIEW});
   if(!F)return null;
   const pg=F.page;
   await pg.evaluate(c=>{if(c)ST.settings.newDesign=false;save();NAV=[];render()},!!classic);

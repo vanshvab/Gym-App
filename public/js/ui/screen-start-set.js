@@ -132,6 +132,7 @@ function viewSplanTune(q){
       row(sc,t('splan.fastT'),fast?t('splan.fastN',{n:fast})+'. '+kinds:t('splan.fast0'),"splProGo('"+sc+"','fast')"),
       row('target',t('spown.leadT'),splAimNow(p,own)==='pace'&&spdPlace()==='treadmill'?t('spown.paceOnTr'):t(SPL_AIMN[splAimNow(p,own)]),"splProGo('"+sc+"','fast')"),
       sc!=='run'?'':row('pin',t('splan.whereT'),t(spdPlace()==='treadmill'?'spd.tread':'spd.out'),'spdPlaceSheet()'),
+      sc!=='swim'?'':row('swim',t('swdrill.kitRow'),swdKit().length?swdKit().map(swdKitName).join(', '):t('swdrill.kitNone'),'swdKitSheet()'),
       row('sliders',t('spown.pro'),t('spown.proSub'),"splProGo('"+sc+"','len')")].filter(Boolean)))+
     splGroup(t('splan.race'),uiList([uiRow({raw:true,cls:'wk-wrap',label:esc(t('splan.distT')),sub:esc(t('splan.distSub')),end:'<span class="k-value">'+esc(splPlanName(p))+'</span>',chev:true,onclick:"splNew('"+sc+"')"}),
       x?field('splan.date','<input type="date" id="st_date" oninput="uiDirty(this)" onchange="uiDirty(this)" min="'+addDays(today(),1)+'" max="'+stpLast()+'" value="'+esc(W.st_date)+'">'):'',
@@ -175,10 +176,10 @@ function splTuneDo(sc){
   uiFormDone(splTuneId(p));
   if(r.a){
     if(x&&x.date!==r.a.patch.to)calSet(x.id,{date:r.a.patch.to});
-    (r.a.patch.own.add||[]).forEach(y=>calPut({date:y.date,sport:sc,kind:'race',dist:y.km,name:''}));
+    (r.a.patch.own.add||[]).forEach(y=>calPut({date:y.date,sport:sc,kind:'race',dist:y.km,name:'',prio:y.prio==='train'?'train':'second'}));
     r.a.patch.own=Object.assign({},r.a.patch.own,{add:[]});
   }
-  prepRebuild(p.id,Object.assign({goal:r.goal},r.a?r.a.patch:{}));haptic('ok');navBack();toast(t('splan.changed'),{kind:'ok'});
+  prepRebuild(p.id,Object.assign({goal:r.goal},r.a?r.a.patch:{}));if(p.multi)mspRelay(p.id);haptic('ok');navBack();toast(t('splan.changed'),{kind:'ok'});
 }
 
 /* ---------- a slider ---------- */
@@ -307,14 +308,14 @@ function splKindTap(sc,k){
 /* Starts on the way, in the calendar or only in the draft, and days away. [{date, k, …}] */
 function splEvents(p,own){
   const sc=p.sports[0], T=today(), race=String(p.race||'').slice(2);
-  return calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sc&&x.id!==race&&x.date>=T&&x.date<p.to&&x.dist>0).map(x=>({date:x.date,k:'race',km:x.dist,id:x.id,name:x.name}))
-    .concat(own.add.map((x,i)=>({date:x.date,k:'add',km:x.km,i})),own.away.map((x,i)=>({date:x.from,k:'away',a:x,i})).filter(x=>x.a.to>=T)).sort((a,b)=>a.date<b.date?-1:1);
+  return calList().filter(x=>x.kind==='race'&&!x.skip&&x.sport===sc&&x.id!==race&&x.date>=T&&x.date<p.to&&x.dist>0).map(x=>({date:x.date,k:'race',km:x.dist,id:x.id,name:x.name,prio:x.prio}))
+    .concat(own.add.map((x,i)=>({date:x.date,k:'add',km:x.km,i,prio:x.prio})),own.away.map((x,i)=>({date:x.from,k:'away',a:x,i})).filter(x=>x.a.to>=T)).sort((a,b)=>a.date<b.date?-1:1);
 }
 const splPlus=(k,go)=>'<button type="button" class="k-btn" onclick="'+uiAttr(go)+'">'+icon('plus',18)+'<span>'+esc(t(k))+'</span></button>';
 function splProEv(sc,p,T){
   const own=T.c.own, l=splEvents(p,own), E=STP_SCALE.END, wk=d=>t('spown.wk',{n:T.weeks[stpWeekOf({weeks:T.weeks},d)].w}), del=(k,i)=>'<button type="button" class="iconbtn plain" aria-label="'+esc(t('spown.remove'))+'" onclick="splEvOff(\''+sc+"','"+k+"',"+i+')">'+icon('trash',18)+'</button>';
   const row=e=>{const tag=e.k==='race'?'button type="button" onclick="'+uiAttr("go('calItem',{id:"+calArg(e.id)+'})')+'"':'div', a=e.a;
-    const sub=e.k==='away'?t(a.run?'spown.evShort':'spown.evNo',{dates:splDay(a.from)+' – '+splDay(a.to)}):splDay(e.date)+(e.k==='add'?', '+t('spown.evAdd'):'');
+    const sub=e.k==='away'?t(a.run?'spown.evShort':'spown.evNo',{dates:splDay(a.from)+' – '+splDay(a.to)}):splDay(e.date)+', '+seaHowWord(e.prio==='train'?'train':'second').toLowerCase()+(e.k==='add'?', '+t('spown.evAdd'):'');
     return'<'+tag+' class="spw-b"><span class="ic"'+(e.k==='away'?' style="color:var(--fg)"':'')+'>'+icon(e.k==='away'?'calendar':'target',22)+'</span><span><b>'+(e.name?'<span translate="no">'+esc(e.name)+'</span>':esc(e.k==='away'?t('spown.evAway'):t('spown.evRace',{what:splWhat(e.km)})))+'</b><small>'+esc(sub)+'</small></span><em>'+esc(wk(e.date))+'</em>'+(e.k==='race'?icon('fwd',14):del(e.k,e.i))+'</'+(e.k==='race'?'button':'div')+'>'};
   const w=own.warm==null?10:own.warm, c=own.cool==null?10:own.cool, auto=own.warm==null&&own.cool==null, end=(id,h,s,v,key)=>splSlider({id,label:t(h),unit:t('spown.min'),lo:E[0],hi:E[1],step:E[2],v:clamp(v,E[0],E[1]),fmt:'splEndTx',sub:t(auto?'spown.warmAuto':s),put:"splOwnPut('"+sc+"',{"+(key==='warm'?'warm:+this.value,cool:'+c:'cool:+this.value,warm:'+w)+'})'});
   return'<div class="spw-ev">'+(l.map(row).join('')||'<p class="spl-p">'+esc(t('spown.evNone'))+'</p>')+'</div><div class="spw-g2">'+splPlus('spown.addRace',"go('splanEvent',{sc:'"+sc+"',k:'race'})")+splPlus('spown.addAway',"go('splanEvent',{sc:'"+sc+"',k:'away'})")+'</div>'+
@@ -327,11 +328,18 @@ const splEvId=(p,k)=>'splanEvent:'+p.sports[0]+':'+k+':'+p.id;
 function viewSplanEvent(q){
   const sc=splSc(q), p=stpOn(sc), away=(q||{}).k==='away'; if(!p||p.to<today())return splEmpty(sc);
   const d=(id,h,v)=>'<label class="k-field spl-line"><span class="k-flabel">'+esc(t(h))+'</span><input type="date" id="'+id+'" oninput="uiDirty(this)" min="'+addDays(today(),1)+'" max="'+addDays(p.to,-2)+'" value="'+(v||'')+'"></label>';
-  const f=(formDraftOf(splEvId(p,away?'away':'race'))||{}).f||{}, run=f.se_run!=='0';
+  const f=(formDraftOf(splEvId(p,away?'away':'race'))||{}).f||{}, run=f.se_run!=='0', how=f.se_prio==='train'?'train':'second';
+  /* how it is run (domain/season.js): for a result, or as a workout */
+  const pick=k=>'<button type="button" role="radio" aria-checked="'+(how===k)+'" class="spw-b" onclick="splEvHow(\''+k+'\')"><span class="ic">'+seaIco(k,sc)+'</span><span><b>'+esc(seaHowWord(k))+'</b><small>'+esc(seaHowSay(k))+'</small></span>'+(how===k?icon('check',18):'')+'</button>';
   return splWrap(sc,{title:t(away?'spown.awayT':'spown.raceT'),body:'<div id="splform" class="spw">'+
     (away?uiList([d('se_from','spown.awayFrom'),d('se_to','spown.awayTo')])+uiHidden('se_run',run?'1':'0')+uiSeg({id:'sprun',label:t('spown.awayT'),cur:run?'1':'0',act:"splAwayRun({v})",items:[['1',t('spown.awayRun')],['0',t('spown.awayOff')]]})+'<p class="spl-p">'+esc(t('spown.awaySub'))+'</p>':
-      '<div class="card spl-form">'+uiField({id:'se_km',label:t('spown.raceKm'),mode:'decimal',value:''})+'</div>'+uiList([d('se_date','splan.date')])+'<p class="spl-p">'+esc(t('spown.raceSub',{date:splDay(p.to)}))+'</p>')+'</div>',
+      '<div class="card spl-form">'+uiField({id:'se_km',label:t('spown.raceKm'),mode:'decimal',value:''})+'</div>'+uiList([d('se_date','splan.date')])+'<p class="spl-p">'+esc(t('spown.raceSub',{date:splDay(p.to)}))+'</p>'+
+      uiHidden('se_prio',how)+splGroup(t(sc==='bike'?'season.how_bike':'season.how'),'<div class="sea-pick" role="radiogroup" aria-label="'+esc(t(sc==='bike'?'season.how_bike':'season.how'))+'">'+pick('second')+pick('train')+'</div>'))+'</div>',
     bar:uiBtn(t('spown.add'),"splEvPut('"+sc+"','"+(away?'away':'race')+"')",'primary grow k-idle',' data-save')});
+}
+function splEvHow(v){
+  const p=stpOn(splSc(splTop())); if(!p)return;
+  formDraftPut(splEvId(p,'race'),Object.assign({},(uiFormFields('#splform')||{}).f,{se_prio:v}));haptic('tap');render();
 }
 function splAwayRun(v){
   const p=stpOn(splSc(splTop())); if(!p)return;
@@ -345,7 +353,7 @@ function splEvPut(sc,k){
     o={away:own.away.concat(a)};
   }else{
     const km=decNum(v('se_km')), date=v('se_date'); if(!(km>0)||km>p.goal.km||!calDay(date)||date<=T||date>=addDays(p.to,-6)){toast(t('spown.raceBad',{km:splN(p.goal.km),date:splDay(addDays(p.to,-6))}),{kind:'warn'});return}
-    o={add:own.add.concat({date,km})};
+    o={add:own.add.concat({date,km,prio:v('se_prio')==='train'?'train':'second'})};
   }
   uiFormDone(splEvId(p,k));NAV.pop();splOwnPut(sc,o);
 }
