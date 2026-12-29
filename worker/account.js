@@ -76,6 +76,7 @@ export const ERASE = [
   ['live_links',       'DELETE FROM live_links WHERE user_id = ?1'],
   ['live_optout',      'DELETE FROM live_optout WHERE from_id = ?1'],
   ['live_mail',        'DELETE FROM live_mail WHERE from_id = ?1'],
+  ['live_picks',       'DELETE FROM live_picks WHERE user_id = ?1'],
   ['family_members',   'DELETE FROM family_members WHERE user_id = ?1'],
   ['invite_reminded',  'DELETE FROM invite_reminded WHERE invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],
   ['invite_guests',    'DELETE FROM invite_guests WHERE user_id = ?1 OR invite_id IN (SELECT id FROM invites WHERE host_id = ?1)'],

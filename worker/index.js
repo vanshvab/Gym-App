@@ -1734,6 +1734,7 @@ const ROUTES = checkRoutes([
   { method: 'POST', path: 'live/start', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
   { method: 'POST', path: 'live/at', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
   { method: ['GET', 'POST'], path: 'live/contacts', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
+  { method: 'POST', path: 'live/picks', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
   { method: 'POST', path: 'live/contacts/drop', auth: 'user', rate: 'liveme', handler: async ({ env, url, p, method, body, me }) => liveRoute(env, me, p, method, body, url, LIVE_DEP) },
   { method: 'GET', path: 'live/open', auth: 'public', rate: 'live', handler: async ({ env, url, req }) => liveOpen(env, url, 'GET', req) },
   { method: 'POST', path: 'live/out', auth: 'public', rate: 'live', handler: async ({ env, url, req }) => liveOpen(env, url, 'POST', req) },

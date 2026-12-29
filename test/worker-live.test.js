@@ -53,6 +53,13 @@ const HR=36e5;
 
   W.env.LIVE_TEST=1;
 
+  await t('no Start without the person\'s own yes to the wording (consent kind live, with its version)',async()=>{
+    const r=await W.call('POST','live/start',{sport:'run',to:['olia']},ivan); is([r.status,r.data.error],[403,'live.consent']);
+    is(await rows('family_live'),0);
+    is((await W.call('POST','consents',{kind:'live',granted:true,v:'1'},ivan)).status,200);
+    for(const x of [olia,max,pal,stranger])await W.call('POST','consents',{kind:'live',granted:true,v:'1'},x);
+  });
+
   await t('no session: 401',async()=>{
     is((await W.call('GET','live')).status,401);
     is((await W.call('POST','live/start',{sport:'run',to:['olia']})).status,401);
@@ -258,6 +265,16 @@ const HR=36e5;
     await W.call('POST','live/stop',{},ivan);
   });
 
+  await t('the people picked are kept on the server: Start with the sport alone shows it to them, and only to those still there',async()=>{
+    box.length=0;
+    const c=(await W.call('POST','live/picks',{to:['olia','pal'],mail:[ids[1],'nope']},ivan)).data;
+    is(c.picks,{to:['olia','pal'],mail:[ids[1],'nope']});
+    await W.call('POST','live/start',{sport:'run'},ivan);
+    is((await see(olia)).data.them.length,1,'olia was picked'); is((await see(pal)).data.them,[],'pal is not in the family');
+    is(to('tato@example.no').length,1,'the picked address got its Start letter');
+    await W.call('POST','live/stop',{},ivan);
+  });
+
   await t('at most 12 letters a day to one address',async()=>{
     let n=0; for(let i=0;i<14;i++){box.length=0;await W.call('POST','live/start',{sport:'run',mail:[ids[1]],lang:'en'},ivan);n+=box.length;await W.call('POST','live/stop',{},ivan)}
     ok(n<=12,'sent '+n);
@@ -266,7 +283,7 @@ const HR=36e5;
   await t('erasing the account deletes every row of it',async()=>{
     await W.call('POST','live/start',{sport:'run',to:['olia'],mail:[ids[1]]},ivan);
     await eraseUser(W.env,{id:ivan.id,email:'ivan@example.no'});
-    for(const tb of ['family_live','live_contacts','live_links','live_optout','live_mail'])is(await rows(tb),0,tb);
+    for(const tb of ['family_live','live_contacts','live_links','live_optout','live_mail','live_picks'])is(await rows(tb),0,tb);
     is((await see(olia)).data.them,[]);
   });
 
