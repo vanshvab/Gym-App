@@ -119,7 +119,8 @@ function viewStore(p){
   /* the sport is the page's mode, the app's one switch pinned under Back; a goal narrows one sport, so it shows with one */
   const seg=uiSeg({id:'store_sc',pin:true,label:t('store.filters'),cur:sc,act:'storeSportSet({v})',items:STORE_SPORTS.map(k=>[k,t(STORE_SN[k]),STORE_IC[k]||''])});
   const goals=STORE_GOALS.filter(has);
-  const chips=sc==='all'||goals.length<3?'':uiChips(goals.map(k=>[k,t(STORE_GN[k])]),g,'storeGoalSet');
+  /* one row that slides sideways, the same switch as the sport above it (Ivan, 29 Dec, of the chips in two rows: «Це слайдером») */
+  const chips=sc==='all'||goals.length<3?'':uiSeg({id:'store_goal',start:1,label:t('store.goal'),cur:g,act:'storeGoalSet({v})',items:goals.map(k=>[k,t(STORE_GN[k])])});
   const secs=(sc==='all'?['gym'].concat(STP_SPORTS):[sc]).map(k=>{
     const E=shown.filter(e=>e.sc===k&&(!fit||e!==fit.e)); if(!E.length)return'';
     const few=sc==='all'&&E.length>STORE_FEW;
@@ -129,7 +130,7 @@ function viewStore(p){
   }).join('');
   return lkPage('st',lkHead('navBack()')+'<h1 class="fs-h1">'+esc(t('store.title'))+'</h1><p class="fs-sub">'+esc(t('store.sub'))+'</p>'+
     seg+'<div class="st-sl" id="st_sl"'+(sc==='all'?'':sportAttr(sc))+'>'+splSlider({id:'st_days',label:t('store.days'),lo:STORE_DAYS.LO,hi:STORE_DAYS.HI,step:1,v:D,fmt:'storeDaysTx',sub:'',put:"storeSlide('days',+this.value)"})+
-      splSlider({id:'st_wks',label:t('store.wks'),lo:STORE_WKS.LO,hi:STORE_WKS.HI,step:STORE_WKS.STEP,v:W,fmt:'storeWksTx',sub:'',put:"storeSlide('weeks',+this.value)"})+'</div>'+(chips?'<div class="st-filt" id="st_filt" role="group" aria-label="'+esc(t('store.goal'))+'">'+chips+'</div>':'')+
+      splSlider({id:'st_wks',label:t('store.wks'),lo:STORE_WKS.LO,hi:STORE_WKS.HI,step:STORE_WKS.STEP,v:W,fmt:'storeWksTx',sub:'',put:"storeSlide('weeks',+this.value)"})+'</div>'+(chips?'<div class="st-filt" id="st_filt">'+chips+'</div>':'')+
     (fit?'<section class="k-group" id="st_fit">'+storeCard(fit.e,fit.why)+'</section>':'')+
     (secs||'<div class="card"><p class="spl-p">'+esc(t('store.none'))+'</p></div>'));
 }

@@ -48,7 +48,7 @@ const CONTROLS=[
   /* the length of the pool (ui/swim-play.js), tapped before a swim */
   {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
   /* the programme library (ui/screen-store.js): the sport tapped on its switch, then a goal of that sport */
-  {name:'the programme library on running, its plans with no race',do:"NAV=[{screen:'store',params:{}}];render();document.querySelector('.k-segbar [data-v=run]').click();[...document.querySelectorAll('#st_filt .k-chip')].find(b=>b.getAttribute('onclick').includes(\"'fit'\")).click()",
+  {name:'the programme library on running, its plans with no race',do:"NAV=[{screen:'store',params:{}}];render();document.querySelector('.k-segbar [data-v=run]').click();document.querySelector('#st_filt [data-v=fit]').click()",
    read:"[storeSport({}),storeGoal()]",also:x=>is(x,['run','fit'])},
   {name:'the programme library at most three days a week and ten weeks, moved on its sliders',do:"NAV=[{screen:'store',params:{}}];render();for(const [id,v] of [['st_days',3],['st_wks',10]]){const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))}",
    read:"[storeDays(),storeWks()]",also:x=>is(x,[3,10])},

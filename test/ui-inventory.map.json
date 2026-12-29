@@ -57422,6 +57422,13 @@
   "block": "store",
   "view": "як є"
  },
+ "store-run|tab|Any goal": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
  "store-run|button|Back": {
   "tab": "train",
   "mode": "gym",
@@ -57450,6 +57457,13 @@
   "block": "store",
   "view": "як є"
  },
+ "store-run|tab|For a race": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
  "store-run|button|From zero to # km": {
   "tab": "train",
   "mode": "gym",
@@ -57458,6 +57472,13 @@
   "view": "як є"
  },
  "store-run|button|Get fitter": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Get fitter": {
   "tab": "train",
   "mode": "gym",
   "screen": "store",
@@ -57514,6 +57535,13 @@
   "view": "як є"
  },
  "store-run|button|Workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Workouts": {
   "tab": "train",
   "mode": "gym",
   "screen": "store",
