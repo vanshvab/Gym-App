@@ -14,7 +14,7 @@ import { appPreflight, appReadable } from './native.js';
 import { swapRoute, weeklyRoute, weeklyPrefsRoute, runWeekly, draftRoute } from './ai-coach.js';
 import { suppLabelRoute } from './supp-lookup.js';
 import { mealRoute, MEAL } from './meal.js';
-import { voiceRoute, voiceOn, VOICE } from './voice.js';
+import { voiceRoute, voiceSeen, VOICE } from './voice.js';
 import { gymFindRoute } from './gym-find.js';
 import { weatherRoute } from './weather.js';
 import { avatarRoute, avatarTables } from './avatar.js';
@@ -1774,7 +1774,7 @@ const ROUTES = checkRoutes([
     const cl = await claudeWaits(env, me.id);
     return json({
       claude: cl.changes, advice: cl.advice,
-      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0, voice: voiceOn(env) ? 1 : 0,
+      requests: r.requests || 0, unread: r.unread || 0, invites: r.invites || 0, voice: voiceSeen(env, me) ? 1 : 0,
       last: last ? { id: last.id, body: String(last.body).slice(0, 80), at: last.created_at, handle: last.handle, name: last.name || last.handle } : null,
     });
   } },

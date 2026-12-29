@@ -17,7 +17,11 @@ const ppHue=k=>k==='food'?'var(--acc-food)':k==='body'?'var(--acc-health)':sport
 ICON.scanFull='<path d="M4 9V6.5A2.5 2.5 0 0 1 6.5 4H9" /><path d="M15 4h2.5A2.5 2.5 0 0 1 20 6.5V9" /><path d="M20 15v2.5a2.5 2.5 0 0 1-2.5 2.5H15" /><path d="M9 20H6.5A2.5 2.5 0 0 1 4 17.5V15" />';
 const PP_ICON={gym:'gym',run:'run',bike:'bike',other:'other',body:'heart',food:'food'};
 const ppIc=k=>'<span class="pp-ic" style="--pp:'+ppHue(k)+'" aria-hidden="true">'+icon(PP_ICON[k],18)+'</span>';
-const ppPair=()=>duoPair(viewOf('periods.a',''),viewOf('periods.b',''));
+/* A first period somebody chose off the calendar stands beside the same one a year earlier until they choose otherwise:
+   spring beside spring, even when that spring is empty (the screen then says so). 'auto' is the row "Automatically". */
+function ppB(){const b=viewOf('periods.b',''), a=duoSpan(viewOf('periods.a',''));return b||(a&&!duoOwn(a)&&a.from<=today()?'year':'')}
+const ppPair=()=>duoPair(viewOf('periods.a',''),ppB());
+const ppIsAuto=()=>{const b=ppB();return !b||b==='auto'};
 
 function periodsOpen(k){if(!proHas('periods')){proOpen('periods');return}if(k)viewSet('periods.chart',k);go('periods')}
 /* The screen reached another way (the app opened again on it, a draft of dates) while the plan has it closed. */
@@ -37,6 +41,17 @@ function ppName(x){
 }
 /* The days really compared; the year is in the name. */
 const ppDates=(x,to)=>t('periods.span',{a:calDate(x.from),b:calDate(to||x.end)});
+const ppMon=d=>fmtDate(d,{month:'short'}).replace('.','');
+/* Seven days in the fewest letters: "9–15 Nov", "28 Dec – 3 Jan". */
+const ppWeek=x=>x.from.slice(0,7)===x.to.slice(0,7)?t('periods.days',{a:+x.from.slice(8),b:calDate(x.to)}):ppDates(x,x.to);
+/* The period on a card and on a button, where there is no room for its whole name; a week and a half year are said by
+   their days and months, so it is seen which one it is. */
+const ppShort=(x,y)=>x.k==='w'?(y?t('periods.ofYear',{m:ppWeek(x),y:x.to.slice(0,4)}):ppWeek(x)):duoOwn(x)?t('periods.span',{a:calDate(x.from),b:dateY(x.to)}):
+  x.k==='m'?t('periods.ofYear',{m:ppMon(x.from),y:x.from.slice(0,4)}):x.k==='h'?t('periods.ofYear',{m:t('periods.span',{a:ppMon(x.from),b:ppMon(x.to)}),y:x.from.slice(0,4)}):ppName(x);
+const ppUp=s=>s[0].toUpperCase()+s.slice(1);
+const ppTitle=x=>x.k==='w'||x.k==='h'?ppUp(ppShort(x)):ppName(x);
+/* Under the name: the days compared; under the days of a week, its year. */
+const ppUnder=x=>x.k==='w'?t('periods.wkOf',{y:x.from.slice(0,4)===x.to.slice(0,4)?x.to.slice(0,4):ppYears(x)}):ppDates(x);
 /* The heads of the columns: the years when the same time of the year is compared, else what tells the two apart. */
 function ppHeads(P){
   const a=P.a, b=P.b, f=x=>x.k==='y'||a.from.slice(5)===b.from.slice(5)?(x.k==='s'?ppYears(x):x.from.slice(0,4)):
@@ -282,16 +297,18 @@ const ppMissList=l=>'<ul class="pp-miss">'+l.map(s=>'<li>'+esc(s)+'</li>').join(
 /* ---------- the screen ---------- */
 function ppCard(w,x){
   const name=ppName(x);
-  return'<button type="button" class="pp-per '+w+'" id="pp_'+w+'" aria-label="'+esc(t(w==='a'?'periods.change':'periods.changeB',{p:name+', '+ppDates(x)}))+'" onclick="periodsPick(\''+w+'\')"><i class="'+w+'"></i><b>'+esc(name)+icon('down',14)+'</b><small>'+esc(ppDates(x))+'</small></button>';
+  return'<button type="button" class="pp-per '+w+'" id="pp_'+w+'" aria-label="'+esc(t(w==='a'?'periods.change':'periods.changeB',{p:name+', '+ppDates(x)}))+'" onclick="periodsPick(\''+w+'\')"><i class="'+w+'"></i><b>'+esc(ppTitle(x))+icon('down',14)+'</b><small>'+esc(ppUnder(x))+'</small></button>';
 }
 /* The two periods, what the first is held against at one tap, and right under them the answer: how much was trained. */
 function ppPairCard(P,tot){
   const yb=duoYearBack(P.a), bf=duoBefore(P.a), at=P.auto||(P.b.id===yb?'year':P.b.id===bf?'before':'');
-  const vs=(k,l,js)=>'<button type="button" aria-pressed="'+(at===k)+'" onclick="'+js+'">'+esc(t(l))+'</button>';
+  const vs=(k,l,js,sub)=>'<button type="button" aria-label="'+esc(t(l))+'" aria-description="'+esc(sub)+'" aria-pressed="'+(at===k)+'" onclick="'+js+'">'+esc(t(l))+'<small>'+esc(sub)+'</small></button>';
   return'<div class="card pp-pair"><div class="pp-two">'+ppCard('a',P.a)+'<button type="button" class="pp-swap" aria-label="'+esc(t('periods.swap'))+'" onclick="periodsSwap()">'+icon('repeat',18)+'</button>'+ppCard('b',P.b)+'</div>'+
-    '<div class="pp-vs" role="group" aria-label="'+esc(t('periods.against'))+'">'+vs('year','periods.vsYear',"periodsVs('year')")+vs('before','periods.vsBefore',"periodsVs('before')")+vs('','periods.vsOther',"periodsPick('b')")+'</div>'+(tot?'<div class="pp-tot">'+tot+'</div>':'')+'</div>';
+    '<div class="pp-vs" role="group" aria-label="'+esc(t('periods.against'))+'">'+vs('year','periods.vsYear',"periodsVs('year')",ppShort(duoSpan(yb),1))+vs('before','periods.vsBefore',"periodsVs('before')",ppShort(duoSpan(bf),1))+vs('','periods.vsOther',"periodsPick('b')",at?t('periods.vsPick'):ppShort(P.b,1))+'</div>'+(tot?'<div class="pp-tot">'+tot+'</div>':'')+'</div>';
 }
 function periodsVs(k){viewSet('periods.a',ppPair().a.id);viewSet('periods.b',k);haptic('tap');render()}
+/* Which of the two holds no record at all, by its name. */
+const ppBlank=P=>[P.a,P.b].filter(x=>!duoAny(x)).map(x=>'<p>'+esc(t('periods.blank',{p:ppName(x)}))+'</p>').join('');
 function viewPeriods(){
   if(!proHas('periods'))return ppShut();
   const P=ppPair(), D=duoShown(P,duoSetNow()), H=ppHeads(P), miss=ppMiss(D), out=[];
@@ -301,7 +318,7 @@ function viewPeriods(){
   if(P.n<DUO_DAYS)out.push('<div class="card pp-no"><h3>'+esc(t('periods.soonT'))+'</h3><p>'+esc(t('periods.soon',{n:DUO_DAYS,date:fmtDate(addDays(P.a.to>P.b.to?P.a.from:P.b.from,DUO_DAYS-1),{day:'numeric',month:'long'})}))+'</p></div>');
   else{
     if(P.going||P.cut&&D.areas.length)out.push('<p class="pp-note">'+esc(t(P.going?'periods.going':'periods.cut',{n:P.n}))+'</p>');
-    if(!D.areas.length)out.push('<div class="card pp-no"><h3>'+esc(t('periods.emptyT'))+'</h3>'+(miss.length?ppMissList(miss):'')+'<p>'+esc(t(duoSetNow().id==='all'?'periods.empty':'periods.emptySet'))+'</p></div>');
+    if(!D.areas.length)out.push('<div class="card pp-no"><h3>'+esc(t('periods.emptyT'))+'</h3>'+ppBlank(P)+(miss.length?ppMissList(miss):'')+'<p>'+esc(t(duoSetNow().id==='all'?'periods.empty':'periods.emptySet'))+'</p></div>');
     else{
       out.push(ppTop(P,D.areas,D.tot.length>0),'<div class="pp-more"><h3>'+esc(t('periods.detail'))+'</h3>'+ppSetStrip()+'</div>',ppChart(P,D.areas,H));
       D.areas.forEach(A=>out.push(ppArea(P,A,H)));
@@ -334,7 +351,7 @@ function periodsSet(w,id){
   haptic('tap');navBack();
 }
 const ppTick=on=>on?'<span class="pp-ck" aria-hidden="true">'+icon('check',18)+'</span>':'';
-const ppPickRow=(w,id,cur,label,sub)=>uiRow({raw:true,label:esc(label),sub:sub?esc(sub):'',end:ppTick(id===cur),attr:id===cur?'aria-current="true"':'',onclick:"periodsSet('"+w+"','"+ppJs(id)+"')"});
+const ppPickRow=(w,id,cur,label,sub,off)=>uiRow({raw:true,label:esc(label),sub:sub?esc(sub):'',end:ppTick(id===cur),attr:id===cur?'aria-current="true"':'',onclick:off?'':"periodsSet('"+w+"','"+ppJs(id)+"')"});
 const ppYearsOf=ids=>[...new Set(ids.map(id=>duoSpan(id).from.slice(0,4)))].sort().reverse();
 /* One year. A column takes the colour of the period it is in. */
 function ppYear(w,k,y,ids,P,not){
@@ -346,7 +363,7 @@ function ppYear(w,k,y,ids,P,not){
   const label=x=>k==='m'?fmtDate(x.from,{month:'short'}).replace('.',''):k==='s'?t(PP_SEASON_UP[ppSeason(x)[1]]):k==='h'?t(x.from.slice(5,7)==='01'?'periods.h1s':'periods.h2s'):t('periods.yAll',{y});
   return'<div class="card pp-yr" data-y="'+y+'"><div class="pp-yh"><h3>'+y+'</h3><small>'+esc(t('periods.colHint'))+'</small></div><div class="pp-mo" aria-hidden="true">'+cols+'</div><div class="pp-pk '+k+'">'+all.map(function(id){
     const x=duoSpan(id), on=id===P.a.id?'a':id===P.b.id?'b':'', off=ids.indexOf(id)<0||id===not;
-    return'<button type="button"'+(on?' class="'+on+'"':'')+(id===P[w].id?' aria-current="true"':'')+(off?' disabled':'')+' aria-label="'+esc(ppName(x))+'" onclick="periodsSet(\''+w+'\',\''+id+'\')">'+esc(label(x))+'</button>'}).join('')+'</div></div>';
+    return'<button type="button"'+(on?' class="'+on+'"':'')+(id===P[w].id?' aria-current="true"':'')+(off?' disabled':'')+' aria-label="'+esc(ppName(x))+'" onclick="periodsSet(\''+w+'\',\''+id+'\')">'+esc(label(x))+(k==='s'&&x.from.slice(0,4)!==x.to.slice(0,4)?'<small>'+esc(ppYears(x))+'</small>':'')+'</button>'}).join('')+'</div></div>';
 }
 const PP_SEASON_UP={'periods.sWinter':'periods.uWinter','periods.sSpring':'periods.uSpring','periods.sSummer':'periods.uSummer','periods.sAutumn':'periods.uAutumn'};
 function ppMap(w,k,P){
@@ -357,12 +374,12 @@ function ppMap(w,k,P){
 /* Weeks: fifty-two a year are a list, one year at a time. */
 function periodsWkYear(y){viewSet('periods.wy',y);render()}
 function ppWeeks(w,P){
-  const not=w==='b'?P.a.id:null, T=today(), ids=duoList('w').filter(id=>id!==not);
-  if(!ids.length)return'<div class="card pp-no"><p>'+esc(t(not?'periods.noOther':'periods.noList'))+'</p></div>';
-  const ys=ppYearsOf(ids), want=viewOf('periods.wy',''), y=ys.indexOf(want)>=0?want:ys[0], i=ys.indexOf(y), cur=w==='a'||viewOf('periods.b','')?P[w].id:null;
+  const not=w==='b'?P.a.id:null, ids=duoList('w');
+  if(!ids.some(id=>id!==not))return'<div class="card pp-no"><p>'+esc(t(not?'periods.noOther':'periods.noList'))+'</p></div>';
+  const ys=ppYearsOf(ids), want=viewOf('periods.wy',''), y=ys.indexOf(want)>=0?want:ys[0], i=ys.indexOf(y), cur=P[w].id;
   const step=(to,l,ic)=>'<button type="button" class="iconbtn plain" aria-label="'+esc(t(l))+'"'+(to?' onclick="periodsWkYear(\''+to+'\')"':' disabled')+'>'+icon(ic,18)+'</button>';
   return'<div class="pp-wy">'+step(ys[i+1],'periods.yPrev','back')+'<b>'+y+'</b>'+step(ys[i-1],'periods.yNext','fwd')+'</div>'+
-    uiList(ids.filter(id=>id.slice(2,6)===y).map(id=>{const x=duoSpan(id);return ppPickRow(w,id,cur,ppName(x),ppDates(x,x.to>T?T:x.to))}));
+    uiList(ids.filter(id=>id.slice(2,6)===y).map(id=>{const x=duoSpan(id), d=ppDates(x,x.to), at=id===P.a.id?'periods.pickA':id===P.b.id?'periods.pickB':'';return ppPickRow(w,id,cur,ppName(x),at?t('periods.weekIs',{d,p:t(at)}):d,id===not)}));
 }
 function ppStageList(w,P){
   const l=duoStages().filter(e=>w==='a'||e.id!==P.a.id); if(!l.length)return'';
@@ -372,10 +389,10 @@ const ppField=(id,label,v)=>'<label class="k-field"><span class="k-flabel">'+esc
 function viewPeriodPick(p){
   if(!proHas('periods'))return ppShut();
   const w=p&&p.w==='b'?'b':'a', P=ppPair(), k=w==='a'?ppKind():ppGroup(P.a.k), out=[];
-  const side=s=>'<button type="button" class="'+s+'" aria-pressed="'+(s===w)+'" onclick="periodsSide(\''+s+'\')"><small><i></i>'+esc(t(s==='a'?'periods.sideA':'periods.sideB'))+'</small><b>'+esc(ppName(P[s]))+'</b></button>';
+  const side=s=>'<button type="button" class="'+s+'" aria-pressed="'+(s===w)+'" onclick="periodsSide(\''+s+'\')"><small><i></i>'+esc(t(s==='a'?'periods.sideA':'periods.sideB'))+'</small><b>'+esc(ppTitle(P[s]))+'</b><small class="d">'+esc(ppUnder(P[s]))+'</small></button>';
   out.push('<div class="pp-sides">'+side('a')+side('b')+'</div>');
   if(w==='a')out.push('<div class="pp-kinds" role="group" aria-label="'+esc(t('periods.kind'))+'">'+[['w','periods.kW'],['m','periods.kM'],['s','periods.kS'],['h','periods.kH'],['y','periods.kY'],['d','periods.kD']].map(x=>'<button type="button" data-v="'+x[0]+'" aria-pressed="'+(x[0]===k)+'" onclick="periodsKind(\''+x[0]+'\')">'+esc(t(x[1]))+'</button>').join('')+'</div>');
-  else out.push(uiList([ppPickRow('b','',viewOf('periods.b','')?P.b.id:'',t('periods.auto'),t('periods.autoSub'))]));
+  else out.push(uiList([ppPickRow('b','auto',ppIsAuto()?'auto':P.b.id,t('periods.auto'),t('periods.autoSub'))]));
   if(k==='d'){
     const x=w==='a'?P.a:P.b;
     out.push('<div class="card pp-form" id="ppform">'+(w==='a'?'<div class="pp-2f">'+ppField('pp_from',t('periods.from'),x.from)+ppField('pp_to',t('periods.to'),x.to<today()?x.to:today())+'</div><p>'+esc(t('periods.minLen',{n:DUO_DAYS}))+'</p>':
