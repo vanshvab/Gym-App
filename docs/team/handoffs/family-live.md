@@ -5,11 +5,20 @@ Ivan, 29 Dec 12:19-12:29 UTC (voice): place AND way («щоб можна бул�
 in the app or by email like Garmin; yes to the wording «якщо Фейбл погодив». Fable's privacy check runs in its own thread;
 a changed sentence goes back to Ivan. LIVE_OPEN stays false until both are in.
 
+Fable check (project files family-live-2026-12-29/fable-check.md): agreed WITH CONDITIONS; all applied here:
+- no Finish = last place + way kept 72 h after the LAST signal (coordinator's choice), new places taken 24 h from Start;
+  states live / quiet / done / stopped; a link never says "finished" without Finish; cron sweep (`liveSweep`) as well as lazy;
+- an address gets an asking letter first (Art. 14 content, yes button); no map letter until that yes (`ok`);
+- stop link opens a page; only a POST stops (mail scanners); List-Unsubscribe + List-Unsubscribe-Post (RFC 8058);
+  the sharer sees `out` in the list and cannot add it again;
+- 12 letters a day per address; no install invitation in letters; 112 sentence; sports run/ride/walk/hike/ski;
+- public routes send referrer-policy no-referrer + x-robots-tag noindex (`worker/headers.js` keeps no-referrer).
+
 Built: `worker/live.js` (routes `live`, `live/start`, `live/at`, `live/stop`, `live/contacts`, `live/contacts/drop`, and
-public `live/open`, `live/out` for relatives without the app: letters through Resend at Start and Finish, a link per address
-and workout kept as a hash, one-tap stop per sender), tables `live_contacts`, `live_links`, `live_optout`, table `family_live` in `schema.sql`, erased
-with the account (`worker/account.js`), `test/worker-live.test.js` (only picked family members see it; stop, 24 h, leaving
-the family and erasing all end it).
+public `live/open` GET, `live/yes` and `live/out` POST), tables `family_live`, `live_contacts`, `live_links`, `live_optout`
+in `schema.sql`, erased with the account (`worker/account.js`), rate buckets `live` / `liveme`, `test/worker-live.test.js`
+(20 tests; mutations checked: viewer filter, opt-out, 72 h, confirmation).
+Owner step before it goes on: Resend open and click tracking must be off for the sending domain.
 
 Open, after the yes:
 - `public/live.html`: the relative's map page (reads `live/open#k`, posts `live/out#out`), noindex, no outside scripts;
