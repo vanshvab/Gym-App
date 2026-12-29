@@ -232,6 +232,16 @@ const HR=36e5;
     const r=await pub('live/yes','POST',y); is([r.status,r.data.state],[404,'unknown']);
   });
 
+  await t('removed and added again within the week: the yes in the first letter still works',async()=>{
+    await W.call('POST','live/contacts',{email:'niece@example.no',lang:'en'},ivan);
+    const y=keyIn(to('niece@example.no')[0],'yes'); let c=(await W.call('GET','live/contacts',undefined,ivan)).data.contacts.find(x=>x.email==='niece@example.no');
+    await W.call('POST','live/contacts/drop',{id:c.id},ivan); await W.call('POST','live/contacts',{email:'niece@example.no'},ivan);
+    is(to('niece@example.no').length,1,'a second asking letter within the week');
+    is((await pub('live/yes','POST',y)).data.yes,true);
+    c=(await W.call('GET','live/contacts',undefined,ivan)).data.contacts.find(x=>x.email==='niece@example.no'); is(c.state,'ok');
+    await W.call('POST','live/contacts/drop',{id:c.id},ivan);
+  });
+
   await t('the server keeps the address only, no name beside it',async()=>{
     await W.call('POST','live/contacts',{email:'aunt@example.no',name:'Tante Kari',lang:'en'},ivan);
     const cols=(await W.DB.prepare("SELECT name FROM pragma_table_info('live_contacts')").all()).results.map(x=>x.name);

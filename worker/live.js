@@ -59,10 +59,10 @@ export async function liveTables(env) {
       pts TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'live', ended_at INTEGER, off INTEGER NOT NULL DEFAULT 0)`),
     e.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_family_live_f ON family_live(family_id)`),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_contacts (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL,
-      created_at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, ok_hash TEXT, PRIMARY KEY (user_id, id))`),
+      created_at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id))`),
     /* one stable stop key per address and sender, kept past a drop so an old letter still stops; and when we last asked */
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_mail (email_hash TEXT NOT NULL, from_id TEXT NOT NULL, out_key TEXT NOT NULL UNIQUE,
-      asked_at INTEGER, PRIMARY KEY (email_hash, from_id))`),
+      asked_at INTEGER, yes_hash TEXT, PRIMARY KEY (email_hash, from_id))`),
     /* letters to one address today, from everyone together */
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_mail_day (email_hash TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0)`),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_links (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, contact_id TEXT NOT NULL,
@@ -199,8 +199,8 @@ async function askOne(env, dep, me, c, lang, origin, now) {
   await stopKey(env, eh, me.id);
   const m = await env.DB.prepare('SELECT asked_at FROM live_mail WHERE email_hash = ?1 AND from_id = ?2').bind(eh, me.id).first();
   if (m && m.asked_at && now - m.asked_at < LIVE_ASK_GAP * HOUR) return false;
-  await env.DB.prepare('UPDATE live_mail SET asked_at = ?3 WHERE email_hash = ?1 AND from_id = ?2').bind(eh, me.id, now).run();
-  await env.DB.prepare('UPDATE live_contacts SET ok_hash = ?3 WHERE user_id = ?1 AND id = ?2').bind(me.id, c.id, await sha256Hex('live-yes:' + okK)).run();
+  /* the yes key lives with the address and sender too, so the first letter's yes still works after a drop and add */
+  await env.DB.prepare('UPDATE live_mail SET asked_at = ?3, yes_hash = ?4 WHERE email_hash = ?1 AND from_id = ?2').bind(eh, me.id, now, await sha256Hex('live-yes:' + okK)).run();
   return letterTo(env, dep, me, c, origin, L.subjAsk(who), out => dep.letter({ lang, heading: L.subjAsk(who), lead: L.ask(who),
     rows: L.askRows.concat([[L.out, out]]), button: { href: origin + '/live.html#yes=' + okK, label: L.yes }, foot: L.sos }), now);
 }
@@ -263,9 +263,11 @@ export async function liveOpen(env, url, method, req) {
   if ((p === 'live/out' || p === 'live/yes') && method === 'POST') {
     if (!keyOk(k)) return json({ state: 'unknown' }, 404, H);
     if (p === 'live/yes') {
-      const c = await env.DB.prepare('SELECT user_id, id FROM live_contacts WHERE ok_hash = ?1').bind(await sha256Hex('live-yes:' + k)).first();
+      const y = await env.DB.prepare('SELECT email_hash, from_id FROM live_mail WHERE yes_hash = ?1').bind(await sha256Hex('live-yes:' + k)).first();
+      const { results: cs } = y ? await env.DB.prepare('SELECT id, email FROM live_contacts WHERE user_id = ?1').bind(y.from_id).all() : { results: [] };
+      let c = null; for (const x of cs || []) if (await mailHash(x.email) === y.email_hash) c = x;
       if (!c) return json({ state: 'unknown' }, 404, H);      // honest: the address was removed, or the key never was
-      await env.DB.prepare('UPDATE live_contacts SET ok = 1 WHERE user_id = ?1 AND id = ?2').bind(c.user_id, c.id).run();
+      await env.DB.prepare('UPDATE live_contacts SET ok = 1 WHERE user_id = ?1 AND id = ?2').bind(y.from_id, c.id).run();
       return json({ yes: true }, 200, H);
     }
     const m = await env.DB.prepare('SELECT email_hash, from_id FROM live_mail WHERE out_key = ?1').bind(k).first();
