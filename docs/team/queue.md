@@ -30,6 +30,10 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 - (c) the same PR: the year switch as a slider, the screen of the month by weeks, the running month on the list. Ivan, 27 Dec: «Перемикачі років слайдером», «Додай … тижні. Зроби професійніше. Якісніше. Зручніше».
 - (c) qa-reviewer: checks both (a) and (b); both are built.
 
+## Commands by voice: a set in the gym, pause and lap on the move (Ivan, 29 Dec 2026: «Роби все одночасно»)
+- Built: the microphone beside the logger's title and in a recording's header (`ui/voice-cmd.js`); one tap, one sentence, read on the phone (`domain/voice-cmd.js`, words in `data/voice-words.js`); the same recogniser with its own hint (`worker/voice.js` kind gym | sport). Gym: «сто на вісім, два в запасі» fills and ticks the next set, «скасуй» takes it back, «додай підхід». Recording: пауза / продовжуй / коло / наступний / назад / скільки / фініш (Finish pauses and asks). Behind the same switch as food by voice (`VOICE_ON`), the same consent; the privacy page's Voice paragraph already covers it.
+- Open: listening without a tap (hands-free) only in the store app, on the phone's own recogniser, with its own privacy line and Ivan's yes; swimming has no microphone (the phone is not in the pool).
+
 ## Food by voice (Ivan, 28 Dec 2026)
 «Окей, можна почати розробляти таку штуку. Додати в план розробки.»
 - (a) `foodui`: the microphone in the food search, the sentence read on the phone (`domain/food-say.js`), the found list, one Add with Undo; speech by Whisper on our Worker (`worker/voice.js`), typing as the other way. Built, off (`VOICE_ON`).
