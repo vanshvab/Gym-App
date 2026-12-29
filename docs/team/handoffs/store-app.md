@@ -83,3 +83,25 @@ The shell must bring, before that is opened: `globalThis.OverhumanPush` with `st
 `token()` → `{kind:'apns'|'fcm', token}`, `onOpen(fn)` → the `?open=` target of a tapped notification, and `badge(n)`.
 The server must bring: a place for that token beside the Web Push subscriptions, sending through APNs (a .p8 key, key id, team id, bundle id) and FCM (a service account), and
 dropping tokens the services report as dead. Then `pushState`, `pushSubscribe` and `pushUnsubscribe` (`public/js/data/pulse.js`) are the only places to connect.
+
+## Workouts on the watch, and the finished workout back (Ivan, 29 Dec 2026: «годинник це must have»)
+
+Goal: a planned workout appears on the watch by itself with its steps and targets, and the finished activity comes back and is
+matched to the plan. Ivan tests on a Garmin Fenix 8 and an Epix Gen 2. State of 29 Dec:
+
+| Way | To the watch | Back to the app | State |
+|---|---|---|---|
+| Garmin, by cable | `.FIT` workout file (`domain/workout-file.js` `wofFit`), put in `GARMIN/NewFiles` | the person exports the activity `.FIT` from Garmin Connect and imports it | built; the file passed Garmin's own FIT SDK decoder (23 Dec), **never opened on a real watch** |
+| Garmin, Training API | `worker/garmin-plan.js`: queue, changes, removals built; `GW_API` empty, `GARMIN_TRAINING_ON` off | Activity API push (same Starter app) | waits for Starter approval (applied 24 Dec), the portal's Training API spec and the §6.6 30-day notice |
+| Apple Watch | WorkoutKit, `native/ios/App/App/Watch/WatchPlan.swift`, `ui/watch-send.js` (7 days ahead) | **not built** | sending built, not seen on a real watch |
+
+What the shell must still bring for Apple Watch:
+- Reading the finished workout back from HealthKit: `HKWorkout` of running, cycling, swimming (start, end, distance, energy),
+  its `HKWorkoutRoute` only if My map is on and only from start to finish (privacy text of 29 Dec), and heart-rate samples
+  for the zones. Read permission asked once, from a tap, with the reason in `NSHealthShareUsageDescription`. Each workout goes
+  through the same importer as a file (`importCommit`), so one run from Garmin and Apple at once is one run, never two.
+- Matching it to the plan: the calendar matches by day, sport and load (`domain/calendar.js`, `CAL.DONE` 80–120 %). A workout
+  started from our WorkoutKit plan carries the plan's id in its metadata; read it back so the match is certain, not guessed.
+- Nothing is said as "on the watch" until the phone has read it back (rule already in `ui/watch-send.js`).
+
+Not built anywhere yet: a step-by-step comparison of the finished laps with the planned steps (each interval: target vs done).
