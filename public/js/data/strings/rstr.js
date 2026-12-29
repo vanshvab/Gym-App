@@ -8,7 +8,7 @@ strings('rstr',{
   add:      ['Add','Додати'],
   no:       ['No thanks','Не треба'],
   added:    ['Strength is in the plan','Силові додано в план'],
-  left:     ['The plan stays as it is','План лишається як був'],
+  left:     ['The plan stays as it is','План лишається без змін'],
   off:      ['Remove strength from the plan','Прибрати силові з плану'],
   offDone:  ['Strength is out of the plan','Силові прибрано з плану'],
 

@@ -7,7 +7,7 @@
      node test/run-strength.test.js                                                                                 */
 const boot=require('./start-plan-boot.js');
 const NAMES='blank,save,addDays,weekStart,today,stpMake,stpOn,newMeso,activateMeso,MUS,exById,exCountsVolume,'+
-  'rsNeed,rsBack,rsJump,rsSlots,rsSets,rsDays,rsWeek,rsMinutes,RS';
+  'rsNeed,rsBack,rsJump,rsSlots,rsSets,rsDays,rsWeek,rsMinutes,RS,rsSet,rsPlan,wkoWeek,prepList';
 const T='2026-12-14';                                        // a Monday
 let pass=0,fail=0;
 function t(n,f){try{f();pass++;console.log('  ok  '+n)}catch(e){fail++;console.log('FAIL  '+n+': '+e.message)}}
@@ -41,6 +41,16 @@ function person(Y,P){
   return p&&p.id?Y.stpOn('run'):null;
 }
 const X=boot(NAMES);
+
+/* ---------- the shared week sees it (load-ecosystem thread, 29 Dec: the gym's look ahead reads wkoWeek) ---------- */
+t('added, the week count carries each strength day as planned leg work on its own date; not added, none',()=>{
+  const p=person(X,{runs:3});const ws=p.weeks[0].from;
+  const gym=()=>X.wkoWeek(ws).days.filter(d=>d.rows.some(r=>r.rs)).map(d=>[d.date,d.legs]);
+  eq(gym(),[],'before the answer');
+  X.rsSet(p.id,true);const q=X.stpOn('run');
+  eq(gym(),X.rsPlan(q,0).filter(s=>s.date>=T).map(s=>[s.date,true]));ok(gym().length>=1,'a strength day in week 1');
+  X.rsSet(p.id,false);eq(gym(),[],'after No');
+});
 
 /* ---------- who is offered: the four people of the brief ---------- */
 t('gym only, no run plan: nothing is said',()=>{person(X,{runs:1,legs:2,plan:false});eq(X.rsNeed(X.stpOn('run')),null)});
