@@ -16,9 +16,10 @@
    is made small here, which also drops its place and time; it lives in this file's memory until the list is added or left,
    in no draft, state or cache. What to say is shown while it listens, one example at a time, and never before. */
 const SAY_NAME={uk:'Українська',en:'English',no:'Norsk'};   /* cyr-ok a language's own name */
-const SAY_LINES=12, SAY_TIP_MS=4000, SAY_LEARNT=3;
+const SAY_LINES=12, SAY_TIP_MS=4000, SAY_LEARNT=3, SAY_QUIET_MS=1400;
 /* t the text · ed what the person changed, by the line · w the meal chosen by hand · v some of it was spoken ·
-   ph the foods a photo gave [{names,g,sure}] · note what was added to the photo · img the photo, in memory only ·
+   ph the foods a photo gave [{names,g,sure}] · ai the sentence read whole by Claude {t: the words it read, f:[{w,names,g,said,sure}]} ·
+   note what was added to the photo · img the photo, in memory only ·
    on '' | 'cam' the viewfinder | 'note' the photo is taken | 'scan' it is being looked at | 'wait' the microphone is coming
    on | 'hear' | 'work' the words are being written down | 'pick' the foods are being found · err what went wrong, in words ·
    R the last reading. SAYR: the answer this screen waits for, SAYUP: the yes on its way */
@@ -27,12 +28,12 @@ function sayNow(){
   if(SAY)return SAY;
   const d=formDraftOf('say'), f=d&&d.f||{}; let k={};
   try{k=JSON.parse(f.sy_e||'{}')||{}}catch(e){k={}}
-  return{t:String(f.sy_t||''),ed:k.ed||{},w:k.w||null,v:!!k.v,ph:Array.isArray(k.ph)?k.ph:null,note:String(k.note||''),img:'',on:'',err:'',R:null};
+  return{t:String(f.sy_t||''),ed:k.ed||{},w:k.w||null,v:!!k.v,ph:Array.isArray(k.ph)?k.ph:null,ai:k.ai&&Array.isArray(k.ai.f)?k.ai:null,note:String(k.note||''),img:'',on:'',err:'',R:null};
 }
 const sayEdit=()=>SAY||(SAY=sayNow());
 function sayKeep(){
-  const s=sayEdit(), any=s.w||s.v||s.ph||Object.keys(s.ed).length;
-  if(s.t.trim()||s.ph)formDraftPut('say',{sy_t:s.t,sy_e:any?JSON.stringify({ed:s.ed,w:s.w,v:s.v,ph:s.ph,note:s.note}):''});else formDraftDrop('say');
+  const s=sayEdit(), any=s.w||s.v||s.ph||s.ai||Object.keys(s.ed).length;
+  if(s.t.trim()||s.ph)formDraftPut('say',{sy_t:s.t,sy_e:any?JSON.stringify({ed:s.ed,w:s.w,v:s.v,ph:s.ph,ai:s.ai,note:s.note}):''});else formDraftDrop('say');
 }
 const sayLang=()=>{const l=viewOf('say.lang','');return SAY_NAME[l]?l:LANGUAGE()==='uk'?'uk':'en'};
 const sayHere=()=>!!NAV.length&&NAV[NAV.length-1].screen==='say';
@@ -79,6 +80,9 @@ function sayListen(){
   sayHush();s.err='';
   document.querySelectorAll('#sy_t,#sy_n').forEach(function(f){f.blur()});
   const no=sayStop1(); if(no){s.err=no;s.on=back;sayPaint();return}
+  /* speech into words belongs to Pro and Max (Ivan, 29 Dec: «розпізнання по фото чи розпізнання по голосу… входить в Pro
+     та Max»); typing stays open to everybody */
+  if(proMarked('voice')){s.on=back;sayPaint();proOpen();return}
   if(!aiFeatOn('voice')){s.on=back;sayPaint();sayAsk('voice',sayListen);return}
   const me=SAYR={lang:sayLang(),back:back}, mine=function(fn){return function(a,b){if(SAYR===me)fn(a,b)}};
   s.on='wait';sayPaint();
@@ -206,13 +210,41 @@ const sayWhy=r=>r.reason==='limit'?aiLimitText(r):t(r.reason==='net'?'say.errNet
 /* The lines of the sentence that are not settled: not found, more than one food, or no amount said. */
 const sayLoose=()=>sayRows(sayEdit()).filter(function(l){return!l.mine&&!l.ai&&(l.state!=='ok'||l.guess&&!l.last)}).slice(0,12);
 const sayAiMay=()=>signedIn()&&!aiAllOff()&&!proMarked('meal')&&navigator.onLine!==false;
+const sayFlat=s=>String(s.t||'').trim().replace(/\s+/g,' ');
+/* Anything not settled, and the whole sentence goes, not its pieces. Ivan, 29 Dec: «якщо людина скаже там велике речення
+   і дуже багато слів, які не зв'язні, не відповідають їжі, воно повинно із того всього наговореного виділити тільки їжу».
+   Read whole, the talk around the food falls away, a word the recogniser misheard is read by its sense, and a dish
+   described by its parts comes back as its parts. The phone still reads each food Claude found, by its own words. */
 async function sayAiLines(me){
-  const s=sayEdit(), L=sayLoose(); if(!L.length||!sayAiMay()||!aiFeatOn('meal'))return null;
+  const s=sayEdit(), text=sayFlat(s);
+  if(!text||s.ph||s.ai&&s.ai.t===text||!sayLoose().length||!sayAiMay()||!aiFeatOn('meal'))return null;
   if(SAYUP){await SAYUP;SAYUP=null}
-  const r=await sayMeal({text:s.t.trim().replace(/\s+/g,' '),items:L.map(function(l){return l.said.slice(0,80)}),lang:sayLang()});
+  const r=await sayMeal({text:text.slice(0,400),lang:sayLang()});
   if(me&&SAYR!==me||r.off)return r;
-  r.foods.forEach(function(f){const l=L[f.i];if(l)s.ed[l.k]=Object.assign({},s.ed[l.k],{ai:{n:f.names,g:f.g,s:f.sure}})});
+  if(sayFlat(s)!==text)return null;                 // typed over while it was away
+  s.ai={t:text,f:r.foods.filter(function(f){return f&&typeof f.w==='string'})};s.R=null;
   sayKeep();return r;
+}
+/* Typed: a moment after the typing stops, the same reading, with nothing on the screen changing until it arrives, and the
+   field and its keyboard never touched. "Describe the dish" (Ivan, 29 Dec: «описати страву. AI буде сам робити це все»). */
+let SAYQ=0;
+function sayAiSoon(){
+  clearTimeout(SAYQ);
+  SAYQ=setTimeout(async function(){
+    const s=sayEdit(); if(!sayHere()||s.on||SAYR||s.ph||s.img)return;
+    const me=SAYR={quiet:1}, r=await sayAiLines(me);
+    if(SAYR!==me)return; SAYR=null;
+    if(r&&!r.off&&sayHere()){s.fresh=true;sayPaint()}
+  },SAY_QUIET_MS);
+}
+/* One food Claude found in the sentence, as a line: the phone's own reading of its words where that is one food, else its
+   names looked up in our base. An amount the phone read that is far from the one Claude counted ("вареники, штук десять")
+   gives way to Claude's, marked as an estimate. */
+function sayFromAi(f,L){
+  const R=sayRead(f.w,[L]).lines.filter(function(x){return x.state==='ok'}), one=R.length===1?R[0]:null;
+  const l=one?Object.assign({},one):{state:'none',alts:[]};
+  if(one&&!one.guess&&(sayG(one)>f.g*2||sayG(one)<f.g/2))l.guess=true;
+  return Object.assign(l,{said:f.w,whole:{n:f.names,g:f.g,s:f.sure}});
 }
 /* By hand, from the list: the button under an unknown word. */
 async function sayAiNow(){
@@ -314,14 +346,20 @@ function sayTyped(el){
   const s=sayEdit(); if(SAYR){sayHush();sayPaint()}
   s.t=el.value.slice(0,400);s.R=null;s.err='';if(!s.t.trim())s.v=false;
   clearTimeout(SAYT);SAYT=setTimeout(function(){sayKeep();if(sayHere())sayPaint()},250);
+  sayAiSoon();
 }
-function sayClear(){const s=sayEdit();sayHush();s.t='';s.ed={};s.w=null;s.v=false;s.ph=null;s.note='';s.img='';s.on='';s.R=null;s.err='';const f=$('#sy_t');if(f)f.value='';sayKeep();sayPaint();sayField()}
+function sayClear(){const s=sayEdit();sayHush();clearTimeout(SAYQ);s.t='';s.ed={};s.w=null;s.v=false;s.ph=null;s.ai=null;s.note='';s.img='';s.on='';s.R=null;s.err='';const f=$('#sy_t');if(f)f.value='';sayKeep();sayPaint();sayField()}
 /* The lines as they stand: read from the words, then what the person changed. */
 function sayRows(s){
-  if(!s.R)s.R=s.ph?{when:{},lines:s.ph.map(function(f){return{said:f.names[0],state:'none',alts:[],photo:f}})}:s.t.trim()?sayRead(s.t,[sayLang()]):{when:{},lines:[]};
+  if(!s.R){
+    const L=sayLang();
+    s.R=s.ph?{when:{},lines:s.ph.map(function(f){return{said:f.names[0],state:'none',alts:[],photo:f}})}:
+      s.ai&&s.ai.t===sayFlat(s)?{when:sayRead(s.t,[L]).when,lines:s.ai.f.map(function(f){return sayFromAi(f,L)})}:
+      s.t.trim()?sayRead(s.t,[L]):{when:{},lines:[]};
+  }
   const seen={};
   return s.R.lines.slice(0,SAY_LINES).map(function(l){
-    const n=seen[l.said]=(seen[l.said]||0)+1, k=l.said+(n>1?'#'+n:''), e=s.ed[k], a=l.photo?{n:l.photo.names,g:l.photo.g,s:l.photo.sure}:e&&e.ai;
+    const n=seen[l.said]=(seen[l.said]||0)+1, k=l.said+(n>1?'#'+n:''), e=s.ed[k], a=l.photo?{n:l.photo.names,g:l.photo.g,s:l.photo.sure}:e&&e.ai||l.whole;
     let o=Object.assign({},l,{k:k});
     if(e&&e.off)return null;
     if(a)o=Object.assign(sayAiOn(o,a),{k:k});
@@ -400,7 +438,7 @@ function sayWhen1(id){const s=sayEdit(), w=sayWhere(s);s.w=id==='now'?{d:w.d,now
 function sayAdd(){
   const s=sayEdit(); if(SAYR)sayHush();
   const all=sayRows(s), list=all.filter(function(l){return l.state==='ok'}), w=sayWhere(s); if(!list.length)return;
-  const ids=[], keep={t:s.t,ed:s.ed,w:s.w,v:s.v,ph:s.ph,note:s.note,img:s.img}; let tip=null;
+  const ids=[], keep={t:s.t,ed:s.ed,w:s.w,v:s.v,ph:s.ph,ai:s.ai,note:s.note,img:s.img}; let tip=null;
   list.forEach(function(l){
     LASTADD=null;
     tip=logFood(Object.assign(foodCore(l.o.x),{name:bzName(l.o),date:w.d,t:w.t,g:Math.round(sayG(l)*10)/10,qty:l.o.unit?l.q:null,unit:l.o.unit,mid:w.mid}))||tip;

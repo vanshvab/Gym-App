@@ -15,9 +15,12 @@ async function micStart(o){
   const me={o:o,blocks:[],gate:null,ctx:null,stream:null,timer:0};MIC=me;
   try{
     sndMic(true);me.ctx=new AudioContext();const up=me.ctx.resume();
+    /* the sound thread's module loads while the phone opens the microphone, not after it: one wait instead of two
+       (Ivan, 29 Dec: «швидше повинен вмикатися мікрофон») */
+    const mod=me.ctx.audioWorklet.addModule('js/worklet/mic.js');mod.catch(function(){});
     const s=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
     if(MIC!==me){s.getTracks().forEach(function(x){x.stop()});return}
-    me.stream=s;await up;await me.ctx.audioWorklet.addModule('js/worklet/mic.js');
+    me.stream=s;await up;await mod;
     if(MIC!==me)return;
     const node=new AudioWorkletNode(me.ctx,'oh-mic');
     me.gate=voxGate(me.ctx.sampleRate);
