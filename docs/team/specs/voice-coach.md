@@ -53,7 +53,7 @@ Pace is «five forty-two per kilometre»; time over an hour «one hour five minu
 
 | Key | English | Українська | Norsk (bokmål) |
 |---|---|---|---|
-| `voice.split` | Kilometre {n}. Five forty-two per kilometre. | {n}-й кілометр. П'ять сорок дві на кілометр. | Kilometer {n}. Fem førtito per kilometer. |
+| `voice.split` | Kilometre {n}. Five forty-two per kilometre. | Кілометр {n}. П'ять сорок два на кілометр. | Kilometer {n}. Fem førtito per kilometer. |
 | `voice.splitRide` | {n} kilometres. Twenty-eight kilometres an hour. | {n} кілометрів. Двадцять вісім кілометрів на годину. | {n} kilometer. Tjueåtte kilometer i timen. |
 | `voice.time` | Time: twenty-eight minutes. | Час: двадцять вісім хвилин. | Tid: tjueåtte minutter. |
 | `voice.avg` | Average five fifty. | У середньому п'ять п'ятдесят. | Snitt fem femti. |
@@ -100,33 +100,38 @@ Accessibility › Spoken Content decides its quality; the sheet can say so in an
   `{k, prio, key, params}`; `voiceWords(n, kind)` spells numbers, paces and durations for the language. Pure, so the cue logic is
   tested without a browser. Its constants (15 s, 60 s, 30 s, 5 s, 10 s) each get a row in `docs/science/sources.md` with their
   source (Runna's documented behaviour is a product convention, level D) and `@source`.
-- `public/js/ui/say.js`: the one speaker. `say(text, {prio, kind})`, `sayStop()`, `sayOk()`. A queue; priority as above; drops stale
+- `public/js/ui/voice-say.js`: the one speaker. `voiceSay(text, {prio, kind})`, `voiceHush()`, `voiceCan()`. A queue; priority as above; drops stale
   cues; `speechSynthesis` on the web, `globalThis.OverhumanVoice` when the store app defines it. The audio session stays `ambient`
   (music keeps playing; in the store app it ducks under the voice). iOS lets a page speak only after a tap: the Start tap unlocks it.
 - The recording screen (`ui/play-tiles.js`, recording thread) calls `voiceBeat(r, s)` from its beat, guarded with `typeof`, as it
-  does for `routeForRide`. `rideSayTurn` (PR 757) and `snowBeat` switch to `say()`.
+  does for `routeForRide`. `rideSayTurn` (PR 757) and `snowBeat` switch to `voiceSay()`.
 - A planned workout's steps come from what exists: `r.c.plan` → `calGet(id).steps`, `stwFlat` / `stwSec` / `stwAbs`
   (`domain/workout-build.js`).
 
 ### Tests
 
-- `test/voice-cues.test.js`: a real recorded run and a real ride (from the fixtures' Garmin/FIT files, de-identified) replayed second
-  by second; splits at the km the file itself marks, worked out by hand from the file's distances; a real interval workout from the
-  calendar with steps and targets; the stale-drop and the 60 s alert gap. Each checked by putting the defect back.
-- `test/say.test.js`: in the running app (`test/probe.js`) with a mock `speechSynthesis` that behaves like the original (one queue,
-  `cancel()`, `onend`): a turn and a split due together → the turn first, the split after or dropped; two sources never overlap.
-- Numbers spoken in all three languages against a hand-written table (property check on paces 2:30–12:00 /km, speeds 5–60 km/h).
+`test/voice-cues.test.js` (built 29 Dec):
+- the split against a real run (`test/fixtures/rides/run.tcx.gz`, a Garmin watch with auto-lap every mile): replayed point by point,
+  each mile is called within 3 s of the watch's own lap, with the pace worked out by hand from the watch's lap time;
+- a ride says its speed over the split; a GPS jump is no kilometre; nothing is said while paused;
+- a planned interval workout: each step at its start, the next 10 s before the end, «a bit fast» after 15 s out of range, not in a
+  step's first 30 s, not again within 60 s, and the count starts over when the pace comes back;
+- the one voice, with a `speechSynthesis` that behaves like the browser's (one sentence at a time, `cancel()` errors the current one):
+  a turn cuts off a split, priorities in order, the same kind replaces the one still waiting, stale sentences dropped, hush;
+- the sentences in English and Ukrainian with their plural forms, written out by hand.
+Each check was proven by putting its defect back. Still to add with the sheet: a round trip through `test/probe.js` and the rows
+in `test/state-persists.test.js`.
 
 ## Order
 
-1. Logic and tests (`voice-cues.js`, `say.js`, `strings/voice.js`), nothing on screen. May merge: it changes nothing visible.
+1. Logic and tests (`voice-cues.js`, `voice-say.js`, `strings/voice.js`), nothing on screen. May merge: it changes nothing visible.
 2. One picture for Ivan: the «Voice coach» sheet, with one sample sentence to hear. One question. Then build the sheet and the hook.
-3. Turn and ski voices onto `say()` (with the route and recording threads, in their PRs).
+3. Turn and ski voices onto `voiceSay()` (with the route and recording threads, in their PRs).
 4. The store app's part (store-app.md): locked screen, background GPS, ducking music.
 5. Later, each its own yes: half-way and last-km words in a race, a summary at the finish with the plan's numbers, the watch.
 
 ## Owners
 
-New files (`domain/voice-cues.js`, `ui/say.js`, `strings/voice.js`, the tests) belong to the voice-coach thread, endurance zone.
+New files (`domain/voice-cues.js`, `ui/voice-say.js`, `strings/voice.js`, the tests) belong to the voice-coach thread, endurance zone.
 `ui/play-tiles.js` and the ride settings belong to the recording thread («Переробити екран запису вело й бігу»), `ui/ride-route.js` to
 the route thread («Планувати маршрут на карті заздалегідь»): they make the one-line hook in their own files.

@@ -42,9 +42,9 @@ Each one ships via `scripts/ship-pr.sh`, writes `docs/team/handoffs/<zone>.md` i
 
 ## Voice coach on runs and rides (Ivan, 29 Dec 2026)
 «Ой, давай зробимо. Постав його як план, і щоб не забулося і не загубилося.» Plan: `docs/team/specs/voice-coach.md`.
-- (a) endurance, voice-coach thread: `domain/voice-cues.js` (what is due when), `ui/say.js` (the one voice for coach, turns, ski runs), `strings/voice.js`, tests on real recorded runs and rides. Nothing on screen.
+- (a) endurance, voice-coach thread: `domain/voice-cues.js` (what is due when), `ui/voice-say.js` (the one voice for coach, turns, ski runs), `strings/voice.js`, tests on real recorded runs and rides. Nothing on screen.
 - (b) One picture of the «Voice coach» sheet with a sample sentence, Ivan's yes, then the sheet and the hook in `ui/play-tiles.js` (recording thread).
-- (c) Route thread (`ui/ride-route.js`, PR 757) and `ui/snow.js` speak through `say()`.
+- (c) Route thread (`ui/ride-route.js`, PR 757) and `ui/snow.js` speak through `voiceSay()`.
 - (d) Store app: locked screen, background GPS between Start and Finish, music ducks (`docs/team/handoffs/store-app.md` › «Voice coach»). Needs Ivan's word on background location.
 - (e) Open: Norwegian voice before the app has Norwegian.
 
