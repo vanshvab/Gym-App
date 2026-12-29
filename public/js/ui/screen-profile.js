@@ -28,7 +28,7 @@ function viewMe(){
      (weekStreak, domain/training.js). */
   const streak=weekStreak();
   let h='<div class="mehead" role="button" onclick="setSheet()">'+avaHtml('meava',ini)+''+
-    '<div class="grow"><div class="menm"><b>'+esc(name)+'</b>'+(proOwn()?uiPro():'')+'</div>'+
+    '<div class="grow"><div class="menm"><b>'+esc(name)+'</b>'+(proOwn()?uiPro({max:proTier()==='max'}):'')+'</div>'+
       (acc&&acc.handle?'<span>@'+esc(acc.handle)+'</span>':'')+
       (first?'<span>'+esc(t('profile.since',{date:meSince(first)}))+'</span>':'')+'</div>'+
     (signedIn()?'<button class="iconbtn mehbring" aria-label="'+esc(t('morefr.bring'))+'" onclick="event.stopPropagation();bringOpen()">'+icon('userPlus',22)+'</button>':'')+
@@ -878,7 +878,7 @@ if(typeof uiFormDef==='function')uiFormDef('se',{get title(){return t('sedit.for
    travels with the backup and the sync like the rest of it — and a copy on
    the server that friends see (data/avatars.js, worker/avatar.js). */
 /* One's own name with the Pro label right of it, while there is Pro. */
-const meNamed=html=>proShown()&&proOwn()?'<span class="k-named">'+html+uiPro({in:true})+'</span>':html;
+const meNamed=html=>proShown()&&proOwn()?'<span class="k-named">'+html+uiPro({in:true,max:proTier()==='max'})+'</span>':html;
 function avaHtml(cls,ini,edit){
   const a=ST.profile.avatar;
   /* no photo: the same animal friends see (data/avatars.js avaAnimal) */

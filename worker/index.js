@@ -1418,7 +1418,7 @@ function postRow(r, me, chat, whole, pro) {
     /* The photo is a friend's to see (worker/avatar.js): someone only followed shows the letter. */
     id: r.id, mine: r.user_id === me.id, friend: !!r.friend, handle: r.handle, name: r.name || r.handle,
     ava: r.ava != null && (r.friend || r.user_id === me.id) ? r.ava : null,
-    pro: !!pro && pro.has(r.user_id),
+    pro: !!pro && pro.has(r.user_id), max: !!pro && !!pro.max && pro.max.has(r.user_id),
     date: r.date, at: r.created_at, title: r.title, meso: r.meso, week: r.week,
     duration_min: r.duration_min, volume_kg: r.volume_kg, sets: r.sets,
     likes: r.likes, liked: !!r.liked, comments: r.comments,
@@ -2195,7 +2195,7 @@ const ROUTES = checkRoutes([
         // since when you are friends (a friend's profile); a request has no such date
         since: r.status === 'accepted' ? r.created_at : null,
         // the frame and the label beside a friend's name: yes or no and nothing more; a request says nothing
-        pro: r.status === 'accepted' ? pro.has(r.friend_id) : null,
+        pro: r.status === 'accepted' ? pro.has(r.friend_id) : null, max: r.status === 'accepted' ? pro.max.has(r.friend_id) : null,
       })),
     });
   } },
@@ -2308,7 +2308,7 @@ const ROUTES = checkRoutes([
       const sees = new Set(((await env.DB.prepare(`SELECT friend_id AS id FROM friends WHERE user_id = ?1 AND status = 'accepted'
         UNION SELECT followee_id FROM follows WHERE follower_id = ?1 AND status = 'accepted'`).bind(me.id).all()).results || []).map(r => r.id));
       const pro = await proAmong(env, (results || []).map(r => r.id).filter(id => sees.has(id)));
-      return json({ threads: (results || []).map(({ id, ...r }) => ({ ...r, pro: pro.has(id) })).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
+      return json({ threads: (results || []).map(({ id, ...r }) => ({ ...r, pro: pro.has(id), max: pro.max.has(id) })).sort((a, b) => (b.last_at || 0) - (a.last_at || 0)) });
     }
     const other = await env.DB.prepare('SELECT id, handle, name FROM users WHERE handle = ?1').bind(h).first();
     if (!other) return bad('Користувача не знайдено', 404);
@@ -2337,7 +2337,8 @@ const ROUTES = checkRoutes([
     const ids = (results || []).map(m => m.id), rx = await reactionsFor(env, ids, me, other), cards = await sharesFor(env, ids);
     return json({
       with: { handle: other.handle, name: other.name || other.handle,
-        pro: await canSee(env, me.id, other.id) && (await proAmong(env, [other.id])).has(other.id) },
+        ...await (async () => { const p = await canSee(env, me.id, other.id) && await proAmong(env, [other.id]);
+          return { pro: !!p && p.has(other.id), max: !!p && p.max.has(other.id) }; })() },
       can_send: can, revoke: !!mine,
       messages: (results || []).reverse().map(m => Object.assign({ id: m.id, mine: m.from_id === me.id, body: m.body, at: m.created_at }, msgExtra(m, me.id),
         rx[m.id] ? { reactions: rx[m.id] } : {}, cards[m.id] ? { share: cards[m.id] } : {})),

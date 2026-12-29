@@ -104,16 +104,19 @@ function clName(p){
 /* Whether this person has Pro, for the violet frame around the face and the label beside the name (Ivan, 25 Dec). One's
    own is the plan itself; anyone else's is the server's yes or no, sent only of people whose profile may be seen
    (worker/billing.js proAmong). Nothing said is no. It is read off the last answers, so it goes when Pro ends. */
+/* 'max', 'pro' or false: the label says which plan (Ivan, 29 Dec: people given Max still showed Pro). */
 function proOf(h){
   if(!h||!proShown()||!signedIn())return false;
-  if(CL().user&&CL().user.handle===h)return proOwn();
+  if(CL().user&&CL().user.handle===h)return proOwn()&&proTier();
+  const lv=x=>x.pro===true?(x.max===true?'max':'pro'):false;
   const f=(((CREWDATA.friends||{}).friends)||[]).find(function(x){return x.handle===h&&x.status==='accepted'});
-  if(f)return f.pro===true;
+  if(f)return lv(f);
   const of=[((CREWDATA.feed||{}).feed),((CREWDATA.chats||{}).threads),CHAT&&CHAT.data?[CHAT.data.with]:null,POST&&POST.data?[POST.data]:null];
-  return of.some(function(l){return(l||[]).some(function(x){return!!x&&x.handle===h&&x.pro===true})});
+  for(const l of of)for(const x of l||[])if(x&&x.handle===h&&x.pro===true)return lv(x);
+  return false;
 }
 /* A name with the label right of it; the name alone where there is no Pro. */
-function proName(h,html){return proOf(h)?'<span class="k-named">'+html+uiPro({in:true})+'</span>':html}
+function proName(h,html){const p=proOf(h);return p?'<span class="k-named">'+html+uiPro({in:true,max:p==='max'})+'</span>':html}
 /* Online now: the server saw them in the last five minutes (users.last_seen). */
 const CL_ONLINE=5*60*1000;
 function clOnline(handle){
