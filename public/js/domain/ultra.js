@@ -171,12 +171,12 @@ function ultraHold(date){
    before another sport's ultra are that sport's taper; the legs' days before are kept by the shared rules
    (domain/one-week.js). */
 function ultraMarks(sp,not){
-  const out={}, put=(d,k)=>{(out[d]=out[d]||{})[k]=true};
+  const out={}, mark=(d,k)=>{(out[d]=out[d]||{})[k]=true};
   if(sp==='swim')return out;
   ultraList().forEach(function(o){
     if(o.x.id===not)return; const f=o.tail.from;
-    for(let d=o.x.date;d<f;d=addDays(d,1))put(d,'none');
-    for(let i=0;i<o.tail.calm+o.tail.back;i++){const d=addDays(f,i);if(i<o.tail.rest)put(d,'none');else if(i<o.tail.calm){put(d,'noHard');put(d,'noLong')}else{put(d,'noHard');put(d,'half')}}
+    for(let d=o.x.date;d<f;d=addDays(d,1))mark(d,'none');
+    for(let i=0;i<o.tail.calm+o.tail.back;i++){const d=addDays(f,i);if(i<o.tail.rest)mark(d,'none');else if(i<o.tail.calm){mark(d,'noHard');mark(d,'noLong')}else{mark(d,'noHard');mark(d,'half')}}
   });
   return out;
 }

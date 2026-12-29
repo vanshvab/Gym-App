@@ -65,9 +65,9 @@ function viewMulti(){
   return mspWrap({title:mspRaceName(M.kind,M.dist),right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('msp.stop'))+'" onclick="mspStopAsk()">'+icon('more',20)+'</button>',
     body:mspHero(M)+mspToday(M)+mspDaysWeek(M)+mspWeek(M)+mspWhy(M)});
 }
-/* The figure of the race: its own mannequin once it is in the image set (img/sport-big/tri|du|aqua.webp), else the runner. */
+/* The figure of the race: its own mannequin once it is in the image set (img/multi/tri|du|aqua.webp, kept apart from the sports' own pictures), else the runner. */
 const MSP_FIG=['tri','du','aqua'];
-const mspFigure=k=>MSP_FIG.indexOf(k)>=0?'/img/sport-big/'+k+'.webp':sportBigSrc('run');
+const mspFigure=k=>MSP_FIG.indexOf(k)>=0?'/img/multi/'+k+'.webp':sportBigSrc('run');
 function mspHero(M){
   const p=M.plans[0], n=dayGap(today(),M.date), w=n>=14, v=w?Math.round(n/7):n;
   return'<div class="spl-hero"><img src="'+mspFigure(M.kind)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(M.name||mspRaceName(M.kind,M.dist))+'</h2>'+(M.name?'<p>'+esc(mspRaceName(M.kind,M.dist))+'</p>':'')+'<p>'+esc(splDate(M.date))+'</p>'+mspLegsBar(M)+
