@@ -23,14 +23,14 @@
 
    Routes (session required):
      POST /api/live/start {sport, to:[handle…], mail:[contact id…], lang} → {live, sent, waiting, stopped}
-     POST /api/live/at {pts:[{t,lat,lon}…], km, s}                       → {live}
+     POST /api/live/at {pts:[{t,lat,lon}…], km, s, off}                  → {live}
      POST /api/live/stop {done, lang, tz}                                → {live:null}  done: Finish, else Stop
      GET  /api/live                                                      → {mine, them:[…]}
      GET  /api/live/contacts · POST {email, name, lang} · POST live/contacts/drop {id}
    Public, from a letter (rate 'live'):
-     GET  /api/live/open?k=  → {state:'live'|'quiet'|'done'|'stopped'|'gone', …}
-     POST /api/live/yes?k=   → the address says yes to letters from this person
-     POST /api/live/out?k=   → no more letters from this person (also the RFC 8058 one-click List-Unsubscribe-Post)
+     GET  /api/live/open, key in x-live-key → {state:'live'|'quiet'|'done'|'stopped'|'gone', …}
+     POST /api/live/yes, key in x-live-key → the address says yes to letters from this person
+     POST /api/live/out, x-live-key or ?k= (List-Unsubscribe only) → no more letters from this person (also the RFC 8058 one-click List-Unsubscribe-Post)
    Errors: live.off (404), live.none (404), live.to, live.bad, live.mail (400), live.full, live.have, live.out (409). */
 
 import { json, fail } from './lib/http.js';
@@ -47,7 +47,8 @@ export const LIVE_GAP = 10e3;       // ms: a place closer in time than this to t
 export const LIVE_PTS_MAX = 8640;   // a day at one place per 10 s: a bound on the row, not a rule of the sport
 export const LIVE_QUIET = 5 * 6e4;  // ms without a place: the map says "last signal at …"
 export const LIVE_MAILS = 5;        // addresses of relatives without the app
-export const LIVE_MAIL_DAY = 12;    // letters to one address in a day, at most: a bound against flooding someone
+export const LIVE_MAIL_DAY = 12;    // letters to one address in a day, from all senders together: a bound against flooding someone
+export const LIVE_ASK_GAP = 7 * 24; // hours: the same person asks the same address at most this often (Fable check 2, 29 Dec)
 const SPORTS = ['run', 'ride', 'walk', 'hike', 'ski'];   // the five the text names
 const HOUR = 36e5;
 
@@ -55,11 +56,15 @@ export async function liveTables(env) {
   return once(env, 'live', e => e.DB.batch([
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS family_live (user_id TEXT PRIMARY KEY, family_id TEXT NOT NULL, to_ids TEXT NOT NULL,
       sport TEXT NOT NULL, started_at INTEGER NOT NULL, at INTEGER NOT NULL, km REAL NOT NULL DEFAULT 0, s INTEGER NOT NULL DEFAULT 0,
-      pts TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'live', ended_at INTEGER)`),
+      pts TEXT NOT NULL DEFAULT '[]', state TEXT NOT NULL DEFAULT 'live', ended_at INTEGER, off INTEGER NOT NULL DEFAULT 0)`),
     e.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_family_live_f ON family_live(family_id)`),
-    e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_contacts (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL, name TEXT,
-      created_at INTEGER NOT NULL, out_hash TEXT, ok INTEGER NOT NULL DEFAULT 0, ok_hash TEXT, day TEXT, n INTEGER NOT NULL DEFAULT 0,
-      PRIMARY KEY (user_id, id))`),
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_contacts (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL,
+      created_at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, ok_hash TEXT, PRIMARY KEY (user_id, id))`),
+    /* one stable stop key per address and sender, kept past a drop so an old letter still stops; and when we last asked */
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_mail (email_hash TEXT NOT NULL, from_id TEXT NOT NULL, out_key TEXT NOT NULL UNIQUE,
+      asked_at INTEGER, PRIMARY KEY (email_hash, from_id))`),
+    /* letters to one address today, from everyone together */
+    e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_mail_day (email_hash TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0)`),
     e.DB.prepare(`CREATE TABLE IF NOT EXISTS live_links (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, contact_id TEXT NOT NULL,
       email_hash TEXT NOT NULL, started_at INTEGER NOT NULL, expires_at INTEGER NOT NULL)`),
     e.DB.prepare(`CREATE INDEX IF NOT EXISTS idx_live_links_u ON live_links(user_id)`),
@@ -91,6 +96,7 @@ export async function liveSweep(env, now) {
       .bind(now - LIVE_KEEP_H * HOUR, now - LIVE_STUB_H * HOUR),
     env.DB.prepare(`DELETE FROM live_links WHERE expires_at < ?1 OR NOT EXISTS
       (SELECT 1 FROM family_live f WHERE f.user_id = live_links.user_id AND f.started_at = live_links.started_at)`).bind(now),
+    env.DB.prepare('DELETE FROM live_mail_day WHERE day < ?1').bind(new Date(now).toISOString().slice(0, 10)),
   ]);
 }
 
@@ -98,7 +104,9 @@ export async function liveSweep(env, now) {
 function stateOf(r, now) {
   if (r.state === 'done' || r.state === 'stopped') return { state: r.state, ended: r.ended_at };
   const take = now <= r.started_at + LIVE_TAKE_H * HOUR;
-  return { state: take && now - r.at < LIVE_QUIET ? 'live' : 'quiet', at: r.at };
+  const st = take && now - r.at < LIVE_QUIET && !r.off ? 'live' : 'quiet';
+  /* off: the web version said the screen went dark, so a quiet map says that instead of "lost signal or battery" */
+  return Object.assign({ state: st, at: r.at }, st === 'quiet' && r.off ? { off: true } : {});
 }
 function seen(r, now) {
   const st = stateOf(r, now), o = { sport: r.sport, started: r.started_at, km: r.km, s: r.s };
@@ -119,40 +127,40 @@ const SPORT_WORD = {
 const LIVE_MAIL = {
   en: {
     subjAsk: n => `${n} would like to show you where they are during a workout`,
-    ask: n => `${n} added this address in OVERHUMAN, a training app, so that during a run, ride, walk, hike or ski day they start, you can see on a map where they are now and the way they have come, until they finish. Nothing is sent until you say yes.`,
+    ask: n => `${n} added this address in OVERHUMAN, a training app, so that during a run, ride, walk, hike or ski day they start, you can see where they are now and the way they have come, as a line with the coordinates of the last place, until they finish or stop sharing. Nothing is sent until you say yes.`,
     askRows: [
-      ['Who we are', 'OVERHUMAN (overhuman.app) decides how this address is used. Write to hello@overhuman.app.'],
+      ['Who we are', 'OVERHUMAN (overhuman.app) decides how this address is used. Write to hello@overhuman.app. We do this on the ground of legitimate interest (GDPR Art. 6(1)(f)).'],
       ['What we keep', 'This address, and nothing else about you, for as long as the person keeps it or their account exists. It came from them.'],
       ['Letters', 'Resend (USA) carries them for us. Each one has a link to stop them.'],
-      ['Your rights', 'You can object, have the address deleted or complain to Datatilsynet. More at overhuman.app/privacy.html.'],
+      ['Your rights', 'You can object, have the address deleted or complain to Datatilsynet or the data protection authority where you live. More at overhuman.app/privacy.html.'],
     ],
     yes: 'Yes, send me these letters',
     subjGo: (n, sp) => `${n} started ${sp}`, subjDone: (n, sp) => `${n} finished ${sp}`, subjStop: n => `${n} stopped sharing`,
-    go: n => `You can see on the map where ${n} is now and the way they have come, until they finish.`,
-    done: (n, at) => `${n} finished at ${at}. The map is closed.`,
-    stop: (n, at) => `${n} stopped sharing at ${at}. The map is closed.`,
-    btn: 'Open the map',
+    go: n => `You can see where ${n} is now and the way they have come, as a line with the coordinates of the last place, until they finish or stop sharing.`,
+    done: (n, at) => `${n} finished at ${at}. Sharing is closed.`,
+    stop: (n, at) => `${n} stopped sharing at ${at}. Sharing is closed.`,
+    btn: 'Open',
     sos: 'This is not an emergency service. If you are worried, call them; in an emergency call 112.',
-    keep: 'Please do not pass this link on: anyone who has it can see the map while it works.',
+    keep: 'Please do not pass this link on: anyone who has it can see where this person is while it works.',
     out: 'Stop letters from this person',
   },
   uk: {
     subjAsk: n => `${n} хоче показувати тобі, де ця людина під час тренування`,
-    ask: n => `${n} додає цю адресу в OVERHUMAN, застосунку для тренувань, щоб під час пробіжки, їзди, прогулянки, походу чи дня на лижах тобі було видно на мапі, де ця людина зараз і яким шляхом іде, аж до Фінішу. Поки ти не скажеш «так», нічого не надсилається.`,
+    ask: n => `${n} додає цю адресу в OVERHUMAN, застосунку для тренувань, щоб під час пробіжки, їзди, прогулянки, походу чи дня на лижах тобі було видно, де ця людина зараз і яким шляхом іде: лінію шляху й координати останнього місця, аж до Фінішу чи Стопу. Поки ти не скажеш «так», нічого не надсилається.`,
     askRows: [
-      ['Хто ми', 'OVERHUMAN (overhuman.app) вирішує, як використовується ця адреса. Пиши на hello@overhuman.app.'],
+      ['Хто ми', 'OVERHUMAN (overhuman.app) вирішує, як використовується ця адреса. Пиши на hello@overhuman.app. Підстава: законний інтерес (GDPR, ст. 6(1)(f)).'],
       ['Що ми зберігаємо', 'Цю адресу і нічого іншого про тебе, доки людина її тримає або доки існує її акаунт. Адресу дала ця людина.'],
       ['Листи', 'Їх доставляє для нас Resend (США). У кожному є посилання, щоб їх зупинити.'],
-      ['Твої права', 'Ти можеш заперечити, попросити стерти адресу або поскаржитися в Datatilsynet. Більше на overhuman.app/privacy.html.'],
+      ['Твої права', 'Ти можеш заперечити, попросити стерти адресу або поскаржитися в Datatilsynet або орган захисту даних там, де ти живеш. Більше на overhuman.app/privacy.html.'],
     ],
     yes: 'Так, надсилайте мені такі листи',
     subjGo: (n, sp) => `${n} · ${sp} почалася`, subjDone: (n, sp) => `${n} · ${sp} завершилася`, subjStop: n => `${n} · показ зупинено`,
-    go: n => `На мапі видно, де ${n} зараз і яким шляхом іде, аж до Фінішу.`,
-    done: (n, at) => `${n} · завершено о ${at}. Мапу закрито.`,
-    stop: (n, at) => `${n} · показ зупинено о ${at}. Мапу закрито.`,
-    btn: 'Відкрити мапу',
+    go: n => `Видно, де ${n} зараз і яким шляхом іде: лінію шляху й координати останнього місця, аж до Фінішу чи Стопу.`,
+    done: (n, at) => `${n} · завершено о ${at}. Показ закрито.`,
+    stop: (n, at) => `${n} · показ зупинено о ${at}. Показ закрито.`,
+    btn: 'Відкрити',
     sos: 'Це не рятувальна служба. Якщо хвилюєшся, подзвони; у біді дзвони 112.',
-    keep: 'Будь ласка, не пересилай це посилання: поки воно працює, мапу бачить кожен, у кого воно є.',
+    keep: 'Будь ласка, не пересилай це посилання: поки воно працює, кожен, у кого воно є, бачить, де ця людина.',
     out: 'Не надсилати мені листів від цієї людини',
   },
 };
@@ -162,17 +170,23 @@ function hhmm(t, lang, tz) {
   catch (e) { return new Date(t).toISOString().slice(11, 16); }
 }
 
-/* A letter to one contact: today's count checked and raised, a fresh stop key added (the last 50 work), the stop link in the
-   letter and in List-Unsubscribe. */
+/* A letter to one contact: the address's count for today (all senders) checked and raised, and the one stable stop key of
+   this address and sender in the letter and in List-Unsubscribe. */
+async function stopKey(env, eh, fromId) {
+  const r = await env.DB.prepare('SELECT out_key FROM live_mail WHERE email_hash = ?1 AND from_id = ?2').bind(eh, fromId).first();
+  if (r) return r.out_key;
+  const k = randomHex(24);
+  await env.DB.prepare('INSERT INTO live_mail (email_hash, from_id, out_key, asked_at) VALUES (?1, ?2, ?3, NULL) ON CONFLICT DO NOTHING').bind(eh, fromId, k).run();
+  return (await env.DB.prepare('SELECT out_key FROM live_mail WHERE email_hash = ?1 AND from_id = ?2').bind(eh, fromId).first()).out_key;
+}
 async function letterTo(env, dep, me, c, origin, subject, html0, now) {
-  const day = new Date(now).toISOString().slice(0, 10);
-  const row = await env.DB.prepare('SELECT day, n FROM live_contacts WHERE user_id = ?1 AND id = ?2').bind(me.id, c.id).first();
+  const day = new Date(now).toISOString().slice(0, 10), eh = await mailHash(c.email);
+  const row = await env.DB.prepare('SELECT day, n FROM live_mail_day WHERE email_hash = ?1').bind(eh).first();
   const n = row && row.day === day ? row.n : 0;
   if (n >= LIVE_MAIL_DAY) return false;
-  const outK = randomHex(24);
-  await env.DB.prepare(`UPDATE live_contacts SET day = ?3, n = ?4, out_hash = (SELECT json_group_array(value) FROM (SELECT value FROM json_each(
-      json_insert(COALESCE(out_hash, '[]'), '$[#]', ?5)) ORDER BY key DESC LIMIT 50)) WHERE user_id = ?1 AND id = ?2`)
-    .bind(me.id, c.id, day, n + 1, await sha256Hex('live-out:' + outK)).run();
+  await env.DB.prepare(`INSERT INTO live_mail_day (email_hash, day, n) VALUES (?1, ?2, ?3)
+    ON CONFLICT(email_hash) DO UPDATE SET day = ?2, n = ?3`).bind(eh, day, n + 1).run();
+  const outK = await stopKey(env, eh, me.id);
   const html = html0(origin + '/live.html#out=' + outK);
   return !!(await dep.send(env, c.email, subject, html, {
     'List-Unsubscribe': `<${origin}/api/live/out?k=${outK}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' }));
@@ -180,7 +194,12 @@ async function letterTo(env, dep, me, c, origin, subject, html0, now) {
 
 async function askOne(env, dep, me, c, lang, origin, now) {
   if (!dep || !dep.send) return false;
-  const L = LIVE_MAIL[lang], who = me.name || me.handle, okK = randomHex(24);
+  const L = LIVE_MAIL[lang], who = me.name || me.handle, okK = randomHex(24), eh = await mailHash(c.email);
+  /* added, dropped and added again: still one asking letter a week */
+  await stopKey(env, eh, me.id);
+  const m = await env.DB.prepare('SELECT asked_at FROM live_mail WHERE email_hash = ?1 AND from_id = ?2').bind(eh, me.id).first();
+  if (m && m.asked_at && now - m.asked_at < LIVE_ASK_GAP * HOUR) return false;
+  await env.DB.prepare('UPDATE live_mail SET asked_at = ?3 WHERE email_hash = ?1 AND from_id = ?2').bind(eh, me.id, now).run();
   await env.DB.prepare('UPDATE live_contacts SET ok_hash = ?3 WHERE user_id = ?1 AND id = ?2').bind(me.id, c.id, await sha256Hex('live-yes:' + okK)).run();
   return letterTo(env, dep, me, c, origin, L.subjAsk(who), out => dep.letter({ lang, heading: L.subjAsk(who), lead: L.ask(who),
     rows: L.askRows.concat([[L.out, out]]), button: { href: origin + '/live.html#yes=' + okK, label: L.yes }, foot: L.sos }), now);
@@ -214,20 +233,24 @@ async function mailOut(env, me, dep, lang, contacts, kind, r, now, origin, tz) {
 }
 
 async function contactsOf(env, me) {
-  const { results } = await env.DB.prepare('SELECT id, email, name, ok FROM live_contacts WHERE user_id = ?1 ORDER BY created_at').bind(me.id).all();
+  const { results } = await env.DB.prepare('SELECT id, email, ok FROM live_contacts WHERE user_id = ?1 ORDER BY created_at').bind(me.id).all();
   const out = [];
   for (const c of results || []) {
     const st = await env.DB.prepare('SELECT 1 FROM live_optout WHERE from_id = ?1 AND email_hash = ?2').bind(me.id, await mailHash(c.email)).first();
-    out.push({ id: c.id, email: c.email, name: c.name, state: st ? 'out' : c.ok ? 'ok' : 'wait' });   // the sharer is told when someone stopped
+    out.push({ id: c.id, email: c.email, state: st ? 'out' : c.ok ? 'ok' : 'wait' });   // the sharer is told when someone stopped
   }
   return { contacts: out, max: LIVE_MAILS };
 }
 
 /* ---------- a relative without the app, from a letter: no account ---------- */
-export async function liveOpen(env, url, method) {
+export async function liveOpen(env, url, method, req) {
   if (!LIVE_OPEN && !env.LIVE_TEST) return fail('live.off', 404);
   const now = Date.now(); await liveSweep(env, now);
-  const p = url.pathname.replace(/^\/api\//, ''), k = url.searchParams.get('k') || '';
+  const p = url.pathname.replace(/^\/api\//, '');
+  /* the key comes in a header, so request logs never hold it; only the mail's own List-Unsubscribe stop has it in the address,
+     and that key opens no place */
+  const hk = req && req.headers && req.headers.get('x-live-key') || '';
+  const k = hk || (p === 'live/out' ? url.searchParams.get('k') || '' : '');
   const H = { 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' };
   if (p === 'live/open' && method === 'GET') {
     if (!keyOk(k)) return json({ state: 'gone' }, 200, H);
@@ -238,20 +261,17 @@ export async function liveOpen(env, url, method) {
     return json(Object.assign({ name: r.name || r.handle }, seen(r, now)), 200, H);
   }
   if ((p === 'live/out' || p === 'live/yes') && method === 'POST') {
-    if (!keyOk(k)) return fail('live.bad', 400);
+    if (!keyOk(k)) return json({ state: 'unknown' }, 404, H);
     if (p === 'live/yes') {
       const c = await env.DB.prepare('SELECT user_id, id FROM live_contacts WHERE ok_hash = ?1').bind(await sha256Hex('live-yes:' + k)).first();
-      if (c) await env.DB.prepare('UPDATE live_contacts SET ok = 1 WHERE user_id = ?1 AND id = ?2').bind(c.user_id, c.id).run();
+      if (!c) return json({ state: 'unknown' }, 404, H);      // honest: the address was removed, or the key never was
+      await env.DB.prepare('UPDATE live_contacts SET ok = 1 WHERE user_id = ?1 AND id = ?2').bind(c.user_id, c.id).run();
       return json({ yes: true }, 200, H);
     }
-    const kh = await sha256Hex('live-out:' + k);
-    const c = await env.DB.prepare(`SELECT user_id, id, email FROM live_contacts WHERE EXISTS (SELECT 1 FROM json_each(COALESCE(out_hash, '[]')) WHERE value = ?1)`)
-      .bind(kh).first();
-    if (c) {
-      const eh = await mailHash(c.email);
-      await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO live_optout (email_hash, from_id, at) VALUES (?1, ?2, ?3)').bind(eh, c.user_id, now),
-        env.DB.prepare('DELETE FROM live_links WHERE email_hash = ?1 AND user_id = ?2').bind(eh, c.user_id)]);
-    }
+    const m = await env.DB.prepare('SELECT email_hash, from_id FROM live_mail WHERE out_key = ?1').bind(k).first();
+    if (!m) return json({ state: 'unknown' }, 404, H);
+    await env.DB.batch([env.DB.prepare('INSERT OR IGNORE INTO live_optout (email_hash, from_id, at) VALUES (?1, ?2, ?3)').bind(m.email_hash, m.from_id, now),
+      env.DB.prepare('DELETE FROM live_links WHERE email_hash = ?1 AND user_id = ?2').bind(m.email_hash, m.from_id)]);
     return json({ out: true }, 200, H);
   }
   return fail('live.bad', 400);
@@ -284,7 +304,7 @@ export async function liveRoute(env, me, p, method, body, url, dep) {
       env.DB.prepare('DELETE FROM live_links WHERE user_id = ?1').bind(me.id),
       env.DB.prepare(
         `INSERT INTO family_live (user_id, family_id, to_ids, sport, started_at, at, km, s, pts, state, ended_at) VALUES (?1, ?2, ?3, ?4, ?5, ?5, 0, 0, '[]', 'live', NULL)
-         ON CONFLICT(user_id) DO UPDATE SET family_id = ?2, to_ids = ?3, sport = ?4, started_at = ?5, at = ?5, km = 0, s = 0, pts = '[]', state = 'live', ended_at = NULL`
+         ON CONFLICT(user_id) DO UPDATE SET family_id = ?2, to_ids = ?3, sport = ?4, started_at = ?5, at = ?5, km = 0, s = 0, pts = '[]', state = 'live', ended_at = NULL, off = 0`
       ).bind(me.id, f.family_id, JSON.stringify((results || []).map(r => r.id)), sport, now),
     ]);
     const r = await own();
@@ -308,8 +328,10 @@ export async function liveRoute(env, me, p, method, body, url, dep) {
     const s = isFinite(+body.s) && +body.s >= 0 ? Math.min(Math.round(+body.s), LIVE_TAKE_H * 3600) : r.s;
     /* the last signal is the last place taken: a call after LIVE_TAKE_H moves nothing */
     const at = got.length ? now : r.at;
-    await env.DB.prepare('UPDATE family_live SET pts = ?2, at = ?3, km = ?4, s = ?5 WHERE user_id = ?1')
-      .bind(me.id, JSON.stringify(pts), at, Math.round(km * 1000) / 1000, s).run();
+    /* {off: true} from the web version when the page is hidden; any new place clears it */
+    const off = got.length ? 0 : body.off === true ? 1 : body.off === false ? 0 : r.off || 0;
+    await env.DB.prepare('UPDATE family_live SET pts = ?2, at = ?3, km = ?4, s = ?5, off = ?6 WHERE user_id = ?1')
+      .bind(me.id, JSON.stringify(pts), at, Math.round(km * 1000) / 1000, s, off).run();
     return json({ live: mineOf(await own()) });
   }
 
@@ -323,8 +345,8 @@ export async function liveRoute(env, me, p, method, body, url, dep) {
     /* someone who said stop is not asked again by the same person */
     if (await env.DB.prepare('SELECT 1 FROM live_optout WHERE email_hash = ?1 AND from_id = ?2').bind(await mailHash(e), me.id).first()) return fail('live.out', 409);
     const c = { id: uid(), email: e };
-    await env.DB.prepare('INSERT INTO live_contacts (user_id, id, email, name, created_at) VALUES (?1, ?2, ?3, ?4, ?5)')
-      .bind(me.id, c.id, e, typeof body.name === 'string' ? body.name.trim().slice(0, 60) || null : null, now).run();
+    /* the address only: a name beside it stays on the phone */
+    await env.DB.prepare('INSERT INTO live_contacts (user_id, id, email, created_at) VALUES (?1, ?2, ?3, ?4)').bind(me.id, c.id, e, now).run();
     await askOne(env, dep, me, c, lang, origin, now);
     return json(await contactsOf(env, me));
   }

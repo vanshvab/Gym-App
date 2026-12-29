@@ -20,8 +20,15 @@ t('the key is read from the fragment and goes only to our own API',()=>{
   const calls=[...H.matchAll(/fetch\(\s*'([^']+)'/g)].map(m=>m[1]);
   ok(calls.length&&calls.every(u=>u.indexOf('/api/live/')===0),'fetches: '+calls.join(', '));
 });
+t('the key never goes in a request address (request logs keep those), only in a header',()=>{
+  ok(!/\?k=/.test(H),'a ?k= in a request');
+  ok((H.match(/'x-live-key':q\[2\]/g)||[]).length===2,'open and yes/stop must send the key as x-live-key');
+});
+t('an unknown stop or yes key is not told Done',()=>{
+  ok(/r\.status===404\)\{show\('<h1>'\+esc\(y\?L\.gone:L\.old\)/.test(H),'a 404 is not shown as too old');
+});
 t('yes and stop are a button that POSTs, never the page opening alone',()=>{
-  const m=/fetch\('\/api\/live\/'\+kind\+'\?k='\+q\[2\],\{method:'POST'/.exec(H);
+  const m=/fetch\('\/api\/live\/'\+kind,\{method:'POST'/.exec(H);
   ok(m,'yes/out are not POSTed');
   ok(/b\.onclick=function/.test(H),'not behind a button');
   ok(!/fetch\('\/api\/live\/(out|yes)[^']*'\s*\)/.test(H),'a GET to out/yes');
