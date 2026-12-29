@@ -50,7 +50,7 @@ function trnKnown(){
 }
 function trnKnownSet(l){try{localStorage.setItem(TRN_KEY,JSON.stringify(l))}catch(e){}}
 function trnRemember(d){
-  const l=trnKnown().filter(x=>x.id!==d.id); l.push({id:d.id,name:String(d.name||'').slice(0,60),kinds:d.kinds}); trnKnownSet(l);
+  const l=trnKnown().filter(x=>x.id!==d.id); l.push({id:d.id,name:String(d.name||'').slice(0,60),kinds:d.kinds,fm:d.fm||''}); trnKnownSet(l);
 }
 function trnForget(id){trnKnownSet(trnKnown().filter(x=>x.id!==id)); trnClose(id); delete TRNM.dev[id]; if(TRNM.tid===id){TRNM.T=null;TRNM.tid=''} trnSay()}
 function trnClose(id){
@@ -68,7 +68,7 @@ function trnStatus(){
   const now=Date.now(), by=trnNow(TRNM.L,now,trnPick()).by, seek=trnSeeking();
   return trnDevs().map(function(d){
     const live=trnOf(TRNM.L,d.id,now);
-    return{id:d.id,name:d.name,kinds:d.kinds,live:live,bat:d.bat==null?null:d.bat,st:trnStOf(d.st,d.st==='on'&&Object.keys(live).length>0,!!d.was,seek),gives:Object.keys(by).filter(k=>by[k]===d.id)};
+    return{id:d.id,name:d.name,kinds:d.kinds,fm:d.fm||'',live:live,bat:d.bat==null?null:d.bat,st:trnStOf(d.st,d.st==='on'&&Object.keys(live).length>0,!!d.was,seek),gives:Object.keys(by).filter(k=>by[k]===d.id)};
   });
 }
 /* For the place of one value: the device it comes from now, or else the first that should give it, whatever its state; null when
@@ -76,10 +76,12 @@ function trnStatus(){
 function trnStatusOf(k){
   const l=trnStatus(), now=l.find(d=>d.gives.indexOf(k)>=0); if(now)return now;
   for(const s of trnOrder(k,trnPick())){
-    const d=(k!=='hr'||s==='hr'||(TRNM.L.hr||{})[s])&&l.find(x=>x.kinds[0]===s||s==='power'&&x.kinds[0]!=='ftms'&&x.kinds.indexOf(s)>=0); if(d)return d;
+    const d=(k!=='hr'||s==='hr'||(TRNM.L.hr||{})[s])&&l.find(x=>trnGym(x)?s==='gym':x.kinds[0]===s||s==='power'&&x.kinds[0]!=='ftms'&&x.kinds.indexOf(s)>=0); if(d)return d;
   }
   return null;
 }
+/* a machine of the service that is not a bike: read, never told anything */
+const trnGym=d=>!!(d&&d.fm&&d.fm!=='bike');
 const trnIs=kind=>trnKnown().some(k=>k.kinds.indexOf(kind)>=0);
 const trnOnNow=kind=>Object.values(TRNM.dev).some(d=>d.st==='on'&&d.kinds.indexOf(kind)>=0);
 
@@ -112,7 +114,7 @@ async function trnTake(id){
   const ok=await trnConnect(id); if(!ok)return false;
   const d=TRNM.dev[id]; delete TRNM.found[id]; d.name=d.name||f.name;
   /* one trainer, one strap …: the new one takes the place of the old one of its kind */
-  trnKnown().filter(k=>k.id!==id&&k.kinds[0]===d.kinds[0]).forEach(k=>trnForget(k.id));
+  trnKnown().filter(k=>k.id!==id&&k.kinds[0]===d.kinds[0]&&(k.fm||'bike')===(d.fm||'bike')).forEach(k=>trnForget(k.id));
   trnRemember(d); trnSay(); return true;
 }
 
@@ -124,7 +126,12 @@ async function trnConnect(id){
   try{
     const kinds=trnKinds(await B.connect(id,()=>trnLost(id))); let any=false;
     if(kinds.indexOf('ftms')>=0){
-      if(await quiet(sub('ftms',C.bike,hear('ftms')))){
+      /* which machine: the first of its data that can be subscribed to. Only a bike gets the control point. */
+      let fm='';
+      for(const m of d.fm?[d.fm].concat(TRN_FM.filter(x=>x!==d.fm)):TRN_FM)if(await quiet(sub('ftms',C[m],hear('ftms')))){fm=m;break}   // what it was last time, first
+      d.fm=fm;
+      if(fm&&fm!=='bike')any=true;                                          // a treadmill, a rower …: read, never told anything
+      else if(fm==='bike'){
         any=true;
         let can=null, range=null;
         try{can=bleFeat(await B.read(id,U(TRN_SVC.ftms),U(C.feat)))}catch(e){}
@@ -133,7 +140,7 @@ async function trnConnect(id){
         const T=TRNM.tid===id&&TRNM.T?trnAgain(TRNM.T):trnNew(can,range); T.erg=viewOf('trn.erg','1')!=='0'; TRNM.T=T; TRNM.tid=id;
         /* its answers first, or a command would be sent into silence */
         if(!await quiet(sub('ftms',C.ctl,b=>{if(TRNM.T===T){trnGot(T,bleReply(b),Date.now());trnSay(true);trnBeat()}}))||!T.can.power)trnNo(T,'watts');
-      }else kinds.splice(kinds.indexOf('ftms'),1);                          // a treadmill or a rower: this app reads bikes
+      }else kinds.splice(kinds.indexOf('ftms'),1);                          // it sends nothing the app can read
     }
     if(kinds.indexOf('ftms')<0)for(const k of['power','csc','hr'])if(kinds.indexOf(k)>=0)any=await quiet(sub(k,C[k],hear(k)))||any;
     if(any){                                                                // its battery, when it has one to tell
@@ -167,7 +174,7 @@ function trnKeep(now){
   const l=trnKnown(); if(!l.length)return;
   if(!TRNM.bt){TRNM.bt='…';trnState().then(function(s){trnSay();if(s==='on')trnKeep(true)});return}
   l.forEach(function(k){
-    const d=TRNM.dev[k.id]=TRNM.dev[k.id]||{id:k.id,name:k.name,kinds:k.kinds,st:'away',again:0};
+    const d=TRNM.dev[k.id]=TRNM.dev[k.id]||{id:k.id,name:k.name,kinds:k.kinds,fm:k.fm||'',st:'away',again:0};
     if(d.st==='away'&&(now||at>=(d.again||0)))trnConnect(k.id);
   });
 }
@@ -177,7 +184,7 @@ const trnRun=()=>{const r=typeof smoRun==='function'?smoRun():null;return r&&r.c
 const trnRiding=()=>{const r=trnRun();return!!r&&!r.t1};
 function trnHear(id,kind,bytes){
   const w=TRNM.wheel; if(kind==='csc'&&!w){const x=bleCsc(bytes);if(x&&x.wheel){TRNM.wheel=true;trnSay()}}
-  trnRead(TRNM.L,id,kind,bytes,Date.now(),TRN_WHEEL[viewOf('trn.tyre',28)]);
+  trnRead(TRNM.L,id,kind,bytes,Date.now(),TRN_WHEEL[viewOf('trn.tyre',28)],(TRNM.dev[id]||{}).fm);
   trnBeat();
 }
 const trnNowLive=()=>trnNow(TRNM.L,Date.now(),trnPick());

@@ -12,7 +12,7 @@ function yearPlanOpen(){if(yearShut()){proOpen('year');return}go('yearplan')}
 const yearShut=()=>!proHas('year')&&!yearOn();
 const ypShut=()=>uiScreen({title:t('year.title'),compact:true,body:uiList([uiRow({label:esc(t('pro.whyYear')),raw:true,cls:'wk-wrap pro-mark',chev:true,end:uiPro({in:true}),onclick:"proOpen('year')"})])});
 const YP_KIND={cut:'year.k_cut',maintain:'year.k_maintain',recomp:'year.k_recomp',bulk:'year.k_bulk'}, YP_IN={cut:'year.in_cut',maintain:'year.in_maintain',recomp:'year.in_recomp',bulk:'year.in_bulk'};
-const YP_BAD={many:'year.b_many',goal:'year.b_goal',under:'year.b_under',over:'year.b_over',weeks:'year.b_weeks',gone:'year.b_gone',noroom:'year.b_noroom',minor:'year.b_minor',age:'year.b_age',preg:'year.b_preg',fast:'year.b_fast',height:'year.b_height',bmi:'year.b_bmi',lean:'year.b_lean',fat:'year.b_fat',long:'year.b_long',soon:'year.b_soon',year:'year.b_year'};
+const YP_BAD={many:'year.b_many',goal:'year.b_goal',under:'year.b_under',over:'year.b_over',weeks:'year.b_weeks',gone:'year.b_gone',noroom:'year.b_noroom',minor:'year.b_minor',age:'year.b_age',preg:'year.b_preg',pregb:'year.b_pregb',fast:'year.b_fast',height:'year.b_height',bmi:'year.b_bmi',lean:'year.b_lean',fat:'year.b_fat',long:'year.b_long',soon:'year.b_soon',year:'year.b_year'};
 const ypKind=k=>t(YP_KIND[k]);
 const ypN=v=>fmtNum(Math.round(v*10)/10);
 /* A number and its word stay on one line. */

@@ -7,6 +7,7 @@
      bleCsc    CSC Measurement 0x2A5B                (Cycling Speed and Cadence 0x1816)
      blePower  Cycling Power Measurement 0x2A63      (Cycling Power 0x1818)
      bleBike   Indoor Bike Data 0x2AD2               (Fitness Machine 0x1826)
+     bleMachine  Treadmill, Cross Trainer, Step and Stair Climber, Rower Data 0x2ACD-0x2AD1 (the same service), read only
      bleCmd    Fitness Machine Control Point 0x2AD9 commands, bleReply its answers
      bleFeat   Fitness Machine Feature 0x2ACC, blePowerRange 0x2AD8: what may be asked of it
      bleStatus Fitness Machine Status 0x2ADA: what the machine did by itself
@@ -111,6 +112,48 @@ function bleBike(b){
   if(o.w!=null){if(o.w>BLE_LIM.w)return null;o.w=Math.max(0,o.w)}
   if(o.hr!=null&&!bleHrOk(o.hr))o.hr=null;        // a trainer with no strap sends 0
   if(o.rpm!=null&&o.rpm>BLE_LIM.rpm)return null;
+  return o;
+}
+
+/* ---------- the other machines of the Fitness Machine Service: read only ----------
+   Treadmill Data 0x2ACD, Cross Trainer Data 0x2ACE, Step Climber Data 0x2ACF, Stair Climber Data 0x2AD0, Rower Data 0x2AD1
+   (FTMS 1.0, the field tables of the adopted characteristics). Each machine is a list of fields in the order of its flags:
+   [flag bit, then for each field in it: [name, reader, scale] — a field named '' is stepped over]. Bit 0 is "more data":
+   its fields are present when it is CLEAR. Everything is read; nothing is ever written to these machines (Ivan, 29 Dec: a
+   treadmill is not driven by the app, it is a question of safety).
+   What comes out, null where the machine did not send it:
+     kmh speed · dist metres · incl % · up metres climbed · spm strokes or steps a minute · n strokes or steps so far ·
+     floors · pace seconds per 500 m (a rower's own) · w watts · kcal so far · hr · sec elapsed                          */
+const BLE_FM_BITS={                                                                                     // @source S602
+  tread:[[0,['kmh','u16',0.01]],[1,['','u16']],[2,['dist','u24',1]],[3,['incl','s16',0.1],['','s16']],[4,['up','u16',0.1],['','u16']],
+    [5,['','u8']],[6,['','u8']],[7,['kcal','u16',1],['','u16'],['','u8']],[8,['hr','u8',1]],[9,['','u8']],[10,['sec','u16',1]],[11,['','u16']],
+    [12,['','s16'],['w','s16',1]]],
+  cross:[[0,['kmh','u16',0.01]],[1,['','u16']],[2,['dist','u24',1]],[3,['spm','u16',1],['','u16']],[4,['n','u16',0.1]],[5,['up','u16',1],['','u16']],
+    [6,['incl','s16',0.1],['','s16']],[7,['','s16']],[8,['w','s16',1]],[9,['','s16']],[10,['kcal','u16',1],['','u16'],['','u8']],[11,['hr','u8',1]],
+    [12,['','u8']],[13,['sec','u16',1]],[14,['','u16']]],
+  step:[[0,['floors','u16',1],['n','u16',1]],[1,['spm','u16',1]],[2,['','u16']],[3,['up','u16',1]],[4,['kcal','u16',1],['','u16'],['','u8']],
+    [5,['hr','u8',1]],[6,['','u8']],[7,['sec','u16',1]],[8,['','u16']]],
+  stair:[[0,['floors','u16',1]],[1,['spm','u16',1]],[2,['','u16']],[3,['up','u16',1]],[4,['n','u16',1]],[5,['kcal','u16',1],['','u16'],['','u8']],
+    [6,['hr','u8',1]],[7,['','u8']],[8,['sec','u16',1]],[9,['','u16']]],
+  row:[[0,['spm','u8',0.5],['n','u16',1]],[1,['','u8']],[2,['dist','u24',1]],[3,['pace','u16',1]],[4,['','u16']],[5,['w','s16',1]],[6,['','s16']],
+    [7,['','s16']],[8,['kcal','u16',1],['','u16'],['','u8']],[9,['hr','u8',1]],[10,['','u8']],[11,['sec','u16',1]],[12,['','u16']]],
+};
+/* the flags are 24 bits on a cross trainer, 16 on the rest */
+const BLE_FM_FLAGS={cross:3};                                                                  // @source S602
+/* m: 'tread' | 'cross' | 'step' | 'stair' | 'row'; b: the value. null: a packet shorter than its flags, or a machine not listed. */
+function bleMachine(m,b){
+  const L=BLE_FM_BITS[m]; if(!L)return null;
+  const r=bleRd(b), f=BLE_FM_FLAGS[m]===3?r.u24():r.u16();
+  const o={kmh:null,dist:null,incl:null,up:null,spm:null,n:null,floors:null,pace:null,w:null,kcal:null,hr:null,sec:null};
+  L.forEach(function(x){
+    const on=x[0]===0?!(f&1):!!(f&1<<x[0]); if(!on)return;
+    for(let i=1;i<x.length;i++){const v=r[x[i][1]]();if(x[i][0])o[x[i][0]]=Math.round(v*x[i][2]*100)/100}
+  });
+  if(r.bad)return null;
+  if(o.w!=null){if(o.w>BLE_LIM.w)return null;o.w=Math.max(0,o.w)}
+  if(o.hr!=null&&!bleHrOk(o.hr))o.hr=null;        // a machine with no hand grips or strap sends 0
+  if(o.pace!=null&&!(o.pace>0&&o.pace<0xFFFF))o.pace=null;   // a rower at rest says 0 or "none" (0xFFFF)
+  if(o.spm!=null&&o.spm>BLE_LIM.rpm)return null;
   return o;
 }
 

@@ -94,7 +94,7 @@ function stpBase(sp,ref){
 }
 
 /* ---------- what stops a plan ---------- */
-const stpPregnant=()=>{const P=typeof PRIV==='object'&&PRIV;return !!(P&&Array.isArray(P.periods)&&P.periods.length&&(P.preg||{})[P.periods.slice().sort().pop()]===true)};
+const stpPregnant=()=>typeof pregNow==='function'&&pregNow();   // the one test, domain/cycle.js
 /* An illness that is still open stops every plan until the person says they are better, however long it lasts (Ivan's
    check of 28 Dec: after a week the run and the ride forgot it while the gym still said ill); `long` from the eighth day,
    when the page asks whether it is over. One that was ended is over. A mark from before illnesses had an end counts for

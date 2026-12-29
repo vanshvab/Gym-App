@@ -627,7 +627,7 @@ load();ploadPrivate();applyTheme();
    normalizeFood(). */
 try{normalizeFood()}catch(e){}
 /* A phase planned for a later day begins on its day (domain/nutrition.js phaseDue). */
-try{const aged=phaseAgeCheck();if(phaseDue()||aged)save()}catch(e){}
+try{const aged=phaseAgeCheck(),held=phaseHoldCheck();if(phaseDue()||aged||held)save()}catch(e){}
 try{if(normalizeLandmarks())save()}catch(e){}
 try{if(normalizeLearn())save()}catch(e){}
 try{if(normalizeDeload())save()}catch(e){}
@@ -784,7 +784,7 @@ if('serviceWorker' in navigator){
    "Today, 15 December" with the 15th's totals while "+ Add food" logged to the 16th (audit TRK-7).
    Nobody tapped, so it is renderBg(): a field being typed in keeps its text. */
 function resumeDay(){
-  try{const aged=phaseAgeCheck();if(phaseDue()||aged){save();renderBg();return}}catch(e){}
+  try{const aged=phaseAgeCheck(),held=phaseHoldCheck();if(phaseDue()||aged||held){save();renderBg();return}}catch(e){}
   if(DRAWDAY&&today()!==DRAWDAY)renderBg();
 }
 if(typeof document!=='undefined'&&document.addEventListener)document.addEventListener('visibilitychange',function(){

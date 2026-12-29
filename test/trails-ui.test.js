@@ -111,6 +111,7 @@ const ID='osm:1417687', NAME='Gjendesheim\u00a0– Besseggen\u00a0– Memurubu';
   });
   await t('following: how much is left; off the route is said after three readings, once back it is gone',async()=>{
     net=true; await ev(id=>{RT_CUR=null;NAV=[];go('trail',{id:id,c:'8_122'})},ID); await see('.rt-one .k-tile');
+    await p.waitForFunction(()=>RT_CUR&&RT_CUR.r,null,{timeout:20000});   // the figures just seen can be the page before's, still leaving
     const at=await ev(()=>RT_CUR.r.pts[Math.floor(RT_CUR.r.pts.length*.4)]);
     await p.context().setGeolocation({latitude:at.lat,longitude:at.lon,accuracy:6}); await ev(()=>{ST.settings.trailSafe={v:RT_SAFE_V,at:1};rtGo(RT_CUR.id,'8_122')}); await see('#rtpanel .rt-two',15000);
     const say=await txt('#rtpanel'); ok(/to go/.test(say[0])&&/while the screen is on/.test(say[0]),say[0]);

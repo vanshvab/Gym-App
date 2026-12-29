@@ -22,7 +22,10 @@ const TRN_WHEEL={23:2.096,25:2.105,28:2.136,32:2.155};                          
 
 /* ---------- what a device is ---------- */
 const TRN_SVC={ftms:0x1826,power:0x1818,csc:0x1816,hr:0x180D}, TRN_BAT=[0x180F,0x2A19];
-const TRN_CHR={bike:0x2AD2,feat:0x2ACC,range:0x2AD8,ctl:0x2AD9,stat:0x2ADA,power:0x2A63,csc:0x2A5B,hr:0x2A37};
+const TRN_CHR={bike:0x2AD2,feat:0x2ACC,range:0x2AD8,ctl:0x2AD9,stat:0x2ADA,power:0x2A63,csc:0x2A5B,hr:0x2A37,tread:0x2ACD,cross:0x2ACE,step:0x2ACF,stair:0x2AD0,row:0x2AD1};
+/* The machines of the Fitness Machine Service, in the order their data is asked for: the first that answers is what the device is.
+   Only a bike is ever told anything (the control point); the rest are read. */
+const TRN_FM=['bike','tread','row','cross','step','stair'];
 const trnUuid=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
 /* Services as they are announced → ['ftms', 'power', …], the trainer first. */
 const trnKinds=list=>Object.keys(TRN_SVC).filter(k=>(list||[]).some(u=>String(u).toLowerCase()===trnUuid(TRN_SVC[k])));
@@ -113,9 +116,15 @@ function trnTold(T,s){
    One value of each kind out of all the devices, by an order: watts from a power meter, a device made to measure them,
    else from the trainer; cadence from a sensor of its own, then the pedals, then the trainer; pulse from the strap. The person may
    put another kind first (`pick`: {w: 'power'}). A reading older than FRESH seconds is no reading. */
-const TRN_ORDER={w:['power','ftms'],rpm:['csc','power','ftms'],hr:['hr','ftms'],kmh:['csc','ftms']};
+/* 'gym': a machine of the same service that is not a bike (a treadmill, a rower …), a source of its own so that it never stands
+   in for the trainer; last, after every device made for the value. */
+const TRN_ORDER={w:['power','ftms','gym'],rpm:['csc','power','ftms'],hr:['hr','ftms','gym'],kmh:['csc','ftms','gym']};
+/* What only a gym machine tells (domain/ble.js, bleMachine): one source each, the machine. */
+const TRN_FM_V=['dist','incl','up','spm','n','floors','pace','kcal','sec'];
+TRN_FM_V.forEach(k=>{TRN_ORDER[k]=['gym']});
 function trnLiveNew(){return{}}
-function trnRead(L,dev,kind,bytes,now,circ){
+/* fm: which machine an 'ftms' device is (TRN_FM), a bike when not said */
+function trnRead(L,dev,kind,bytes,now,circ,fm){
   const put=(k,v)=>{if(v!=null)(L[k]=L[k]||{})[kind]={v:v,at:now,dev:dev}};
   const turn=c=>{                                                          // revolutions into rpm: 0 once they stop coming
     if(!c)return; const m=L.c=L.c||{}, k=dev+kind, was=m[k];
@@ -128,6 +137,7 @@ function trnRead(L,dev,kind,bytes,now,circ){
     else if(now-was.at>=TRN.FRESH*1000)put('kmh',0);
   };
   if(kind==='hr'){const r=bleHr(bytes);if(r&&r.contact!==false)put('hr',r.hr);return!!r}
+  if(kind==='ftms'&&fm&&fm!=='bike'){const r=bleMachine(fm,bytes);if(r){kind='gym';['w','hr','kmh'].concat(TRN_FM_V).forEach(k=>put(k,r[k]))}return!!r}
   if(kind==='ftms'){const r=bleBike(bytes);if(r){put('w',r.w);put('rpm',r.rpm==null?null:Math.round(r.rpm));put('hr',r.hr);put('kmh',r.kmh)}return!!r}
   if(kind==='power'){const r=blePower(bytes);if(r){put('w',r.w);turn(r.crank)}return!!r}
   if(kind==='csc'){const r=bleCsc(bytes);if(r){turn(r.crank);roll(r.wheel)}return!!r}
@@ -138,7 +148,8 @@ const trnOrder=(k,pick)=>{const f=(pick||{})[k];return TRN_ORDER[k].indexOf(f)<0
 function trnNow(L,now,pick){
   const o={dev:'',by:{}};
   Object.keys(TRN_ORDER).forEach(function(k){
-    const x=trnOrder(k,pick).map(s=>(L[k]||{})[s]).find(r=>r&&now-r.at<=TRN.FRESH*1000); o[k]=x?x.v:null; if(x)o.by[k]=x.dev; if(x&&!o.dev&&(k==='w'||k==='hr'))o.dev=x.dev;
+    const x=trnOrder(k,pick).map(s=>(L[k]||{})[s]).find(r=>r&&now-r.at<=TRN.FRESH*1000); if(!x&&TRN_FM_V.indexOf(k)>=0)return;   // a gym machine's own figures only when one tells them
+    o[k]=x?x.v:null; if(x)o.by[k]=x.dev; if(x&&!o.dev&&(k==='w'||k==='hr'))o.dev=x.dev;
   });
   return o;
 }
