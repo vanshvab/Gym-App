@@ -67,20 +67,23 @@ function liveDropAsk(id){
 
 function viewLiveAdd(){
   return uiScreen({title:t('live.addT'),body:'<div class="k-stack" id="lvform"><p class="sm muted">'+esc(t('live.addLead'))+'</p>'+
-    uiField({id:'lv_mail',label:t('live.addT'),place:t('live.addPh'),type:'email',mode:'email',oninput:'uiDirty(this)'})+'</div>',
+    uiField({id:'lv_mail',label:t('live.addT'),type:'email',mode:'email',oninput:'uiDirty(this)'})+'</div>',
     bar:uiBtn(t('live.addGo'),'liveAddGo(this)','primary grow k-idle',' data-save id="lv_go"')});
 }
 function liveAddGo(el){
   const v=String((document.getElementById('lv_mail')||{}).value||'').trim();
   uiBusy(el,async function(){
     try{await liveMailAdd(v);uiFormDone('liveadd');toast(t('live.sent'),{kind:'ok'});navBack()}
-    catch(e){const k='live.e.'+e.code, w=t(k);toast(w!==k?w:tr(e.message),{kind:'bad'})}
+    catch(e){const k=LIVE_ERR[e.code];toast(k?t(k):tr(e.message),{kind:'bad'})}
   });
 }
 function liveAfterRender(now){if(now==='liveAdd'&&document.getElementById('lvform'))uiFormDraft('liveadd','#lvform')}
 if(typeof uiFormDef==='function')uiFormDef('liveadd',{get title(){return t('live.addT')},open:()=>go('liveAdd')});
 
 /* In Family (ui/screen-family.js famShared): the row to the settings, and whoever is out now. */
+/* Named whole, so the check that every key is used can see them. */
+const LIVE_SP={run:'live.sp.run',ride:'live.sp.ride',walk:'live.sp.walk',hike:'live.sp.hike',ski:'live.sp.ski'};
+const LIVE_ERR={'live.mail':'live.e.live.mail','live.have':'live.e.live.have','live.full':'live.e.live.full','live.out':'live.e.live.out'};
 const liveDur=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+':'+pad2(m)+':'+pad2(s%60):m+':'+pad2(s%60)};
 const liveAt=ms=>{const d=new Date(ms);return pad2(d.getHours())+':'+pad2(d.getMinutes())};
 const liveSay=x=>x.state==='live'?'live.them':x.state==='quiet'?(x.off?'live.themOff':'live.themQuiet'):x.state==='done'?'live.themDone':'live.themStop';
@@ -126,7 +129,7 @@ function viewLiveSee(o){
   const p=x.pts&&x.pts[x.pts.length-1], ll=p?p[0].toFixed(5)+', '+p[1].toFixed(5):'';
   return uiScreen({title:x.name,body:uiBlocks([
     '<p class="sm muted">'+famT(liveSay(x),{name:x.name,t:liveAt(x.at||x.ended)})+'<br>'+
-      esc([t('live.sp.'+x.sport),t('live.km',{n:Math.round((x.km||0)*10)/10}),liveDur(x.s)].join(' · '))+'</p>',
+      esc([t(LIVE_SP[x.sport]||'live.sp.run'),t('live.km',{n:Math.round((x.km||0)*10)/10}),liveDur(x.s)].join(' · '))+'</p>',
     p?'<div class="card lv-card">'+liveWay(x.pts)+'</div>':'',
     p?uiList([uiRow({raw:true,label:esc(t('live.last')),sub:'<span translate="no">'+ll+'</span>',
       end:'<button type="button" class="k-btn sm" id="lv_copy" onclick="liveCopy(\''+ll+'\')">'+esc(t('live.copy'))+'</button>'})]):'',

@@ -16,7 +16,6 @@ strings('live',{
   mailSub:  ['They don\u2019t need the app: a letter at Start with a link, and one when you finish.','Їм не потрібен застосунок: лист на Старті з посиланням і лист, коли ти фінішуєш.'],
   add:      ['Add an email address','Додати адресу пошти'],
   addT:     ['Email address','Адреса пошти'],
-  addPh:    ['name@example.com','name@example.com'],
   addLead:  ['This address first gets one letter that asks for a yes. Until then nothing about where you are goes to it.',
              'Ця адреса спершу отримає один лист із проханням сказати «так». До того на неї не йде нічого про те, де ти.'],
   addGo:    ['Send the request','Надіслати прохання'],
