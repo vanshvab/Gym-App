@@ -65,7 +65,7 @@ const rpTurns=r=>r.steps.filter(s=>s.dir!=='arrive'&&s.dir!=='straight').length;
    height up, between the route's own lowest and highest point (never from zero, or a hill in Oslo looks flat). */
 function rpHeights(r){
   if(!r||r.up==null||r.top==null)return'';
-  const P=r.pts, n=P.length, W=320, H=48, step=Math.max(1,Math.floor(n/96)), span=Math.max(10,r.top-r.low);
+  const P=r.pts, n=P.length, W=320, H=40, step=Math.max(1,Math.floor(n/96)), span=Math.max(10,r.top-r.low);
   const pts=[], km=[0];
   for(let i=1;i<n;i++)km.push(km[i-1]+locKm(P[i-1].lat,P[i-1].lon,P[i].lat,P[i].lon));
   const all=km[n-1]||1;
@@ -93,13 +93,25 @@ function viewRoutePlan(){
     box:P.r?mapBoxOf(P.r.pts):ends.length>1?mapBoxOf(ends):null,at:ends.length===1?{lat:ends[0].lat,lon:ends[0].lon,z:13}:RP_AT,
     pick:P.pick?rpPicked:null});
   const ready=!!(P.r&&!P.busy);
-  return sportIn(rtSport(k),'<div class="rt rt-plan">'+uiScreen({title:t('rplan.title'),compact:true,
+  return sportIn(rtSport(k),'<div class="rt rt-plan'+(ready?' rp-ready':'')+'">'+uiScreen({title:t('rplan.title'),compact:true,
     body:mapSlot({cls:'rt-map rp-map'+(P.pick?' rp-picking':''),label:t('rplan.map')})+
       rpState()+
       uiSeg({key:'routes.plan',items:RP_KINDS.map(x=>[x,t(RT_KIND_W[x]),smoIc(x)]),cur:k,label:t('rplan.kinds'),act:'rpKindSet({v})'})+
-      uiList([rpEnd('a'),rpEnd('b'),P.a&&P.b?uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('rplan.swap')),onclick:'rpSwap()'}):''].filter(Boolean)),
+      uiList([rpEnd('a'),rpEnd('b'),P.a&&P.b?uiRow({pic:uiPic('repeat'),raw:true,label:esc(t('rplan.swap')),onclick:'rpSwap()'}):'',
+        ready?uiRow({pic:uiPic('watch'),raw:true,label:esc(t('rplan.watch')),sub:esc(t('rplan.watchS')),onclick:'rpWatch()'}):''].filter(Boolean)),
     bar:ready?uiBtn(t('rplan.save'),'rpKeep(this,0)','')+uiBtn(t('trails.go'),'rpKeep(this,1)','primary wkstart'):
       P.b&&rpMeA()&&P.a.lat==null&&!P.pick?uiBtn(t('trails.go'),'rpGoNow(this)','primary wkstart'):''})+'</div>');
+}
+/* To the watch: the route as a GPX course with its heights, through the phone's own share sheet (Garmin Connect, Coros,
+   Suunto and Wahoo each open one as a course); a file to save where there is no share sheet. Nothing goes to our server. */
+async function rpWatch(){
+  const P=RP; if(!P||!P.r||!P.b)return;
+  const r={name:t('rplan.name',{to:P.b.n}),pts:P.r.pts}, gpx=routeGpx(r);
+  const file=typeof File==='function'?new File([gpx],rtFile(r),{type:'application/gpx+xml'}):null;
+  if(navigator.share&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});return}catch(e){if(e&&e.name==='AbortError')return}
+  }
+  rtDown(new Blob([gpx],{type:'application/gpx+xml'}),rtFile(r));
 }
 /* Kept as an own route, named after where it goes; then the route's own screen, or straight to following it. */
 async function rpKeep(btn,go1){

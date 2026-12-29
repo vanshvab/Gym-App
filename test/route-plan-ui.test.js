@@ -61,7 +61,28 @@ const A={lat:59.9258,lon:10.7605}, START=[59.9258,10.7605];
     is(await ev(()=>/59\.925|10\.760/.test(JSON.stringify(ST)+JSON.stringify(Object.assign({},localStorage)))),false,'a place written down');
   });
   await t('the whole planning screen is one screen high on an iPhone 13',async()=>{
-    is(await ev(()=>{const s=document.querySelector('.k-screen');return s.scrollHeight<=innerHeight+1}),true);
+    is(await ev(()=>{const s=document.querySelector('.k-screen');return s.scrollHeight<=innerHeight+1||[s.scrollHeight,innerHeight]}),true);
+    /* and nothing of it sits under the bar: the last row (Send to watch, once the route is laid) ends above Save and Start */
+    is(await ev(()=>{const r=[...document.querySelectorAll('.rt-plan .k-row')].pop().getBoundingClientRect(), b=document.querySelector('.rt-plan .k-bar').getBoundingClientRect();
+      return r.bottom<=b.top+1||[Math.round(r.bottom),Math.round(b.top)]}),true);
+  });
+  await t('Send to watch hands the share sheet one GPX course with every point of the route and its height, and sends nothing to us',async()=>{
+    const got=await ev(async()=>{
+      let sent=null; const was=[navigator.share,navigator.canShare];
+      navigator.canShare=d=>!!(d&&d.files); navigator.share=async d=>{sent=d};
+      const n=performance.getEntriesByType('resource').length;
+      const row=[...document.querySelectorAll('.k-row')].find(b=>(b.getAttribute('onclick')||'').includes('rpWatch'));
+      row.click(); await new Promise(r=>setTimeout(r,300));
+      navigator.share=was[0]; navigator.canShare=was[1];
+      const f=sent&&sent.files&&sent.files[0], x=f?await f.text():'';
+      return{n:sent?sent.files.length:0,name:f&&f.name,type:f&&f.type,pts:(x.match(/<trkpt /g)||[]).length,ele:(x.match(/<ele>/g)||[]).length,
+        want:RP.r.pts.length,first:RP.r.pts[0],firstEle:(x.match(/<ele>([\d.-]+)<\/ele>/)||[])[1],
+        net:performance.getEntriesByType('resource').slice(n).map(e=>e.name).filter(u=>!/\/api\/map\//.test(u)&&/\/api\//.test(u))};
+    });
+    is(got.n,1); ok(/\.gpx$/.test(got.name)&&got.type==='application/gpx+xml','not a gpx file: '+got.name+' '+got.type);
+    is([got.pts,got.ele],[got.want,got.want]);
+    is(+got.firstEle,got.first.alt);
+    is(got.net,[]);
   });
   await t('Start keeps it as an own route, hands it to the next ride, and follows it with the turn card and the voice',async()=>{
     const pts=await ev(()=>RP.r.pts);

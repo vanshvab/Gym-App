@@ -18,6 +18,8 @@ strings('rplan',{
   swap:      ['Swap start and finish','Поміняти старт і фініш'],
   kinds:     ['How you go','Як рухаєшся'],
   laying:    ['Finding the way','Шукаю дорогу'],
+  watch:     ['Send to watch','Надіслати на годинник'],
+  watchS:    ['A course file with the heights','Файл маршруту з висотами'],
   up:        ['{n} m up','{n} м угору'],
   prof:      ['Height along the route, from {low} to {top} m','Висота вздовж маршруту, від {low} до {top} м'],
   turnsN:    {en:{one:'{n} turn',other:'{n} turns'},uk:{one:'{n} поворот',few:'{n} повороти',many:'{n} поворотів',other:'{n} повороту'}},
