@@ -237,6 +237,27 @@ const gps=fix=>{
     await E(()=>{__hz.length=0;__tn=0;pltLap(500)}); await run(500); eq(await E(()=>[__hz[0],__tn>=3]),['lap',true],'by distance');
     eq(await E(()=>JSON.stringify(HAPTIC_MS.lap)!==JSON.stringify(HAPTIC_MS.heavy)&&Array.isArray(HAPTIC_MS.lap)&&HAPTIC_MS.lap.filter((x,i)=>i%2===0).length),3,'three buzzes, not the pause');
   });
+  /* Ivan, 29 Dec, of the routes thread's picture: the map with tiles «мені подобається», the map also as a page of its own, the turn
+     on top. The ride hosts what ui/ride-route.js offers (routeForRide, rideMap({compact}), rideTurn(fix), rideBanner(turn), rideMapDraw),
+     stood in for here exactly as that file documents them, since it lands with the map's own pull request. */
+  await t('a route followed: map with tiles first, the map alone second, the next turn on top fed by the live position, one screen high',async()=>{
+    await forget(); await clean(); await run(4000);
+    await E(()=>{window.__rt={turns:0,draws:0,fix:null};const had=typeof routeForRide==='function';window.__had=had;if(had)return;
+      routeForRide=()=>__rt.on?{pts:[[59.92,10.75,10],[59.93,10.76,12]],km:1.4,up:2}:null;
+      rideMap=o=>'<div class="rn-map'+(o&&o.compact?' compact':'')+'" id="xmap" aria-label="Map"></div>';
+      rideTurn=p=>{__rt.turns++;__rt.fix=p;return{dir:'right',m:200,street:'Markveien'}};
+      rideBanner=x=>x?'<div class="rn-ban" id="xban">'+x.m+' '+x.street+'</div>':'';
+      rideMapDraw=()=>{__rt.draws++}});
+    if(await E(()=>__had))return;   // the real file is here: test/ride-route tests cover it
+    await start('ride'); await run(3000); eq(await E(()=>[!!document.querySelector('.plt-mapc'),pltPages(smoRun(),null,pltSrc(smoRun(),null)).includes('map')]),[false,false],'no route: nothing of it');
+    await E(()=>{__rt.on=true;render()}); await run(20000);
+    eq(await E(()=>[!!document.querySelector('#view .plt-mapc #xmap.compact'),!document.querySelector('#view .plt-hero'),document.querySelectorAll('#view .plt-mapc~.plts .plt').length>0,
+      !!document.querySelector('#view .plr>#plt_turn #xban'),__rt.turns>0,__rt.fix&&typeof __rt.fix.lat==='number',__rt.draws>0]),[true,true,true,true,true,true,true],'map with tiles, the turn on top, fed by the fix');
+    eq(await E(()=>Math.max(0,document.scrollingElement.scrollHeight-innerHeight)),0,'one screen high');
+    await tap('.plt-dots [data-page="map"]'); await run(600);
+    eq(await E(()=>[document.querySelector('#view .plr').dataset.page,!!document.querySelector('#view .plt-mapp #xmap:not(.compact)'),!!document.querySelector('#view #plt_turn'),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),['map',true,true,0],'the map alone');
+    await E(()=>{__rt.on=false;viewSet('ride.page.ride','main');render()}); await run(300);
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});

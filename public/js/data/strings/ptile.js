@@ -39,6 +39,7 @@ strings('ptile',{
   'p.big':    ['Big numbers','Великі цифри'],
   'p.hr':     ['Heart rate','Пульс'],
   'p.laps':   ['Laps','Кола'],
+  'p.map':    ['Map','Карта'],
   count:      ['How many tiles','Скільки плиток'],
   pickOne:    ['Tap a tile, then choose what it shows. Drag it to move it.','Торкнись плитки, а потім обери, що вона показує. Потягни, щоб пересунути.'],
   earlier:    ['Move the tile back','Пересунути плитку назад'],
