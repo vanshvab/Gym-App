@@ -64,10 +64,12 @@ const grTick=on=>'<span class="gr-tick'+(on?' on':'')+'" aria-hidden="true">'+(o
 const grDay=w=>dateY(w.slice(0,10));
 /* The usual range and the check that decides (domain GEAR_USUAL), in words: '' where nothing sourced is known. */
 const GR_U={km:'gear.uKm',days:'gear.uDays',chains:'gear.uChains',cassettes:'gear.uCassettes',season:'gear.uSeason'};
+const GR_TIP={Shoe:'gear.uShoe',Chain:'gear.uChain',Cassette:'gear.uCassette',Ring:'gear.uRing',Tyre:'gear.uTyre',Pads:'gear.uPads',Cleat:'gear.uCleat',
+  Wax:'gear.uWax',Edge:'gear.uEdge',Tune:'gear.uTune',Calib:'gear.uCalib'};
 function grUsualSay(u){
   if(!u)return'';
-  const r=u.m?t(GR_U[u.m],{lo:fmtNum(u.lo),hi:fmtNum(u.hi)}):'', tip=t('gear.u'+u.tip);
-  return r?r+' · '+tip:tip;
+  const r=u.m?t(GR_U[u.m],{lo:fmtNum(u.lo),hi:fmtNum(u.hi)}):'', tip=GR_TIP[u.tip]?t(GR_TIP[u.tip]):'';
+  return r&&tip?r+' · '+tip:r||tip;
 }
 const grUsualLine=x=>{const s=grUsualSay(gearUsual(x));return s?'<span class="gr-usual">'+esc(s)+'</span>':''};
 /* A change that can be taken back from the island: `back` puts it as it was. */
