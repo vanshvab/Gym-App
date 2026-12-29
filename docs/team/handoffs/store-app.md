@@ -7,6 +7,30 @@ Everything below is open work for whoever builds the shell. Without it the app f
 
 Ivan postponed maps and following by GPS on 24 Dec («Поки без карт»): the shell asks for location only while the app is in use (city, gym), never for constant or background location, and the store texts name no maps or routes, no "Soon". Nothing to build.
 
+## Shared places and routes: "Share → OVERHUMAN" (Ivan, 29 Dec 2026)
+
+Ivan, 29 Dec: «пересилати з Гугла на застосунок… з Google Maps або будь-куди», and «підготувати так, щоб… коли ми перейшли на
+додаток, воно з'явилося автоматично, ця функція, щоб вона не згубилася». A web page on iPhone cannot appear in the share sheet,
+so today the person copies the link and pastes it into the route search. The store app must make the share button work by itself.
+
+The web side is ready: `routeLinkRead(text)` (`public/js/domain/route-link.js`, `test/route-link.test.js`) reads a Google Maps,
+Apple Maps or `geo:` link, or the name + address + link that Google Maps shares, into a place. The paste field and the share
+button hand it the same text, so there is one reader.
+
+The shell must bring:
+- **iOS**: a Share Extension that accepts `public.url` and `public.plain-text` (what Google Maps and Apple Maps share) and GPX files
+  (`com.topografix.gpx`, also offered as "Open in OVERHUMAN" through `CFBundleDocumentTypes`), and opens the app with what it got.
+- **Android**: intent filters for `ACTION_SEND` with `text/plain`, and `ACTION_VIEW` for `geo:` URIs and `application/gpx+xml`.
+- One object, `globalThis.OverhumanShare`, defined before the page's scripts: `onShare(fn)` calls `fn({text})` for a shared link or
+  text and `fn({file:{name, type, text}})` for a GPX file, also for what arrived while the app was closed. The page sends `text` to
+  `routeLinkRead()` and a file to the GPX reader, then opens route planning with the place set as B.
+- The store texts may name route planning only once Ivan has said it is live (see Location below); until then the extension still
+  ships, and the page answers a share with route planning only where it is switched on.
+
+Open, not decided: a short link (`maps.app.goo.gl`) says nothing until Google opens it. On the phone the native shell may follow
+it itself (it is not bound by a web page's CORS); the web version would need our server to open it. `routeLinkRead()` answers
+`{kind:'short'}` for it so the screen can ask the person to open the place in Google Maps and share its full link instead.
+
 ## Pro: nothing is for sale in the store apps
 
 **Stopped by Ivan's word, 24 Dec 2026: Pro is hidden everywhere and postponed without a date. Do not build the shell's or the server's part below until he says so.**
