@@ -13,6 +13,9 @@
    (docs/team/handoffs/store-app.md › «Voice coach»). Nothing is sent anywhere. iOS lets a page speak only after a tap in
    it, so the first sentence follows the Start tap. A web page cannot speak with the screen locked.                 */
 const VSAY_STALE=5000;
+/* iOS Safari sometimes never ends an utterance after an interruption: then nothing would ever be said again. A sentence
+   is taken as said after 2 s plus 120 ms a character (a voice says about 12 characters a second), whatever the engine says. */
+const vsDog=text=>2000+String(text).length*120;
 const VSAYQ={now:null,q:[]};
 const vsNative=()=>typeof globalThis!=='undefined'&&globalThis.OverhumanVoice&&typeof globalThis.OverhumanVoice.speak==='function'?globalThis.OverhumanVoice:null;
 const voiceCan=()=>!!vsNative()||typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined';
@@ -38,7 +41,8 @@ function vsNext(){
   const now=Date.now(); VSAYQ.q=VSAYQ.q.filter(y=>now-y.at<=VSAY_STALE);
   const x=VSAYQ.q.shift(); if(!x)return;
   VSAYQ.now=x;
-  const end=()=>{if(VSAYQ.now===x){VSAYQ.now=null;vsNext()}};
+  const end=()=>{if(x.dog)clearTimeout(x.dog);if(VSAYQ.now===x){VSAYQ.now=null;vsNext()}};
+  if(typeof setTimeout==='function')x.dog=setTimeout(end,vsDog(x.text));
   const n=vsNative();
   try{
     if(n){Promise.resolve(n.speak(x.text,{lang:vsLang(),prio:x.prio})).then(end,end);return}
