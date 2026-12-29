@@ -81,8 +81,8 @@ A3. Low energy availability (energy.js `low`/`long`): no plan grows, no sets are
 ### B. A start comes first
 B1. Day of a start and the day before: nothing hard or long in any sport, no leg work in the gym (built).
 B2. Two days before: no heavy legs, no hard workout (built as `ahead`).
-B3. NEW taper for the gym: in the plan's taper weeks leg work keeps its weight and loses sets (to RP's MV), last heavy leg day at least 5 days before a start longer than 90 min. Endurance taper: Bosquet 2007 meta-analysis (volume -41-60 %, intensity kept), A for endurance; for the gym part C.
-B4. NEW after a start: easy days for every sport and no heavy legs: 2 days after up to 10 km / 50 km ride, 4 after a half, 7 after a marathon or a 160 km ride; longer starts by the plan. Practice, C/D.
+B3. NEW taper for the gym: in the plan's taper weeks leg work keeps its weight and loses sets (to RP's MV), last heavy leg day at least 5 days before a start longer than 90 min. Before a run of 60 km or more: 7 days (coach practice, D). Endurance taper: Bosquet 2007 meta-analysis (volume -41-60 %, intensity kept), A for endurance; for the gym part C.
+B4. NEW after a start: easy days for every sport and no heavy legs: 2 days after up to 10 km / 50 km ride, 4 after a half, 7 after a marathon or a 160 km ride. Longer starts: the ultra plan's one table (`ultraTail(x)`, domain/ultra.js: days of rest, of easy only, of half volume, counted from the day after the finish; Millet 2011, Burgess 2009, Hoffman 2016 for running, C; rides C/D). The gym, the other sports and the food read that same tail. Practice, C/D.
 B5. NEW a 1RM peak block and a start: the app says when the test week and a start or the plan's biggest week meet, and offers to move the test. D.
 
 ### C. Key sessions keep their distance
