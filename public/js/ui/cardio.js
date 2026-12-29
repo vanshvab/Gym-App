@@ -208,12 +208,12 @@ const CDGPS={id:null,k:'',at:0,acc:0,no:false};      // no: the phone said no to
 const cardioGpsOk=now=>CDGPS.at>0&&(now||Date.now())-CDGPS.at<=GPS.FRESH*1000*6&&CDGPS.acc<=GPS.ACC;
 function cardioGpsWarm(){
   if(CDGPS.id!=null||!gpsCan()||!gpsWanted())return;
-  try{CDGPS.id=navigator.geolocation.watchPosition(function(p){const c=p&&p.coords;if(!c)return;CDGPS.at=Date.now();CDGPS.acc=c.accuracy;
+  try{CDGPS.id=gpsWatch(function(p){const c=p&&p.coords;if(!c)return;CDGPS.at=Date.now();CDGPS.acc=c.accuracy;
       if(!document.getElementById('cdgps')&&!cardioGpsNear())return cardioGpsCold();          // neither waiting nor about to start: nothing listens on
       if(CDGPS.k&&cardioGpsOk())cardioGpsGo()},
-    function(e){if(!(e&&e.code===1))return;CDGPS.no=true;if(CDGPS.k&&document.getElementById('cdgps'))cardioGpsGo()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}catch(e){CDGPS.id=null}
+    function(e){if(!(e&&e.code===1))return;CDGPS.no=true;if(CDGPS.k&&document.getElementById('cdgps'))cardioGpsGo()})}catch(e){CDGPS.id=null}
 }
-function cardioGpsCold(){if(CDGPS.id!=null){try{navigator.geolocation.clearWatch(CDGPS.id)}catch(e){}}CDGPS.id=null;CDGPS.k='';CDGPS.at=0;CDGPS.acc=0;CDGPS.no=false}
+function cardioGpsCold(){if(CDGPS.id!=null)gpsUnwatch(CDGPS.id);CDGPS.id=null;CDGPS.k='';CDGPS.at=0;CDGPS.acc=0;CDGPS.no=false}
 /* «Перед стартом» of an outdoor kind looks for the signal already, the way a Garmin does on its start screen, so Start mostly finds
    it there; after every draw (smoAfterRender). Leaving the screen with no wait open lets go of it. */
 const cardioGpsNear=()=>{const x=NAV.length?NAV[NAV.length-1]:null, p=x&&x.screen==='cready'?x.params||{}:null;if(!p||smoRun())return'';
