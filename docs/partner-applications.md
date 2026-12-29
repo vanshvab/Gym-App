@@ -517,7 +517,7 @@ Nothing is bought. The app would talk to a trainer through the phone's own Bluet
 >
 > Hello,
 >
-> I run OVERHUMAN, a training app for iPhone and Android made by a sole proprietorship in Norway. We plan to let the app control indoor bike trainers over the Fitness Machine Service and read heart rate and cycling power sensors. The app calls only the public Bluetooth APIs of iOS (Core Bluetooth) and Android. We make and sell no hardware, include no Bluetooth stack, and ship no radio, firmware or SDK of our own.
+> I run OVERHUMAN, a training app for iPhone and Android made by a sole proprietorship in Norway. We plan to let the app control indoor bike trainers over the Fitness Machine Service, read data from treadmills, rowers and other fitness machines, and read heart rate and cycling power sensors. The app calls only the public Bluetooth APIs of iOS (Core Bluetooth) and Android. We make and sell no hardware, include no Bluetooth stack, and ship no radio, firmware or SDK of our own.
 >
 > 1. Is such an app a Bluetooth Product that must be qualified and listed, or is it covered by the qualification of the phone and of the trainer?
 > 2. Do we need to be a member to use the adopted Fitness Machine, Heart Rate and Cycling Power specifications this way? If so, is the free Adopter level enough?
