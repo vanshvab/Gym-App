@@ -42,7 +42,7 @@ function accPermV(k){
 }
 /* The AI features, in their groups (data/ai-feat.js AI_FEATS) and the body-fat estimate. */
 const ACC_AI=[['access.g.train',['explain','weekly','swap','draft']],
-  ['access.g.food',['label','meal','voice']],['access.g.import',['import']]];
+  ['access.g.food',['label','meal','voice']],['access.g.import',['import']],['access.g.gear',['gear']]];
 /* Each one's texts, as whole keys (test/strings.test.js reads them off the code). */
 const ACC_TXT={
   explain:{ic:'comment',title:'access.f.explain',foot:'access.explain.foot',sent:'access.explain.sent'},
@@ -52,7 +52,8 @@ const ACC_TXT={
   label:{ic:'scan',title:'access.f.label',foot:'access.label.foot',sent:'access.label.sent'},
   voice:{ic:'mic',title:'access.f.voice',foot:'access.voice.foot',sent:'access.voice.sent',to:'access.voice.to',kept:'access.voice.kept'},
   meal:{ic:'cam',title:'access.f.meal',foot:'access.meal.foot',sent:'access.meal.sent'},
-  import:{ic:'download',title:'access.f.import',foot:'access.import.foot',sent:'access.import.sent'}};
+  import:{ic:'download',title:'access.f.import',foot:'access.import.foot',sent:'access.import.sent'},
+  gear:{ic:'scan',title:'access.f.gear',foot:'access.gear.foot',sent:'access.gear.sent'}};
 /* Speech has its row once the server has it on, or somebody already answered its question. */
 const accFeats=()=>AI_FEATS.filter(function(k){return AI_ASKED.indexOf(k)<0||voiceShown()||!!aiFeatRec(k)});
 const accAllOff=()=>typeof aiAllOff==='function'&&aiAllOff();

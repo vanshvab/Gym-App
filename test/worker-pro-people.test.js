@@ -29,10 +29,10 @@ let n=0;const share=who=>W.DB.db.prepare('INSERT INTO workouts (id,user_id,date,
     const W=await stand(),{anna,marta,oleh,lina,bo}=W.u; W.gift(marta);W.gift(lina);W.gift(bo);
     await W.friends(anna,marta);await W.friends(anna,oleh);await W.call('POST','friends/request',{handle:'lina'},anna);await W.call('POST','friends/request',{handle:'anna'},bo);
     is(await W.list(anna),{marta:true,oleh:false,lina:null,bo:null});is(await W.list(oleh),{anna:false});is((await W.call('GET','friends',undefined,null)).status,401)});
-  await t('one yes or no: no date, plan, price or source goes with it',async()=>{
+  await t('one yes or no, and whether it is Max: no date, price or source goes with it',async()=>{
     const W=await stand(),{anna,marta}=W.u; W.gift(marta,Date.now()+20*DAY);await W.friends(anna,marta);
     const f=(await W.call('GET','friends',undefined,anna)).data.friends[0];
-    is(Object.keys(f).sort(),['ava','bio','handle','incoming','last_seen','name','pro','since','status']);is(f.pro,true)});
+    is(Object.keys(f).sort(),['ava','bio','handle','incoming','last_seen','max','name','pro','since','status']);is([f.pro,f.max],[true,true],'the owner\'s grant is Max')});
   await t('the feed, the post, the chats and the conversation say the same; a stranger gets none of them',async()=>{
     const W=await stand(),{anna,marta,oleh,bo}=W.u; W.gift(marta);await W.friends(anna,marta);await W.friends(anna,oleh);await W.share(marta);await W.share(oleh);
     await W.call('POST','messages',{to:'marta',body:'Hi'},anna);
@@ -49,13 +49,20 @@ let n=0;const share=who=>W.DB.db.prepare('INSERT INTO workouts (id,user_id,date,
   await t('without a launch date, or before the day, nobody is marked',async()=>{
     for(const v of ['','2099-01-01']){const W=await stand({PRO_LAUNCH:v}),{anna,marta}=W.u;W.gift(marta);await W.friends(anna,marta);is(await W.list(anna),{marta:false},v)}});
   await t('it is entitlement\'s own answer for every kind of account: a tester, the first after them, a gift, a sandbox payment, the owner, one from before the launch and a new one',async()=>{
+    let apart=0;
     for(const launch of [AGO,day(Date.now()-40*DAY),day(Date.now()-5*DAY)]){
       const W=await stand({PRO_LAUNCH:launch,STRIPE_SECRET_KEY:'sk_test_madeup'},{seats:true}),all=Object.values(W.u);
       for(let i=1;i<=40;i++){const x=W.user('p'+i);W.DB.db.prepare('UPDATE users SET created_at=? WHERE id=?').run(Date.now()-(41-i)*3*DAY,x.id);all.push(x)}
       const o=W.owner('ivan');all.push(o);W.gift(W.u.bo);
       const sub=(who,test)=>W.DB.db.prepare("INSERT INTO billing_subs (id,user_id,source,ext_id,status,renews,started_at,period_end,test,updated_at) VALUES (?1,?2,'stripe',?1,'active',1,1,?3,?4,1)").run('s'+who.id,who.id,Date.now()+DAY,test);
-      sub(all[43],1);sub(all[42],0);
-      const ids=all.map(x=>x.id),now=Date.now(),got=await B.proAmong(W.env,ids,now),want=[];for(const id of ids)if((await B.entitlement(W.env,id,now)).pro)want.push(id);
-      is(ids.filter(i=>got.has(i)),want,launch);if(want.length===0||(launch===AGO&&want.length===ids.length))throw new Error('nothing is compared: '+want.length)}});
+      sub(all[43],1);sub(all[42],0);W.DB.db.prepare("UPDATE billing_subs SET tier='pro' WHERE user_id=?").run(all[42].id);
+      /* a friend's gift is Pro: someone made 33 days ago, past the trial where the launch was 40 days ago */
+      W.DB.db.prepare("INSERT INTO billing_subs (id,user_id,source,ext_id,status,started_at,period_end,updated_at) VALUES (?1,?2,'friend',?1,'active',1,?3,1)").run('f'+all[35].id,all[35].id,Date.now()+DAY);
+      const ids=all.map(x=>x.id),now=Date.now(),got=await B.proAmong(W.env,ids,now),want=[],wantMax=[];for(const id of ids){const e=await B.entitlement(W.env,id,now);if(e.pro)want.push(id);if(e.pro&&e.tier==='max')wantMax.push(id)}
+      is(ids.filter(i=>got.has(i)),want,launch);
+      /* and which of them are on Max, entitlement's own tier (Ivan, 29 Dec: «надав людям Max, а у них ще досі світиться Pro») */
+      is(ids.filter(i=>got.max.has(i)),wantMax,launch+' max');if(!wantMax.length)throw new Error('nobody on Max');apart+=want.length-wantMax.length;
+      if(want.length===0||(launch===AGO&&want.length===ids.length))throw new Error('nothing is compared: '+want.length)}
+    if(!apart)throw new Error('nobody on Pro alone: Max is never told apart')});
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);
 })();

@@ -81,6 +81,16 @@ const NOW=Date.parse('2026-12-28T14:12:00Z');
   t('switched off: the place and the forecast are deleted; a reply for a place left behind is dropped',()=>{
     start();X.wxSwitchOff();is(X.wxMine(),{on:false});ok(X.wxOff()&&!X.wxOn());is(X.wxKeep(59.91,10.75,{rows:[1]}),false);X.wxSetPlace(50.45,30.52,'Kyiv');is(X.wxKeep(59.91,10.75,{rows:[1]}),false);is(X.wxMine().fc,null);
   });
+  t('the rain of the hours gone is kept for gear: the day after the Oslo forecast was issued, summed by hand off MET\'s own body',()=>{
+    /* MET's next_1_hours.precipitation_amount from 14:00Z on the 28th to 24 h after the issue, by the day in Oslo; each hour once */
+    zone('Europe/Oslo');X.wxWipe();X.wxSetPlace(59.91,10.75,'Oslo');const old={rows:fc.oslo.rows,upd:fc.oslo.upd,exp:NOW+18e5,at:NOW};X.wxKeep(59.91,10.75,old);
+    X.at('2026-12-30');const now=Date.parse('2026-12-30T08:00:00Z');ok(now>fc.oslo.upd+24*36e5,'the clock is past the day after');
+    X.wxKeep(59.91,10.75,old);X.wxKeep(59.91,10.75,{rows:[],upd:now,exp:now+18e5,at:now});   // the same forecast twice: each hour once
+    const want={};FX('oslo').body.properties.timeseries.forEach(x=>{const t=Date.parse(x.time), h=x.data.next_1_hours;if(!h||t<fc.oslo.upd||t>=fc.oslo.upd+24*36e5)return;
+      const d=new Date(t), k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');want[k]=want[k]||{p:0,h:0};want[k].p+=h.details.precipitation_amount;want[k].h++});
+    const w=X.wxMine().wet;is(Object.keys(w).sort(),Object.keys(want).sort());Object.keys(want).forEach(k=>{near(w[k].p,want[k].p,0.051,k);is(w[k].h,want[k].h,k)});
+    X.wxSetPlace(60.39,5.32,'Bergen');is(Object.keys(X.wxMine().wet).sort(),Object.keys(want).sort(),'a new place keeps the days gone');X.wxSwitchOff();is(X.wxMine().wet,undefined,'switched off: gone');
+  });
   t('one owner\'s place never passes to another account; signed out into an account it goes along',()=>{
     start();X.wxOwner('','anna');is(Object.keys(X.wxpRead()),['anna']);X.wxOwner('anna','bohdan');is(Object.keys(X.wxpRead()),['anna']);X.wxWipe();is(X.wxpRead(),{});
   });

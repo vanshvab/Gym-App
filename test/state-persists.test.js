@@ -40,13 +40,38 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))
 const SNOW=JSON.parse(require('fs').readFileSync(require('path').join(__dirname,'fixtures','made','garmin.json'),'utf8'))
   .acts.filter(a=>a.type==='snowboard'||a.type==='ski');
 const CONTROLS=[
+  /* the pace of a race over its climbs (ui/screen-race-pace.js): a faster second half, tapped on the race's own pace page */
+  {name:'the pace of a race: a faster second half',
+   do:"{const r=calPut({date:addDays(today(),30),sport:'run',kind:'race',dist:10});calSet(r.id,{course:{name:'',km:10,step:.1,alt:Array.from({length:101},(_,i)=>100+i%10),up:90,down:81}});NAV=[{screen:'racePace',params:{id:r.id}}];render();[...document.querySelectorAll('#view .k-chip')].find(b=>b.getAttribute('onclick').indexOf(\"rpcSplit('neg'\")===0).click()}",
+   read:"calList().filter(x=>x.kind==='race'&&rpCourseOf(x)&&x.dist===10).map(x=>rpRun(rpCourseOf(x),{sec:3000,km:10,split:x.pace.split}).pieces[0].f/rpGap(rpPieces(rpCourseOf(x),10)[0].g))",
+   also:x=>{is(x.length,1);if(Math.abs(x[0]-1.01)>1e-9)throw new Error('the first half is not 1 % slower: '+x[0])}},
+  /* the voice coach (ui/voice-coach.js): its sheet before a ride, a split every 10 km, the heart rate not said */
+  {name:'the voice coach of a ride: every 10 km, without the heart rate',
+   do:"ST.settings.sportRun='';voiceSheet('ride');document.querySelector('#seg-vc_every button:nth-of-type(3)').click();[...document.querySelectorAll('#vc_sheet [role=switch]')].find(b=>/,.hr.\\)/.test(b.getAttribute('onclick'))).click();closeSheet()",
+   read:"({e:vcEvery('ride'),hr:vcSays('hr'),on:voiceOn()})",
+   also:x=>is(x,{e:10000,hr:false,on:true})},
+  /* showing the people picked where I am (ui/live-share.js): switched on, after the wording's yes */
+  {name:'show where I am, switched on for the next workouts',
+   do:"CL().consent=Object.assign({},CL().consent||{},{live:{granted:true,at:Date.now(),v:'1'}});NAV=[{screen:'liveSet',params:{}}];render();document.querySelector('#view .swrow').click()",
+   read:"viewOf('live.on','0')",also:x=>is(x,'1')},
+  /* the sports picked on the first screen of a first run (ui/screen-onboard-sports.js), before Next makes them the profile's */
+  {name:'the sports picked on the first launch: running, then ski and snowboard',
+   do:"const o=JSON.stringify(ST.onboard);ST.onboard.done=false;ST.onboard.at='sports';viewSet('start.sports','');NAV=[];render();document.querySelector('#view .fsp-card[data-k=run]').click();document.querySelector('#view .fsp-card[data-k=snow]').click();ST.onboard=JSON.parse(o);render()",
+   read:"fspPicks()",also:x=>is(x,['run','snow'])},
   /* the figures of a running workout (ui/play-tiles.js), tapped on their own screen before a ride */
   {name:'the tiles of a ride: a ready set, the first tile the heart rate, the screen dims, no GPS, no pause by itself, laps of 5 km',
    do:"GPS_OPEN=true;ST.settings.sportRun='';NAV=[{screen:'pset',params:{k:'ride'}}];render();let q=s=>document.querySelector('#view '+s);q('[data-set=\"hills\"]').click();q('[data-scr=\"dim\"]').click();gpsCan()&&gpsSet('0');q('[onclick*=\"pltAuto\"]').click();q('[data-v=\"5\"]').click();pltEdit('ride');q('#plt_0').click();[...document.querySelectorAll('#view .plt-gs .k-chip')].find(b=>b.getAttribute('onclick').includes('hr')).click();q('[data-fid=\"hr\"]').click()",
    read:"(GPS_OPEN=true,{l:plfLayout('ride').ids,own:plfLayout('ride').own,scr:plfScreen('ride'),gps:gpsWanted(),auto:pltAutoOn('ride'),km:pltLapKm('ride')})",
    also:x=>{is([x.l[0],x.own,x.scr,x.gps,x.auto,x.km],['hr',true,'dim',false,false,5])}},
+  /* the pool kit (ui/swim-drills.js), two switches turned on their sheet */
+  {name:'fins and a pull buoy in the pool kit',do:"swdKitSheet();document.querySelector('#swk_fins').click();document.querySelector('#swk_buoy').click()",read:"swdKit()",also:x=>is(x,['buoy','fins'])},
   /* the length of the pool (ui/swim-play.js), tapped before a swim */
   {name:'a pool of 50 m',do:"ST.settings.sportRun='';NAV=[{screen:'cready',params:{mode:'swim',k:'pool'}}];render();document.querySelector('#view [data-pool=\"50\"]').click()",read:"swimPool()",also:x=>is(x,50)},
+  /* the programme library (ui/screen-store.js): the sport tapped on its switch, then a goal of that sport */
+  {name:'the programme library on running, its plans with no race',do:"NAV=[{screen:'store',params:{}}];render();document.querySelector('.k-segbar [data-v=run]').click();document.querySelector('#st_filt [data-v=fit]').click()",
+   read:"[storeSport({}),storeGoal()]",also:x=>is(x,['run','fit'])},
+  {name:'the programme library at most three days a week and ten weeks, moved on its sliders',do:"NAV=[{screen:'store',params:{}}];render();for(const [id,v] of [['st_days',3],['st_wks',10]]){const e=document.getElementById(id);e.value=v;e.dispatchEvent(new Event('change'))}",
+   read:"[storeDays(),storeWks()]",also:x=>is(x,[3,10])},
   /* a trainer and the sensors (ui/trainer.js): three devices known, the choices tapped on their own screen */
   {name:'the sensors: watts taken from the trainer, a 32 mm tyre, the trainer not led by the workout',
    do:"viewSet('trn.web','1');TRNWEB={pick:true,state:async()=>'on',watch(){},scan:async()=>{},stop:async()=>{},connect:async()=>[],close:async()=>{},write:async()=>{},settings(){}};trnKnownSet([{id:'a',name:'T',kinds:['ftms']},{id:'b',name:'P',kinds:['power']}]);TRNM.dev={};TRNM.bt='on';TRNM.wheel=true;NAV=[{screen:'trn'}];render();const tap=s=>document.querySelector('#view '+s).click();tap('.k-chip[onclick*=\"_w(\\'ftms\"]');tap('.k-chip[onclick*=\"trnTyre(\\'32\"]');tap('[role=switch]');viewSet('trn.web','');TRNWEB=null;trnKnownSet([]);TRNM.dev={};TRNM.wheel=false;TRNM.bt='';NAV=[]",

@@ -19,7 +19,7 @@ const WIPE_STATE={
   mesos:'plans',planDraft:'plans',impDraft:'plans',plans:'plans',stw:'plans',cal:'plans',calSent:'plans',prep:'plans',customEx:'plans',exOv:'plans',exAliases:'plans',
   trails:'rides',food:'food',phlog:'food',water:'water',supps:'supps',cycle:'cycle',daily:'watch',sleepFix:'watch',soreLog:'pain',injuries:'pain',gear:'gyms',
   profile:{bw:'body',ms:'body',bf:'body',bfAi:'body',goalW:'body',bp:'photos',inj:'pain',limb:'pain',injBack:'pain',events:'pain',marks:'pain',
-    gym:'gyms',gyms:'gyms',gymCur:'gyms',lm:'work',lmSet:'work',exNote:'work',swapRun:'work','*':'me'},
+    gym:'gyms',gyms:'gyms',gymCur:'gyms',swim:'gyms',lm:'work',lmSet:'work',exNote:'work',swapRun:'work','*':'me'},
   settings:'me',importMaps:'me',friends:'me',onboard:'me',invite:'me'
 };
 /* What stays when the settings go: how this phone looks, and where the reading of a connected service stopped. Without
@@ -31,10 +31,10 @@ const WIPE_GONE={sess:'work',act:'work',mind:'work',meso:'plans',ex:'plans',food
 const WIPE_LOG={'sessions':'work','activities':'work','meditation':'work','measurements':'body','weigh-ins':'body','body-fat readings':'body','photo body-fat':'body',
   'photo days':'photos','soreness check-ins':'pain','food entries':'food','water entries':'water','period first days':'cycle','cycle days':'cycle'};
 /* Half-typed forms, by the word before the colon (uiFormDef). */
-const WIPE_FORMS={say:'food',se:'work',slog:'work',srun:'work',cm:'me',checkin:'food',me:'food',fe:'food',fc:'food',rc:'food',nf:'food',cafmore:'food',yearper:'food',yearorder:'food',water:'water',
+const WIPE_FORMS={say:'food',se:'work',slog:'work',srun:'work',cm:'me',checkin:'food',me:'food',fe:'food',fc:'food',rc:'food',nf:'food',cafmore:'food',yearper:'food',yearorder:'food',water:'water',rfkit:'food',
   ms:'body',so:'supps',si:'supps',sr:'supps',gymname:'gyms',gymfee:'gyms',gear:'gyms',gearpart:'gyms',gearswap:'gyms',gearrem:'gyms',
-  pf:'plans',pt:'plans',pl:'plans',sb:'plans',splan:'plans',splanTune:'plans',splanDays:'plans',splanEvent:'plans',nx:'plans',
-  thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me',gift:'me'};
+  pf:'plans',pt:'plans',pl:'plans',sb:'plans',splan:'plans',splanTune:'plans',splanDays:'plans',splanEvent:'plans',splanSeason:'plans',seaAdd:'plans',msp:'plans',nx:'plans',
+  thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me',gift:'me',liveadd:'me'};
 /* Outside the state: localStorage and sessionStorage keys, databases, and the pictures' database by the start of the name.
    'all' goes with "Everything" and with nothing less: the state itself, and a copy of it that could not be read. */
 const WIPE_KEYS={'overhuman.v1':'all','overhuman.v1.broken':'all','meso.v1':'all','overhuman.private.v1':'cycle','overhuman.gymplaces.v1':'gyms','overhuman.gear.v1':'gyms',

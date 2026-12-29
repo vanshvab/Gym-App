@@ -83,7 +83,8 @@ const gps=fix=>{
     eq(await E(()=>[NAV[NAV.length-1].screen,plfLayout('bike').ids[0]]),['ptiles','hrThr']); await tap('#plt_reset'); await run(200); await E(()=>pltFavTap(plfFavs()[0])); eq(await E(()=>plfLayout('bike').own),false);
   });
   await t('a free ride on GPS alone: speed, distance, laps, a pause at a stop, and it is saved with its metres',async()=>{
-    await forget(); await clean(); await run(4000); await start('ride'); await run(20000); eq(await E(()=>[__gps.on,document.querySelector('.plr-free').dataset.page]),[true,'main']);
+    await forget(); await clean(); await run(4000); await start('ride'); /* 30 s in, the file rides at 25-28 km/h for ten seconds either side; at 20 s it came out of a corner at
+      6.7-13 km/h (15-20 s into the file), and a busy machine a second late read 9.6 (main, 29 Dec) */ await run(30000); eq(await E(()=>[__gps.on,document.querySelector('.plr-free').dataset.page]),[true,'main']);
     const v=parseFloat((await E(()=>(document.querySelector('#view :is(#plt_hv,#plt_v0)')||{}).textContent)).replace(',','.')); /* the first field: the big figure, or the first tile under the map */ if(!(v>10&&v<40))throw new Error('speed '+v); await shot('t7-free'); if(SHOTS){await p.setViewportSize({width:H,height:W});await shot('t7-side');await p.setViewportSize({width:W,height:H})} await tap('#plt_lap'); await run(15000); await page('laps'); eq(await E(()=>document.querySelectorAll('.plt-laps tbody tr').length),2); await shot('t8-laps');
     /* the file ends after 115 seconds; the rider stands from then on */
     await run(100e3); eq(await E(()=>[!!smoRun().tp,smoRun().c.auto]),[true,1],'standing pauses it'); const m=await E(()=>TRNREC.s[TRNREC.s.length-1][6]); if(!(m>560&&m<700))throw new Error('the Garmin counted 581 m without the gap, the phone '+m);
@@ -268,7 +269,7 @@ const gps=fix=>{
     await start('ride'); await run(3000);
     await E(()=>{GPSM.G=GPSM.G||{};GPSM.G.win=(GPSM.G.win||[]).concat([{lat:60.3913,lon:5.3221,acc:8,t:Date.now()}]);pltBeat()}); await run(600);
     for(let i=1;i<4;i++){await E(i=>{GPSM.G.win.push({lat:60.3913+i*0.0003,lon:5.3221,acc:8,t:Date.now()});pltBeat()},i); await run(300)}
-    eq(await E(()=>[!!document.querySelector('#view .plt-mapc .rlv-map'),document.querySelectorAll('#view .plt-mapc~.plts .plt').length>0,RL&&RL.key===smoRun().t0&&RL.pts.length>=3,
+    eq(await E(()=>[!!document.querySelector('#view .plt-mapc .rlv-map'),document.querySelectorAll('#view .plt-mapc~.plts .plt').length>0,RL&&RL.key===smoRun().t0&&gpsTrack().length>=3,
       [...document.querySelectorAll('.plt-dots [data-page]')].map(b=>b.dataset.page).slice(0,2).join(','),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),[true,true,true,'main,map',0],'map with tiles, the line kept, one screen high');
     await tap('.plt-dots [data-page="map"]'); await run(600);
     eq(await E(()=>[!!document.querySelector('#view .plt-mapp .rlv-map:not(.compact)'),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),[true,0],'the map alone');

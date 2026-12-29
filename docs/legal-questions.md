@@ -190,6 +190,54 @@ the plan is counted again without the service's numbers when the person disconne
 - **Plan P6.** Polar and Intervals.icu do not ask for deletion on disconnecting alone. Does Art. 5(1)(e) GDPR (storage limitation) still set a term for a
   plan that is finished or stopped?
 
+## 13. Full review of 29 December 2026 (stores, payments, EU and Norwegian law)
+
+The review read the code, the three public pages and the rules below as they stood on 29 Dec 2026. The record of processing
+and the draft impact assessment it produced: `docs/legal/dpia-and-record.md`. What the code already does is not repeated here.
+
+- **13.1 Company form and Apple 5.1.1(ix).** Apps "that require sensitive user information should be submitted by a legal
+  entity … and not by an individual developer". The Apple account is an individual's and an enkeltpersonforetak is not a
+  separate legal person. Is an AS needed before the first submission? Which liability insurance fits training and nutrition
+  guidance (stage preparation, ultra plans, calorie targets)? (Extends Age A8.)
+- **13.2 Paid terms.** `terms.html` still says the app is free. Before the first payment it needs: the seller (Stripe's Link
+  under Managed Payments), price with VAT, renewal, cancelling, the 14-day withdrawal and what ends it, refunds, gifts, the
+  family plan. Is the liability clause valid beside digitalytelsesloven? Has Norway brought in the withdrawal function of
+  Directive (EU) 2023/2673 (in force in the EU since 19 June 2026)? The app already has one (`billing/withdraw`, Pro page).
+- **13.3 Impact assessment.** Is the draft's conclusion (no high residual risk, no prior consultation under Art. 36) right?
+- **13.4 Trade mark.** No search or registration of OVERHUMAN is on record here (Patentstyret, EUIPO). Near marks exist
+  (SUPERHUMAN, classes 5, 25, 44 in the US).
+- **13.5 Medical device line.** The cycle calendar shows fertile days as an estimate, marked "Not for contraception". MDR
+  Art. 2(1) also names the support of conception. Is a line "not for planning a pregnancy" enough to stay outside? Same
+  question for morning readiness, the body-fat estimate from photos and stage preparation. (Extends question 21.)
+- **13.6 Digital Services Act.** It applies to our users in the EU; Norway's own act is not passed. Until it is, does a
+  provider established in Norway need a legal representative in a Member State (Art. 13)? As a micro enterprise we rely on
+  the Art. 19 exemption for the platform duties; contact points, notice and action and reasons are built. (Extends Age A9.)
+- **13.7 Prices by country.** A table of prices for 16 countries is agreed (28 Dec). On the website, how may the country be
+  decided without breaching Regulation (EU) 2018/302, Art. 4 (no different conditions by residence for electronic services)?
+- **13.8 Countries outside the EEA.** The price table includes the UK, the USA, Ukraine, Brazil, India and Switzerland; ground
+  rule 6.1 says Norway and the EEA only. Before any of them: the UK's Online Safety Act duties for a service with a feed and
+  chat and an Art. 27 UK representative; US state laws on health data and on age in app stores; LGPD; India's DPDP Act;
+  Ukraine's personal data law.
+- **13.9 Coaches selling programmes.** If coaches sell through the programme library: platform duties toward buyers, reporting
+  of sellers' income (DAC7 as Norway applies it), the payment flow. The library is free today.
+- **13.10 Cyber Resilience Act.** Reporting of actively exploited vulnerabilities applies from 11 September 2026 to
+  manufacturers of products with digital elements. Does an app distributed through the stores, backed by our server, fall
+  under it, and from which date do the other duties (December 2027) reach us?
+- **13.11 Transfers.** The page names the mechanism for Anthropic only. For Cloudflare, Resend, Google and Stripe: which
+  agreements must be accepted, and is "standard contractual clauses in each provider's data processing terms, and the EU–US
+  Data Privacy Framework" the right sentence? (Closes R5 when answered.)
+- **13.12 Bookkeeping.** VAT registration at NOK 50,000 of turnover, payouts from a merchant of record, gifts. For an accountant.
+
+### Store rules checked on 29 Dec 2026 (not for a lawyer; work to do)
+
+| Rule | What it asks | State |
+|---|---|---|
+| Apple 3.1.3(b), Google Play billing | What was bought on the website may be used in the app only if it can also be bought inside it | Store purchase is planned in `docs/team/handoffs/store-app.md` and not built. It must exist before Pro is sold while a store app is live |
+| Apple 5.1.1, 5.1.5 | Each permission text says what the app really does with it | `Info.plist`: the location text names the city and the gym only, not recording a workout or the weather; no microphone text though voice exists; Android has no `RECORD_AUDIO`. New texts need Ivan's yes |
+| Google Play, Health content and services | The description says the app is not a medical device and does not diagnose, treat, cure or prevent any condition, and reminds people to see a professional; Health apps declaration; Data safety | The sentence is in no store text yet |
+| Apple, DSA trader status | Address, phone and email shown on the product page in the EU | `SELLER_PHONE` is empty: a business number is needed |
+| Apple 1.2, 4.8, 5.1.1(v), 5.1.2(i) | Filter, report, block, contact; Sign in with Apple beside Google; in-app deletion; explicit permission before data goes to a third-party AI | Built |
+
 ## Risk register (compliance check, 7 December 2026)
 
 Severity × likelihood on the 1–5 scales of the legal-risk skill; score 10–15 is
@@ -242,3 +290,16 @@ high, 16+ critical. An assessment to help the lawyer prioritise, not legal advic
 **EN.** This is reference information, not medical advice. The app does not prescribe medicines or suggest doses: you enter the dose and schedule your doctor prescribed. Information about a substance comes from public sources and AI; it may be incomplete or wrong, so check it against the linked source. If you have a symptom from the red-flag list, contact a doctor; in an emergency call 113 (Norway) or 112. Substances not approved for human use are sold without quality control: their content and purity are unknown.
 
 **Політика конфіденційності (додати рядок):** «Коли ти натискаєш "Знайти дані" біля своєї добавки чи ліків, назва з поля «Назва» надсилається Anthropic (модель Claude), щоб отримати довідку про речовину. Ми не надсилаємо разом із нею ні твого імені, ні пошти, ні інших пунктів твого списку. Відповіді зберігаються в кеші за назвою, а не за людиною.»
+
+## Live location for family (29 Dec 2026)
+
+Off in code (`LIVE_OPEN = false` in `worker/live.js`). The assessment is in `docs/legal/dpia-live-location.md`, and the
+wording is in the Claude Doc «Показувати рідним, де ти зараз: правила приватності». Open questions for a lawyer:
+1. Is legitimate interest (Art. 6(1)(f)) enough for a relative's address that the sharer typed in? The safeguards are an
+   Art. 14 asking letter, no map before the yes, and a stop link in every letter. Or is it consent (Art. 6(1)(a)) from the
+   moment of the yes?
+2. Keeping the last place 72 h after the last signal when there was no Finish: is this proportionate, given the purpose of
+   finding someone who fell or got lost?
+3. Is a letter that only says "X started a ride" (with no advertising and no install invitation) outside markedsføringsloven §15?
+4. In Norway an ambulance is 113, and 112 reaches the police. Should the text name 113 for Norway, as the supplements
+   disclaimer does?

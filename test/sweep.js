@@ -66,6 +66,8 @@ const SCREENS=[
   ['progress',   "TAB='prog';NAV=[]"],
   ['profile',    "TAB='me';NAV=[]"],
   ['library',    "NAV=[{screen:'lib',params:{}}]"],
+  ['program library', "NAV=[{screen:'store',params:{}}]"],
+  ['program library: running', "NAV=[{screen:'store',params:{sc:'run'}}]"],
   ['how',        "NAV=[{screen:'how',params:{}}]"],
   /* My programs: the list with a folder in it, and the folder's name screen. */
   ['my programs', "if(!planFolders().length){const x=programMeso('fb3',null,3);x.active=false;ST.mesos.push(x);const f=planFolderAdd('2027',{color:'blue',icon:'flame'});planFolderAdd('2028');planMove(ST.mesos[0],f);planLookSet(ST.mesos[0],{color:'pink',icon:'star'});}NAV=[{screen:'plans',params:{}}]"],
@@ -324,6 +326,7 @@ const LANG_SCREENS=[
   ...require('./year-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the year plan (Ivan, 25 Dec)
   ...require('./periods-seed.js').SCREENS.map(s=>[s.id,s.go]),   // two periods side by side (Ivan, 25 Dec)
   ...require('./start-plan-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the plan to a start (Ivan, 25 Dec)
+  ...require('./race-fuel-seed.js').SCREENS.map(s=>[s.id,s.go]),   // food for a start (Ivan, 29 Dec)
   ...require('./weather-seed.js').SCREENS.map(s=>[s.id,s.go]),   // the weather for a workout outside (Ivan, 28 Dec)
   ['history',       "NAV=[{screen:'history',params:{}}]"],
   ['learn',         "NAV=[{screen:'learn',params:{}}]"],
@@ -397,6 +400,7 @@ const UK_ALLOWED=new Set([
   'OVERHUMAN','OH','Hevy','Strong','Fitbod','Excel','Sheets','Garmin','garmin','MacroFactor','Google','USDA','DRI','Strava','Zwift','Wahoo','Polar','Hammerhead','Apple','iPhone',
   'CSV','PDF','QR-','zip','https','com',
   'Marta','marta','lifts',  // the name and handle of the seeded session (test/probe.js), on every screen that names the account
+  'Salomon',  // the brand in the gear forms' example (strings/gear.js brandPh): a maker's name is not translated
   'http','localhost','prog',   // the address of a program's link on the test server
   'Olena','olena','Taras','taras',   // the friends a program is sent to (SHR_SCREENS)
   'NHS','Couch','ITRA',   // the sources a plan names by their own names: NHS Couch to 5K, the ITRA effort (ui/screen-free.js)
@@ -415,7 +419,7 @@ const UK_ALLOWED=new Set([
   'Slopes',                 // the ski app a day's runs are read from, by its own name (ui/snow.js)   // the seeded trainer and strap (nd-trn-*): devices are named as their maker names them
   'SWOLF',                  // seconds and strokes of a pool length: the same abbreviation in every language, explained behind its (i)
   /* watches and platforms named on Connections, the watch file formats, and API (Sport modes, Ivan 21 Dec) */
-  'Android','Whoop','Polar','Coros','Oura','FIT','GPX','TCX','API',
+  'Android','Whoop','Polar','Coros','COROS','Suunto','Oura','FIT','GPX','TCX','API',
   'TrainingPeaks','ZWO','ERG','MRC',   // a file from another app: whose it is and the formats of a planned workout
   'MEV','MAV','MRV','RIR','RPE','RP','DL','e1RM','kcal','kg','lb',
   'AI','Claude','Anthropic','DEXA',
@@ -773,6 +777,9 @@ const SHR_SHEETS=[['send program',SHR_SHEET('psDraw()')],['send link',SHR_SHEET(
   ['send link off',SHR_SHEET("psOffAsk('k1')")],['send ask',SHR_SHEET("PSEND.mine=false;ST.mesos[0].orig='file';psAsk(0);ST.mesos[0].orig='own'")]];
 SCREENS.push(...SHR_SCREENS);SHEETS.push(...SHR_SHEETS);
 const FR_SCREENS=[
+  ['fr-sports',   FR('sports',"viewSet('start.sports','gym,run');","viewSet('start.sports','');")],
+  ['fr-main',     FR('main',"viewSet('start.sports','run,gym,bike');","viewSet('start.sports','');")],
+  ['fr-from',     FR('from')],
   ['fr-start',    FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','fb3');viewSet('start.min',75);")],
   ['fr-start-low',FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','ppl6');viewSet('start.per_ppl6',4);viewSet('start.min',90);")],
   ['fr-start-home',FR('welcome',"viewSet('start.place','home');","viewSet('start.place','gym');")],

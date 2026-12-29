@@ -60,12 +60,12 @@ const ALL=A.SHARE_THINGS.map(x=>x.id);
 artOnly(ALL);
 
 /* The published masses, typed again here from the register (kg). */
-const MASS={barbell:20,plate:25,labrador:33,fridge:69,washer:74,gorilla:180,grizzly:187,lion:190,
+const MASS={barbell:20,plate:25,labrador:33,fridge:69,washer:74,komodo:80,gorilla:180,grizzly:187,lion:190,
   moose:480,piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
   libertybell:940,horse:950,giraffe:1192,caravan:1429,hippo:1546,car:1540,shark:2000,van:2155,rhino:2300,
   yacht:3515,anchor:4000,tractor:4057,foodtruck:5670,elephant:6000,groomer:6030,trex:8200,orca:10000,roller:11555,
   hubble:12200,bus:14000,tram:17000,firetruck:29257,humpback:36000,b737:41000,
-  locomotive:85000,bluewhale:150000,b747:223850,liberty:254000,a380:277000,iss:420000,mriya:640000,
+  locomotive:85000,bluewhale:150000,b747:223850,liberty:254000,a380:277000,iss:420000,mriya:640000,vasa:1210000,
   shuttle:2041166,londoneye:2100000,saturnv:2800000,eiffel:10100000,pisa:14500000,titanic:53150000,carrier:101605000};
 
 t('the masses are the published ones, one for one',function(){
@@ -75,6 +75,7 @@ t('the masses are the published ones, one for one',function(){
   /* 4,500,000 lb × 0.45359237 kg/lb = 2,041,166 kg */
   ok(Math.abs(MASS.shuttle-4500000*0.45359237)<1,'the shuttle is 4.5 million lb');
   ok(Math.abs(MASS.titanic-52310*1016.0469)<1000,'the Titanic is 52,310 long tons');
+  /* 173,500 lb × 0.45359237 = 78,698 kg */
 });
 
 t('12,450 kg is 2.075 African elephants, said "≈ 2"',function(){

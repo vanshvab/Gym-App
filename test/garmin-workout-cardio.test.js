@@ -26,7 +26,7 @@ const ROOT=path.join(__dirname,'..','public','js');
 const FILES=['core/dates.js','core/store.js','core/drafts.js','core/lang.js','core/private.js','domain/muscles.js','domain/catalog.js',
   'data/ex-images.js','domain/exercise-names.js','domain/load.js','domain/stimulus.js','domain/meso.js',
   'domain/activities.js','domain/endur-stats.js','domain/thresholds.js','domain/train-load.js','domain/garmin-ex.js',
-  'domain/garmin-workout.js','domain/workout-build.js'];
+  'domain/garmin-workout.js','domain/workout-build.js','domain/swim-drills.js'];
 function boot(){
   const mem={};
   const ctx={console,Math,Date,JSON,Object,Array,String,Number,Intl,navigator:{languages:['en-US']},

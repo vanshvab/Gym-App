@@ -99,13 +99,45 @@ function smoParse(v){
   });
   return out;
 }
-const smoStr=list=>list.map(function(m){return(m.on?'':'-')+m.k}).join(',');
-/* What the switches show: Gym, then the modes that are on. */
-function smoShown(st){return['gym'].concat(smoList(st).filter(function(m){return m.on}).map(function(m){return m.k}))}
+/* Where the gym stands among the modes (Ivan, 29 Dec: «виносити першим не зал тоді, а от primary sport, а потім все інше за
+   послідовністю чи за ієрархією, яку людина обере»). A 'gym' in the stored value marks its place: the number of modes before
+   it. Without one the gym is first, as it always was, so nobody's order changes until they choose one (the first run does). */
+function smoGymAt(st){
+  st=st||ST; const v=st&&st.settings&&st.settings.sportModes;
+  if(typeof v!=='string'||!v)return 0;
+  const seen={}; let n=0;
+  for(const raw of v.split(',')){
+    const s=raw.trim(), k=s.charAt(0)==='-'?s.slice(1):s;
+    if(k==='gym')return n;
+    if(k&&!seen[k]&&smoDef(k)&&k!=='other'){seen[k]=1;n++}
+  }
+  return 0;
+}
+/* What the switches show: the modes that are on, in the person's order, the gym in its place. */
+function smoShown(st){
+  const l=smoList(st), at=smoGymAt(st), before=l.slice(0,at).filter(function(m){return m.on}).length;
+  const on=l.filter(function(m){return m.on}).map(function(m){return m.k});
+  on.splice(Math.min(before,on.filter(function(k){return k!=='other'}).length),0,'gym');
+  return on;
+}
+/* The main sport: the first one shown. */
+const smoMain=st=>smoShown(st)[0];
 const smoAdded=(k,st)=>k==='gym'||smoList(st).some(function(m){return m.k===k});
 
 /* The writers: each builds the whole new value from the current list and stores it once. */
-function smoWrite(list){ST.settings.sportModes=smoStr(smoOtherLast(list))||',';return save()}
+function smoWrite(list,gymAt){
+  const l=smoOtherLast(list), at=Math.min(gymAt==null?smoGymAt():gymAt,l.filter(function(m){return m.k!=='other'}).length);
+  const parts=l.map(function(m){return(m.on?'':'-')+m.k}); if(at>0)parts.splice(at,0,'gym');
+  ST.settings.sportModes=parts.join(',')||',';return save();
+}
+/* The first run's picks, main first (ui/screen-onboard-sports.js): they go to the front in that order and are on, the gym where it
+   was picked (after the picks when it was not), every other mode after them as it stood. */
+function smoOrder(keys){
+  const l=smoList(), K=keys.filter(function(k,i){return k!=='gym'&&smoDef(k)&&keys.indexOf(k)===i});
+  const front=K.map(function(k){return{k:k,on:true}}), rest=l.filter(function(m){return K.indexOf(m.k)<0});
+  const g=keys.indexOf('gym'), at=g<0?K.length:keys.slice(0,g).filter(function(k){return K.indexOf(k)>=0}).length;
+  return smoWrite(front.concat(rest),at);
+}
 function smoFlip(k){const l=smoList();const m=l.find(x=>x.k===k);if(!m)return false;m.on=!m.on;return smoWrite(l)}
 function smoAdd(k){const l=smoList();if(k==='gym'||!smoDef(k))return false;const m=l.find(x=>x.k===k);if(m)m.on=true;else l.push({k:k,on:true});return smoWrite(l)}
 function smoMove(from,to){const l=smoList();if(from<0||from>=l.length||to<0||to>=l.length||l[from].k==='other')return false;l.splice(to,0,l.splice(from,1)[0]);return smoWrite(l)}

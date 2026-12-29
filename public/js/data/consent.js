@@ -18,7 +18,7 @@
    docs/legal-questions.md 5a). core/private.js privLocal reads the two.
    sync '3' (28 Dec): the list names every kind of data the copy holds (domain/copy-list.js), and a yes to '1' or '2' is
    asked again. `safety` is written with the version of its own text (ui/safety.js SAFETY_V). */
-const CONSENT_V={sync:'3',ai:'2',cycle:'1',gear:'1'};
+const CONSENT_V={sync:'3',ai:'2',cycle:'1',gear:'1',live:'1'};     // live '1': the wording the Fable check confirmed, 29 Dec (data/strings/live.js live.c)
 /* A yes to the copy given before the list named everything it holds: asked once more. The copy stays meanwhile;
    a no deletes it, as always. Raising CONSENT_V.sync is all it takes to ask again. */
 function syncAskAgain(){const c=consentOf('sync');return!!(c&&c.granted&&!(+c.v>=+CONSENT_V.sync))}
@@ -67,7 +67,7 @@ async function consentRead(){
 async function consentSet(kind,granted){
   const r=await api('consents',{method:'POST',body:{kind:kind,granted:!!granted,v:kind==='safety'?SAFETY_V:CONSENT_V[kind]||'1'}});
   const had=consentOk('sync');
-  const c=Object.assign({sync:null,ai:null,bodyai:null,cycle:null,gear:null,safety:null},CL().consent||{});
+  const c=Object.assign({sync:null,ai:null,bodyai:null,cycle:null,gear:null,safety:null,live:null},CL().consent||{});
   c[kind]={granted:!!r.granted,at:r.at,v:r.v};
   CL().consent=c;
   /* A yes said again keeps the copy that is there, and this phone's place in it: from revision 0 it would count as new

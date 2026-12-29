@@ -586,7 +586,7 @@ export async function garminCapture(env, me, method) {
 const GW_LIMIT = { workouts: 60, steps: 100, name: 60, key: 80 };
 const GW_SPORTS = ['', 'gym', 'bike', 'run', 'swim'];
 const GW_NUMS = ['messageIndex', 'intensity', 'durationType', 'durationValue', 'targetType', 'targetValue', 'customTargetValueLow', 'customTargetValueHigh',
-  'secondaryTargetType', 'secondaryTargetValue', 'secondaryCustomTargetValueLow', 'secondaryCustomTargetValueHigh', 'exerciseCategory', 'exerciseName', 'exerciseWeight'];
+  'secondaryTargetType', 'secondaryTargetValue', 'secondaryCustomTargetValueLow', 'secondaryCustomTargetValueHigh', 'exerciseCategory', 'exerciseName', 'exerciseWeight', 'equipment'];
 const GW_REPEAT_STEP = 6;                                              // FIT durationType "repeat until steps complete"
 const gwDay = d => typeof d === 'string' && /^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(d);
 /* Only what was checked goes on. */

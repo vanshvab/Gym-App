@@ -299,3 +299,16 @@ Written 14 Dec, 19:30. A2 has stopped and the work moves to Claude Code. A fresh
   with the old CSS back); a row in `test/state-persists.test.js` (Taken and Skipped tapped, reloaded, still there).
 - Not `uiSeg`: that is a tablist that picks one value; this pair is two pressed-toggles with "none" as a state.
 - Open: the mockups of A, C and D are in the scratchpad only; nothing else of them was built.
+
+## 29 Dec 2026: food for a start (race fuelling)
+- Ivan, 29 Dec (voice): a food goal "preparation for" a run or ride up to ultras; the diet adapts before it, a plan of what to eat and
+  drink each hour and at each stop, written into that day's diary, counted in its calories, nothing that upsets the stomach.
+- Built: `domain/race-fuel.js` (RFUEL, S730), `ui/screen-racefuel.js` (route `racefuel`), `data/strings/rfuel.js`; a row
+  «Харчування на старт» under the three goals on the Phase screen opens it (a 4th segment broke goal-names and was 39 px on SE). One decision `ST.food.race` in SYNC_DECISIONS. `dayTargets` now wraps `dayTargetsBase` and
+  calls `rfTargets`: while the goal is on, a cut is held at maintenance from 14 days before to the day after, the 2 days before a start
+  over 90 min get 10 g/kg (1 day at 7 for 60–90 min), the race day at least the plan's grams (breakfast + way) or 8 g/kg over 4 h.
+  Nothing changes for anyone who does not switch it on. `rf` on the targets says why; `kind` stays one of the old values.
+- Agreed with «Узгодити навантаження між усіма видами спорту» (rules.md F1): `load` / `race` are these days; FUEL keeps its kinds.
+- Open: the diary pieces count as carbohydrate only (4 kcal/g); a kit food picked from the food base would bring its own macros.
+  Sweat rate by weighing before/after is not measured yet (fluid is the person's own 400–800 ml).
+- Test: `test/race-fuel.test.js`; seed `test/race-fuel-seed.js` in the lints and reads-dont-write.

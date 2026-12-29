@@ -48,7 +48,7 @@ async function myrLoad(){
     const rows=myrRows(tracks,acts(),gain).sort((a,b)=>a.at<b.at?1:a.at>b.at?-1:0);
     const inBox=(T,b)=>T&&b&&T.lon>=b[0]&&T.lat>=b[1]&&T.lon<=b[2]&&T.lat<=b[3];
     /* mapped: the route is in a town My map has, so its new streets are counted; elsewhere there is nothing to count yet */
-    rows.forEach(r=>{if(newN[r.id]!=null)r.newN=newN[r.id];r.town=near[r.id]||null;
+    rows.forEach(r=>{if(r.ids.some(id=>newN[id]!=null))r.newN=r.ids.reduce((s,id)=>s+(newN[id]||0),0);r.town=near[r.id]||null;
       r.mapped=r.newN>0||Object.keys(towns).some(k=>inBox(r.town,towns[k].box));r.inPlace=!!place&&(r.newM>0||inBox(r.town,towns[place.id]&&towns[place.id].box))});
     Object.assign(M,{wait:false,rows:rows,pts:pts,place:place,towns:towns});
   }catch(e){if(MYR!==M)return;M.wait=false;M.err=true}
@@ -150,9 +150,11 @@ function myrMore(){
   const e=rtTop('myRoute'); if(!e)return;
   sheet('<div class="k-stack">'+uiList([uiRow({pic:uiPic('trash'),raw:true,label:esc(t('myroutes.del')),onclick:"myrDel('"+uiAttr(String(e.params.id).replace(/'/g,''))+"')"})])+'</div>');
 }
+/* A route of the phone and a watch is one workout with two tracks: both go (domain/my-routes.js myrRows, ids). */
 function myrDel(id){
+  const r=MYR&&MYR.rows&&MYR.rows.find(x=>x.id===id), ids=r&&r.ids||[id];
   confirmSheet(t('myroutes.delQ'),t('myroutes.delT'),t('myroutes.delY'),function(){
-    trackDel(id).then(function(){delete TRACK_BOX[id];MYR=null;EXP_M=null;EXP_ALL=null;toast(t('myroutes.deleted'),{kind:'ok'});if(rtTop('myRoute'))back();else renderBg()});
+    Promise.all(ids.map(x=>trackDel(x))).then(function(){ids.forEach(x=>{delete TRACK_BOX[x]});MYR=null;EXP_M=null;EXP_ALL=null;toast(t('myroutes.deleted'),{kind:'ok'});if(rtTop('myRoute'))back();else renderBg()});
   });
 }
 /* The picture that leaves the phone: the line without its ends, the sport, the day and the distance. Drawn here, sent

@@ -38,7 +38,7 @@ const prepTopRev=p=>prepEntries(p).reduce((n,x)=>Math.max(n,x.prep.rev),p.rev);
 function prepSteps(list,m,id){
   let n=0;
   const node=x=>Array.isArray(x[1])?{id:id+':'+n++,k:'rep',n:x[0],steps:x[1].map(node)}
-    :{id:id+':'+n++,k:x[0],dur:{t:x[4]==='m'?'dist':'time',v:x[1]},tgt:m&&x[2]!=null?{m:m,lo:x[2],hi:x[3]}:null};
+    :Object.assign({id:id+':'+n++,k:x[0],dur:{t:x[4]==='m'?'dist':'time',v:x[1]},tgt:m&&x[2]!=null?{m:m,lo:x[2],hi:x[3]}:null},x[5]||{});   // x[5]: a swim's drill (domain/swim-drills.js)
   return list.map(node);
 }
 /* One slot as an entry of the calendar. No field may depend on the phone or the moment: two phones write the same text. */

@@ -9,7 +9,7 @@
      voicePaceParts(sec)       → {m, s}  a pace in seconds per km as whole minutes and seconds, rounded to the second
 
    snap = {t: seconds moving, m: metres, kmh?, hr?, w?, state: 'go'|'pause'|'auto'|'done', at: ms clock,
-           step?: {id, i, n, left: s, work: bool, lo?, hi?, unit?: 'pace'|'w'|'hr'|'kmh', len?: {s|m}, last: bool},
+           step?: {id, i, n, left: s, work: bool, kind?: 'warm'|'work'|'rest'|'cool', lo?, hi?, unit?: 'pace'|'w'|'hr'|'kmh', len?: {s|m}, last: bool},
            next?: {work: bool, len: {s|m}, lo?, hi?, unit?}, now?: {pace?: s/km, w?, hr?, kmh?}}
    o    = {mode: 'run'|'ride', every: {m}|{s}, say: {pace, time, avg, hr, power}, steps, alerts, events}
 
@@ -92,7 +92,7 @@ function voiceStep(mem,snap,o){
   if(o&&o.steps&&st&&snap.state==='go'){
     if(M.step!==st.id){
       M.step=st.id; M.stepT=at; M.next=null; M.out=null;
-      cues.push({k:'step',prio:2,key:st.last?'voice.stepLast':'voice.stepNow',p:{i:st.i,n:st.n,work:!!st.work,len:st.len||null,lo:st.lo,hi:st.hi,unit:st.unit||''}});
+      cues.push({k:'step',prio:2,key:st.last?'voice.stepLast':'voice.stepNow',p:{i:st.i,n:st.n,work:!!st.work,kind:st.kind||'',len:st.len||null,lo:st.lo,hi:st.hi,unit:st.unit||''}});
     }else if(snap.next&&st.left<=VOICE.NEXT_AT&&st.left>0&&M.next!==st.id){
       M.next=st.id;
       cues.push({k:'step',prio:2,key:'voice.stepNext',p:{left:Math.round(st.left),work:!!snap.next.work,len:snap.next.len||null,lo:snap.next.lo,hi:snap.next.hi,unit:snap.next.unit||''}});

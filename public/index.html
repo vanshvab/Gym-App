@@ -5880,6 +5880,15 @@ html:has(#view .k-bar.ced-done) nav.tabbar{display:none}
    three quick choices and the wheel opening under them across the whole card, the computed end. */
 /* The label is never cut: on a narrow phone a long value breaks onto two lines inside the stepper. */
 .phdur .k-main{flex:1 0 auto}
+.rf-tot{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.rf-tot.n3{grid-template-columns:repeat(3,1fr)}.rf-tot div{background:var(--tile);border-radius:14px;padding:10px 8px;display:flex;flex-direction:column;min-width:0}.rf-tot b{font-size:17px}.rf-tot small{font-size:12px;color:var(--fg-2);line-height:1.25}
+.rf-step .k-label,.rf-step .k-sub,.rf-hour .k-label,.rf-stop .k-sub,.rf-wrap .k-label,.rf-wrap .k-sub{white-space:normal;overflow:visible;text-overflow:clip}
+.rf-race{display:flex;flex-direction:column;gap:2px}.rf-race small{font-size:13px;color:var(--fg-3)}.rf-race b{font-size:20px}
+.rf-step,.rf-hour,.rf-stop{align-items:flex-start}.rf-when{flex:none;width:64px;font-size:13px;font-weight:600;color:var(--acc-food);padding-top:2px}
+.rf-hour .rf-when,.rf-stop .rf-when{color:var(--fg);font-size:15px}.rf-when small{display:block;font-size:12px;font-weight:400;color:var(--fg-3)}
+.rf-stop{background:color-mix(in srgb,var(--acc-food) 9%,transparent)}.rf-stop .k-label{color:var(--acc-food)}
+.rf-v{flex:none;text-align:right;display:flex;flex-direction:column}.rf-v small{font-size:12px;color:var(--fg-2);white-space:nowrap}
+.rf-warn{display:flex;align-items:center;gap:4px}.rf-add{gap:var(--sp-2)}.rf-add .k-field{flex:1;min-width:0}
+.rf-note,.rf-pad{padding:0 var(--sp-3)}.rf-wrote{text-align:center;width:100%}.k-screen>.k-bar>.k-btn.rf-go{flex:1 1 auto}.rf-chips{min-width:0}
 .phstep{display:flex;align-items:center;gap:0;flex:0 1 auto;min-width:0}
 .phstep output{min-width:72px;text-align:center;font-weight:600;line-height:1.2}
 .phstart{flex-direction:column;align-items:stretch}
@@ -6340,6 +6349,10 @@ html:has(#view .k-pin){scroll-padding-top:calc(var(--pintop) + var(--tap) + var(
 .k-list>.swrow{padding:var(--sp-2) var(--sp-4);min-height:var(--row-h)}
 .k-row>svg:last-child{flex:none;color:var(--fg-3)}
 .k-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+/* A service's own logo (CONN_LOGO, ui/screen-connect.js): its file unchanged, on the white or very light grey its owner's rules ask
+   for. The tile's own --ctl laid over white: white in dark, the light grey of its neighbours in light. */
+.k-ic.k-logo{background:linear-gradient(var(--ctl),var(--ctl)),#fff}
+.k-ic.k-logo>img{width:28px;height:28px;display:block}
 /* The iOS Settings look Ivan chose (variant B, 20 Dec), shared by every Settings section (ui/shell.js stTile,
    stRow, stGroup, stPage). Tiles are grey; only a row that stands for an area wears its hue, in the lines of its
    icon, never a state. */
@@ -6979,17 +6992,20 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 /* gear (ui/screen-gear.js) */
 .gr .k-label,.gr .k-sub{white-space:normal;overflow:visible;text-overflow:clip}.gr .k-label,.gr .k-title{overflow-wrap:anywhere}
 .gr .k-row{align-items:center}.gr .k-ic{position:relative;overflow:hidden}.gr .k-ic[data-sport]{color:var(--sport)}.gr .k-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gr-pic{position:relative;overflow:hidden}.gr-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gr-pic img.gr-art{object-fit:contain}
 .gr-v{flex:none;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--fg)}.gr-v i{margin-left:2px;font-style:normal;font-size:12px;font-weight:500;color:var(--fg-2)}
 .gr-due{display:inline-flex;align-items:center;gap:5px;font-weight:600;color:var(--warn)}.gr .cal-tr{margin-top:8px}.cal-tr.gr-over i{background:var(--warn)}
-.gr-nt{margin:0;font-size:13px;line-height:1.4;color:var(--fg-2)}.gr-lead{margin-bottom:var(--sp-3)}.gr-foot{margin-top:var(--sp-3)}
+.gr-nt{margin:0;font-size:13px;line-height:1.4;color:var(--fg-2)}
+.gr-usual{display:block;margin-top:var(--sp-1);color:var(--fg-2)}.gr-uline{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3)}.gr-uline .gr-nt{flex:1;min-width:0}.gr-take{flex:none}.gr-lead{margin-bottom:var(--sp-3)}.gr-foot{margin-top:var(--sp-3)}
 .gr-h{display:flex;align-items:center;gap:14px}.gr-h b{display:block}.gr-h .gr-big{flex:none;width:56px;height:56px;border-radius:13px}
 .gr-first{display:flex;flex-direction:column;gap:var(--sp-3)}.gr-first p{margin:0}
 .gr-tick{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:var(--ctl)}.gr-tick.on{background:var(--fg);color:var(--bg)}
-.gr-care{gap:var(--sp-3)}.gr-hit{flex:1;min-width:0;min-height:var(--tap);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.gr-hit .k-main{display:block}.gr-hit .k-label,.gr-hit .k-sub{display:block}
+.gr-care{gap:var(--sp-3)}.gr-hit{flex:1;min-width:0;display:flex;align-items:center;gap:var(--sp-3);min-height:var(--tap);padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}.gr-hit .k-main{display:block;flex:1;min-width:0}.gr-hit .k-label,.gr-hit .k-sub{display:block}
 .k-btn.gr-do,.k-btn.gr-all{flex:none;width:auto;min-height:var(--tap);padding-inline:14px}.gr .k-bar>.gr-go{flex:1 1 auto;width:auto}
 .gr-kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.gr-kinds.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .gr-kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:56px;padding:10px 6px;border:0;border-radius:14px;background:var(--tile);color:var(--fg);font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:center}
-.gr-kind span{max-width:100%;overflow-wrap:anywhere}.gr-kind.on{background:var(--fg);color:var(--bg)}
+.gr-kind>span:not(.gr-kp){max-width:100%;overflow-wrap:anywhere}.gr-kp{display:grid;place-items:center;flex:none;width:56px;height:56px}.gr-kp img{width:100%;height:100%;object-fit:contain}
+.gr-strip{display:flex;justify-content:space-between;gap:var(--sp-2);margin-bottom:var(--sp-3)}.gr-strip .gr-kp{width:64px;height:64px}.gr-kind.on{background:var(--fg);color:var(--bg)}
 .gr-form .cal-two{align-items:end}.gr-form input[type="date"],.gr-form input[type="datetime-local"]{min-width:0;width:100%}
 /* Form and Fitness (ui/screen-form.js) */
 .fm-card{display:flex;flex-direction:column;gap:var(--sp-3)}.fm-card p{margin:0}.fm-card .fm-head:has(.k-info)+p{margin-top:var(--sp-2)}
@@ -7149,6 +7165,7 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .spl-hero{position:relative;min-height:206px;padding:8px 176px 0 0}.spl-hero img{position:absolute;right:0;top:0;width:168px;height:206px;object-fit:contain}
 .spl-hero h2{font-size:30px;font-weight:700;letter-spacing:-.025em;line-height:1.1;margin-right:-12px}.spl-hero p{margin-top:6px;color:var(--fg-2);font-size:16px;line-height:1.35}
 .spl-hero>b{display:block;margin-top:22px;font-size:68px;font-weight:700;line-height:1;letter-spacing:-.05em}.spl-hero>b+p{margin-top:4px}
+.msp-legs{display:flex;gap:3px;margin-top:14px}.msp-legs>span{display:flex;flex-direction:column;gap:5px}.msp-legs i{display:block;height:8px;border-radius:3px;background:var(--sport)}.msp-legs small{color:var(--fg-2);font-size:12px;white-space:nowrap}
 .spl-hero .spl-big{margin-top:22px;color:var(--fg);font-size:22px;font-weight:600}.spl-hero.mt{display:flex;align-items:center;padding-top:0}.spl-hero.mt h2{font-size:26px}
 .spl-k3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 0;font-variant-numeric:tabular-nums}.spl-k3>div{min-width:0;padding:0 14px}.spl-k3>div+div{box-shadow:inset 1px 0 var(--line)}
 .spl-k3 b{display:block;font-size:20px;font-weight:600;letter-spacing:-.02em;line-height:1.4;white-space:nowrap}.spl-k3 small{display:block;font-size:14px;line-height:1.35;color:var(--fg-2)}
@@ -7165,6 +7182,8 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .spl-f{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:12px 0;font-size:16px;line-height:1.35;background:linear-gradient(var(--line),var(--line)) 0 0/100% 1px no-repeat}.spl-f:first-child,.spl h3+.spl-f{background:none}
 .spl-f small{display:block;font-size:14px;color:var(--fg-2)}.spl-f b{flex:none;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}.spl-md .spl-f:last-child{padding-bottom:0}.spl .spl-md>.spl-p{margin-bottom:var(--sp-2)}
 .spl-ask{display:flex;flex-direction:column;gap:var(--sp-2)}.spl-ask p{font-size:15px;line-height:1.45;color:var(--fg-2)}.spl-ask>:is(.k-btn,.k-stack,.spl-two){margin-top:var(--sp-2)}.spl-two{display:flex;flex-wrap:wrap;gap:var(--sp-2)}.spl-two .k-btn{flex:1 1 130px;width:auto;min-width:0}
+/* strength inside the run plan (ui/run-strength.js): the session's title over its date and size */
+.runst-hd{display:flex;flex-direction:column;gap:var(--sp-1)}.runst-hd h2{margin:0}
 .spm{display:flex;flex-direction:column;gap:10px;margin-top:var(--sp-1)}.spm .spl-lg{margin:0}.spm-m{margin-top:var(--sp-1)}.spl-two .k-btn.ghost{flex-basis:100%;color:var(--fg-2);font-weight:500;margin-bottom:calc(var(--sp-2)*-1)}
 .spm-d{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.spm-d>div{display:flex;flex-direction:column;gap:6px;min-width:0;padding:7px 4px 5px;border-radius:9px;background:color-mix(in srgb,var(--fg) 6%,transparent);text-align:center}.spm-d b{font-size:13px;font-weight:500;line-height:1.2;color:var(--fg-2)}.spm-d .now b{color:var(--fg);font-weight:700}@media (max-width:359px){.spm-d>div{padding-inline:2px}.spm-d b{font-size:12px}.spm-d i{padding-inline:2px}}
 .spm-d i{display:flex;gap:2px;height:38px}.spm-d em{flex:1 1 0;display:grid;min-width:0}.spm-d em>span{grid-area:1/1;min-width:0}.spm-d .gone{opacity:.28}.spm .spl-g{width:100%;height:38px}
@@ -7206,6 +7225,21 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .spw-lg{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:var(--sp-3);font-size:14px;color:var(--fg-2)}.spw-lg span{display:inline-flex;align-items:center;gap:6px}.spw-lg i{width:16px;height:3px;border-radius:1px}
 .spw-fl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.spw-fl button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:78px;padding:8px 4px;border-radius:16px;background:var(--tile);color:var(--fg);font-size:15px;font-weight:600}.spw-fl button[aria-checked="true"]{background:var(--ctl)}.spw-fl button[aria-checked="true"] svg{color:var(--sport)}
 .spw-ev .iconbtn{width:44px;height:44px;flex:none}.spw-ev{display:flex;flex-direction:column;gap:9px}.spw-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.spw-2 small{display:block;font-size:14px;color:var(--fg-2)}.spw-2 b{font-size:19px;font-weight:600}
+/* the season (ui/screen-season.js): a choice of how a start is run as rows; a warning about two starts too close is the one `warn` mark */
+.sea-pick{display:flex;flex-direction:column;gap:9px}.sea-pick .spw-b[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--sport)}.sea-pick .spw-b>svg:last-child{flex:none;color:var(--sport)}.sea-r small+small{margin-top:2px}
+.sea-note h3{display:flex;align-items:center;gap:8px}.sea-note h3>svg{flex:none;color:var(--warn)}
+/* race day and recovery of an ultra (ui/screen-ultra.js): cards of the kit; the list of signs to stop is the one `warn` mark */
+.ul{display:flex;flex-direction:column;gap:var(--sp-3)}.ul-hd small{color:var(--fg-2);font-size:14px}.ul-hd h2{margin:2px 0 4px;font-size:22px}.ul-hd p{margin:0;color:var(--fg-2)}
+.ul-c{display:flex;flex-direction:column;gap:var(--sp-2)}.ul-c h3{display:flex;align-items:center;gap:8px;margin:0}.ul-c h4{margin:6px 0 0;font-size:15px;color:var(--fg-2);font-weight:600}.ul-c .spl-p{margin:0}
+.ul-warn h3>svg{flex:none;color:var(--warn)}.ul-l{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}.ul-l li{position:relative;padding-left:16px;color:var(--fg)}.ul-l li::before{content:'';position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:2px;background:var(--fg-3)}
+.ul-st{display:flex;flex-direction:column;gap:var(--sp-2)}.ul-ph{display:flex;flex-direction:column;gap:4px;padding-bottom:var(--sp-2)}.ul-why summary{min-height:44px;display:flex;align-items:center;color:var(--fg-2);cursor:pointer}
+.ul-bar{display:block;width:100%;height:auto}
+.ul-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:var(--sp-2)}.ul-hero>img{position:absolute;right:-6px;top:4px;width:150px;height:184px;object-fit:contain;pointer-events:none}
+.ul-hi{position:relative;min-height:168px;padding-right:132px}.ul-hi small{color:var(--fg-2);font-size:14px}.ul-hi h2{margin:2px 0 4px;font-size:26px}.ul-hi p{margin:0;color:var(--fg-2)}.ul-big{display:block;font-size:44px;line-height:1.1;margin-top:10px;font-variant-numeric:tabular-nums}.ul-big2{font-size:20px;font-weight:600;color:var(--fg)!important;margin-top:10px!important}
+.ul-prog{position:relative;height:8px;border-radius:3px;background:var(--tile-2)}.ul-prog i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--sport)}.ul-wk{color:var(--fg-2);font-size:13px}
+.ul-h{margin:var(--sp-2) 0 0;font-size:20px}.ul-path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}.ul-path>div{display:flex;flex-direction:column;gap:2px;padding:10px 8px 10px 10px;border-radius:14px;background:var(--tile)}.ul-path b{font-size:14px;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ul-path small{color:var(--fg-2);font-size:13px}.ul-path .on{box-shadow:inset 0 0 0 2px var(--sport)}.ul-path .on b{color:var(--sport)}@media (max-width:379px){.ul-path b{font-size:13px;letter-spacing:-.02em}.ul-path>div{padding:9px 6px 9px 8px}}
+.ul-rs{display:flex;flex-direction:column}.ul-r{border-top:1px solid var(--line)}.ul-r:first-child{border-top:0}.ul-r summary{list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;cursor:pointer}.ul-r summary::-webkit-details-marker{display:none}.ul-r summary span{flex:1;min-width:0}.ul-r summary b{font-weight:600;font-variant-numeric:tabular-nums}.ul-r summary svg{flex:none;color:var(--fg-2);transition:transform .2s}.ul-r[open] summary svg{transform:rotate(180deg)}.ul-rb{display:flex;flex-direction:column;gap:var(--sp-2);padding-bottom:var(--sp-3)}.ul-r:not([open])>.ul-rb{display:none}
+.ul-n{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2)}.ul-n button{min-height:44px;border-radius:12px;background:var(--tile);color:var(--fg);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.ul-n button[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--sport)}
 .spw-pr{padding:0 0 14px}.spw-pr:last-child{padding:0}.spw-pr .spw-l{margin-bottom:6px;padding:0}.spw-pr .spw-l b{font-weight:500;color:var(--fg)}.spw-pr .spw-m i{background:var(--sport)}
 @media (max-width:359px){.spw-f b{font-size:19px}.spw-top h3{font-size:22px}.spw-top p{max-width:62%}.spw-t{padding-inline:8px}.spw-t b{font-size:14px}.spw-b{gap:8px;padding-right:8px}.spw-x{font-size:11.5px;grid-template-columns:24px repeat(7,minmax(0,1fr)) 34px}}
 /* today of a plan on a sport's page (ui/sport-day-card.js) */
@@ -7327,6 +7361,11 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .rcp-shoprc .iconbtn{flex:none;width:var(--tap);height:var(--tap)}
 .rcp-shrow{padding:0;gap:0}
 .rcp-shopadd{display:flex;align-items:center;gap:var(--sp-2);width:100%;min-height:var(--tap);padding:0 var(--sp-4);border:1px solid var(--line);border-radius:var(--r-sm);background:var(--tile-2);color:var(--fg-3);font:inherit;text-align:left}
+/* Where someone of my family is now (ui/live-share.js): the way on plain ground, no map tiles; the last place a rounded square. */
+.lv-card{padding:var(--sp-2);color:var(--fg)}
+.lv-way{display:block;width:100%;height:auto}
+.lv-from{fill:var(--fg-3)}
+.lv-now{fill:var(--fg);stroke:var(--bg);stroke-width:3}
 /* A family's list (ui/screen-family.js): the faces of the family in a row, who added and who has it in the bag under a
    line, a change that waits for a connection. Faces are photos or our animals (data/avatars.js), never letters. */
 .fam-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:var(--sp-3);width:100%;min-height:var(--tap);padding:var(--sp-3) var(--sp-4);border:0;color:var(--fg);font:inherit;text-align:left}
@@ -7661,6 +7700,62 @@ html:has(:where(#view) .langs),html:has(:where(#view) .langs) body{overflow:hidd
   .fs-home .fs-cards{min-height:330px}.fs-mini{min-height:120px}.fs-sw{--art:36px}.fs-sw>button:first-child{padding:12px 14px}
   .fs-tune{gap:8px}.fs-tune .fs-mini{min-height:138px;padding-bottom:6px}.fs-tune .fs-sw{--art:22px}.fs-tune .fs-sw>button:first-child{gap:4px;padding:10px 14px}.fs-tune .fs-tk{width:24px;height:24px;border-radius:8px}.fs-tune .fs-sw>.k-info{top:calc(var(--art) + 4px)}.fs-tune .fs-st b{font-size:17px}.fs-tune .fs-h1{font-size:20px}
 }
+/* ---------- the first run's sports and "Where are you coming from?" (ui/screen-onboard-sports.js, 29 Dec) ----------
+   One strip of every sport, swiped sideways (HSCROLL in the lint), a card picked by its sport's own hue on the border and
+   the tick. Grid, not absolute: the picture and the tick share the card's first cell. */
+.fsp{gap:var(--sp-3)}
+.fsp-strip{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;margin:0 -18px;padding:2px 18px;scroll-snap-type:x mandatory;scroll-padding:0 18px;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;flex:none}
+.fsp-strip::-webkit-scrollbar{display:none}
+.fsp-card{flex:0 0 min(60vw,236px);height:clamp(236px,calc(var(--fh) - 480px),320px);scroll-snap-align:start;display:grid;grid-template-rows:minmax(0,1fr) auto;border-radius:22px;background:var(--tile);border:2px solid transparent;padding:0;text-align:left;color:var(--fg);font:inherit;overflow:hidden}
+.fsp-card[aria-pressed="true"]{border-color:var(--sport)}
+.fsp-card img{grid-area:1/1;width:100%;height:100%;min-height:0;object-fit:contain;padding:12px 12px 0;pointer-events:none}
+.fsp-tk{grid-area:1/1;justify-self:end;align-self:start;margin:12px;width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:color-mix(in srgb,var(--fg) 12%,transparent);color:transparent;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.fsp-card[aria-pressed="true"] .fsp-tk{background:var(--sport);color:#fff}
+.fsp-nm{grid-area:2/1;display:flex;flex-direction:column;gap:3px;padding:6px 16px 16px;min-width:0}
+.fsp-nm b{font-size:20px;line-height:1.15;font-weight:700}
+.fsp-nm small{font-size:13px;line-height:1.3;color:var(--fg-2)}
+.fsp-foot{display:flex;flex-direction:column;gap:var(--sp-2);min-height:44px}
+.fsp-max{margin:0;display:flex;align-items:center;gap:8px;font-size:13px;line-height:1.35;color:var(--fg-2)}
+.fsp-max .k-pro{flex:none}
+.fsp-mains{display:flex;flex-direction:column;gap:10px}
+.fsp-mrow{display:grid;grid-template-columns:88px 1fr 32px;align-items:center;gap:14px;min-height:96px;padding:4px 16px 4px 4px;border-radius:18px;border:2px solid transparent;background:var(--tile);color:var(--fg);font:inherit;text-align:left}
+.fsp-mrow[aria-checked="true"]{border-color:var(--sport)}
+.fsp-mrow img{width:88px;height:88px;object-fit:contain;pointer-events:none}
+.fsp-mt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fsp-mt b{font-size:19px;line-height:1.2;font-weight:700}
+.fsp-mt small{font-size:13px;line-height:1.3;color:var(--fg-2)}
+.fsp-mrow[aria-checked="true"] .fsp-mt small{color:var(--fg);font-weight:600}
+.fsp-mn{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:15px;font-weight:700;background:color-mix(in srgb,var(--fg) 10%,transparent);color:var(--fg-2)}
+.fsp-mrow[aria-checked="true"] .fsp-mn{background:var(--sport);color:#fff}
+.fsp-main #fsp_keep{margin-top:auto}
+.fsp #fsp_go{margin-top:auto}
+.fsp #fsp_go[aria-disabled="true"]{background:var(--tile);color:var(--fg-2)}
+.fsp-look{min-height:44px;border:0;background:none;font:inherit;font-size:15px;font-weight:600;color:var(--fg-2)}
+.fsp-sum{gap:14px}
+.fsp-bars{display:flex;flex-direction:column;gap:10px}
+.fsp-sum .lk-n{font-size:40px;line-height:1}
+.fsp-bar{display:grid;grid-template-columns:minmax(64px,auto) 1fr 4ch;align-items:center;gap:12px;font-size:15px;font-weight:600}
+.fsp-bar i{display:block;height:8px;border-radius:3px;background:color-mix(in srgb,var(--fg) 10%,transparent);overflow:hidden}
+.fsp-bar i b{display:block;height:100%;background:var(--sport)}
+.fsp-bar .n{font-variant-numeric:tabular-nums;text-align:right}
+.fsp-from{font-size:13px;color:var(--fg-2)}
+.fsp-same{margin:0;display:flex;align-items:center;gap:8px;font-size:14px;line-height:1.35}
+.fsp-from .fs-go.ghost{background:var(--tile);color:var(--fg)}
+.fsp-from .fs-go{margin-top:var(--sp-2)}
+.fsp-help p{margin:0}
+/* the programme library (ui/screen-store.js): the cards of All programs, the sport's hue only on its icon and its line */
+.st .st-filt{display:flex;flex-direction:column;gap:var(--sp-2)}
+.st .st-card .fs-t{display:flex;align-items:center;gap:8px}
+.st .st-ic{display:inline-flex;color:var(--sport);flex:none}
+.st .st-card .k-pro{margin-left:auto}
+.st .st-card .spw-rt{display:block;width:100%;height:32px;color:var(--sport)}
+.st .st-tag{align-self:flex-start;margin-top:4px;padding:2px 8px;border-radius:6px;background:var(--tile);color:var(--fg-2);font-size:var(--fs-xs);font-weight:600}
+.st .st-tag.on{margin:0;flex:none;background:var(--fg);color:var(--bg)}
+.st .st-for{display:flex;align-items:center;gap:8px;min-width:0}.st .st-for small{font-size:var(--fs-sm);color:var(--fg-3);min-width:0}
+.st .st-sl{--sport:var(--fg-2);display:flex;flex-direction:column;gap:0;border-radius:var(--r);background:var(--tile);overflow:hidden}.st .st-sl .card.spw-s{margin:0;padding:10px 14px 2px;border-radius:0;background:none;box-shadow:none}.st .st-sl .spw-s+.spw-s{border-top:1px solid var(--line)}.st .st-sl .spw-s label{font-size:var(--fs-md)}.st .st-sl .spw-s output,.st .st-sl .spw-s output b{font-size:var(--fs-md);font-weight:600;letter-spacing:0}.st .st-sl .spw-s small:empty{display:none}
+.st .st-graph{display:block;color:var(--sport)}
+.st .st-h{display:flex;justify-content:space-between;align-items:center}.st .st-h .linkbtn{min-height:var(--tap);min-width:var(--tap);padding:0 4px}
+.st .st-plus{color:var(--ok)}
 /* ---------- the plan screens in the first run's look: a proposal (ui/screen-plan-look.js) ---------- */
 .lk{--k-gap:14px;--acc:var(--acc-train)}
 .fs-week,.fs-bars,.fs-minis,.fs-dots,.lk-foc,.lk-mus{--h:var(--acc-train);--ink:#0A0A0B}
@@ -8232,6 +8327,30 @@ html:has(#view .pro) nav.tabbar{display:none}
 .pro-order .k-bar p.pro-barsave{margin-top:-6px;font-size:13px;color:var(--fg-3)}
 .pro-top.one .k-seg{margin-top:0}
 .pro-tiers{padding-top:0}
+/* Max's first block: one plan for every sport (ui/screen-pro.js proOnePlan, 29 Dec). Each sport by its own hue on a small
+   mark and its soft step on the day; the carbs bar is grey: it is food, not a sport. */
+.pro-mx{display:flex;flex-direction:column;gap:var(--sp-2);padding:16px;border-radius:18px;background:var(--tile)}
+.pro-mxh{margin:0;font-size:17px;line-height:1.25;font-weight:700}
+.pro-mxs{margin:0;font-size:13px;line-height:1.35;color:var(--fg-2)}
+.pro-mxw{margin:var(--sp-2) 0 0;display:flex;flex-direction:column;gap:8px}
+.pro-mxw figcaption{font-size:12px;color:var(--fg-2)}
+.pro-mxw ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pro-mxw li{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.pro-mxw li small{font-size:12px;color:var(--fg-2)}
+.pro-mxw li span{font-size:11px;line-height:1.2;color:var(--fg-2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pro-mxw .d{display:grid;place-items:center;width:100%;height:28px;border-radius:7px;background:var(--sport-soft)}
+.pro-mxw .d b{width:8px;height:8px;border-radius:2px;background:var(--sport)}
+.pro-mxw li.off .d{background:none;border:1px dashed color-mix(in srgb,var(--fg) 18%,transparent)}
+.pro-mxw li.off .d b{background:none}
+.pro-mxw .c{display:flex;align-items:flex-end;width:12px;height:40px;border-radius:3px;overflow:hidden;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+.pro-mxw .c b{display:block;width:100%;background:var(--fg-3)}
+.pro-mxl{margin:0;display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--fg-2)}
+.pro-mxl span{display:inline-flex;align-items:center;gap:5px}.pro-mxl i{width:8px;height:8px;border-radius:2px;background:var(--sport)}
+.pro-mxl .cb{margin-left:auto}
+.pro-mxp{list-style:none;margin:var(--sp-2) 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pro-mxp li{display:flex;gap:10px;font-size:14px;line-height:1.35}
+.pro-mxp b{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:12px;background:color-mix(in srgb,var(--fg) 10%,transparent)}
+
 .pro-tier{padding:var(--sp-3) var(--sp-4)}
 .pro-tier span{margin-bottom:6px}
 .pro-tier span .k-pro{font-size:var(--fs-md)}
@@ -9142,10 +9261,65 @@ html:has(#view .dct) nav.tabbar{display:none}
 @media (min-width:1024px){
   body.dkld{--col:1100px}
   #view>.dkld-l{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
-  body.dkld #view{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+  body.dkld #view{display:grid;grid-template-columns:340px 24px minmax(0,1fr);gap:2px;align-items:start}
   #view>.dkld-d{min-width:0;max-width:680px}
   .dkld-l .dkld-on{background-color:var(--ctl)}
   .dkld-pick{margin:132px 0 0;text-align:center;color:var(--fg-3);font-size:var(--fs-sm)}
+  /* Recipes: the catalogue is the wide side, its strips laid as cards up to three abreast; the recipe a phone's width. */
+  body.dkld-rcp{--col:1200px}
+  body.dkld-rcp #view{grid-template-columns:minmax(0,1fr) 24px clamp(360px,40%,460px)}
+  body.dkld-rcp #view>.dkld-d{max-width:460px}
+  .dkld-rcp .dkld-l .hstrip.rcp-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));overflow:visible}
+  .dkld-rcp .dkld-l .rcp-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .dkld-rcp .dkld-l .rcp-strip>.rcp-card{max-width:none}
+  .dkld-rcp .dkld-l .rcp-card.dkld-on{background-color:transparent;box-shadow:inset 0 0 0 2px var(--fg)}
+  /* Chats: the conversation stands in its column, the height of the window, its own Back put away (the list is beside it). */
+  body.dkld-chat{--col:1100px}
+  body.dkld-chat #view{grid-template-columns:minmax(280px,360px) 24px minmax(0,1fr);padding-top:0}
+  body.dkld-chat #view>.dkld-d{max-width:none}
+  .dkld-chat .dkld-d .chatv{position:sticky;top:0;height:100vh;z-index:auto;border-left:1px solid var(--line)}
+  .dkld-chat .dkld-d .chatv>*{max-width:none}
+  .dkld-chat .dkld-d .chatv .composer{padding-bottom:var(--sp-4)}
+  html.chat-open:has(body.dkld-chat) nav.tabbar{display:flex!important}   /* the side bar stays: the chat is a column, not the whole window */
+  /* The bar between them (deskLdSplit): dragged for the width, its buttons hide a side. */
+  #view>.dkld-sp{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center}
+  .dkld-spbs{order:-1;display:flex;flex-direction:column;gap:var(--sp-1);padding-top:var(--sp-3)}
+  .dkld-spb.iconbtn{width:24px;height:36px;min-width:0;min-height:0;padding:0;border-radius:6px;color:var(--fg-3)}
+  .dkld-grip{flex:1 1 auto;width:24px;cursor:col-resize;position:relative;touch-action:none;outline:none}
+  .dkld-grip::after{content:'';position:absolute;left:11px;top:var(--sp-3);bottom:var(--sp-3);width:2px;border-radius:1px;background:transparent;transition:background-color .15s}
+  #view>.dkld-sp:hover .dkld-grip::after,body.dkld-drag .dkld-grip::after,.dkld-grip:focus-visible::after{background:var(--line-strong)}
+  body.dkld-drag{cursor:col-resize;user-select:none}
+  body.dkld-drag #view>.dkld-l{overflow:hidden}   /* narrowed past its rows: they are cut, not squeezed, and fade */
+  body.dkld-drag #view>.dkld-l>:not(.dkld-railbox){min-width:216px;opacity:var(--ldfade,1)}
+  body.dkld.dkld-w #view{grid-template-columns:var(--ldw) 24px minmax(0,1fr)}
+  body.dkld.dkld-hl #view{grid-template-columns:64px 24px minmax(0,1fr)}
+  /* folded: the rail of pictures stands for the list (deskLdRail) */
+  body.dkld.dkld-hl #view>.dkld-l>:not(.dkld-railbox){display:none}   /* the rail's first button is the fold button */
+  .dkld-railbox{display:none}
+  body.dkld.dkld-hl .dkld-railbox{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 0 var(--sp-4)}
+  .dkld-rb{position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:0;padding:0;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;flex:none}
+  .dkld-rb:hover{background:var(--hov)}
+  .dkld-fold.iconbtn{width:var(--tap);height:var(--tap);min-width:0;padding:0;border-radius:10px;color:var(--fg-2);flex:none}
+  .dkld-fold.iconbtn:hover{background:var(--hov);color:var(--fg)}
+  .dkld-fold-row{display:flex;align-items:center}
+  :is(.dkld-l,#pinhost) .dkld-fold+.k-back{margin-left:0;margin-right:auto}   /* the Back right after it, not pushed across the header */
+  #pinhost>.dkld-fold-row{gap:var(--sp-1)}
+  .dkld-l .k-backsp.dkld-pinsp{width:calc(2 * var(--tap) + var(--sp-1))}   /* the room the pinned pair keeps in the list's head */
+  body.dkld.dkld-hl #pinhost>.dkld-fold-row{display:none}   /* folded: the rail's own first button is the fold button */
+  body.dkld.dkld-hl .dkld-railbox>.dkld-fold{align-self:flex-start;margin-bottom:var(--sp-2)}   /* where it stood over the list */
+  .dkld-rb.dkld-on{background:var(--ctl);outline:2px solid var(--fg);outline-offset:0}
+  .dkld-tip{position:fixed;z-index:60;transform:translateY(-50%);padding:6px 10px;border-radius:8px;background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  .dkld-tip.below{transform:none}   /* the fold button's name under it, off the page's title */
+  .dkld-rb>.rcp-img{width:44px;height:44px;object-fit:cover;border-radius:10px;display:block}
+  .dkld-rb>.actic{margin:0}
+  .dkld-rb>.dkld-rbn{position:absolute;top:2px;right:2px;margin:0}
+  body.dkld #view>.dkld-l{grid-column:1} body.dkld #view>.dkld-sp{grid-column:2} body.dkld #view>.dkld-d{grid-column:3}   /* a hidden side keeps its column */
+  body.dkld.dkld-hd #view{grid-template-columns:minmax(0,1fr) 24px 0}
+  body.dkld.dkld-hd #view>.dkld-d{display:none}
+  body.dkld.dkld-w #view>.dkld-d{max-width:680px}
+  body.dkld.dkld-hl #view>.dkld-d{max-width:none}   /* folded: the rail keeps the list's left edge, the page grows into the room */
+  body.dkld-chat:is(.dkld-w,.dkld-hl) #view>.dkld-d{max-width:none}
+  body.dkld-rcp.dkld-hl #view>.dkld-d{max-width:680px}   /* a recipe is read at a page's width, not a photo the size of the window */
 }
 @media (min-width:1024px) and (hover:hover){#view>.dkld-l:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
 
@@ -9554,6 +9728,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/food-an.js"></script>
 <script src="js/data/strings/form.js"></script>
 <script src="js/data/strings/forwork.js"></script>
+<script src="js/data/strings/fsp.js"></script>
 <script src="js/data/strings/garmin.js"></script>
 <script src="js/data/strings/gear.js"></script>
 <script src="js/data/strings/gift.js"></script>
@@ -9568,6 +9743,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/learn.js"></script>
 <script src="js/data/strings/lift.js"></script>
 <script src="js/data/strings/links.js"></script>
+<script src="js/data/strings/live.js"></script>
 <script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/look.js"></script>
 <script src="js/data/strings/map.js"></script>
@@ -9575,6 +9751,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/mealtimes.js"></script>
 <script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/morefriends.js"></script>
+<script src="js/data/strings/msp.js"></script>
 <script src="js/data/strings/mus.js"></script>
 <script src="js/data/strings/myroutes.js"></script>
 <script src="js/data/strings/nd.js"></script>
@@ -9601,11 +9778,15 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
 <script src="js/data/strings/recipes.js"></script>
+<script src="js/data/strings/rfuel.js"></script>
 <script src="js/data/strings/rlive.js"></script>
 <script src="js/data/strings/route.js"></script>
+<script src="js/data/strings/rpace.js"></script>
+<script src="js/data/strings/rstr.js"></script>
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
 <script src="js/data/strings/say.js"></script>
+<script src="js/data/strings/season.js"></script>
 <script src="js/data/strings/sedit.js"></script>
 <script src="js/data/strings/set.js"></script>
 <script src="js/data/strings/sfc.js"></script>
@@ -9619,13 +9800,16 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/spown.js"></script>
 <script src="js/data/strings/start.js"></script>
 <script src="js/data/strings/stats.js"></script>
+<script src="js/data/strings/store.js"></script>
 <script src="js/data/strings/supp.js"></script>
+<script src="js/data/strings/swdrill.js"></script>
 <script src="js/data/strings/swplay.js"></script>
 <script src="js/data/strings/tabsc.js"></script>
 <script src="js/data/strings/time.js"></script>
 <script src="js/data/strings/trails.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/trainer.js"></script>
+<script src="js/data/strings/ultra.js"></script>
 <script src="js/data/strings/voice.js"></script>
 <script src="js/data/strings/water.js"></script>
 <script src="js/data/strings/weather.js"></script>
@@ -9704,6 +9888,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/nutrition.js"></script>
 <script src="js/domain/day-fill.js"></script>
 <script src="js/domain/fuel.js"></script>
+<script src="js/domain/race-fuel.js"></script>
 <script src="js/domain/energy.js"></script>
 <script src="js/domain/water.js"></script>
 <script src="js/domain/cycle.js"></script>
@@ -9731,6 +9916,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/voice-cues.js"></script>
 <script src="js/domain/route-link.js"></script>
 <script src="js/domain/swim-play.js"></script>
+<script src="js/domain/swim-drills.js"></script>
 <script src="js/domain/play-fields.js"></script>
 <script src="js/domain/thresholds.js"></script>
 <script src="js/domain/train-load.js"></script>
@@ -9738,13 +9924,18 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/cardio-rest.js"></script>
 <script src="js/domain/workout-build.js"></script>
 <script src="js/domain/workout-verdict.js"></script>
+<script src="js/domain/season.js"></script>
+<script src="js/domain/ultra.js"></script>
 <script src="js/domain/calendar.js"></script>
 <script src="js/domain/prep.js"></script>
 <script src="js/domain/start-plan.js"></script>
 <script src="js/domain/start-own.js"></script>
 <script src="js/domain/start-free.js"></script>
+<script src="js/domain/multi-prep.js"></script>
+<script src="js/domain/race-pace.js"></script>
 <script src="js/domain/start-adapt.js"></script>
 <script src="js/domain/one-week.js"></script>
+<script src="js/domain/run-strength.js"></script>
 <script src="js/domain/weather.js"></script>
 <script src="js/domain/year-plan.js"></script>
 <script src="js/domain/workout-file.js"></script>
@@ -9845,6 +10036,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/place-source.js"></script>
 <script src="js/data/trainer.js"></script>
 <script src="js/data/gps.js"></script>
+<script src="js/data/live.js"></script>
 <script src="js/data/avatars.js"></script>
 <script src="js/data/body-photocheck.js"></script>
 <script src="js/data/ex-match.js"></script>
@@ -9908,6 +10100,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-onboard-new.js"></script>
 <script src="js/ui/screen-onboard-start.js"></script>
 <script src="js/ui/screen-plan-look.js"></script>
+<script src="js/ui/screen-onboard-sports.js"></script>
 <script src="js/ui/plan-sheet.js"></script>
 <script src="js/ui/plan-view.js"></script>
 <script src="js/ui/plan-look.js"></script>
@@ -9930,6 +10123,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-week-an.js"></script>
 <script src="js/ui/screen-strategy.js"></script>
 <script src="js/ui/screen-water.js"></script>
+<script src="js/ui/screen-racefuel.js"></script>
+<script src="js/ui/race-fuel-beat.js"></script>
 <script src="js/ui/screen-supps.js"></script>
 <script src="js/ui/screen-meals.js"></script>
 <script src="js/ui/screen-day.js"></script>
@@ -10001,11 +10196,18 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-sport.js"></script>
 <script src="js/ui/screen-recipes.js"></script>
 <script src="js/ui/screen-family.js"></script>
+<script src="js/ui/live-share.js"></script>
 <script src="js/ui/screen-cal.js"></script>
 <script src="js/ui/screen-start.js"></script>
+<script src="js/ui/run-strength.js"></script>
 <script src="js/ui/screen-start-set.js"></script>
+<script src="js/ui/screen-season.js"></script>
+<script src="js/ui/screen-ultra.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-free.js"></script>
+<script src="js/ui/screen-multi.js"></script>
+<script src="js/ui/screen-race-pace.js"></script>
+<script src="js/ui/screen-store.js"></script>
 <script src="js/ui/weather.js"></script>
 <script src="js/ui/screen-year.js"></script>
 <script src="js/ui/screen-gear.js"></script>
@@ -10032,7 +10234,9 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/step-play.js"></script>
 <script src="js/ui/trainer.js"></script>
 <script src="js/ui/play-tiles.js"></script>
+<script src="js/ui/voice-coach.js"></script>
 <script src="js/ui/swim-play.js"></script>
+<script src="js/ui/swim-drills.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
