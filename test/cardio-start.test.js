@@ -134,5 +134,26 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await E(()=>{ST.activities[0].type='treadmill';save();render()}); await tap('#sr_done');
     eq(await E(()=>acts().map(a=>a.id)),['w']);
   });
+  /* Usability check, 29 Dec: a run's clock ran while the header said «Шукаю GPS», and 2 seconds offered 10 kcal to save. Outdoors
+     with no fix the start waits for one and begins by itself, or at once without it; indoors nothing waits; under a minute says so. */
+  await t('outdoors the start waits for the GPS fix and begins by itself, or without it; indoors no wait; under a minute says so and still saves',async()=>{
+    await E(()=>{window.__geo={cb:null,n:0};Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){__geo.cb=null},
+      watchPosition(ok){__geo.cb=ok;__geo.n++;return __geo.n}}})});
+    const fix=acc=>E(a=>__geo.cb&&__geo.cb({timestamp:Date.now(),coords:{latitude:59.91,longitude:10.75,accuracy:a,altitude:20,altitudeAccuracy:5,speed:null}}),acc);
+    await clean(); await E(()=>{NAV=[];go('cready',{k:'run',mode:'run'})}); await tap('#cd_start');
+    eq(await E(()=>[!!document.querySelector('#scrim #cdgps'),smoRun()]),[true,null],'waits, nothing recorded yet');
+    await fix(80); eq(await E(()=>[!!document.querySelector('#scrim #cdgps'),smoRun()]),[true,null],'a fix of 80 m is not good enough');
+    await fix(8); await pg.waitForTimeout(300);
+    eq(await E(()=>[!document.querySelector('#scrim #cdgps'),!!smoRun()&&smoRun().c.k,NAV[NAV.length-1].screen]),[true,'run','srun'],'began at the good fix');
+    await E(()=>{ST.settings.sportRun='';save()});
+    await clean(); await E(()=>{NAV=[];go('cready',{k:'ride',mode:'bike'})}); await tap('#cd_start'); await tap('#cdgps_go'); await pg.waitForTimeout(200);
+    eq(await E(()=>[!document.querySelector('#scrim #cdgps'),!!smoRun()&&smoRun().c.k]),[true,'ride'],'started without GPS');
+    await later(0.5); await fin(); eq(await E(()=>!!document.getElementById('cd_short')),true,'30 seconds: says it is under a minute');
+    await tap('#sr_save'); eq(await E(()=>acts().length),1,'and keeps it when asked');
+    await clean(); await E(()=>{NAV=[];go('cready',{k:'treadmill',mode:'run'})}); await tap('#cd_start');
+    eq(await E(()=>[!!document.querySelector('#scrim #cdgps'),!!smoRun()]),[false,true],'indoors no wait');
+    await later(2); await fin(); eq(await E(()=>!!document.getElementById('cd_short')),false,'two minutes are not short');
+    await E(()=>{ST.settings.sportRun='';save()});
+  });
   console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

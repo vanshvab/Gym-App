@@ -198,8 +198,42 @@ function viewCardioReady(p){
 }
 /* Finished on the machine already, with nothing started here: straight to the result, its figures from the display. */
 function cardioFinished(k){cardioBegin(k,true)}
-function cardioBegin(k,over){
-  if(safetyFirst(()=>cardioBegin(k,over)))return;       // before anything is written, the calendar's entry included
+/* ---------- waiting for GPS before an outdoor start ----------
+   The clock used to run while the header still said «Шукаю GPS», and the first minutes had no way (usability check, 29 Dec;
+   Strava and Garmin wait for the fix or warn). Outdoors, with GPS wanted and allowed, a tap on Start with no fresh fix opens
+   this wait: the recording begins by itself at the first fix good enough to count, or at once with «Почати без GPS». With a
+   fix in hand there is no step at all; indoors never. The wait keeps only when and how sure, never where: the place is the
+   recording's own business once it runs (data/gps.js). */
+const CDGPS={id:null,k:'',at:0,acc:0,no:false};      // no: the phone said no to the position; nothing then waits for it
+const cardioGpsOk=now=>CDGPS.at>0&&(now||Date.now())-CDGPS.at<=GPS.FRESH*1000*6&&CDGPS.acc<=GPS.ACC;
+function cardioGpsWarm(){
+  if(CDGPS.id!=null||!gpsCan()||!gpsWanted())return;
+  try{CDGPS.id=navigator.geolocation.watchPosition(function(p){const c=p&&p.coords;if(!c)return;CDGPS.at=Date.now();CDGPS.acc=c.accuracy;
+      if(!document.getElementById('cdgps')&&!cardioGpsNear())return cardioGpsCold();          // neither waiting nor about to start: nothing listens on
+      if(CDGPS.k&&cardioGpsOk())cardioGpsGo()},
+    function(e){if(!(e&&e.code===1))return;CDGPS.no=true;if(CDGPS.k&&document.getElementById('cdgps'))cardioGpsGo()},{enableHighAccuracy:true,maximumAge:0,timeout:30000})}catch(e){CDGPS.id=null}
+}
+function cardioGpsCold(){if(CDGPS.id!=null){try{navigator.geolocation.clearWatch(CDGPS.id)}catch(e){}}CDGPS.id=null;CDGPS.k='';CDGPS.at=0;CDGPS.acc=0;CDGPS.no=false}
+/* «Перед стартом» of an outdoor kind looks for the signal already, the way a Garmin does on its start screen, so Start mostly finds
+   it there; after every draw (smoAfterRender). Leaving the screen with no wait open lets go of it. */
+const cardioGpsNear=()=>{const x=NAV.length?NAV[NAV.length-1]:null, p=x&&x.screen==='cready'?x.params||{}:null;if(!p||smoRun())return'';
+  const k=p.pick&&p.mode?cardioPicked(p.mode).k:p.k;return k&&cardioDef(k)&&gpsOut(k)?k:''};
+function cardioGpsAhead(){
+  if(typeof navigator==='undefined'||!navigator.geolocation)return;
+  if(cardioGpsNear()){if(!CDGPS.no)cardioGpsWarm();return}
+  if(CDGPS.id!=null&&!document.getElementById('cdgps'))cardioGpsCold();
+}
+function cardioGpsAsk(k){
+  if(!gpsOut(k)||!gpsCan()||!gpsWanted()||CDGPS.no||cardioGpsOk())return false;
+  CDGPS.k=k; cardioGpsWarm();
+  sheet('<div class="k-stack cdgps" id="cdgps"'+sportAttr(cardioDef(k).fam)+'><h3>'+esc(t('cardio.gpsT'))+'</h3>'+uiWait(t('cardio.gpsS'),{start:1})+
+    uiBtn(t('cardio.gpsGo'),'cardioGpsGo()','block',' id="cdgps_go"')+'<p class="tiny muted">'+esc(t('cardio.gpsGoS'))+'</p></div>');
+  return true;
+}
+function cardioGpsGo(){const k=CDGPS.k;if(!k)return;CDGPS.k='';closeSheet();cardioBegin(k,false,true);cardioGpsCold()}
+function cardioBegin(k,over,bare){
+  if(safetyFirst(()=>cardioBegin(k,over,bare)))return;       // before anything is written, the calendar's entry included
+  if(!over&&!bare&&!smoRun()&&cardioGpsAsk(k))return;     // outdoors with no fix yet: wait for it, or start without it
   const p=Object.assign({},NAV.length?NAV[NAV.length-1].params||{}:{});
   if(p.put&&!p.plan&&!smoRun())p.plan=calPutNow(p.put)||undefined;   // a workout of the library: on today only now that it starts (ui/screen-cal.js)
   if(!smoRun()&&!(over?cardioAfter:cardioStart)(k,Object.assign({at:cardioWhere(k,p.mode),plan:p.plan},cardioLink(Object.assign({},p,{k:k})))))return;
@@ -255,6 +289,7 @@ function cardioDone(r){
       (d.mode==='swim'?sportIn(d.fam,'<div class="k-stack sw-fin">'+swimFin(r)+'</div>'):'')+sportIn(d.fam,'<section class="card cd-sum">'+head+
         (d.mode==='swim'?'':'<div class="cd-big"><b class="num smoclock" id="cd_time" aria-label="'+esc(t('cardio.time'))+'"></b><button type="button" class="iconbtn plain" id="cd_minedit" aria-label="'+esc(t('cardio.timeEdit'))+'" onclick="cardioMinOpen()">'+icon('edit',20)+'</button></div>')+
         line('cardio.kcal','cd_kcal')+(d.dist&&d.mode!=='swim'?line(cardioFoot(d)?'cardio.d.pace':'cardio.speed','cd_speed'):'')+trnDoneRows(r)+snowDoneRows(r)+'</section>')+
+      (sec<CARDIO_SHORT?'<p class="sm muted" id="cd_short" role="note">'+esc(t('cardio.short'))+'</p>':'')+
       (d.disp?uiHidden('sr_disp','')+'<div id="cd_disp"></div>':'')+
       '<div id="cd_min"'+(sec?' hidden':'')+'>'+fld('sr_min','cardio.timeMin','decimal',sec?decBox(cardioMin(sec)):'')+'</div>'+
       (d.dist&&d.mode!=='swim'?fld('sr_dist','cardio.distKm','decimal',m.km?decBox(m.km):''):'')+
@@ -266,6 +301,7 @@ function cardioDone(r){
 }
 /* On foot the figure is the pace, minutes a kilometre, the way a runner reads it; on wheels the speed (usability check, 29 Dec) */
 const cardioFoot=d=>!!d&&/^(run|walk|hike)$/.test(d.mode);
+const CARDIO_SHORT=60;      // s: under a minute the result says so, and still keeps it if asked (usability check, 29 Dec)
 const cardioSpeed=f=>f.dist&&f.sec?Math.round(f.dist/(f.sec/3600)*10)/10:0;
 function cardioMinOpen(){const b=document.getElementById('cd_min');if(!b)return;b.hidden=false;b.dataset.open='1';$('#sr_min').focus()}
 /* Calories and speed follow what is typed. */

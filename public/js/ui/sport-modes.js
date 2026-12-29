@@ -306,7 +306,7 @@ uiFormDef('slog',{get title(){return t('smode.pastT')},open:function(f,id){go('s
 uiFormDef('srun',{get title(){const r=smoRun();return r&&r.c?cardioName(r.c.k):t('smode.timer')},open:function(){go('srun')}});
 /* After a draw: the forms keep what is typed (ui/form-draft.js). */
 function smoAfterRender(now){
-  brMount(); plrMount(); trnMount(); pltMount(); cardioPicsAhead();
+  brMount(); plrMount(); trnMount(); pltMount(); cardioPicsAhead(); cardioGpsAhead();
   const cur=NAV.length?NAV[NAV.length-1]:null;
   if(now==='slog'&&cur)uiFormDraft('slog:'+((cur.params||{}).k||'other'),'.k-screen');
   if(now==='srun'){const r=smoRun();if(r&&r.t1&&document.getElementById('sr_note'))uiFormDraft('srun:'+r.t0,'.k-screen');cardioCalc()}
