@@ -10,7 +10,7 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,3).join(' '));fail++}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
 /* what is on offer and which kinds there are, written out: a kind or a template taken away fails here */
-const KINDS={bike:['bike','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']};
+const KINDS={bike:['bike','trainer','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']};
 const TPL={bike:['endurance','recovery','sweetspot','threshold','vo2'],run:['endurance','recovery','threshold','vo2'],swim:['endurance','threshold']};
 /* the first step, seconds, and the name of the one after it, from the ready workouts as they are described (STW_TPL) */
 const FIRST={bike:{endurance:600,recovery:1800,sweetspot:600,threshold:600,vo2:720},run:{endurance:600,recovery:1800,threshold:600,vo2:720},swim:{endurance:600,threshold:480}};
@@ -22,13 +22,19 @@ const FIRST={bike:{endurance:600,recovery:1800,sweetspot:600,threshold:600,vo2:7
   const clean=sc=>E(sc=>{closeSheet();ST.cal={};ST.stw=[];ST.draft=null;ST.activities=[];ST.settings.sportRun='';save();viewSet('sport.scope',sc);NAV=[];setTab('train');render()},sc);
   /* the clock jumps and then lives a moment, so the page's own timers see where they are */
   const pass_=async s=>{await pg.clock.fastForward(s*1000);await pg.clock.runFor(600)};
+  /* A tap waits until the sheet stands. A sheet slides in for 0.42 s (sheetIn); a press that comes down on #calw_now while it
+     still moves comes up over something else, the click goes elsewhere and the start is never drawn (PR 785, 29 Dec: "before the
+     start the workout is not shown" on a busy CI machine, 38/0 alone). A press 150 ms after the popup opens, released 30 ms
+     later, does that every time (12 of 12); with this wait, 0 of 12. Same mechanism as test/model-feel, 28 Dec. */
+  const settle=()=>pg.waitForFunction(()=>{const s=document.querySelector('#scrim .sheet');return !s||!s.getAnimations().some(a=>a.playState==='running')});
+  const shown=async sel=>{try{await pg.waitForSelector(sel,{timeout:5000});return true}catch(e){return false}};
   await t('the kinds and the ready workouts are the ones walked here',async()=>{
     eq(await E(()=>['bike','run','swim'].map(s=>[cardioOf(s).map(c=>c.k),calTplKeys(s)])),['bike','run','swim'].map(s=>[KINDS[s],TPL[s]]));
   });
   for(const sc of ['bike','run','swim'])for(const k of KINDS[sc])for(const [i,tpl] of TPL[sc].entries())await t(sc+' · '+tpl+' · '+k,async()=>{
     await clean(sc);
-    await pg.click('#sportplan .k-row'); await pg.click('.cal-tpl:nth-child('+(i+1)+')'); await pg.click('#calw_now');
-    if(!await pg.$('.cd-ready .cal-g')||!await pg.$('.cd-ready .cal-zc'))throw new Error('before the start the workout is not shown');
+    await pg.click('#sportplan .k-row'); await settle(); await pg.click('.cal-tpl:nth-child('+(i+1)+')'); await pg.waitForSelector('#calw_now'); await settle(); await pg.click('#calw_now');
+    if(!await shown('.cd-ready .cal-g')||!await shown('.cd-ready .cal-zc'))throw new Error('before the start the workout is not shown');
     await pg.click('#cd_kind'); await pg.click('.cd-tile[data-k="'+k+'"]'); await pg.click('#cd_start');
     const first=FIRST[sc][tpl], one=tpl==='recovery';
     eq(await E(()=>[smoRun().c.k,document.querySelector('.plr').dataset.i]),[k,'0'],'the first step');

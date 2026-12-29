@@ -9,12 +9,13 @@ let pass=0,fail=0; const only=process.argv[2]||'', SHOTS='', LANG='en', THEME='d
 async function t(n,f){if(only&&!n.includes(only))return;try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,4).join(' '));fail++}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
 /* The ride from 14:52:52 on, a fix as the file has them; __gps.go(ms of the page's clock when it starts). */
+/* like a phone, any number of watches at once: «Перед стартом» looks for the signal before the recording does */
 const gps=fix=>{
-  const G=window.__gps={on:false,deny:false,fix:fix,at:0,moves:true}; let cb=null, n=0;
-  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){cb=null;G.on=false},
-    watchPosition(ok,no){G.on=true;if(G.deny){setTimeout(()=>no({code:1}),50);return 1}cb=ok;G.at=Date.now();n=0;return 1}}});
-  setInterval(()=>{if(!cb||!G.moves)return;const t=Date.now()-G.at;while(n<fix.length&&fix[n][0]-fix[0][0]<=t){const f=fix[n++];cb({timestamp:G.at+f[0]-fix[0][0],coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:null}})}
-    if(n>=fix.length){const f=fix[n-1];cb({timestamp:Date.now(),coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:0}})}},500);
+  const G=window.__gps={on:false,deny:false,fix:fix,at:0,moves:true}; let cb=null,W={},WI=0, n=0;
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(i){delete W[i];if(!Object.keys(W).length){cb=null;G.on=false}},
+    watchPosition(ok,no){G.on=true;if(G.deny){setTimeout(()=>no({code:1}),50);return 1}W[++WI]=ok;cb=x=>Object.values(W).forEach(f=>f(x));G.at=Date.now();n=0;return WI}}});
+  setInterval(()=>{if(!cb||!G.moves)return;const t=Date.now()-G.at;while(n<fix.length&&fix[n][0]-fix[0][0]<=t){const f=fix[n++];cb&&cb({timestamp:G.at+f[0]-fix[0][0],coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:null}})}
+    if(n>=fix.length){const f=fix[n-1];cb&&cb({timestamp:Date.now(),coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:0}})}},500);
 };
 (async()=>{
   const P=await boot({lang:LANG,seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{colorScheme:THEME,viewport:{width:W,height:H},deviceScaleFactor:SHOTS?2:1,isMobile:true,hasTouch:true,serviceWorkers:'block'},
