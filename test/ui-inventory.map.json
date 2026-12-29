@@ -61035,5 +61035,320 @@
   "screen": "myRoute",
   "block": "myRoute",
   "view": "як є"
+ },
+ "maps on phone norway|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|button|Norway": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|button|Ukraine": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|button|does mrMapTap": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Agder": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Akershus": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Buskerud": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Finnmark": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Innlandet": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Møre og Romsdal": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Nordland": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Oslo": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Rogaland": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Telemark": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Troms": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Trøndelag": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Vestfold": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Vestland": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone norway|checkbox|Østfold": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|button|Download # regions · # MB": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|button|Norway": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|button|Ukraine": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|button|does mrMapTap": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Cherkasy Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Chernihiv Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Chernivtsi Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Dnipropetrovsk Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Ivano-Frankivsk Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Kharkiv Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Khmelnytskyi Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Kirovohrad Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Kyiv": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Kyiv Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Lviv Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Mykolaiv Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Odesa Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Poltava Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Rivne Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Sumy Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Ternopil Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Vinnytsia Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Volyn Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Zakarpattia Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
+ },
+ "maps on phone|checkbox|Zhytomyr Oblast": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapRegions",
+  "block": "mapRegions",
+  "view": "як є"
  }
 }

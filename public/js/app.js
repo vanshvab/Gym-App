@@ -267,6 +267,7 @@ function viewFor(cur,ob){
     if(cur.screen==='myRoutes')return viewMyRoutes();              // My routes (ui/screen-myroutes.js)
     if(cur.screen==='myRoutesAll')return viewMyRoutesAll();
     if(cur.screen==='myRoute')return viewMyRoute(cur.params);
+    if(cur.screen==='mapRegions')return viewMapRegions(cur.params);  // Maps on phone (ui/screen-mapreg.js)
     if(cur.screen==='mapBy')return viewMapBy();
     if(cur.screen==='gyms')return viewGyms();
     if(cur.screen==='gymSet')return viewGymSet(cur.params);
