@@ -107,8 +107,8 @@ function cardioKcalWay(){
   const kg=eaWeight(today()); if(!kg)return'cardio.noKcal';
   return EA_HR[SEX()]&&ageNow()>=EA_HR.ADULT?'cardio.byHr':'cardio.byTime';
 }
-/* What you ride or run in, chosen before the start (ui/screen-gear.js; Ivan, 29 Dec: «щоб ти обирав, на чому ти катаєш, в чому ти
-   бігаєш перед тим, як запустити»). The thing itself and, where the sport has them, the shoes or boots; nothing while gear is closed. */
+/* What you ride or run in, chosen before the start (ui/screen-gear.js; Ivan, 29 Dec, as on Garmin: the bike, the shoes or the board picked
+   before the start). The thing itself and, where the sport has them, the shoes or boots; nothing while gear is closed. */
 function cardioGearRows(d){
   if(typeof gearStartRow!=='function')return'';
   const l=[gearStartRow(d.type),gearStartRow(d.type,'foot')].filter(Boolean); return l.length?uiList(l):'';
