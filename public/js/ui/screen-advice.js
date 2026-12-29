@@ -36,7 +36,7 @@ function advLampMark(){
 }
 function advLampOpen(){go('advice')}
 function advLampSync(show){
-  const b=document.getElementById('barLamp'); if(!b)return;
+  const b=document.querySelector('#barLamp'); if(!b)return;
   b.hidden=!show; if(!show)return;
   b.onclick=advLampOpen;advLampPaint(b);
   if(!ADV_DUE)ADV_DUE=setTimeout(advLampMark,0);
