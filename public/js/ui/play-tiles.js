@@ -165,7 +165,7 @@ function pltWigBody(r,s,k,d){
   const tile=(id,i)=>pltTile({id:id,st:'on'},s,i,null).replace('<div class="plt','<div data-n="'+i+'" class="plt').replace(/<\/div>$/,
     '<button type="button" class="plt-more" id="plt_more'+i+'" aria-label="'+esc(t('ptile.moreA',{name:pltName(id)}))+'" onclick="pltWmenu('+i+')">'+icon('more',20)+'</button></div>');
   return'<div class="hstrip plt-sets plt-wsets">'+sets.map(x=>'<button type="button" aria-pressed="'+(x===cur)+'" data-set="'+x+'" onclick="pltWset(\''+x+'\')">'+pltMini(PLF_SETS[x].length,out)+'<b>'+esc(pltT('ptile.set.'+x))+'</b></button>').join('')+'</div>'+
-    '<div class="plt-cnt" role="group" aria-label="'+esc(t('ptile.count'))+'"><span>'+esc(t('ptile.count'))+'</span>'+[2,4,6,8,10].map(x=>'<button type="button" data-cn="'+x+'" aria-pressed="'+(x===L.n)+'" onclick="pltWn('+x+')">'+x+'</button>').join('')+'</div>'+
+    '<div class="plt-cnt plt-wcnt" role="group" aria-label="'+esc(t('ptile.count'))+'"><span>'+esc(t('ptile.count'))+'</span>'+[2,4,6,8,10].map(x=>'<button type="button" data-cn="'+x+'" aria-pressed="'+(x===L.n)+'" onclick="pltWn('+x+')">'+x+'</button>').join('')+'</div>'+
     '<div class="plts plt-wig'+(ids.length>6?' many':'')+'" aria-label="'+esc(t('ptile.wigTip'))+'">'+ids.map(tile).join('')+'</div>';
 }
 function pltWset(x){if(plfUse(pltWk(),'main',x)){haptic('tap');render()}}
@@ -263,6 +263,8 @@ function pltPut(id,v){const e=document.getElementById(id);if(e&&e.textContent!==
    at its own size first, it steps down two pixels at a time until it fits; the unit follows it down. The big figures of the
    main page keep their own rules. */
 function pltFit(root){
+  /* while the tiles wiggle a name makes room for ⋯ and becomes smaller rather than lose its end */
+  (root||document).querySelectorAll('.plt-wig .plt-l>span').forEach(function(n){n.style.fontSize='';let fs=parseFloat(getComputedStyle(n).fontSize);while(n.scrollWidth>n.clientWidth+.5&&fs>11){fs-=1;n.style.fontSize=fs+'px'}});
   (root||document).querySelectorAll('.plt .plt-v,.plt .plt-no').forEach(function(v){
     if(v.closest('.plr[data-page="main"]')&&!v.closest('.plts'))return;
     const b=v.tagName==='B'||v.classList.contains('plt-no')?v:v.querySelector('b'), u=v.querySelector&&v.querySelector('small'); if(!b)return;

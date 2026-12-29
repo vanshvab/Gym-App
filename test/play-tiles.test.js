@@ -178,6 +178,21 @@ const gps=fix=>{
     await p.click('#plt_more2',{force:true}); await run(600); await tap('#plt_wdel'); await run(500); eq((await ids()).length,was.length-1,'the bin takes one away'); eq((await ids()).indexOf(moved[2]),-1);
     await tap('#plt_wdone'); await run(400); eq(await E(()=>[!!document.querySelector('.plt-wig'),NAV[NAV.length-1].screen,!!smoRun().tp,!!document.querySelector('#plt_hv')]),[false,'srun',false,true],'Done: the ride');
   });
+  /* Of the first wiggle (29 Dec): ⋯ stood on «25:00» and «17:30», and «Набір вис…», «Котра год…» lost their ends. While the tiles
+     wiggle every name and figure stays whole, in its tile and clear of the ⋯, on every phone and with every set. */
+  await t('while the tiles wiggle no name or figure is cut or under the ⋯',async()=>{
+    await forget(); await clean(); await run(4000); await start('ride'); await run(20000);
+    for(const set of ['full','speed','hills'])for(const [w,h] of [[320,667],[375,667],[390,844],[430,932]]){
+      await p.setViewportSize({width:w,height:h}); await E(x=>{plfUse('ride','main',x);PLTWIG=true;render()},set); await run(400);
+      const bad=await E(()=>{const o=[],X=(a,b)=>!(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom);
+        document.querySelectorAll('#view .plt-wig .plt').forEach(t=>{const R=t.getBoundingClientRect(),g=t.querySelector('.plt-more svg').getBoundingClientRect();
+          t.querySelectorAll('.plt-l>span,.plt-v>b,.plt-v>small').forEach(e=>{if(!e.textContent.trim())return;const q=document.createRange();q.selectNodeContents(e);const r=q.getBoundingClientRect();
+            const why=r.right>R.right+.5?'out':e.getBoundingClientRect().bottom>R.bottom+.5?'low':e.scrollWidth>e.clientWidth+.5?'cut':X(r,g)?'under':'';if(why)o.push(e.textContent+' '+why)})});
+        if(!document.querySelector('#view .plt-wig'))o.push('no wiggle');return o});
+      eq(bad,[],set+' '+w+' px');
+    }
+    await p.setViewportSize({width:W,height:H}); await E(()=>{pltWig(false)}); await run(300);
+  });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.stack);console.log('\n0 passed, 1 failed');process.exit(1)});
