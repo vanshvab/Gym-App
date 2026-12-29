@@ -29,11 +29,11 @@ const STP_LIGHT={EACH:4,WEEK:.75,LONG:.6};
 /* The weeks before the start, the last one last: shares of the biggest week. @source S403 */
 const STP_TAPER={1:[.5],2:[.6,.4],3:[.75,.55,.4]};
 /* Goals: [km of the start, weeks of taper, least week, least longest, then for each size: week, longest], in km.
-   The ultras, 50, 100 and 161 km (domain/ultra.js), from the catalogue plans of coaches (S974).
+   The ultras, 50, 100 and 161 km (domain/ultra.js), from the catalogue plans of coaches (the row's ultra part).
    @source S404 */
 const STP_RUN=[[5,1,6,3,16,7,26,10,40,12],[10,1,8,4,22,10,35,14,50,16],[21.1,2,14,7,30,16,42,19,60,21],[42.2,3,22,10,50,28,62,30,80,32],
   [50,2,30,18,55,30,70,33,90,36],[100,3,45,24,80,40,100,45,125,50],[161,3,55,28,95,45,115,50,140,55]];
-/* The long rides, 300, 400 and 600 km (domain/ultra.js; S974). @source S405 */
+/* The long rides, 300, 400 and 600 km (domain/ultra.js; the row's ultra part). @source S405 */
 const STP_BIKE=[[50,1,25,15,75,40,110,45,150,55],[100,1,50,30,130,75,180,85,240,100],[160,2,90,50,180,115,240,130,320,150],[200,2,110,65,210,140,280,155,370,170],
   [300,2,120,100,220,150,280,180,350,200],[400,2,150,130,260,180,320,210,400,240],[600,3,180,160,300,200,380,240,460,280]];
 /* Swimming, the same columns in km: the swims of a sprint, an Olympic, a half and a full triathlon. @source S473 */

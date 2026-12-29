@@ -1,6 +1,5 @@
-/* OVERHUMAN — ultra and multi-day starts: the build-up, the day itself and the recovery after it (Ivan, 29 Dec: «можна буде
-   готувати себе до заїздів на 18 годин, забігів на 100 кілометрів… на 3 дні… спочатку підготовка організму, потім сам
-   івент, а потім відпочинок і відновлення»)
+/* OVERHUMAN — ultra and multi-day starts: the build-up, the day itself and the recovery after it (Ivan, 29 Dec: to prepare for 18-hour
+   rides, 100 km runs and 3-day events: first the body's build-up, then the event, then rest and recovery)
    Layer rule: files under domain/ never touch the DOM.
 
    Not a second system: an ultra is a start of the calendar (kind 'race', its `prio` from domain/season.js, its `stages`
@@ -33,7 +32,8 @@ const ULTRA_GATE={run:[{long:30,h:0,week:30,stone:42.2},{long:50,h:6,week:45,sto
   bike:[{long:160,h:0,week:120,stone:200},{long:250,h:0,week:150,stone:300},{long:350,h:0,week:180,stone:400}],MONTHS:[12,12,18],WEEKS:8};
 /* The fewest weeks of a plan, by tier. @source S965 */
 const ULTRA_WEEKS=[12,16,20];
-/* The longest workout: at most these hours by tier (run 3.5, 5, 6; ride 10), never over 60 % of the day's own time. @source S966 */
+/* The longest workout: at most these hours by tier (run 3.5, 5, 6; ride 10), never over 60 % of the day's own time (of one
+   stage's whole time when there are several). @source S966 */
 const ULTRA_LONG={run:[3.5,5,6],bike:[10,10,10],SHARE:.6};
 /* Back-to-back: the day after the longest a second long of 57 % of it, the two at most 62 % of the week; from the build
    weeks (from the first for an event of several days); in the easy size every second full week. @source S967 */
@@ -107,7 +107,8 @@ function ultraGate(sp,u,B){
   return{code:'ultra',tier:u.tier,need:{long:g.long,h:g.h,week:g.week},has:{long:Math.round(L.km*10)/10,h:Math.round(L.h*10)/10,week:Math.round(wk*10)/10},stone:g.stone,level:newTop};
 }
 const ultraWeeks=u=>u?ULTRA_WEEKS[u.tier]:0;
-const ultraLongH=u=>u?Math.min(ULTRA_LONG[u.sport][u.tier],Math.max(1,u.stage*ULTRA_LONG.SHARE)):Infinity;
+/* a start of several days: up to one whole stage, the days after it are the back-to-back */
+const ultraLongH=u=>u?Math.min(ULTRA_LONG[u.sport][u.tier],Math.max(1,u.stage*(u.multi?1:ULTRA_LONG.SHARE))):Infinity;
 
 /* ---------- the day ---------- */
 /* The night parts of a stage starting at minute `t` (null: CAL_T0) lasting `dur` minutes: [[from, to]] in minutes from the
