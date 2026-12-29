@@ -54,14 +54,17 @@ const W={en:{build:'Build your own',buildCal:'Build a workout',ready:'Ready work
         /* on the smallest phone the strip of ready workouts is what is in sight, and the builder is the row right under it */
         /* a day with no programme has today's card too (sport-day-card.js sportFree, Ivan 29 Dec), so it counts as a plan's day here */
         const day=!!o.plan||await ev(()=>!!document.getElementById('spdcard'));
-        const tight=vw===320, need=[[w.build,true]].slice(0,tight?0:1);is(seen.slice(0,need.length),need,'in sight');
+        const tight=vw===320, sees=sel=>ev(s=>{const e=document.querySelector(s);if(!e)return false;const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!h&&e.contains(h)},sel);
+        /* the strip opens on building one's own (Ivan, 29 Dec: «Слайдер, там нема скласти своє»): with today's card above, that card is
+           what is in sight on a 390 phone, and the row of the same name stands under the strip */
+        if(!tight)is((seen[0]&&seen[0][0]===w.build&&seen[0][1])||await sees('#sportplan .pa-add'),true,'building one\'s own in sight');
         is(seen.map(x=>x[0]).slice(0,o.mine?2:1),[w.build].concat(o.mine?[w.mine]:[]),'build your own first, then the saved ones');
-        if(!(tight&&day))is(await ev(()=>{const e=document.querySelector('#sportplan .pa-c'),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!h&&e.contains(h)}),true,'the first ready workout is in sight');
+        if(!(tight&&day))is(await ev(()=>{const e=document.querySelector('#sportplan .pa-c:not(.pa-add)'),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!h&&e.contains(h)}),true,'the first ready workout is in sight');
         is(await ev(()=>{const e=document.querySelector('#spdstart')||document.querySelector('#sportgo .k-btn'),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!h&&e.contains(h)}),true,'what is done now is in sight');
         /* the order (Ivan, 28 Dec: «як це роблять найкращі застосунки»): today, what is done now, planning ahead, the open week, the week in figures, the last ones; "coming" is far below */
         const pos=await ev(()=>['.cal-head','#sportgo','#sportplan','.calb','.k-tiles:not([data-x])','.actlist'].map(s=>{const e=document.querySelector(s);return e?Math.round(e.getBoundingClientRect().top+scrollY):null}).concat([...document.querySelectorAll('.ndsoon b')].map(e=>e.getBoundingClientRect().top+scrollY).pop()));
         const y=pos.filter(v=>v!=null);is(y,y.slice().sort((a,b)=>a-b),'order');must(o.plan?pos[0]!=null:pos[0]==null,'today');
-        if(tight){await ev(()=>document.querySelector('#sport_build').scrollIntoView({block:'center'}));await wait()}
+        await ev(()=>document.querySelector('#sport_build').scrollIntoView({block:'center'}));await wait();
         await tap('#sport_build',w.build);
         is([await top(),await ev(()=>SB.sport)],['calEdit',sc]);
       });
@@ -90,7 +93,7 @@ const W={en:{build:'Build your own',buildCal:'Build a workout',ready:'Ready work
       await p.setViewportSize({width:390,height:844});
     });
     await t('['+lang+'] built for another day: it opens on that day in the calendar, says both places, and stands on Sport under My workouts',async()=>{
-      await sport('bike');await toSport('bike');await tap('#sport_build',w.build);
+      await sport('bike');await toSport('bike');await ev(()=>document.querySelector('#sport_build').scrollIntoView({block:'center'}));await wait();await tap('#sport_build',w.build);
       await tap('.iconbtn',lang==='en'?'More options':'Ще');await tap('.sheet .k-row',lang==='en'?'Day':'День');await tap('.sheet .k-row',lang==='en'?'12 Dec':'12 груд');
       await p.waitForFunction(x=>$('#view').textContent.replace(/\u00a0/g,' ').includes(x),lang==='en'?'Sat 12 December':'сб 12 грудня',{timeout:8000}).catch(()=>0);
       must((await ev(()=>$('#view').textContent)).replace(/\u00a0/g,' ').includes(lang==='en'?'Sat 12 December':'сб 12 грудня'),'the day is not in the header');await tap('.k-bar .k-btn',lang==='en'?'Add to calendar':'Додати в календар');
@@ -106,11 +109,11 @@ const W={en:{build:'Build your own',buildCal:'Build a workout',ready:'Ready work
       await tap('#sportplan .k-row',w.mine);is(await ev(()=>document.querySelectorAll('.sb-mine').length),1);
     });
     await t('['+lang+'] not kept: the message names only the day',async()=>{
-      await sport('run');await toSport('run');await tap('#sport_build',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait(600);await tap('#sb_today',await ev(()=>t('cal.today')));await wait();
+      await sport('run');await toSport('run');await ev(()=>document.querySelector('#sport_build').scrollIntoView({block:'center'}));await wait();await tap('#sport_build',w.build);await ev(()=>{sbSet(null,false)});await ev(()=>sbSave());await wait(600);await tap('#sb_today',await ev(()=>t('cal.today')));await wait();
       must(!(await ev(()=>$('#island').textContent)).includes(lang==='en'?'My workouts':'Моїх'),'says it is in My workouts');is(await ev(()=>stwList().length),0);
     });
     await t('['+lang+'] a day chosen, the app stopped: the draft comes back with its steps and its day',async()=>{
-      await sport('bike');await toSport('bike');await tap('#sport_build',w.build);await ev(()=>{calDays(null);calDayPick('2026-12-15')});await wait();await ev(()=>{sbLong(safeId(SB.steps[1].id),1);closeSheet()});await wait();
+      await sport('bike');await toSport('bike');await ev(()=>document.querySelector('#sport_build').scrollIntoView({block:'center'}));await wait();await tap('#sport_build',w.build);await ev(()=>{calDays(null);calDayPick('2026-12-15')});await wait();await ev(()=>{sbLong(safeId(SB.steps[1].id),1);closeSheet()});await wait();
       await ev(()=>{TAB='train';NAV=[];render();go('calEdit',{sport:'bike'})});await wait(600);
       is(await ev(()=>[SB.steps[1].dur.v,sbDate()]),[2100,'2026-12-15']);await ev(()=>{uiFormDone('sb:n:bike');navBack()});
     });
@@ -154,12 +157,11 @@ const W={en:{build:'Build your own',buildCal:'Build a workout',ready:'Ready work
        whatever sport the calendar was last on; the card at the end of the strip builds one's own (Vanshvab, 29 Dec) */
     await t('['+lang+'] a ready workout card on Sport: looked at first, Tomorrow plans it for this sport; the strip ends on Build your own',async()=>{
       await sport('swim',{});await ev(()=>{viewSet('cal.scope','bike');save()});await toSport('swim');
-      const k0=await ev(()=>document.querySelector('#sportplan .pa-c').getAttribute('onclick').match(/'swim','(\w+)'/)[1]), first=(await ev(k=>calTplName(k,'swim'),k0)).replace(/[\u00a0\u202f]/g,' ');
-      await tap('#sportplan .pa-c',first);is(await ev(()=>[calList().length,!!document.querySelector('.sheet #calw_pick')]),[0,true]);
+      const k0=await ev(()=>document.querySelector('#sportplan .pa-c:not(.pa-add)').getAttribute('onclick').match(/'swim','(\w+)'/)[1]), first=(await ev(k=>calTplName(k,'swim'),k0)).replace(/[\u00a0\u202f]/g,' ');
+      await tap('#sportplan .pa-c:not(.pa-add)',first);is(await ev(()=>[calList().length,!!document.querySelector('.sheet #calw_pick')]),[0,true]);
       await tap('.sheet .k-row',lang==='en'?'Tomorrow':'Завтра');
       is(await ev(()=>calList().map(x=>[x.date,x.sport,x.stw])),[['2026-12-11','swim','tpl:'+k0]]);
       await sport('run',{});await toSport('run');
-      await ev(()=>{const s=document.querySelector('#sportplan .pa-strip');s.scrollLeft=s.scrollWidth});await wait();
       await tap('#sportplan .pa-add',lang==='en'?'Build your own':'Скласти своє');is([await top(),await ev(()=>SB.sport)],['calEdit','run']);
     });
     await t('['+lang+'] logging what is done has other words and a quieter look than Start, and stands under it',async()=>{

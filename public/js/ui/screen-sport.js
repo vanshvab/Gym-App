@@ -102,7 +102,7 @@ function sportProgOwn(sc){if(!sportRoom(sc))return;splNew(sc);splOwnGo()}
    але воно заховане: зроби видимим і очевидним»). Vanshvab, 29 Dec: «Plan Ahead… незручний… візуально привабливішим», «може, слайдером
    якимось плитками»; of the picture variants-bike (plan-ahead-2026-12-29) he chose the slider, with «Скласти своє» in sight: «виглядає
    окей». The ready workouts stand as cards to swipe, each with its name, its time and its shape, as a workout library is in Runna or
-   TrainerRoad; a tap opens the same choice of day the library gives. The strip ends on «Build your own». Under it, rows: building one's
+   TrainerRoad; a tap opens the same choice of day the library gives. The strip opens on «Build your own» (narrower, so the first ready one peeks beside it). Under it, rows: building one's
    own first, then the saved ones, the calendar, a plan to a start, the trainer. «All» opens the whole library of the sport.
    day: today's card is up and leads to the plan itself. */
 function sportPlan(sc,day){
@@ -126,7 +126,9 @@ function sportPlanStrip(sc,keys,build){
     const w=calTplOnce(k,sc), name=calTplName(k,sc), x={src:'stw',sport:sc,date:today(),steps:w.steps,name:name}, min=Math.round(calGraphSecs(x).reduce((a,v)=>a+v,0)/60);
     return'<button type="button" class="pa-c" onclick="'+uiAttr("sportPlanTpl('"+sc+"','"+k+"')")+'" aria-label="'+uiAttr(t('nd.planCard',{name:name,time:min>0?time(min):''}))+'"><b>'+esc(name)+'</b><small>'+esc(min>0?time(min):'')+'</small>'+calGraph(x,28)+'</button>';
   });
-  if(build)cards.push('<button type="button" class="pa-c pa-add" onclick="'+uiAttr(build)+'"><i>'+icon('plus',22)+'</i><b>'+esc(t('build.own'))+'</b></button>');
+  /* building one's own stands first in the strip, so it is in sight on every phone with today's card above it (Ivan, 29 Dec:
+     «Слайдер, там нема скласти своє»); the row #sport_build under the strip stays as it was */
+  if(build)cards.unshift('<button type="button" class="pa-c pa-add" onclick="'+uiAttr(build)+'"><i>'+icon('plus',22)+'</i><b>'+esc(t('build.own'))+'</b></button>');
   return'<div class="pa-strip"'+sportAttr(sc)+'>'+cards.join('')+'</div>';
 }
 /* A ready workout from the page: the library's own choice of day (calTplSheet, ui/screen-cal.js), read for this sport. */
