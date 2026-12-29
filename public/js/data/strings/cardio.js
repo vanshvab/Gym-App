@@ -125,5 +125,10 @@ strings('cardio',{
   'why.empty':    ['No figures found. Take the photo straight on, without glare.','Цифр не видно. Сфотографуй екран прямо, без відблисків.'],
   'why.consent':  ['AI reading is off. Turn it on in Settings, or type the figures in.','Читання за допомогою AI вимкнено. Увімкни його в налаштуваннях або впиши цифри вручну.'],
   'why.down':     ['The photo was not read. Try again, or type the figures in.','Фото не прочиталося. Спробуй ще раз або впиши цифри вручну.'],
-  inWorkout:      ['Saved in the workout','Записано в тренування']
+  inWorkout:      ['Saved in the workout','Записано в тренування'],
+  gpsT:           ['Looking for GPS','Шукаю GPS'],
+  gpsS:           ['The recording starts by itself as soon as the phone knows where you are. Out in the open it takes a few seconds.','Запис почнеться автоматично, щойно телефон знайде, де ти. Під відкритим небом це кілька секунд.'],
+  gpsGo:          ['Start without GPS','Почати без GPS'],
+  gpsGoS:         ['Time, laps and sensors count at once; the distance joins when GPS is found.','Час, кола й датчики рахуються одразу, а відстань додасться, щойно знайдеться GPS.'],
+  short:          ['Under a minute was recorded. Save it if it was a real workout, or tap Do not save.','Записано менше хвилини. Збережи, якщо це справжнє тренування, або торкнись «Не зберігати».']
 });

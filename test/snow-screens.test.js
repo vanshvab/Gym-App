@@ -9,8 +9,9 @@ const is=(a,b,m)=>{if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m||
 const plus=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);
 const REAL=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/made/garmin.json'),'utf8')).acts.filter(a=>a.type==='snowboard'||a.type==='ski').map((a,i)=>Object.assign({},a,{id:'s'+i,date:plus(a.date,210)})).filter(a=>a.date<='2026-05-01');
 const LAST=REAL.reduce((m,a)=>a.date>m.date?a:m), PLAY=D.day(0).filter(r=>r.t%2===0).map(r=>[r.t*1000,60+r.km/111.195,10,r.alt]);
-const gps=fix=>{const G=window.__gps={on:false}; let cb=null,at=0,n=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){cb=null;G.on=false},watchPosition(ok){G.on=true;cb=ok;at=Date.now();n=0;return 1}}});
-  setInterval(()=>{if(!cb||G.mute)return;const t=Date.now()-at,f=()=>fix[Math.min(n,fix.length-1)];while(n<fix.length&&fix[n][0]<=t){const x=f();n++;cb({timestamp:at+x[0],coords:{latitude:x[1],longitude:x[2],accuracy:4,altitude:x[3],altitudeAccuracy:3,speed:null}})}},500)};
+/* like a phone, any number of watches at once: «Перед стартом» looks for the signal before the recording does */
+const gps=fix=>{const G=window.__gps={on:false}; let cb=null,W={},WI=0,at=0,n=0;Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(i){delete W[i];if(!Object.keys(W).length){cb=null;G.on=false}},watchPosition(ok){G.on=true;W[++WI]=ok;cb=x=>Object.values(W).forEach(f=>f(x));at=Date.now();n=0;return WI}}});
+  setInterval(()=>{if(!cb||G.mute)return;const t=Date.now()-at,f=()=>fix[Math.min(n,fix.length-1)];while(n<fix.length&&fix[n][0]<=t){const x=f();n++;cb&&cb({timestamp:at+x[0],coords:{latitude:x[1],longitude:x[2],accuracy:4,altitude:x[3],altitudeAccuracy:3,speed:null}})}},500)};
 (async()=>{
   const P=await boot({lang:LANG,seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{colorScheme:THEME,viewport:{width:390,height:844},deviceScaleFactor:SHOTS?2:1,isMobile:true,hasTouch:true,serviceWorkers:'block'},wire:async p=>{await p.addInitScript(gps,PLAY)}});
   if(!P){console.log('SKIP: playwright is not installed here\n\n0 passed, 1 failed');process.exit(1)}
