@@ -258,7 +258,8 @@ async function mapShow(slot){
   map.touchZoomRotate.disableRotation(); map.touchPitch.disable();
   MAPV={G:G,map:map,el:el,dark:dark,ends:[],own:{},me:null,key:null,sport:mapFace()};
   map.on('click',function(e){
-    const w=MAPWANT; if(!w||!w.tap||!map.getLayer('rt'))return;
+    const w=MAPWANT; if(w&&w.pick){w.pick({lat:e.lngLat.lat,lon:e.lngLat.lng});return}      // a planned route: the tap is the place
+    if(!w||!w.tap||!map.getLayer('rt'))return;
     const f=map.queryRenderedFeatures([[e.point.x-14,e.point.y-14],[e.point.x+14,e.point.y+14]],{layers:['rt','rtOn']}).map(x=>x.properties.id), at={lat:e.lngLat.lat,lon:e.lngLat.lng};
     w.tap((w.routes||[]).filter(r=>f.indexOf(r.id)>=0).map(r=>[routeAt(r.pts,at).off,r.id]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]));
   });

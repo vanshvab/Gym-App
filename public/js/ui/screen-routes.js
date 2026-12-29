@@ -118,6 +118,7 @@ function viewRoutes(){
       '<div class="k-stack"><div class="rt-h"><h3 class="endname">'+esc(head)+'</h3>'+uiInfo({label:t('trails.order'),onclick:'rtOrder()'})+
         '<button type="button" class="k-chip rt-f'+(filtered?' on':'')+'" aria-pressed="'+filtered+'"'+(nf?' aria-label="'+uiAttr(t('trails.filterOn',{n:nf}))+'"':'')+' onclick="rtFilters()">'+icon('sliders',18)+esc(t('trails.filter'))+(nf?'<b class="rt-fn">'+nf+'</b>':'')+'</button></div>'+body+'</div>'+
       uiList([kept?uiRow({pic:uiPic('heart'),raw:true,label:esc(t('trails.mine')),onclick:"go('trailsMine')",chev:true}):'',
+        uiRow({pic:uiPic('pin'),raw:true,label:esc(t('rplan.entry')),sub:esc(t('rplan.entryS')),onclick:"rpOpen('"+k+"')",chev:true}),
         uiRow({pic:uiPic('folderPlus'),raw:true,label:esc(t('trails.add')),sub:esc(t('trails.addS')),onclick:'rtAdd()'}),exploredEntry()].filter(Boolean))})+'</div>');
 }
 function rtKindSet(k){RT_N=RT_PAGE;viewSet('routes.kind',k);render()}
