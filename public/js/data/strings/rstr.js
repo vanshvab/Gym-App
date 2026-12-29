@@ -32,5 +32,4 @@ strings('rstr',{
   howW:     ['The weight goes up once all sets reach the top of the reps.','Вага росте, коли всі підходи дійшли до верху повторів.'],
   start:    ['Start','Почати'],
   done:     ['Done','Зроблено'],
-  open:     ['Open the workout','Відкрити тренування'],
 });

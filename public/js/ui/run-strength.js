@@ -22,7 +22,7 @@ const rsKindT=s=>s.kind==='heavy'?(s.slots.some(x=>RS_JUMP.indexOf(x.exId)>0)?'r
 /* The week's strength days as rows beside the runs (splWeek, ui/screen-start.js). */
 function rsRows(p,i){
   return rsPlan(p,i).map(s=>({date:s.date,html:splRow({date:s.date,sport:'gym',
-    pic:splBars(s.slots.map((x,j)=>[x.sets,[28,24,20,16][j%4]]),'var(--sport)'),name:t('rstr.row'),sub:t('rstr.'+s.kind),
+    pic:splBars(s.slots.map((x,j)=>[x.sets,[28,24,20,16][j%4]]),'var(--sport)'),name:t('rstr.row'),sub:t(s.kind==='heavy'?'rstr.heavy':s.kind==='light'?'rstr.light':'rstr.one'),
     v:t('rstr.min',{n:rsMin(s)}),v2:t('splan.exN',{n:s.slots.length}),ok:!!s.done,
     go:s.done?"go('sessEdit',{id:'"+s.done.id+"'})":"go('rsDay',{p:'"+p.id+"',w:"+i+",d:"+s.d+"})"})}));
 }
