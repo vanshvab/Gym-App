@@ -370,10 +370,10 @@ CREATE INDEX IF NOT EXISTS idx_family_live_f ON family_live(family_id);
 -- Relatives without the app (worker/live.js): the addresses a person typed (five at most), the links of the letters (only
 -- their hash, until Finish or 24 h), and who asked for no more letters from whom (only the address's hash).
 CREATE TABLE IF NOT EXISTS live_contacts (user_id TEXT NOT NULL, id TEXT NOT NULL, email TEXT NOT NULL,
-  created_at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, ok_hash TEXT, PRIMARY KEY (user_id, id));
+  created_at INTEGER NOT NULL, ok INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (user_id, id));
 -- One stable stop key per address and sender, kept past a removal so an old letter still stops; when this sender last asked.
 CREATE TABLE IF NOT EXISTS live_mail (email_hash TEXT NOT NULL, from_id TEXT NOT NULL, out_key TEXT NOT NULL UNIQUE,
-  asked_at INTEGER, PRIMARY KEY (email_hash, from_id));
+  asked_at INTEGER, yes_hash TEXT, PRIMARY KEY (email_hash, from_id));
 -- Letters to one address today, from all senders together (twelve at most); yesterday's rows are swept.
 CREATE TABLE IF NOT EXISTS live_mail_day (email_hash TEXT PRIMARY KEY, day TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0);
 CREATE TABLE IF NOT EXISTS live_links (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, contact_id TEXT NOT NULL,
