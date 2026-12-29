@@ -59,6 +59,7 @@ const SCREENS=[
   /* the plan to a start: running, cycling, a new one, too little data */
   ...require('./start-plan-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
   ...require('./race-fuel-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
+  ...require('./stage-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
   ...require('./weather-seed.js').SCREENS.map(x=>({set:x.go,go:'0'})),
   /* Friend competitions (ui/screen-compete.js), signed in, the board's data already arrived: the plan board with the
      consent card, the whole list, growth, the week's result and Compare. Last: they leave a session behind. */

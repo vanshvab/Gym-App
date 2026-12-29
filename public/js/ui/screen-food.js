@@ -353,7 +353,8 @@ function phaseBody(){
   /* Food for a race (Ivan, 29 Dec) is a row under the three goals, not a fourth goal: it opens its own screen, and the
      phase under it is paused around the race. */
   let h=uiSeg({items:DIET_KINDS.map(k=>[k,tr(DIET_KIND_N[k])]),cur:PH.kind,label:t('food.phTitle'),act:'phaseKind({v})',id:'phkind'})+
-    uiList([uiRow({label:t('rfuel.title'),raw:false,onclick:"go('racefuel')",chev:true,cls:'rf-entry'})])+
+    uiList([uiRow({label:t('rfuel.title'),raw:false,onclick:"go('racefuel')",chev:true,cls:'rf-entry'}),
+      uiRow({label:t('stage.entry'),raw:false,onclick:"go('stage')",chev:true,cls:'sg-entry'})])+   // a bodybuilding show (ui/screen-stage.js, Ivan 29 Dec)
     (PH.kind===PH.was?phaseNowCard():phaseLookCard())+
     '<div class="sectitle">'+esc(t('food.phPace'))+'</div>'+phasePaceCard(w);
   if(cur&&cur.why&&cur.why.length)
