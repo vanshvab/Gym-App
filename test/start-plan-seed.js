@@ -154,5 +154,8 @@ const SCREENS=[
   {id:'multiSet size',go:FILL+';'+ZERO+SWIMF+TRI_Q+at('multiSet',{step:'size'})},
   {id:'multiSet closed',go:FILL+';'+ZERO+SWIMF+TRI_Q.replace("'oly'","'full'")+at('multiSet',{step:'size'})},
   {id:'multi plan',go:FILL+';'+ZERO+SWIMF+TRI+at('multi',{})},
+  {id:'raceTime',go:FILL+';'+ZERO+RUN+"{const p=stpOn('run');NAV=[{screen:'raceTime',params:{id:p.race.slice(2)}}]};"},
+  {id:'raceTime bike',go:FILL+';'+ZERO+"if(!(ST.profile.bw||[]).length){ST.profile.bw=[{date:addDays(today(),-3),kg:75}];save()}viewSet('rtime.sport','bike');viewSet('rtime.km.bike','90');NAV=[{screen:'raceTime',params:{}}];"},
+  {id:'raceTime swim',go:FILL+';'+ZERO+"viewSet('rtime.open','open');NAV=[{screen:'raceTime',params:{sport:'swim'}}];"},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
 module.exports={ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
