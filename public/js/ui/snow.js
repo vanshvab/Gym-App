@@ -114,7 +114,9 @@ function snowBeat(r,s){
   const x=s.snow; if(!x)return; const id=r.c.s0||r.t0, n=x.runs.length-(x.now.k==='run'&&!x.now.end?1:0), last=x.runs[n-1];
   if(SNOWSAID.id!==id){SNOWSAID={id:id,n:n};return}      // opened again in the middle of a day: nothing old is said
   if(n<=SNOWSAID.n)return; SNOWSAID.n=n; if(!snowSays()||!snowVoice()||!last)return;
-  const u=new SpeechSynthesisUtterance(last.v>0?t('ptile.snSaid',{n:n,m:snowM(last.down),v:Math.round(last.v)}):t('ptile.snSaid0',{n:n,m:snowM(last.down)})); u.lang=LOC(); speechSynthesis.speak(u);
+  const said=last.v>0?t('ptile.snSaid',{n:n,m:snowM(last.down),v:Math.round(last.v)}):t('ptile.snSaid0',{n:n,m:snowM(last.down)});
+  if(typeof voiceSay==='function'){voiceSay(said,{prio:5,kind:'snow'});return}       // the one voice of the app (ui/voice-say.js)
+  const u=new SpeechSynthesisUtterance(said); u.lang=LOC(); speechSynthesis.speak(u);
 }
 /* Finish is held, not tapped: in a pocket and in gloves a tap comes by itself. Enter, Space and a screen reader press it once. */
 let SNOWHOLD=0;

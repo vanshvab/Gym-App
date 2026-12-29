@@ -129,7 +129,7 @@ const day=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
   });
   await t('a stranger: the name, the photo and the description; nothing else while the switch is off',async()=>{
     await set();const p=await see(petro);
-    is(Object.keys(p).sort(),['ava','bio','chat','follow','handle','hidden','limited','name','pro','rel','relation']);
+    is(Object.keys(p).sort(),['ava','bio','chat','follow','handle','hidden','limited','max','name','pro','rel','relation']);
     is([p.pro,p.limited],[null,true]);is((await W.call('GET','avatar/olena',undefined,petro)).status,200);
     is((await W.call('GET','profile/history?handle=olena',undefined,petro)).data.total,0);
   });

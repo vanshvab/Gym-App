@@ -19,13 +19,13 @@ const A=proAnswers(new Date());
   catch(e){console.log('boot failed: '+e.message);P=null}
   if(!P){console.log('SKIP no browser');console.log('\n0 passed, 0 failed');return}
   const pg=P.page, ev=(f,a)=>pg.evaluate(f,a);
-  let ME=A.paid, HAS=true;
-  const now=Date.now(), FR=()=>['marta','oleh'].map((h,i)=>({handle:h,name:['Marta','Oleh'][i],status:'accepted',pro:!i&&HAS,last_seen:now,ava:null,since:now-9e9}))
+  let ME=A.paid, HAS=true, MX=false;
+  const now=Date.now(), FR=()=>['marta','oleh'].map((h,i)=>({handle:h,name:['Marta','Oleh'][i],status:'accepted',pro:!i&&HAS,max:!i&&HAS&&MX,last_seen:now,ava:null,since:now-9e9}))
     .concat({handle:'bo',name:'Bo',status:'pending',incoming:true,pro:null,ava:null,since:null});
-  const post=h=>({id:'p-'+h,mine:false,friend:true,handle:h,name:h==='marta'?'Marta':'Oleh',pro:h==='marta'&&HAS,ava:null,date:'2026-12-20',at:now,title:'Legs',duration_min:50,volume_kg:4000,sets:12,likes:0,liked:false,comments:0,exercises:[],ex_n:0});
+  const post=h=>({id:'p-'+h,mine:false,friend:true,handle:h,name:h==='marta'?'Marta':'Oleh',pro:h==='marta'&&HAS,max:h==='marta'&&HAS&&MX,ava:null,date:'2026-12-20',at:now,title:'Legs',duration_min:50,volume_kg:4000,sets:12,likes:0,liked:false,comments:0,exercises:[],ex_n:0});
   await pg.route('**/api/**',r=>{const u=new URL(r.request().url()),k=u.pathname.split('/api/')[1];
     const b=k==='billing/me'?ME:k==='friends'?{friends:FR(),follow_requests:[],chat_requests:[]}:k==='feed'?{feed:[post('marta'),post('oleh')],muted:[]}:
-      k==='messages'?(u.search?{with:{handle:'marta',name:'Marta',pro:HAS},can_send:true,messages:[{id:'1',mine:false,body:'Hi',at:now-5e5}]}:{threads:['marta','oleh'].map(h=>({handle:h,name:h==='marta'?'Marta':'Oleh',pro:h==='marta'&&HAS,last_body:'Hi',last_at:now,unread:0}))}):
+      k==='messages'?(u.search?{with:{handle:'marta',name:'Marta',pro:HAS,max:HAS&&MX},can_send:true,messages:[{id:'1',mine:false,body:'Hi',at:now-5e5}]}:{threads:['marta','oleh'].map(h=>({handle:h,name:h==='marta'?'Marta':'Oleh',pro:h==='marta'&&HAS,max:h==='marta'&&HAS&&MX,last_body:'Hi',last_at:now,unread:0}))}):
       k==='workout'?{workout:post('marta')}:k==='comments'?{comments:[]}:null;
     return b?r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(b)}):r.abort()});
   /* every place a person is shown: what opens it, and where that person stands */
@@ -45,8 +45,15 @@ const A=proAnswers(new Date());
     eq([a[0].frame,a[0].tag],[false,1]);eq([b[0].frame,b[0].tag],[false,0],'without Pro');
     eq([b[0].at,b[0].h],[a[0].at,a[0].h],'moved');
     if(a[1]&&who==='marta')eq([a[1].frame,a[1].tag],[false,0],'the friend without Pro')});
+  /* What Ivan saw, 29 Dec: «я надав людям Max, а у них ще досі світиться Pro… у мене повинен бути Max». The label said
+     "Pro" for every plan: the server sent only yes or no. It names the plan now, one's own from the plan itself. */
+  for(const [k,[,,who]] of Object.entries(PLACES))await t(k+': someone on Max is labelled Max, someone on Pro is labelled Pro',async()=>{
+    const lab=async()=>(await ev(b=>{const e=[...document.querySelectorAll(b)].find(e=>e.getClientRects().length),x=e&&e.querySelector('.k-pro');return x?[x.textContent,x.classList.contains('max')]:null},PLACES[k][1]));
+    HAS=true;MX=true;ME=A.paid;await see(k);const a=await lab();
+    MX=false;ME=A.pro;await see(k);const b=await lab();MX=false;ME=A.paid;
+    eq([a,b],[['Max',true],['Pro',false]])});
   await t('a friend request says nothing, and neither does someone who is no friend',async()=>{
-    HAS=true;ME=A.paid;await see('friends');eq(await ev(()=>[proOf('marta'),proOf('oleh'),proOf('bo'),proOf('nobody'),proOf('')]),[true,false,false,false,false])});
+    HAS=true;ME=A.paid;await see('friends');eq(await ev(()=>[proOf('marta'),proOf('oleh'),proOf('bo'),proOf('nobody'),proOf('')]),['pro',false,false,false,false])});
   await t('with the plan hidden nobody is marked, whatever was said before, and signed out nobody is',async()=>{
     HAS=true;ME=A.paid;await see('friends');
     eq(await ev(()=>{PROON=false;render();const r=[document.querySelectorAll('.k-pro').length,proOf('marta'),proOf('anna')];PROON=true;return r}),[0,false,false]);
