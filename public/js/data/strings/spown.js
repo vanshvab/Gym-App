@@ -3,7 +3,11 @@
 strings('spown',{
   /* programs */
   tabs:      ['Programs','Програми'],
-  tabRace:   ['To a race','До старту'],
+  tabRace:   ['For a race','До\u00a0змагань'],
+  /* one plain line under the switch, so a person who never had a plan knows what each tab is (Ivan, 29 Dec: «До старту, Без старту — нічого не пояснюють») */
+  tabRaceSub:['A plan up to your race day: the weeks build up, then ease off before it.','План до дня твоїх змагань: тижні поступово ростуть, а перед стартом легшають.'],
+  tabFreeSub:['No race and no date: ride, run or swim regularly to get fitter.','Без змагань і без дати: тренуєшся регулярно, щоб бути у формі.'],
+  tabMineSub:['Your plans: the one you follow now and the ones before.','Твої плани: той, що йде зараз, і попередні.'],
   tabMine:   ['Mine','Мої'],
   fits:      ['Fits you now','Пасує тобі зараз'],
   weeksN:    {en:{one:'{n} week',other:'{n} weeks'},uk:{one:'{n} тиждень',few:'{n} тижні',many:'{n} тижнів',other:'{n} тижня'}},

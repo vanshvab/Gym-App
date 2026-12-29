@@ -24,8 +24,12 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
      it is recovery instead, one 30-minute step, easy the whole way. */
   await t('with no programme the page has a Today card with a workout to start, and the programmes under it',async()=>{
     await run(S.FILL+';'+S.ZERO+S.HOME);await has('#spdcard',/^Today · no programme Endurance Outside 55 minutes/);
-    is(await ev(()=>document.querySelectorAll('#sportplan [onclick^="splanOpen"]').length),1,'the way into a plan stays');
-    ok(await pg.$('#sportprogs .spl'),'the programmes are on the page');is(await pg.$('#cd_entry'),null,'one Start, not two');
+    /* the programmes block is the way into a plan now (29 Dec, «без втрати функцій»): its «All» opens the programmes screen, and the
+       row that led to the same screen is not said twice */
+    ok(await pg.$('#sportprogs .spl'),'the programmes are on the page');is(await ev(()=>document.querySelectorAll('#view [onclick^="splanOpen"]').length),0,'the way in is said twice');
+    await tap('#sportprogs_all');is(await nav(),['splanSet'],'All opens the programmes');await ev(()=>{NAV=[];render()});await wait();
+    await ev(()=>{const r=document.querySelector('#sportlog');const c=document.getElementById('spdcard');window.__lg=!!(r&&c&&c.compareDocumentPosition(r)&Node.DOCUMENT_POSITION_FOLLOWING&&r.getBoundingClientRect().top<document.getElementById('sportprogs').getBoundingClientRect().top)});
+    ok(await ev(()=>window.__lg),'writing down a done workout stands right under today\'s card, above the programmes');is(await pg.$('#cd_entry'),null,'one Start, not two');
     await tap('#spdstart');is([await ev(()=>NAV[NAV.length-1].screen),await ev(()=>NAV[NAV.length-1].params.put)],['cready','tpl|endurance|run|1']);
     is(await ev(()=>Object.keys(ST.cal).length),0,'opening the start writes nothing into the calendar');
     await run(S.FILL+';'+S.ZERO+"ST.activities=[];"+S.HOME);await has('#spdcard',/^Today · no programme Recovery Outside 30 minutes Easy from start to finish/);

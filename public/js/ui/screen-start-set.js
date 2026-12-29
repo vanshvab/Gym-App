@@ -29,7 +29,8 @@ const splRtAria=l=>t('spown.aria',{n:l.length,km:splKm(Math.max(...l))});
 
 /* ---------- the running programs ---------- */
 const splProgTab=()=>{const v=viewOf('splan.prog','race');return v==='mine'||v==='free'?v:'race'};
-const splProgTabs=()=>uiSeg({key:'splan.prog',id:'splprog',label:t('spown.tabs'),cur:splProgTab(),fit:true,items:[['race',t('spown.tabRace')],['free',t('sfree.tab')],['mine',t('spown.tabMine')]]});
+const splProgTabs=()=>uiSeg({key:'splan.prog',id:'splprog',label:t('spown.tabs'),cur:splProgTab(),fit:true,items:[['race',t('spown.tabRace')],['free',t('sfree.tab')],['mine',t('spown.tabMine')]]})+
+  '<p class="spl-tabsub sm muted" id="splprog_sub">'+esc(t({race:'spown.tabRaceSub',free:'spown.tabFreeSub',mine:'spown.tabMineSub'}[splProgTab()]))+'</p>';
 /* What a distance would look like for this person: the fewest weeks a medium plan fits in, else a calm one. Once a day per state. */
 const SPL_WKS=[8,10,12,16,20,24,30];
 const splProg=(sc,km)=>stMemo('splProg:'+sc+km,[today()],function(){

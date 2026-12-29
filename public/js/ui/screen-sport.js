@@ -21,6 +21,9 @@ const scopeItems=list=>list.map(k=>[k,SCOPE_LABEL[k]?SCOPE_LABEL[k]():smoName(k)
 /* The person's own modes (domain/sport-modes.js, Ivan 21 Dec: «щоб щось можна ховати, щось можна додавати»):
    Gym first, then the ones they keep on. A hidden mode leaves the switch here and in Analytics; its workouts stay. */
 const sportScopes=()=>smoShown(), statsScopes=()=>['all'].concat(smoShown());
+/* The tab Sport opens on until one is chosen: the person's main sport, first in their order (Ivan, 29 Dec: «виносити першим не зал,
+   а primary sport»; smoMain is domain/sport-modes.js, set on the first launch). Gym where nothing says otherwise. */
+const sportMain=()=>{const m=typeof smoMain==='function'?smoMain():'';return sportScopes().indexOf(m)>=0?m:'gym'};
 /* A built-in sport's workouts; «Other» keeps only what no added mode claims. */
 const sportList=sc=>sc==='other'?smoActs('other'):sportActs(actsAll(),sc);
 /* What a switch shows: the stored choice, or the default — never written while drawing. */
@@ -28,7 +31,7 @@ function scopeOf(key,list,def){const v=viewOf(key,def);return list.indexOf(v)>=0
 
 /* ---------- Sport ---------- */
 function viewSport(){
-  const sc=scopeOf('sport.scope',sportScopes(),'gym');
+  const sc=scopeOf('sport.scope',sportScopes(),sportMain());
   const bar=uiScope({key:'sport.scope',items:scopeItems(sportScopes()),cur:sc,label:t('nd.scSport'),fit:true});
   /* in edit mode the modes editor sits under the switch and Done is the bottom bar (ui/sport-modes.js) */
   const ed=smoEditBlock();
@@ -37,7 +40,7 @@ function viewSport(){
 /* The line under the wordmark for a Sport mode other than Gym (the Gym's is its plan, in app.js):
    the mode's name and its week in one figure. null where the Gym's own line applies. */
 function sportBarSub(){
-  const sc=scopeOf('sport.scope',sportScopes(),'gym');
+  const sc=scopeOf('sport.scope',sportScopes(),sportMain());
   if(sc==='gym')return null;
   const ws=weekStart(today()), w=smoSum(ENDUR_SPORTS.indexOf(sc)>=0?sportList(sc):sc==='meditate'?mindSorted():smoActs(sc),ws,addDays(ws,7));
   if(sc==='meditate')return w.n?t('smode.barMin',{s:smoName(sc),m:fmtNum(Math.round(w.dur))}):t('smode.barMinNone',{s:smoName(sc)});
@@ -57,6 +60,9 @@ function viewEndur(sc){
     '<div class="k-stack endact">'+uiBtn(t('nd.details'),"actDetail('"+safeId(td.id)+"')",'')+'</div></div>';
   /* Today, planning ahead, the open week, the week in figures, the last ones (Ivan's order, 24 Dec); then the profile. */
   if(day)parts.push(day.html);
+  /* Ivan, 29 Dec: «можна було б зробити простіше… з кращим флоу». What is done today stays together: the card with its Start, and
+     right under it the quiet way to write down one already done; it stood under the programmes, half a page away. */
+  if(day)parts.push(sportGo(sc,day));
   /* another day is better for this week's long one outside (ui/weather.js) */
   if(sc!=='other')parts.push(wxHint(sc));
   parts.push(plan.now?'<div class="fm-stack">'+plan.now+'</div>':'',hero);
@@ -64,19 +70,21 @@ function viewEndur(sc){
      (Ivan, 28 Dec, of the form and fatigue chart: «Воно має бути»; they stood under the history, 1500 px down). */
   const form=sc==='other'?'':formTiles(sc);
   if(day)parts.push(form,...day.more);
-  if(day&&day.free)parts.push(sportProgs(sc));
+  const progs=day&&day.free?sportProgs(sc):'';
+  if(progs)parts.push(progs);
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),day?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,pd),calBlock(sc));
+  parts.push(day?'':sportGo(sc,day),day?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,pd||progs),calBlock(sc));
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
   if(list.length)parts.push(endurWeek(list,sc),'<div class="sectitle">'+esc(t('nd.recent'))+'</div><div class="card actlist">'+list.slice(0,5).map(actRowHtml).join('')+
       (list.length>5?'<button class="exmore" onclick="go(\'endurHist\',{sc:\''+sc+'\'})">'+esc(t('nd.allHist',{n:list.length}))+'</button>':'')+'</div>'+(sc==='other'?'':formSoonCard(sc)));
-  parts.push(thrProfile(sc));
+  /* the places of the workouts stand beside the workouts themselves, above the settings of the sport */
   const routes=routesEntry(sc); if(routes)parts.push(routes);      // real routes on a map (ui/screen-routes.js), off until Ivan has seen it
-  if(typeof exploredRow==='function')parts.push(exploredRow(sc));                                    // My map, a quiet extra under the rest (ui/screen-explored.js)
+  if(typeof exploredRow==='function')parts.push(exploredRow(sc));                                    // My map (ui/screen-explored.js)
+  parts.push(thrProfile(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
   parts.push('<div class="sectitle">'+esc(t('nd.manage'))+'</div>'+uiList([gearRow(sc),wxRow(sc),
     !garminOffered()?'':uiRow({pic:uiPic('download'),raw:true,label:'<span translate="no">'+esc(GARMIN_NAME)+'</span>',sub:esc(typeof garminRowSub==='function'?garminRowSub():''),onclick:"go('garmin')",chev:true})].filter(Boolean)));
@@ -113,7 +121,9 @@ function sportPlan(sc,day){
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
 function sportGo(sc,day){
-  return'<div class="k-stack" id="sportgo">'+(day&&day.start||sportInCard(sc,day)?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc)+'</div>';
+  /* under today's card, which has its own Start, it is a quiet line with no surface: the card stays the one thing to do (29 Dec) */
+  const own=day&&day.start||sportInCard(sc,day);
+  return'<div class="k-stack" id="sportgo">'+(own?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc,own)+'</div>';
 }
 /* Today's planned workout has its own card above (formToday, ui/screen-form.js): its Start stands in that card, as TrainerRoad's
    Load Workout and MySwimPro's Start Workout do (store screens, 28 Dec), and the page has no second Start under it. */
@@ -136,8 +146,8 @@ function sportStartBtn(sc,x){
 }
 /* The one place a workout is logged from, in the same place on every mode (Gym has its own logger). It writes down
    what is done, so it is the quiet button under Start. */
-function sportLogRow(sc){
-  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",'')+'</div>';
+function sportLogRow(sc,quiet){
+  return'<div class="k-stack endact" id="sportlog">'+uiBtn(t('nd.logAct'),"actSheet('"+SPORT_FIRST[sc]+"')",quiet?'ghost':'')+'</div>';
 }
 /* This week of the sport: workouts, time, distance, climb; time against last week.
    A week with nothing in it says so and when the last one was; it does not compare nothing with nothing. */
