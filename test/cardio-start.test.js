@@ -98,23 +98,26 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await tap('.cd-tile[data-k="trainer"]'); await pg.waitForTimeout(200); await tap('#cd_next'); await pg.waitForTimeout(400);
     eq(await E(()=>[NAV[NAV.length-1].screen,document.querySelector('#cd_kind')?document.querySelector('#cd_kind').textContent.includes(cardioName('trainer')):!!document.querySelector('.cd-ready')]),['cready',true]);
   });
-  await t('the bike page with no plan says where Start rides and changes it right there: outside, the smart trainer, or another bike from the start screen',async()=>{
+  await t('the bike page with no plan says what Start rides and changes it in a popup that slides like the gyms: one answer for the card, the start and the place',async()=>{
     await clean(); await E(()=>{NAV=[];viewSet('sport.scope','bike');viewSet('bike.place','out');viewSet('cardio.pick.bike','ride');setTab('train')}); await pg.waitForTimeout(300);
     eq(await E(()=>[!!document.querySelector('#sportgo #spdplace'),document.querySelector('#sportgo #spdplace').textContent.includes(t('spd.out'))]),[true,true],'the place over Start');
-    await tap('#sportgo #spdplace'); await pg.waitForTimeout(450);
-    eq(await E(()=>[...document.querySelectorAll('#scrim [role="radio"]')].map(x=>x.getAttribute('aria-checked'))),['true','false'],'outside checked, the trainer not');
-    await tap('#scrim [role="radio"][aria-checked="false"]'); await pg.waitForTimeout(300);
-    eq(await E(()=>[viewOf('bike.place'),cardioPicked('bike').k,document.querySelector('#sportgo #spdplace').textContent.includes(t('spd.trainer'))]),['trainer','trainer',true],'one answer for the card and the start');
-    await tap('#cd_entry'); eq(await E(()=>[NAV[NAV.length-1].screen,NAV[NAV.length-1].params.k]),['cready','trainer'],'Start opens the trainer');
-    await E(()=>{NAV=[{screen:'cstart',params:{mode:'bike'}}];render()}); await pg.waitForTimeout(300); await tap('.cd-tile[data-k="ride"]');
-    eq(await E(()=>[viewOf('bike.place'),cardioPicked('bike').k]),['out','ride'],'a kind picked on the start screen moves the place');
-    await tap('.cd-tile[data-k="airbike"]'); await E(()=>{NAV=[];render()}); await pg.waitForTimeout(300);
+    await tap('#sportgo #spdplace'); await pg.waitForTimeout(600);
+    eq(await E(()=>[!!document.querySelector('#scrim #cdkcar'),[...document.querySelectorAll('#cdkcar .cdk-s')].map(x=>x.dataset.k),document.getElementById('cdknow').textContent.includes(cardioName('ride'))]),
+      [true,['bike','trainer','airbike','ride'],true],'the slider opens on the kind picked, every bike a slide');
+    await E(()=>cdkSlide(1)); await pg.waitForTimeout(700);
+    eq(await E(()=>[document.getElementById('cdknow').textContent.includes(cardioName('trainer')),[...document.querySelectorAll('#cdkdots b')].map(b=>b.classList.contains('on'))]),[true,[false,true,false,false]],'a swipe moves the name and the dash');
+    await tap('#cdkgo'); await pg.waitForTimeout(300);
+    eq(await E(()=>[!!document.querySelector('#scrim #cdk'),viewOf('bike.place'),cardioPicked('bike').k,document.querySelector('#sportgo #spdplace').textContent.includes(t('spd.trainer'))]),[false,'trainer','trainer',true],'Choose takes the one in the middle');
+    await tap('#cd_entry'); eq(await E(()=>[NAV[NAV.length-1].screen,NAV[NAV.length-1].params.k||cardioPicked('bike').k]),['cready','trainer'],'Start opens the trainer');
+    await tap('#cd_kind'); await pg.waitForTimeout(600); await tap('.cdk-s[data-k="airbike"]'); await pg.waitForTimeout(300);
+    eq(await E(()=>[NAV[NAV.length-1].screen,document.getElementById('cd_kind').textContent.includes(cardioName('airbike')),viewOf('bike.place')]),['cready',true,'trainer'],'a tap on a picture picks it on the start screen; a bike of no place leaves the place');
+    await E(()=>{NAV=[];render()}); await pg.waitForTimeout(300);
     eq(await E(()=>document.querySelector('#sportgo #spdplace').textContent.includes(cardioName('airbike'))),true,'a bike of no place says its own name');
   });
   await t('Start a run: one tap to the start, outdoors at first; the kind is changed there and that kind is the one that runs',async()=>{
     await clean(); await E(()=>{NAV=[];viewSet('sport.scope','run');setTab('train')}); await tap('#cd_entry');
     eq([await top(),await E(()=>document.querySelector('#cd_kind .k-value, #cd_kind').textContent.indexOf(cardioName('run'))>=0)],['cready',true],'outdoors stands chosen');
-    await tap('#cd_kind'); eq(await top(),'cstart'); await tap('.cd-tile[data-k="treadmill"]');
+    await tap('#cd_kind'); eq([await top(),await E(()=>!!document.querySelector('#scrim #cdkcar'))],['cready',true],'the kinds slide in a popup over the start'); await tap('.cd-tile[data-k="treadmill"]');
     eq([await top(),await E(()=>document.getElementById('cd_kind').textContent.indexOf(cardioName('treadmill'))>=0)],['cready',true],'back on the start with the treadmill');
     await tap('#cd_start'); eq([await top(),await E(()=>smoRun().c.k)],['srun','treadmill']); await E(()=>{smoRunClear();NAV=[];render()});
   });

@@ -8445,6 +8445,17 @@ img.gy-sc{object-fit:contain!important}
 .gy-dots{display:flex;gap:6px;justify-content:center;align-items:center;height:4px}
 .gy-dots b{width:18px;height:4px;border-radius:2px;background:var(--fg-2);opacity:.35;transition:width .3s,opacity .3s}
 .gy-dots b.on{width:34px;background:var(--acc);opacity:1}
+/* the kind of a sport in a popup that slides like «Мої зали» (ui/cardio.js cardioKindSheet) */
+.cdk{display:flex;flex-direction:column;gap:var(--sp-4)}
+.cdk .gy-car{height:clamp(150px,26vh,220px)}
+.cdk .gy-in.cdk-s{display:grid;place-items:center;background:none;border:0;padding:0;min-height:0;cursor:pointer}
+.cdk .cdk-s>img{position:absolute;inset:0;left:0;width:100%;height:100%;max-width:none;object-fit:contain}
+.cdk .cdk-s>.cd-emo{font-size:96px;line-height:1;color:var(--fg-2)}
+.cdk .cdk-s>.cd-ic svg{width:96px;height:96px}
+.cdk .gy-now{min-height:0}
+.cdk .pic-lt{background:none}
+.cdk .gy-dots b.on{background:var(--sport,var(--acc))}
+.cdk .gy-dots button{width:var(--tap);height:var(--tap);display:grid;place-items:center;background:none}
 /* settings */
 .gy-who{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--sp-1)}
 .gy-pic1{position:relative;display:block;width:min(100%,280px);height:230px;margin-bottom:var(--sp-2);background:none}

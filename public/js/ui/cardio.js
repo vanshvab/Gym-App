@@ -19,10 +19,14 @@ const cardioName=k=>t(CARDIO_NAME[k]);
 const CARDIO_SUB={ride:'cardio.sub.ride',bike:'cardio.sub.bike',trainer:'cardio.sub.trainer',airbike:'cardio.sub.airbike'};
 const cardioSub=k=>CARDIO_SUB[k]?t(CARDIO_SUB[k]):'';
 /* The figure on the machine; outdoors the sport's own figure, drawn in its colour already. */
-const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',trainer:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim',snowboard:'snow',ski:'snow'};
+const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim',snowboard:'snow',ski:'snow'};
 const cardioSrc=k=>{const s=CARDIO_SPORT_PIC[k];return s?['/img/sport/'+s,'/img/sport/light/'+s]:['/img/eq/cardio/'+k,'/img/eq/cardio/'+k+'-l']};
+/* Kinds whose own picture is still being drawn: a plain icon stands in, never another thing's picture (Ivan, 29 Dec: the outdoor
+   bike shown for the smart trainer «не відповідає дійсності»). Its file goes to img/eq/cardio/<k>.webp and the line goes. */
+const CARDIO_NOPIC={};
 function cardioImg(k,cls){
   if(k==='snowboard')return'<span class="cd-emo" aria-hidden="true">🏂</span>';      // the figure of snow is a skier
+  if(CARDIO_NOPIC[k])return'<span class="cd-emo cd-ic" aria-hidden="true">'+icon(CARDIO_NOPIC[k],40)+'</span>';
   const s=CARDIO_SPORT_PIC[k], src=cardioSrc(k);
   return['dk','lt'].map((x,i)=>'<img class="'+(cls||'sp-img')+' pic-'+x+(s?'':' cd-hue')+'" src="'+src[i]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()">').join('');
 }
@@ -93,6 +97,47 @@ function cardioPlaceFollow(mode,k){
 function cardioPick(mode,k){viewSet(cardioPickKey(mode),k);cardioPlaceFollow(mode,k);haptic('tap');render()}
 /* The kind changed from the start screen: chosen, and back to that start. */
 function cardioRePick(mode,k){const up=NAV[NAV.length-2];if(up&&up.params)up.params.k=k;viewSet(cardioPickKey(mode),k);cardioPlaceFollow(mode,k);haptic('tap');back()}
+/* ---------- the kind, picked in a popup that slides ----------
+   The kinds of one sport as the cards of «Мої зали» (ui/screen-gyms.js): one big picture in the middle, the others behind it
+   smaller and dim, the dashes under them, the name and its line, one button (Ivan, 29 Dec: «це має бути попап… слайдер, плюс-мінус
+   такий, як ми обираємо зал… подібний дизайн, подібна анімація, подібні слайди, свайпи»). A tap on a picture picks it at once.
+   ready: opened from the start screen, which then shows the kind picked; otherwise the page under it redraws. */
+function cardioKindSheet(mode,ready){
+  const all=cardioOf(mode); if(all.length<2)return;
+  const on=cardioPicked(mode).k, at=Math.max(0,all.findIndex(c=>c.k===on));
+  sheet('<div class="gy cdk" id="cdk" data-mode="'+mode+'" data-ready="'+(ready?1:'')+'"'+sportAttr(mode)+'><h3>'+esc(t('cardio.kindT'))+'</h3>'+
+    '<div class="gy-car cdk-car" id="cdkcar" onscroll="cdkMove()">'+all.map(c=>'<div class="gy-card"><button type="button" class="gy-in cd-tile cdk-s" data-k="'+c.k+'" aria-label="'+uiAttr(cardioName(c.k))+'" onclick="cdkPick(\''+c.k+'\')">'+cdkImg(c.k)+'</button></div>').join('')+'</div>'+
+    '<div class="gy-dots" id="cdkdots">'+all.map((c,i)=>'<button type="button" aria-label="'+uiAttr(cardioName(c.k))+'" onclick="cdkSlide('+i+')"><b'+(i===at?' class="on"':'')+'></b></button>').join('')+'</div>'+
+    '<div class="gy-now" id="cdknow" aria-live="polite">'+cdkNow(all[at].k)+'</div>'+
+    uiBtn(t('cardio.kindGo'),'cdkPick()','primary cd-go block',sportAttr(mode)+' id="cdkgo"')+'</div>');
+  const c=document.getElementById('cdkcar'); if(c){c.dataset.at=at;requestAnimationFrame(()=>{c.scrollLeft=at*(c.firstElementChild?c.firstElementChild.offsetWidth:0);cdkMove()})}
+}
+const cdkNow=k=>'<h2>'+esc(cardioName(k))+'</h2>'+(cardioSub(k)?'<p>'+esc(cardioSub(k))+'</p>':'');
+/* the stage takes the big picture where there is one (the sport's mannequin, 640 px), else the drawn machine */
+const cdkImg=k=>{const s=CARDIO_SPORT_PIC[k], big=s&&typeof sportBigSrc==='function'?sportBigSrc(s):'';
+  return big?'<img class="cdk-img" src="'+big+'" alt="" draggable="false" decoding="async">':cardioImg(k,'cdk-img')};
+function cdkSlide(i){const c=document.getElementById('cdkcar');if(c&&c.firstElementChild)c.scrollTo({left:i*c.firstElementChild.offsetWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+/* the same motion as gyMove: the card in the middle full size, the others smaller and dim (only dim with reduced motion) */
+function cdkMove(){
+  const c=document.getElementById('cdkcar'), b=document.getElementById('cdk'); if(!c||!b||!c.children.length)return;
+  const w=c.firstElementChild.offsetWidth||1, x=c.scrollLeft/w, calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  [].forEach.call(c.children,function(k,i){
+    const d=Math.max(-1,Math.min(1,i-x)), n=k.firstElementChild;
+    n.style.opacity=1-Math.abs(d)*.66;
+    if(!calm)n.style.transform='translateX('+(d*7)+'%) scale('+(1-Math.abs(d)*.42)+')';
+  });
+  const all=cardioOf(b.dataset.mode), at=Math.max(0,Math.min(all.length-1,Math.round(x)));
+  if(String(at)===c.dataset.at)return; c.dataset.at=at;
+  [].forEach.call(document.querySelectorAll('#cdkdots b'),(e,i)=>e.classList.toggle('on',i===at));
+  const now=document.getElementById('cdknow'); if(now)now.innerHTML=cdkNow(all[at].k);
+}
+function cdkPick(k){
+  const b=document.getElementById('cdk'), c=document.getElementById('cdkcar'); if(!b)return;
+  const mode=b.dataset.mode, all=cardioOf(mode); k=k||(all[+(c&&c.dataset.at)||0]||all[0]).k;
+  viewSet(cardioPickKey(mode),k); cardioPlaceFollow(mode,k); haptic('tap');
+  const top=NAV[NAV.length-1]; if(b.dataset.ready&&top&&top.params)top.params.k=k;
+  closeSheet(); render();
+}
 function cardioPlaceSet(p){viewSet('cardio.place',p);render()}
 function viewCardioStart(p){
   const mode=p&&cardioOf(p.mode).length?p.mode:'', all=mode?cardioOf(mode):cardioAt(cardioPlaceNow()), on=cardioPicked(mode).k;
@@ -122,10 +167,10 @@ function viewCardioReady(p){
   p=p||{}; const x=plrOf(p), mode=x?plrMode(x):p.mode, many=x?!mode||cardioOf(mode).length>1:p.pick&&p.mode&&cardioOf(p.mode).length>1, d=(p.pick&&p.mode?cardioPicked(p.mode):cardioDef(p.k))||CARDIO[0], k=d.k, src=smoSource(), link=cardioLink(Object.assign({},p,{k:k})), way=cardioKcalWay();
   const from=(l,v,sub,name)=>uiRow({raw:true,label:esc(t(l)),sub:sub?esc(sub):'',end:v?'<span class="k-value"'+(name?' translate="no"':'')+'>'+esc(v)+'</span>':''});
   return uiScreen({title:t('cardio.before'),body:'<div class="k-stack cd-ready">'+(x?plrHead(x)+uiList([uiRow({raw:true,pic:cardioFig(k),label:esc(cardioName(k)),sub:esc(t(CARDIO_WHERE[cardioWhere(k,p.mode)])),
-        attr:'id="cd_kind"',chev:many,onclick:many?"go('cstart',{mode:'"+mode+"',ready:1})":''})])+(x.src==='stw'?sportIn(x.sport,calSteps(x)):''):
+        attr:'id="cd_kind"',chev:many,onclick:many?"cardioKindSheet('"+mode+"',1)":''})])+(x.src==='stw'?sportIn(x.sport,calSteps(x)):''):
         cardioHead(k,t(link.draft?'cardio.into':CARDIO_WHERE[cardioWhere(k,p.mode)])))+
       (many&&!x?uiList([uiRow({raw:true,pic:uiPic(smoIc(p.mode)),label:esc(t('cardio.kind')),value:cardioName(k),chev:true,attr:'id="cd_kind"',
-        onclick:"go('cstart',{mode:'"+p.mode+"',ready:1})"})]):'')+
+        onclick:"cardioKindSheet('"+p.mode+"',1)"})]):'')+
       (k==='pool'?'<div class="k-group"><div class="k-sec">'+esc(t('swplay.len'))+'</div>'+swimPoolSeg()+'</div>':'')+
       (p.draft?'':plrOffer(p.mode||d.mode,k,x))+
       uiList([src?uiRow({raw:true,pic:uiPic('watch'),label:'<span translate="no">'+esc(src)+'</span>',sub:esc(garminRowSub()),value:t('cardio.afterSync'),onclick:"go('garmin')"}):

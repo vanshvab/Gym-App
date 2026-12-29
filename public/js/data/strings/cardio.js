@@ -15,6 +15,9 @@ strings('cardio',{
   place:          ['Where','Де'],
   next:           ['Next','Далі'],
   kind:           ['Activity','Вид'],
+  /* the popup that slides through the kinds of one sport (ui/cardio.js cardioKindSheet) */
+  kindT:          ['What are you riding today?','На чому сьогодні?'],
+  kindGo:         ['Choose','Обрати'],
   'n.treadmill':  ['Treadmill','Доріжка'],
   'n.bike':       ['Stationary bike','Велотренажер'],
   'n.trainer':    ['Smart trainer','Смарт-тренажер'],

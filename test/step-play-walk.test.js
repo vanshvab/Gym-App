@@ -10,7 +10,7 @@ let pass=0,fail=0;
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,3).join(' '));fail++}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
 /* what is on offer and which kinds there are, written out: a kind or a template taken away fails here */
-const KINDS={bike:['bike','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']};
+const KINDS={bike:['bike','trainer','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']};
 const TPL={bike:['endurance','recovery','sweetspot','threshold','vo2'],run:['endurance','recovery','threshold','vo2'],swim:['endurance','threshold']};
 /* the first step, seconds, and the name of the one after it, from the ready workouts as they are described (STW_TPL) */
 const FIRST={bike:{endurance:600,recovery:1800,sweetspot:600,threshold:600,vo2:720},run:{endurance:600,recovery:1800,threshold:600,vo2:720},swim:{endurance:600,threshold:480}};
