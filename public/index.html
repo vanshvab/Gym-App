@@ -3793,6 +3793,7 @@ nav.tabbar .tpill,nav.tabbar .tglass{display:none}
 .plr-tr>.iconbtn{flex:none;width:50px;height:50px;background:var(--tile);border-radius:15px}
 .plts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .plt{min-width:0;display:flex;flex-direction:column;align-items:stretch;height:110px;padding:12px 14px;border:0;border-radius:20px;background:var(--tile);color:var(--fg);font:inherit;text-align:left;overflow:hidden}
+.plt-hv{display:contents}
 .plt:last-child:nth-child(odd){grid-column:1/-1}
 .plt-l{display:flex;align-items:center;gap:6px;height:20px;font-size:15px;line-height:20px;color:var(--fg-2);white-space:nowrap}
 .plt-l>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -3982,6 +3983,11 @@ html:has(#view .plr) nav.tabbar{display:none}
   .plr-free[data-page="main"]>.plts .plt-v.xl b{font-size:min(24px,max(16px,calc(100cqh - 44px)))}
   @container (max-height:96px){.plr-free .plt-s{display:none}.plr-free .plt-v small{font-size:15px}}
   @container (max-height:72px){.plr-free .plt-no{font-size:16px;line-height:20px}.plr-free .plt-l{height:16px;font-size:13px;line-height:16px}.plr-free .plt-l svg{display:none}.plr-free .plt-v{margin-top:1px}}
+  /* A tile squeezed under 60px (a day on snow on an iPhone SE: its line, its run and the voice switch share the screen) lays its name
+     and its figure side by side, so the figure has the tile's whole height and never leaves it. */
+  @container (max-height:60px){.plr-free .plts:not(.plt-wig) .plt-hv{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-height:0}
+    .plr-free .plts:not(.plt-wig) .plt-hv>.plt-l{flex:0 1 auto;min-width:0;margin:0}.plr-free .plts:not(.plt-wig) .plt-hv>.plt-v{flex:none;margin:0 0 0 auto}
+    .plr-free .plts:not(.plt-wig) .plt-hv>.plt-v b{font-size:min(30px,max(16px,calc(100cqh - 2px)))}.plr-free .plts:not(.plt-wig) .plt-hv>.plt-v small{font-size:12px}}
   .plr-free[data-page="main"]>.plt-dots{margin-top:0}
   .plr-free[data-page="main"]>.plts.many{gap:8px}
   .plr-free[data-page="main"]>.plts>.plt{padding:10px 14px}

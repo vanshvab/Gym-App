@@ -63,7 +63,7 @@ function pltTile(x,s,i,pick){
   const f=plfDef(x.id), head='<span class="plt-l">'+icon(pick==null?pltIc(f,s?s.k:'bike'):'plGrip',17)+'<span>'+esc(pltName(x.id))+'</span></span>', at='" data-plt="'+x.id+'" data-st="'+x.st;
   if(x.st==='ask'&&pick==null)return'<button type="button" class="plt plt-ask'+at+'" id="plt_ask" onclick="go(\'trn\')">'+'<span class="plt-l">'+icon(PLT_IC[f.g],26)+'</span><b>'+esc(t(f.from==='hr'?'ptile.connectHr':'ptile.connect'))+'</b>'+icon('fwd',20)+'</button>';
   const g=x.st==='on'&&s?pltFig(x.id,s):{n:'',u:'',sub:pltSaysOf(x.id),at:'',z:0}, lost=x.st==='lost';
-  const body=head+'<span class="plt-v'+pltLong(g.n)+'"><b class="num" id="plt_v'+i+'" style="min-width:'+(s&&s.sport==='snow'&&f.as==='kmh'?2:PLT_CH[f.as]||0)+'ch">'+esc(lost?'':g.n||(pick==null?'—':''))+'</b><small id="plt_u'+i+'">'+esc(g.u)+'</small></span>'+
+  const body='<span class="plt-hv">'+head+'<span class="plt-v'+pltLong(g.n)+'"><b class="num" id="plt_v'+i+'" style="min-width:'+(s&&s.sport==='snow'&&f.as==='kmh'?2:PLT_CH[f.as]||0)+'ch">'+esc(lost?'':g.n||(pick==null?'—':''))+'</b><small id="plt_u'+i+'">'+esc(g.u)+'</small></span></span>'+
     (lost?'<strong class="plt-no">'+esc(t('ptile.noSignal'))+'</strong>':'')+
     '<span class="plt-s"><span class="plt-m" id="plt_m'+i+'">'+(lost?'<i class="plt-red" aria-hidden="true"></i>':pltMark(g.at))+'</span><span id="plt_s'+i+'">'+esc(lost?pltAgain(f.from):g.sub)+'</span><span id="plt_z'+i+'" class="plt-zs">'+(g.z?pltPips(g.z):'')+'</span></span>';
   return pick==null?'<div class="plt'+at+'" id="plt_'+i+'" data-at="'+g.at+'">'+body+'</div>':
@@ -460,7 +460,7 @@ function viewPtiles(){
 /* A tile dragged by its head to the place of another; from anywhere else the page scrolls. */
 let PLTDRAG=null, PLTGRAB=null;
 if(typeof document!=='undefined'&&document.addEventListener){
-  document.addEventListener('pointerdown',function(e){const h=e.target.closest&&e.target.closest('.ptiles .plt[data-n] .plt-l');PLTGRAB=h?{n:+h.parentNode.dataset.n,x:e.clientX,y:e.clientY,el:h.parentNode,id:e.pointerId}:null});
+  document.addEventListener('pointerdown',function(e){const h=e.target.closest&&e.target.closest('.ptiles .plt[data-n] .plt-l');PLTGRAB=h?{n:+h.closest('.plt[data-n]').dataset.n,x:e.clientX,y:e.clientY,el:h.closest('.plt[data-n]'),id:e.pointerId}:null});
   document.addEventListener('pointermove',function(e){
     const d=PLTGRAB; if(!d||e.pointerId!==d.id)return; const dx=e.clientX-d.x, dy=e.clientY-d.y;
     if(!PLTDRAG){if(Math.abs(dx)+Math.abs(dy)<8)return;PLTDRAG=d;d.el.classList.add('drag');haptic('tap')}
