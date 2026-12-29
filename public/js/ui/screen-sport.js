@@ -89,7 +89,8 @@ function viewEndur(sc){
   if(THR_MAIN[sc]){const offer=thrOfferCard(sc);if(offer)parts.push(offer)}
   parts.push(sportSetRow(sc));
   /* All activities together live in Analytics · Overall (Ivan, 11 Dec): each mode has its own recent and history. */
-  if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
+  /* «Coming soon» left the page (29 Dec): records are being built in their own thread and will stand here with figures; a promise
+     with nothing in it was one more card to read. */
   return parts.filter(Boolean);
 }
 /* The thresholds in figures for the row's line: «220 W · ≈ 164 bpm»; a threshold not known yet is left out. */
