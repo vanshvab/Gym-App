@@ -17,7 +17,8 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')};
 
 /* the browser's speech, as it behaves: a queue of one being spoken, cancel() errors the current one */
 function mockSpeech(){
-  const S={said:[],now:null,clock:0};
+  const S={said:[],now:null,clock:0,timers:[]};
+  S.tick=ms=>{S.clock+=ms;const due=S.timers.filter(x=>x.at<=S.clock);S.timers=S.timers.filter(x=>x.at>S.clock);due.forEach(x=>x.f())};
   S.speechSynthesis={
     speak(u){if(S.now)throw new Error('the page spoke over a sentence still being said');S.now=u;S.said.push(u.text)},
     cancel(){const u=S.now;S.now=null;if(u&&u.onerror)u.onerror({error:'interrupted'})}
@@ -29,7 +30,8 @@ function boot(lang){
   const S=mockSpeech();
   const ctx={console,Math,JSON,Object,Array,String,Number,RegExp,Intl,Promise,isNaN,isFinite,
     ST:{settings:{lang:lang}},navigator:{languages:[lang]},speechSynthesis:S.speechSynthesis,
-    SpeechSynthesisUtterance:function(x){this.text=x},Date:{now:()=>S.clock}};
+    SpeechSynthesisUtterance:function(x){this.text=x},Date:{now:()=>S.clock},
+    setTimeout:(f,ms)=>{const id=S.timers.length+1;S.timers.push({id:id,f:f,at:S.clock+ms});return id},clearTimeout:id=>{S.timers=S.timers.filter(x=>x.id!==id)}};
   ctx.globalThis=ctx; vm.createContext(ctx);
   ['core/lang.js','data/strings/voice.js','domain/voice-cues.js','ui/voice-say.js'].forEach(f=>vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8'),ctx,{filename:f}));
   vm.runInContext('globalThis.__v={voiceStep,voiceSplitOf,voicePaceParts,voiceText,voiceSay,voiceHush,VSAYQ,t};',ctx);
@@ -168,6 +170,13 @@ T('a sentence that waited longer than 5 s is dropped, not said late',()=>{
 T('hush empties the queue and stops the voice',()=>{
   const {v,S}=boot('en');
   v.voiceSay('One.',{prio:3}); v.voiceSay('Two.',{prio:4}); v.voiceHush(); is(S.now,null); S.finish(); is(S.said,['One.']);
+});
+
+T('a sentence whose end never comes (iOS after an interruption) does not stop the voice for good',()=>{
+  const {v,S}=boot('en');
+  v.voiceSay('In 200 metres, turn left onto Storgata.',{prio:1,kind:'turn'}); v.voiceSay('Kilometre 7.',{prio:4,kind:'split'});
+  /* no onend: 2 s + 39 characters × 120 ms = 6.68 s later the next one goes, the split now stale is dropped */
+  S.now=null; S.tick(6000); is(S.said.length,1); v.voiceSay('Turn left.',{prio:1,kind:'turn'}); S.tick(700); is(S.said,['In 200 metres, turn left onto Storgata.','Turn left.']);
 });
 
 console.log('\n'+pass+' passed, '+fail+' failed');
