@@ -41,7 +41,7 @@ TR_SCREENS.push(['my map city',EX_SEED('oslo')+"NAV=[{screen:'explored',params:{
   ['my map all places',EX_SEED('oslo')+"EXP_ALL={wait:false,rows:[{id:'oslo',share:.011,m:14000,all:1241000}],km2:2.4};NAV=[{screen:'exploredAll',params:{}}]"]);
 /* My routes: the two streets of the seed above as two routes, the second with a climb, and Torshov's share opened */
 const MYR_SEED=EX_SEED('oslo')+"(()=>{const d="+EX_D('oslo')+",T=[{id:'a',k:'run',at:'2026-12-01T08:00:00Z',pts:routeUnpack({p:d.s[0].slice(1)},'',true)},{id:'b',k:'bike',at:'2026-12-03T08:00:00Z',pts:routeUnpack({p:d.s[1].slice(1)},'',true)}],pts={};T.forEach(x=>{pts[x.id]=x.pts});"+
-  "MYR={wait:false,rows:myrRows(T,[{date:'2026-12-03',elev:85,ext:'b'}],EXP_M.K.gain||{}).reverse(),pts:pts,place:{id:'oslo',name:'Oslo',share:.011,m:14000,all:1241000}}})();";
+  "MYR={wait:false,rows:myrRows(T,[{date:'2026-12-03',elev:85,ext:'b'}],EXP_M.K.gain||{}).reverse(),pts:pts,place:{id:'oslo',name:exNameOf(EXP_M.list[0]),share:.011,m:14000,all:1241000}}})();";
 TR_SCREENS.push(['maps on phone',"viewSet('mapreg.cc','UA');viewSet('mapreg.pick.UA','UA-18,UA-32');MAPREG=null;TAB='train';NAV=[{screen:'mapRegions',params:{}}]"],
   ['maps on phone norway',"viewSet('mapreg.cc','NO');viewSet('mapreg.pick.NO','');MAPREG=null;TAB='train';NAV=[{screen:'mapRegions',params:{}}]"]);
 TR_SCREENS.push(['my routes',MYR_SEED+"NAV=[{screen:'myRoutes',params:{}}]"],['my routes all',MYR_SEED+"NAV=[{screen:'myRoutesAll',params:{}}]"],['my route',MYR_SEED+"NAV=[{screen:'myRoute',params:{id:'a'}}]"]);
