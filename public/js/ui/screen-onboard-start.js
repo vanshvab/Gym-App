@@ -54,6 +54,7 @@ function viewStart(){
   if(at==='auth'&&signedIn())at='welcome';
   if(at==='auth')return fsWrap(uiBackRow("obnGo('welcome',-1)")+obAuth(true));
   if(at==='sports')return fspSports();
+  if(at==='main')return fspMainPick();
   if(at==='from')return fspFrom();
   if(at==='import')return lkHist();
   if(at==='tune')return fsTune();

@@ -32,13 +32,15 @@ const tap=async(p,s)=>{await p.click(s);await p.waitForTimeout(250)};
     await tap(p,'.fsp-card[data-k="run"]');await tap(p,'.fsp-card[data-k="bike"]');
     const pressed=await p.evaluate(()=>[...document.querySelectorAll('.fsp-card[aria-pressed="true"]')].map(c=>c.dataset.k));
     await t(lang+': a tapped sport says it is picked',()=>eq(pressed,['run','bike'],'pressed'));
-    const main1=await p.evaluate(()=>[...document.querySelectorAll('.fsp-chip')].map(c=>[c.dataset.sport||'',c.getAttribute('aria-current')]));
-    await tap(p,'.fsp-chip:not(.main)');
-    const main2=await p.evaluate(()=>[...document.querySelectorAll('.fsp-chip')].map(c=>c.getAttribute('aria-current')));
-    await t(lang+': the first pick is the main sport, and a tap on another pick makes that one the main sport',()=>{
-      eq(main1.map(x=>x[1]),['true',null],'before');eq(main2,['true',null],'after')});
-    await t(lang+': the picks are now bike first, then run',async()=>eq(await p.evaluate(()=>fspPicks()),['bike','run'],'picks'));
-    await tap(p,'#fsp_go');await p.waitForSelector('#fsp_on');
+    const nums=await p.evaluate(()=>[...document.querySelectorAll('.fsp-card[aria-pressed="true"] .fsp-tk')].map(b=>b.textContent));
+    await t(lang+': each picked card shows its place in the order',()=>eq(nums,['1','2'],'numbers'));
+    await tap(p,'#fsp_go');await p.waitForSelector('.fsp-mrow');
+    const rows1=await p.evaluate(()=>[...document.querySelectorAll('.fsp-mrow')].map(r=>[r.dataset.k,r.getAttribute('aria-checked')]));
+    await t(lang+': with two picked the next step asks which is the main sport, the first pick checked',()=>eq(rows1,[['run','true'],['bike','false']],'rows'));
+    await tap(p,'.fsp-mrow[data-k="bike"]');
+    const rows2=await p.evaluate(()=>[...document.querySelectorAll('.fsp-mrow')].map(r=>[r.dataset.k,r.getAttribute('aria-checked')]));
+    await t(lang+': a tap on bike makes it the main sport and moves it first',()=>eq(rows2,[['bike','true'],['run','false']],'rows'));
+    await tap(p,'#fsp_keep');await p.waitForSelector('#fsp_on');
     const set=await p.evaluate(()=>({sports:ST.profile.sports,scope:viewOf('sport.scope'),shown:smoShown(),at:ST.onboard.at}));
     /* a new person's modes are run, swim, bike (SMO_NEW); the picks go first in their order, the gym after them, swim after it */
     await t(lang+': bike then run go into the profile, Sport lists bike, run, gym, swim and opens on bike, the history screen follows',()=>

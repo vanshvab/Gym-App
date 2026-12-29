@@ -61225,14 +61225,35 @@
   "block": "viewOnboard",
   "view": "як є"
  },
- "fr-sports|button|Gym, your main sport": {
+ "fr-main|button|Back": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewOnboard",
   "block": "viewOnboard",
   "view": "як є"
  },
- "fr-sports|button|Make Run your main sport": {
+ "fr-main|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|radio|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|radio|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|radio|Run": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewOnboard",

@@ -187,7 +187,7 @@ const SCREEN_OF={
   weekAnFew:'weekAn', strategyWeek:'strategy',
   /* the first run (Ivan, 22 Dec, A2; ui/screen-onboard-start.js): its steps are one view, the empty workout is the
      logger, and after the first saved workout two routes */
-  'fr-sports':'viewOnboard','fr-from':'viewOnboard','fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
+  'fr-sports':'viewOnboard','fr-main':'viewOnboard','fr-from':'viewOnboard','fr-start':'viewOnboard','fr-start-low':'viewOnboard','fr-start-home':'viewOnboard','fr-goal':'viewOnboard','fr-days':'viewOnboard',
   'fr-place':'viewOnboard','fr-own':'viewOnboard','fr-import':'viewOnboard','fr-auth':'viewOnboard','fr-tune':'viewOnboard','fr-exact':'viewOnboard',
   /* before the first run, signed out: the language of the first visit (Ivan, 24 Dec) and the sign-in */
   'lang-first':'viewLang',signin:'viewSignin','signin-wide':'viewSignin','signin-code':'viewSignin','signin-code-error':'viewSignin',

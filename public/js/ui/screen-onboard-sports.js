@@ -7,6 +7,7 @@
 
      'sports'  what is trained: every sport as a card in one sideways strip (the catalogue of domain/sport-modes.js),
                one or several picked. Next writes the profile's sports and turns those Sport modes on.
+     'main'    with several picked: which is the main sport, the app opening on it and Sport listing it first.
      'from'    where the history comes from: one row per app whose export the importer reads today (Hevy, Strong,
                Strava's archive, Garmin's, any watch's FIT/TCX/GPX, MacroFactor, any table). A row says where the file
                is and opens the picker; the import itself is the app's one importer (ui/screen-import.js), which asks
@@ -16,8 +17,8 @@
    Then the gym's own first screen (ui/screen-onboard-start.js, 'welcome') when the gym was picked; without it the app
    opens on Sport, on the first sport picked.
 
-   The picks are kept in the order they were made; the first is the main sport, and a tap on another pick under the strip makes
-   it the main one. Next writes that order into Sport (smoOrder): the main sport first, the gym where it stands.
+   The picks are kept in the order they were made, each card showing its place. With several, 'main' asks which is the main
+   sport (a large row per pick); then that order goes into Sport (smoOrder): the main sport first, the gym where it stands.
 
    The picks stand in a view value while the screen is open (start.sports) and become the person's choice only on Next. */
 
@@ -30,23 +31,17 @@ const fspPicks=()=>String(viewOf('start.sports','')||'').split(',').filter((k,i,
 const FSP_SUB={gym:'fsp.s_gym',run:'fsp.s_run',bike:'fsp.s_bike',swim:'fsp.s_swim'};
 const fspSub=k=>FSP_SUB[k]?t(FSP_SUB[k]):t(SMO_GROUP_KEY[(smoDef(k)||{}).g]||'smode.g.base');
 
-function fspCard(k,on){
-  return'<button type="button" class="fsp-card" data-k="'+k+'" aria-pressed="'+on+'" onclick="fspTap(\''+k+'\',this)"'+sportAttr(k)+'>'+
+function fspCard(k,n){
+  return'<button type="button" class="fsp-card" data-k="'+k+'" aria-label="'+esc(smoName(k))+'" aria-pressed="'+(n>0)+'" onclick="fspTap(\''+k+'\',this)"'+sportAttr(k)+'>'+
     '<img src="img/sport-big/'+k+'.webp" alt="" loading="lazy" decoding="async" draggable="false">'+
-    '<span class="fsp-tk" aria-hidden="true">'+icon('check',18)+'</span>'+
+    '<span class="fsp-tk" aria-hidden="true">'+(n||'')+'</span>'+
     '<span class="fsp-nm"><b>'+esc(smoName(k))+'</b><small>'+esc(fspSub(k))+'</small></span></button>';
 }
-/* Under the strip: what is picked, and — only where the gym and an endurance sport stand together — that one plan
-   holding them both is what Max is (the owner, 29 Dec: «Показувати перевагу Макс треба»). Said once, quietly. */
+/* Under the strip, only where the gym and an endurance sport stand together: one plan holding them both is what Max is
+   (the owner, 29 Dec: «Показувати перевагу Макс треба»). Said once, quietly, the badge first so it never hangs off the line. */
 function fspFoot(){
-  const L=fspPicks();
-  /* The picks in their order, the first one the main sport (the owner, 29 Dec: «треба запитувати за primary sport або sports»);
-     a tap on another one makes it the main sport. */
-  const chips=L.length?L.map((k,i)=>'<button type="button" class="fsp-chip'+(i?'':' main')+'"'+sportAttr(k)+' onclick="fspMain(\''+k+'\')"'+
-      ' aria-label="'+esc(t(i?'fsp.mainA':'fsp.mainIs',{name:smoName(k)}))+'"'+(i?'':' aria-current="true"')+'><i></i>'+esc(smoName(k))+
-      (i?'':'<small>'+esc(t('fsp.main'))+'</small>')+'</button>').join(''):'<span class="fsp-chip none">'+esc(t('fsp.spNone'))+'</span>';
-  const max=L.indexOf('gym')>=0&&L.some(k=>FSP_ENDUR.indexOf(k)>=0);
-  return'<div class="fsp-chips">'+chips+'</div>'+(L.length>1?'<p class="fsp-max">'+esc(t('fsp.mainHint'))+'</p>':'')+(max?'<p class="fsp-max">'+esc(t('fsp.spMax'))+' '+uiPro({in:true,max:true})+'</p>':'');
+  const L=fspPicks(), max=L.indexOf('gym')>=0&&L.some(k=>FSP_ENDUR.indexOf(k)>=0);
+  return max?'<p class="fsp-max">'+uiPro({in:true,max:true})+'<span>'+esc(t('fsp.spMax'))+'</span></p>':'';
 }
 function fspSports(){
   const L=fspPicks();
@@ -54,32 +49,55 @@ function fspSports(){
     '<div class="fs-top"><img src="icon-180.png" width="32" height="32" alt=""><b class="fs-mark">OVERHUMAN</b>'+
       (signedIn()?'':'<button type="button" class="k-btn ghost fs-sign" onclick="obnGo(\'auth\')">'+esc(t('start.signin'))+'</button>')+'</div>'+
     '<h1 class="fs-h1">'+esc(t('fsp.spT'))+'</h1><p class="fs-sub">'+esc(t('fsp.spS'))+'</p>'+
-    '<div class="fsp-strip" role="group" aria-label="'+esc(t('fsp.spA'))+'">'+FSP_ORDER.map(k=>fspCard(k,L.indexOf(k)>=0)).join('')+'</div>'+
+    '<div class="fsp-strip" role="group" aria-label="'+esc(t('fsp.spA'))+'">'+FSP_ORDER.map(k=>fspCard(k,L.indexOf(k)+1)).join('')+'</div>'+
     '<div id="fsp_foot" class="fsp-foot" role="status">'+fspFoot()+'</div>'+
     '<button type="button" class="k-btn fs-go" id="fsp_go" aria-disabled="'+!L.length+'" onclick="fspNext()"><span>'+esc(t('fsp.spGo'))+'</span></button>'+
     '<button type="button" class="fsp-look" onclick="obSkipPlan()">'+esc(t('start.look'))+'</button>'+
     '<div class="fs-legal"><span>'+esc(t('start.legal'))+'</span><a href="/terms.html" target="_blank" rel="noopener">'+esc(t('start.terms'))+'</a><a href="/privacy.html" target="_blank" rel="noopener">'+esc(t('start.priv'))+'</a></div>'+
     '</div>';
 }
-/* A pick below the strip becomes the main sport: it moves to the front, the rest keep their order. */
-function fspMain(k){
-  const L=fspPicks(), i=L.indexOf(k); if(i<=0)return;
-  L.splice(i,1);L.unshift(k);viewSet('start.sports',L.join(','));haptic('tap');
-  const f=$('#fsp_foot'); if(f)f.innerHTML=fspFoot();else render();
-}
-/* A tap changes the card and the line under the strip in place: a redraw would throw the strip back to its start. */
+/* A tap changes the cards and the line under the strip in place: a redraw would throw the strip back to its start. Each
+   picked card carries its place in the order, 1 first. */
 function fspTap(k,el){
   const L=fspPicks(), i=L.indexOf(k); if(i>=0)L.splice(i,1);else L.push(k);
   viewSet('start.sports',L.join(','));haptic('tap');
-  if(el)el.setAttribute('aria-pressed',String(i<0));
-  const f=$('#fsp_foot'), g=$('#fsp_go');
-  if(f&&g){f.innerHTML=fspFoot();g.setAttribute('aria-disabled',String(!L.length))}else render();
+  const cards=document.querySelectorAll('.fsp-card'), f=$('#fsp_foot'), g=$('#fsp_go');
+  if(!cards.length||!f||!g){render();return}
+  cards.forEach(c=>{const n=L.indexOf(c.dataset.k)+1;c.setAttribute('aria-pressed',String(n>0));const b=c.querySelector('.fsp-tk');if(b)b.textContent=n||''});
+  f.innerHTML=fspFoot();g.setAttribute('aria-disabled',String(!L.length));
 }
+/* Next: with one sport it is the main one; with several the next step asks which (the owner, 29 Dec: «треба запитувати за
+   primary sport або sports»). */
 function fspNext(){
   const L=fspPicks(); if(!L.length){toast(t('fsp.spOff'));haptic('warn');return}
+  haptic('tap');
+  if(L.length>1){obnGo('main');return}
+  fspKeep();
+}
+/* 'main': the picks as large rows, the main one first and marked, the others numbered in their order; a tap makes a sport
+   the main one. Its order is what Sport shows (smoOrder) and the sport the app opens on. */
+function fspMainPick(){
+  const L=fspPicks();
+  return lkPage('fsp-main',lkHead("obnGo('sports',-1)")+'<h1 class="fs-h1">'+esc(t('fsp.mainT'))+'</h1><p class="fs-sub">'+esc(t('fsp.mainS'))+'</p>'+
+    '<div class="fsp-mains" role="radiogroup" aria-label="'+esc(t('fsp.mainT'))+'">'+L.map((k,i)=>
+      '<button type="button" class="fsp-mrow" role="radio" data-k="'+k+'" aria-checked="'+(i===0)+'" onclick="fspMain(\''+k+'\')"'+sportAttr(k)+'>'+
+        '<img src="img/sport-big/'+k+'.webp" alt="" decoding="async" draggable="false">'+
+        '<span class="fsp-mt"><b>'+esc(smoName(k))+'</b><small>'+esc(i?fspSub(k):t('fsp.main'))+'</small></span>'+
+        '<span class="fsp-mn" aria-hidden="true">'+(i?i+1:icon('check',18))+'</span></button>').join('')+'</div>'+
+    '<button type="button" class="k-btn fs-go" id="fsp_keep" onclick="fspKeep()"><span>'+esc(t('fsp.spGo'))+'</span></button>');
+}
+/* A sport made the main one moves to the front; the others keep their order. */
+function fspMain(k){
+  const L=fspPicks(), i=L.indexOf(k); if(i<=0)return;
+  L.splice(i,1);L.unshift(k);viewSet('start.sports',L.join(','));haptic('tap');render();
+}
+/* The picks become the person's choice: the profile's sports in their order, Sport's modes in that order (the main sport
+   first, the gym where it stands) and Sport opening on the main sport. */
+function fspKeep(){
+  const L=fspPicks(); if(!L.length)return;
   const p=ST.profile;
   p.sports=L.map(k=>k==='gym'?'strength':FSP_ENDUR.indexOf(k)>=0?k:'other').filter((k,i,l)=>l.indexOf(k)===i);
-  smoOrder(L);                                // the main sport first in Sport, the others in this order (domain/sport-modes.js)
+  smoOrder(L);                                // domain/sport-modes.js
   viewSet('sport.scope',L[0]);
   onboard().picked=true;save();haptic('tap');
   obnGo('from');
@@ -120,7 +138,7 @@ function fspSum(h){
 }
 function fspFrom(){
   const h=fspHad(), any=h.n>0||h.same>0;
-  return lkPage('fsp-from',lkHead("obnGo('sports',-1)")+'<h1 class="fs-h1">'+esc(t('fsp.frT'))+'</h1><p class="fs-sub">'+esc(t('fsp.frS'))+'</p>'+
+  return lkPage('fsp-from',lkHead("obnGo(fspPicks().length>1?'main':'sports',-1)")+'<h1 class="fs-h1">'+esc(t('fsp.frT'))+'</h1><p class="fs-sub">'+esc(t('fsp.frS'))+'</p>'+
     (any?fspSum(h):'')+
     '<div id="imp_msg" class="fs-gap" role="status"></div>'+
     (any&&importsLive().length?'<div class="fs-list">'+lkRow('folder',t('look.cov'),'','coverageSheet()')+'</div>':'')+

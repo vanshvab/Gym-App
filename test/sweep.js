@@ -766,6 +766,7 @@ const SHR_SHEETS=[['send program',SHR_SHEET('psDraw()')],['send link',SHR_SHEET(
 SCREENS.push(...SHR_SCREENS);SHEETS.push(...SHR_SHEETS);
 const FR_SCREENS=[
   ['fr-sports',   FR('sports',"viewSet('start.sports','gym,run');","viewSet('start.sports','');")],
+  ['fr-main',     FR('main',"viewSet('start.sports','run,gym,bike');","viewSet('start.sports','');")],
   ['fr-from',     FR('from')],
   ['fr-start',    FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','fb3');viewSet('start.min',75);")],
   ['fr-start-low',FR('welcome',"viewSet('start.place','gym');viewSet('start.prog','ppl6');viewSet('start.per_ppl6',4);viewSet('start.min',90);")],
