@@ -38,9 +38,10 @@ function fspCard(k,n){
     '<span class="fsp-nm"><b>'+esc(smoName(k))+'</b><small>'+esc(fspSub(k))+'</small></span></button>';
 }
 /* Under the strip, only where the gym and an endurance sport stand together: one plan holding them both is what Max is
-   (the owner, 29 Dec: «Показувати перевагу Макс треба»). Said once, quietly, the badge first so it never hangs off the line. */
+   (the owner, 29 Dec: «Показувати перевагу Макс треба»). Said once, quietly, the badge first so it never hangs off the line.
+   Before the launch nothing of Pro or Max is shown (pro-hidden), so neither is this line. */
 function fspFoot(){
-  const L=fspPicks(), max=L.indexOf('gym')>=0&&L.some(k=>FSP_ENDUR.indexOf(k)>=0);
+  const L=fspPicks(), max=proShown()&&L.indexOf('gym')>=0&&L.some(k=>FSP_ENDUR.indexOf(k)>=0);
   return max?'<p class="fsp-max">'+uiPro({in:true,max:true})+'<span>'+esc(t('fsp.spMax'))+'</span></p>':'';
 }
 function fspSports(){
