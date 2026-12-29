@@ -42,6 +42,11 @@
 @font-face{font-family:'Onest';font-style:normal;font-weight:600;font-display:optional;src:url('fonts/onest-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Onest';font-style:normal;font-weight:700;font-display:optional;src:url('fonts/onest-latin-700.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Onest';font-style:normal;font-weight:700;font-display:optional;src:url('fonts/onest-cyrillic-700.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+/* The map writes its names with the app's own font: MapLibre asks for a face by its full name (ui/map-style.js). Same files. */
+@font-face{font-family:'Onest Medium';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-latin-500.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest Medium';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-cyrillic-500.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Onest SemiBold';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-latin-600.woff2') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Onest SemiBold';font-style:normal;font-weight:400;font-display:optional;src:url('fonts/onest-cyrillic-600.woff2') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 /* Typefaces ship with the app: a phone in a basement has no network,
    and no request leaves for a third party. 167 KB for both families. */
 
@@ -306,7 +311,7 @@ body.sheet-open .appbar,body.sheet-open>.pinhost{transform:scale(.94);filter:bri
    tappable thing may start: 24 px under the safe area. With no status bar over the page (inset 0: a desktop, a
    browser tab) it is 0, so every max(own space, --topfree) keeps its own space and nothing changes. Everything that
    stands at the top reads this and never env() itself; test/top-clear.test.js holds it. */
-:root{--topfree:min(env(safe-area-inset-top,0px)*9,env(safe-area-inset-top,0px) + 24px)}
+:root{--topfree:min(env(safe-area-inset-top,0px)*9,env(safe-area-inset-top,0px) + 24px);--safetop:env(safe-area-inset-top,0px)}
 /* A screen without the app bar has nothing solid over its top once it is scrolled: its lines ran under the clock and
    the island. The same strip in the page's colour the pinned bar gives the others; 0 px high with no status bar. */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--topfree);z-index:19;background:var(--bg)}
@@ -6676,6 +6681,151 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .yp-res{min-height:112px}.yp-res b{display:block;font-size:18px;font-weight:600;line-height:1.35}.yp-res p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--fg-2)}.yp-res .yp-bad{margin:0;font-size:15px;color:var(--fg)}
 .yp-o{display:flex;align-items:center;gap:12px;min-height:60px}.yp-o+.yp-o{border-top:1px solid var(--line)}.yp-o>span{flex:1;min-width:0}.yp-o b{display:block;font-size:16px;font-weight:600}.yp-o small{font-size:14px;color:var(--fg-2)}.yp-o .iconbtn{flex:none;width:44px;height:44px}.yp-o .iconbtn:disabled{opacity:.3}
 @media (max-width:359px){.yp-top h2{font-size:26px}.yp-3>div,.yp-3>div:first-child{padding:0 9px}.yp-3 b{font-size:16px}.yp-3 small{font-size:13px}.yp-pn{margin-left:0;gap:6px}.yp-pn b{font-size:14.5px}}
+/* a route on a map and its heights (ui/route-map.js): grey ground, water in its own hue, the route in the sport's */
+.rm{margin:0;position:relative;overflow:hidden;border-radius:var(--r);background:var(--tile)}
+.rm>svg,.rm-h{display:block;width:100%;height:auto}
+.rm-field{fill:color-mix(in srgb,var(--fg) 4%,transparent)}
+.rm-wood{fill:color-mix(in srgb,var(--fg) 7%,transparent)}
+.rm-water{fill:color-mix(in srgb,var(--water) 24%,var(--tile))}
+.rm :is(.rm-road,.rm-path,.rm-river,.rm-case,.rm-line,.rm-scale),.rm-h .rm-line{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.rm-river{stroke:color-mix(in srgb,var(--water) 40%,var(--tile));stroke-width:2}
+.rm-road{stroke:color-mix(in srgb,var(--fg) 16%,var(--tile));stroke-width:3}
+.rm-path{stroke:color-mix(in srgb,var(--fg) 26%,var(--tile));stroke-width:1.5;stroke-dasharray:1 4}
+.rm-case{stroke:var(--tile);stroke-width:9}
+.rm-line{stroke:var(--sport,var(--acc));stroke-width:5}.rm-line.thin{stroke-width:2.5}
+.rm-fill{fill:color-mix(in srgb,var(--sport,var(--acc)) 16%,transparent)}
+.rm-end{fill:var(--fg);stroke:var(--tile);stroke-width:3}
+.rm-top{fill:var(--fg)}
+.rm text,.rm-h text{font-family:var(--font-ui)}
+.rm :is(.rm-name,.rm-sc){paint-order:stroke;stroke:var(--tile);stroke-width:4px;stroke-linejoin:round}
+.rm-name{font-size:14px;font-weight:600;text-anchor:middle;fill:var(--fg)}
+.rm-sub{font-size:12px;font-weight:500;fill:var(--fg-2)}
+.rm-place{font-size:12px;text-anchor:middle;fill:var(--fg-2)}
+.rm-sc{font-size:12px;fill:var(--fg-2)}.rm-sc.end{text-anchor:end}
+.rm-scale{stroke:var(--fg-2);stroke-width:2}
+.rm-by{position:absolute;right:0;bottom:0;padding:2px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:11px;line-height:16px;color:var(--fg-2);background:var(--tile)}
+/* Routes: the real map (ui/map-view.js) and its screens (ui/screen-routes.js). A hike is orange here, on the map and in its
+   figures (Ivan does not want brown): --route-line for the line, --route-ink for text, AA on the tile. */
+:root{--route-line:#FF8A33;--route-ink:#FF9A4D;--rt-soft:color-mix(in srgb,var(--fg) 84%,var(--bg))}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--route-line:#F26A0A;--route-ink:#B34700}}
+:root[data-theme="light"]{--route-line:#F26A0A;--route-ink:#B34700}
+[data-sport="foot"] .rt{--sport:var(--route-ink);--mh:var(--route-ink);--hi:var(--route-ink);--acc:var(--route-ink)}
+.rt .iconbtn{border-radius:var(--r-sm)}
+.rt .k-title{text-wrap:balance}
+.ohm{position:relative;overflow:hidden;border-radius:var(--r);background:var(--tile);touch-action:pan-y}
+.ohm-in,.ohm .ohm-el{position:absolute;inset:0}
+.rt-map{height:min(46vh,400px)}
+.rt-map.one{height:clamp(200px,calc(var(--vvh,100dvh) - 592px),440px)}
+.ohm-by{position:absolute;right:0;bottom:0;max-width:100%;min-height:var(--tap);padding:0;display:flex;align-items:flex-end;background:none;z-index:2}
+.ohm-by>span{padding:3px var(--sp-2);border-radius:var(--r-sm) 0 0 0;font-size:12px;line-height:16px;font-weight:500;color:var(--rt-soft);background:var(--tile)}
+.ohm-btn{position:absolute;top:var(--sp-3);display:inline-flex;align-items:center;justify-content:center;width:var(--tap);height:var(--tap);border-radius:var(--r-sm);background:var(--tile);color:var(--fg);z-index:2}
+.ohm-tr{right:var(--sp-3)}.ohm-tl{left:var(--sp-3)}
+.ohm-say{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-3);padding:var(--sp-5);text-align:center;background:var(--tile);z-index:1}
+.ohm-say p{margin:0;color:var(--fg-2)}.ohm-say .rm{width:100%}
+.ohm-mk.end{width:12px;height:12px;pointer-events:none}
+.ohm-mk.end b{position:absolute;left:50%;top:50%;white-space:nowrap}
+.ohm-mk b{padding:3px 8px;border-radius:7px;background:#0B0B0D;color:#fff;font-size:13px;line-height:18px;font-weight:600}
+.ohm-mk.end i{display:block;width:12px;height:12px;border-radius:4px;background:#fff;border:3px solid #0B0B0D;box-sizing:border-box}
+:root[data-theme="dark"] .ohm-mk b{background:#fff;color:#0B0B0D}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ohm-mk b{background:#fff;color:#0B0B0D}}
+.ohm-mk.me{width:24px;height:24px;z-index:3}
+.ohm-mk.me u{position:absolute;inset:0;box-sizing:border-box;border-radius:7px;background:var(--hi-fixed,#8B5CF6);border:4px solid #fff}
+/* the arrow: which way the person goes, outside the mark; none when that is not known */
+.ohm-mk.me i{display:none;position:absolute;inset:-22px;transform:rotate(var(--dir,0deg))}
+.ohm-mk.me.dir i{display:block}
+.ohm-mk.me i::before,.ohm-mk.me i::after{content:"";position:absolute;left:50%;top:0;transform:translateX(-50%);border:14px solid transparent;border-top:0;border-bottom:19px solid #fff}
+.ohm-mk.me i::after{top:5px;border-width:9px;border-top:0;border-bottom:12px solid var(--hi-fixed,#8B5CF6)}
+/* where the person was, not is: hollow and grey */
+.ohm-mk.me.old u{background:none;border:3px dashed #fff;box-shadow:0 0 0 2px #0B0B0D,inset 0 0 0 2px #0B0B0D}
+.rt-h{display:flex;align-items:center;gap:var(--sp-1)}
+.rt-h .endname{margin:0;min-width:0}.rt-f{margin-left:auto;flex:none;gap:var(--sp-2);padding-inline:var(--sp-3)}
+.rt-fn{min-width:20px;height:20px;padding:0 6px;border-radius:7px;background:var(--bg);color:var(--fg);font-size:13px;line-height:20px;font-weight:700;text-align:center}
+.rt :is(.tiny.dim,.k-sub){color:var(--rt-soft);font-size:var(--fs-sm)}
+.rt-row .k-sub{display:flex;flex-wrap:wrap;align-items:center;gap:2px var(--sp-2);white-space:normal;overflow:visible}
+.rt-days{display:inline-flex;align-items:center;gap:4px;font-weight:700;color:var(--fg);white-space:nowrap}
+/* a row with two ways: the row shows its line on the map, the arrow opens its page */
+.rt-two-way{padding:0;gap:0;align-items:stretch}
+.rt-two-way .rt-sel{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:var(--row-h);padding:var(--sp-2) 0 var(--sp-2) var(--sp-4);background:none;color:inherit;text-align:left}
+.rt-two-way .iconbtn{flex:none;align-self:center;width:52px;height:var(--tap);background:none;color:var(--rt-soft)}
+.rt-two-way.on{box-shadow:inset 4px 0 0 var(--route-line)}
+.rt-named{background:var(--tile);border-radius:var(--r);overflow:hidden;min-height:64px;display:flex;align-items:stretch}
+.rt-named .k-row{border:0}.rt-named p{display:flex;align-items:center;gap:var(--sp-3);margin:0;padding:0 var(--sp-4);color:var(--rt-soft)}
+.rt-named svg{flex:none}
+.rt-care,.rt-long{display:flex;align-items:flex-start;gap:var(--sp-3);margin:0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r);background:var(--tile);color:var(--rt-soft);font-size:var(--fs-md);line-height:1.35;text-align:left}
+:is(.rt-care,.rt-long) svg{flex:none;color:var(--fg)}:is(.rt-care,.rt-long) b{display:block;color:var(--fg);font-weight:700}
+.rt-row .k-label{font-size:var(--fs-md);font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;text-wrap:balance}
+.rt-shape path{fill:none;stroke:currentColor;stroke-width:9;stroke-linecap:round;stroke-linejoin:round}
+:root .k-ic.rt-shape.hike[data-sport]{color:var(--route-line)}
+.rt-one .k-body{gap:var(--sp-4)}
+.rt-one .k-tiles .k-tile{padding:10px 14px;gap:2px}
+.rt-one .k-tvalue{font-size:20px;line-height:1.25;overflow-wrap:break-word}
+.rt-how .k-btn{width:100%}
+.rt-fame{margin:0;font-size:var(--fs-md);font-weight:600}
+.rt-heart.on{color:var(--sport)}
+.rt-ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2)}
+.rt-pt{aspect-ratio:1;border-radius:var(--r-sm);overflow:hidden;background:var(--tile);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-1);padding:0;font-size:var(--fs-sm)}
+.rt-pt img,.rt-big{display:block;width:100%;height:100%;object-fit:cover}.rt-big{height:auto;border-radius:var(--r)}
+.rt-go{position:fixed;inset:0;z-index:30}
+.rt-full{position:fixed;inset:0;border-radius:0;z-index:30}
+.rt-full .ohm-btn{top:calc(var(--safetop) + var(--sp-3))}
+.rt-full .ohm-by{bottom:auto;top:calc(var(--safetop) + var(--sp-3) + var(--tap) + var(--sp-2));align-items:flex-start}
+.rt-full .ohm-by{right:var(--sp-3)}.rt-full .ohm-by>span{border-radius:6px}
+.rt-care .k-info{margin-left:auto;align-self:center}
+.rt-safer .k-label{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;line-height:1.35}
+.rt-safe{margin:0;color:var(--rt-soft);font-size:var(--fs-md)}
+.rt-panel{position:fixed;left:0;right:0;bottom:0;z-index:31;display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-5) var(--sp-4) calc(env(safe-area-inset-bottom,0px) + var(--sp-3));border-radius:var(--r) var(--r) 0 0;background:var(--bg)}
+.rt-panel p{margin:0;text-align:center}.rt-panel .rt-care{border-radius:var(--r-sm);padding:var(--sp-2) var(--sp-3);text-align:left;align-items:center}
+.rt-two{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3) var(--sp-4)}
+.rt-two b{display:block;font-size:var(--fs-2xl);line-height:1.1;white-space:nowrap}.rt-two span{color:var(--rt-soft)}
+.rt-say{font-size:var(--fs-lg);font-weight:600}
+.rt-off{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-radius:var(--r);background:var(--tile-2);color:var(--fg)}
+.rt-off svg{flex:none;margin-top:2px}.rt-off span span{display:block;font-size:var(--fs-md);line-height:1.35}.rt-off b{display:block;font-size:var(--fs-xl);line-height:1.25}
+.rt-off.out{background:#FFB020;color:#0B0B0D}.rt-off.out b{font-size:var(--fs-2xl)}
+.rt-off.gps{background:var(--tile)}
+/* My map (ui/screen-explored.js): the map from edge to edge, one big figure, a thin bar per district */
+/* as tall as leaves the figure, the sports and the next heading above the tab bar */
+.ex-map{height:clamp(240px,calc(100vh - 480px - var(--safetop) - env(safe-area-inset-bottom)),460px);margin-inline:calc(50% - 50vw);border-radius:0;background:var(--exg)}
+.ex{--exg:#08080A}.ex .ohm-by>span{background:none;color:#C9C9D2;text-shadow:0 0 3px #000,0 0 3px #000}.ex .ohm-btn{background:#1D1D21;color:#fff}
+.ex .rt-full .ohm-by>span{background:#141417}
+.ex-paper{--exg:var(--tile)}.ex-paper .ohm-by>span{background:var(--tile);color:var(--rt-soft);text-shadow:none}
+/* light: a card like the map of Routes, not a strip across the page */
+.ex-paper .ex-map{margin-inline:0;border-radius:var(--r)}
+.ex-paper .ohm-top{color:#0B0B0D;text-shadow:0 0 3px #FBFAF7,0 0 3px #FBFAF7,0 0 5px #FBFAF7}.ex-paper .ohm-top i{border-bottom-color:#0B0B0D}.ex-paper .rt-full .ohm-by>span{background:var(--tile)}.ex-paper .ohm-btn{background:var(--tile);color:var(--fg)}
+/* dark: the map begins at the top of the screen, under the title, and runs out into the page with no frame */
+.ex-in .ex-map{--exup:calc(150px + var(--safetop));height:clamp(390px,calc(100vh - 330px - env(safe-area-inset-bottom)),640px);margin-top:calc(-1*var(--exup))}
+.ex-off .ex-map{height:clamp(200px,calc(100vh - 550px - var(--safetop) - env(safe-area-inset-bottom)),460px)}   /* the button and the note under it stand whole over the tab bar */
+.ex-off.ex-in .ex-map{height:clamp(300px,calc(100vh - 400px - env(safe-area-inset-bottom)),640px)}
+.ex-in .ex-map:first-child{--exup:calc(74px + var(--safetop))}
+.ex-in :is(.k-head,.k-seg){position:relative;z-index:3}
+.ex-in .ex-map .ohm-in{-webkit-mask-image:linear-gradient(#0003,#000 34%,#000 82%,#0000);mask-image:linear-gradient(#0003,#000 34%,#000 82%,#0000)}
+.ex-in .ex-map .ohm-tr{top:calc(var(--exup) + var(--sp-2))}
+.ex-big{display:flex;align-items:center;gap:var(--sp-4)}
+.ex-big b{font-family:var(--font-brand);font-size:50px;line-height:1;font-weight:700;letter-spacing:-.04em;white-space:nowrap}
+.ex-big div{display:flex;flex-direction:column;gap:2px;min-width:0;font-size:var(--fs-md);font-weight:600}
+.ex-big .dim{font-weight:500}
+.ex-note{margin:0}.ex-h{margin:0;font-size:24px;line-height:1.2;text-wrap:balance}
+.ex-row{display:grid;grid-template-columns:1fr auto;gap:6px var(--sp-3);align-items:baseline;font-size:var(--fs-md)}
+.ex-row span{font-weight:600;min-width:0}.ex-row b{font-weight:600;font-variant-numeric:tabular-nums}
+.ex-row i{grid-column:1/-1;height:6px;border-radius:3px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}
+.ex-row u{display:block;height:100%;border-radius:3px;background:var(--fg)}
+.ex-goal{display:flex;flex-direction:column;gap:var(--sp-2);font-size:var(--fs-md)}
+.ex-goal div{display:flex;justify-content:space-between;gap:var(--sp-3);align-items:baseline;flex-wrap:wrap}
+.ex-goal b{font-weight:600}
+.ex-goal i,.ex-mini{display:block;height:6px;border-radius:2px;background:color-mix(in srgb,var(--fg) 14%,transparent);overflow:hidden}
+.ex-goal u,.ex-mini u{display:block;height:100%;border-radius:2px;background:var(--fg)}
+.ex-mini{width:56px;flex:none}
+.ex-gain{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ex-gain-h{display:flex;flex-direction:column;gap:2px}
+.ex-gain-h b{font-size:var(--fs-lg,20px);font-weight:700}
+.ex-gain-f{display:flex;flex-direction:column;gap:var(--sp-3)}
+.ohm-top{display:flex;flex-direction:column;align-items:center;margin-top:-5px;color:#fff;font-size:12px;line-height:15px;font-weight:500;pointer-events:none;z-index:2;text-shadow:0 0 3px #08080A,0 0 3px #08080A,0 0 5px #08080A}
+.ohm-top b{font-size:14px;line-height:17px;font-weight:600;white-space:nowrap}
+.ohm-top i{border:5px solid transparent;border-top:0;border-bottom:8px solid #fff}
+.ohm-fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.ex-panel .ex-big{justify-content:center}
+html.rt-on :is(#tabbar,.appbar){display:none!important}
+/* a sheet over the full map: the page is not shrunk, or the map, fixed to the screen, would shrink to nothing with it */
+html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overflow:visible}
 /* the training calendar (ui/screen-cal.js) */
 .cal-week,.cal-its,.cal-tpls{display:flex;flex-direction:column;gap:var(--sp-2)}
 .cal-nav{margin:0}.cal-nav .iconbtn{width:var(--tap);height:var(--tap)}
@@ -9303,6 +9453,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/draft.js"></script>
 <script src="js/data/strings/dsport.js"></script>
 <script src="js/data/strings/exd-names.js"></script>
+<script src="js/data/strings/explored.js"></script>
 <script src="js/data/strings/exvid.js"></script>
 <script src="js/data/strings/family.js"></script>
 <script src="js/data/strings/fbk.js"></script>
@@ -9326,6 +9477,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/links.js"></script>
 <script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/look.js"></script>
+<script src="js/data/strings/map.js"></script>
 <script src="js/data/strings/mealtimes.js"></script>
 <script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/morefriends.js"></script>
@@ -9354,6 +9506,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/ready.js"></script>
 <script src="js/data/strings/recap.js"></script>
 <script src="js/data/strings/recipes.js"></script>
+<script src="js/data/strings/route.js"></script>
 <script src="js/data/strings/sadapt.js"></script>
 <script src="js/data/strings/safety.js"></script>
 <script src="js/data/strings/say.js"></script>
@@ -9374,6 +9527,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/swplay.js"></script>
 <script src="js/data/strings/tabsc.js"></script>
 <script src="js/data/strings/time.js"></script>
+<script src="js/data/strings/trails.js"></script>
 <script src="js/data/strings/train.js"></script>
 <script src="js/data/strings/trainer.js"></script>
 <script src="js/data/strings/water.js"></script>
@@ -9460,6 +9614,9 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/day.js"></script>
 <script src="js/data/tz-country.js"></script>
 <script src="js/domain/geo.js"></script>
+<script src="js/domain/summits.js"></script>
+<script src="js/domain/routes.js"></script>
+<script src="js/domain/explored.js"></script>
 <script src="js/domain/doctor.js"></script>
 <script src="js/domain/activities.js"></script>
 <script src="js/domain/act-merge.js"></script>
@@ -9584,6 +9741,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/ai-coach.js"></script>
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
+<script src="js/data/map-store.js"></script>
+<script src="js/data/place-source.js"></script>
 <script src="js/data/trainer.js"></script>
 <script src="js/data/gps.js"></script>
 <script src="js/data/avatars.js"></script>
@@ -9607,6 +9766,10 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/body-male.js"></script>
 <script src="js/data/body-female.js"></script>
 <script src="js/ui/charts.js"></script>
+<script src="js/ui/route-map.js"></script>
+<script src="js/ui/map-style.js"></script>
+<script src="js/ui/map-view.js"></script>
+<script src="js/ui/map-fog.js"></script>
 <script src="js/ui/body.js"></script>
 <script src="js/ui/icons.js"></script>
 <script src="js/ui/card-edit.js"></script>
@@ -9697,6 +9860,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/text-size.js"></script>
 <script src="js/ui/screen-gyms.js"></script>
 <script src="js/ui/screen-body-place.js"></script>
+<script src="js/ui/screen-routes.js"></script>
+<script src="js/ui/screen-explored.js"></script>
 <script src="js/ui/screen-doctor.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/screen-links.js"></script>
