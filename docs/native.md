@@ -97,6 +97,15 @@ each:
 4. A rower: the pace a 500 m and the watts while rowing; 0 W and no pace at rest.
 5. With a bike trainer connected too: a bike ride keeps the trainer's figures, the treadmill's never take their place.
 
+A Concept2 PM5 on a rower, a ski machine and a bike machine (read only, through its own profile), about 10 minutes:
+
+1. Wake the monitor (press a button), then Find. It shows with its own name, «PM5» and its serial. If it does not show at all, it does
+   not advertise its base UUID CE060000 (`BLE_C2`, `domain/ble.js`): say so, the search then has to go by name.
+2. Connect, row 2 minutes. Its picture follows the machine (rower, ski, bike). Watts, strokes a minute, speed and the pace a 500 m
+   match the monitor's screen; a heart-rate strap paired with the monitor shows its pulse.
+3. Rest a minute: the watts fall to 0, nothing breaks.
+4. Some monitors also offer the standard Fitness Machine profile: it must still be read once, not twice.
+
 ## Not done yet, in this order
 
 1. Sign in with Google and with Apple. In the app only the code by letter shows: Google refuses its page inside an app, and

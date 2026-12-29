@@ -8,21 +8,21 @@
    (trnDraw): nothing jumps. */
 
 const trnName=d=>d.name||t('trn.noName');
-const TRN_K={ftms:'trn.k.ftms',power:'trn.k.power',csc:'trn.k.csc',hr:'trn.k.hr'}, TRN_IC={ftms:'bike',power:'flash',csc:'repeat',hr:'heart'};
+const TRN_K={c2:'trn.k.erg',ftms:'trn.k.ftms',power:'trn.k.power',csc:'trn.k.csc',hr:'trn.k.hr'}, TRN_IC={c2:'row',ftms:'bike',power:'flash',csc:'repeat',hr:'heart'};
 const TRN_FROM={ftms:'trn.from.ftms',power:'trn.from.power',csc:'trn.from.csc',hr:'trn.from.hr'};
 const TRN_ST={on:'trn.on',mute:'trn.mute',seek:'trn.seek',lost:'trn.lost',away:'trn.away',odd:'trn.odd'}, TRN_LIGHT={on:'ok',mute:'warn',seek:'warn',lost:'bad',odd:'bad'};
 const TRN_V={w:['trn.power','trn.w'],rpm:['trn.cad','trn.rpm'],hr:['trn.hr','trn.bpm'],kmh:['trn.speed','trn.kmh']};
 /* A gym machine of the same service (a treadmill, a rower …): its own picture, its own name, and the figures it tells, the
    largest first. Read only: nothing on this screen sets anything on it. */
-const TRN_FMIC={tread:'treadmill',row:'row',cross:'footsteps',step:'stairs-up',stair:'stairs-up'};
+const TRN_FMIC={tread:'treadmill',row:'row',cross:'footsteps',step:'stairs-up',stair:'stairs-up',c2:'row',ski:'ski',bikeerg:'bike'};
 const TRN_FMV={kmh:'trn.kmh',incl:'trn.pct',w:'trn.w',spm:'trn.perMin',dist:'trn.km',hr:'trn.bpm'};
-const TRN_FMMAIN={tread:'kmh',cross:'kmh',row:'w',step:'spm',stair:'spm'};
+const TRN_FMMAIN={tread:'kmh',cross:'kmh',row:'w',step:'spm',stair:'spm',c2:'w',ski:'w',bikeerg:'w'};
 const trnIc=d=>TRN_FMIC[d.fm]||TRN_IC[d.kinds[0]]||'bike';
 /* a figure as it is written: on a gym machine the way in km, the speed and the incline to a tenth; the rest whole */
 const trnFig=(k,v,gym)=>k==='dist'?fmtNum(Math.round(v/100)/10):gym&&(k==='incl'||k==='kmh')?fmtNum(Math.round(v*10)/10):fmtNum(Math.round(v));
 const trnUnit=(d,k)=>t(trnGym(d)?TRN_FMV[k]:TRN_V[k][1]);
 /* A trainer measures power too: said once. One not connected yet may turn out to be a treadmill. */
-const trnKindWords=(k,near)=>k[0]==='ftms'?t(near?'trn.k.any':'trn.k.ftms'):k.map(x=>t(TRN_K[x])).join(' · ');
+const trnKindWords=(k,near)=>k[0]==='c2'?t('trn.k.erg'):k[0]==='ftms'?t(near?'trn.k.any':'trn.k.ftms'):k.map(x=>t(TRN_K[x])).join(' · ');
 const trnHoldWords=()=>({title:t('trn.holdT'),text:t('trn.holdB')});
 
 /* ---------- the status of a device (Ivan, 28 Dec: «завжди була якась зелена там умовно огоньок та підключено») ----------

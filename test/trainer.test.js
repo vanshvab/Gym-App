@@ -135,6 +135,20 @@ t('a treadmill and a rower are read, never driven: speed, incline, the way, stro
   const o=A.trnNow(R,T0); is([o.w,o.spm,o.n,o.dist,o.pace,o.hr,o.sec,o.by.w],[230,28,312,1500,115,161,360,'r']);
   is(A.trnRead(R,'r','ftms',u8('2c 0b 38'),T0,null,'row'),false,'a short packet is no reading');
 });
+t('a Concept2 PM5 is told apart by its own UUIDs, read by its four notifications, and says which machine it sits on',()=>{
+  const C=n=>'ce06'+n+'-43e5-11e4-916c-0800200c9a66';
+  is(A.trnKinds([C('0010'),C('0020'),C('0030'),'00001826-0000-1000-8000-00805f9b34fb','00001800-0000-1000-8000-00805f9b34fb']),['c2','ftms']);
+  is(A.trnKinds([C('0000')]),['c2'],'as it is found'); is(A.trnKinds(['ce060030-0000-1000-8000-00805f9b34fb']),[],'only in Concept2\'s base');
+  const L=A.trnLiveNew(), el='06 31 00';
+  /* 0x0031: 512.3 m · 0x0032: 14.4 km/h, 26 a minute, a strap at 155, 2:05 a 500 m, a ski machine (128) · 0x0033: 37 kcal · 0x0036: 212 W, 54 strokes
+     (the same vectors as test/ble.test.js) */
+  is(A.trnRead(L,'pm','c2.0031',u8(el+' 03 14 00 01 ff 01 01 02 00 00 00 00 00 00 00 78'),T0),true);
+  A.trnRead(L,'pm','c2.0032',u8(el+' a0 0f 1a 9b d4 30 d4 30 00 00 00 00 00 80'),T0);
+  A.trnRead(L,'pm','c2.0033',u8(el+' 00 b4 00 25 00 00 00 00 00 00 00 00 00 00 00 00 00'),T0);
+  A.trnRead(L,'pm','c2.0036',u8(el+' d4 00 84 03 36 00 00 00 00 00 00 00 00 00 00'),T0);
+  const o=A.trnNow(L,T0); is([o.w,o.hr,o.kmh,o.dist,o.spm,o.pace,o.kcal,o.n,o.sec,o.by.w,L.fm.pm],[212,155,14.4,512.3,26,125,37,54,125.5,'pm','ski']);
+  is(A.trnRead(L,'pm','c2.0036',u8(el+' d4'),T0),false,'a short one is no reading');
+});
 t('a speed sensor: 700 × 28, 5 turns in a second',()=>{
   const L=A.trnLiveNew(); A.trnRead(L,'c','csc',u8('01 00 00 00 00 00 00'),T0,2.136); A.trnRead(L,'c','csc',u8('01 05 00 00 00 00 04'),T0+1000,2.136);
   is(Math.round(A.trnNow(L,T0+1000).kmh*100)/100,38.45,'5 × 2.136 × 3.6');

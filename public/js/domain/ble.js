@@ -7,6 +7,7 @@
      bleCsc    CSC Measurement 0x2A5B                (Cycling Speed and Cadence 0x1816)
      blePower  Cycling Power Measurement 0x2A63      (Cycling Power 0x1818)
      bleBike   Indoor Bike Data 0x2AD2               (Fitness Machine 0x1826)
+     blePm5    a Concept2 PM5's own rowing service (CE060030-…), read only
      bleMachine  Treadmill, Cross Trainer, Step and Stair Climber, Rower Data 0x2ACD-0x2AD1 (the same service), read only
      bleCmd    Fitness Machine Control Point 0x2AD9 commands, bleReply its answers
      bleFeat   Fitness Machine Feature 0x2ACC, blePowerRange 0x2AD8: what may be asked of it
@@ -153,6 +154,38 @@ function bleMachine(m,b){
   if(o.w!=null){if(o.w>BLE_LIM.w)return null;o.w=Math.max(0,o.w)}
   if(o.hr!=null&&!bleHrOk(o.hr))o.hr=null;        // a machine with no hand grips or strap sends 0
   if(o.pace!=null&&!(o.pace>0&&o.pace<0xFFFF))o.pace=null;   // a rower at rest says 0 or "none" (0xFFFF)
+  if(o.spm!=null&&o.spm>BLE_LIM.rpm)return null;
+  return o;
+}
+
+/* ---------- a Concept2 PM5 (rower, ski and bike machines): its own open profile, read only ----------
+   Concept2 PM CSAFE Communication Definition rev 0.34 (17 Jul 2025), "Smart Bluetooth": base UUID CE06xxxx-43E5-11E4-916C-0800200C9A66,
+   rowing service 0x0030, notifications little-endian. Four of them carry what a session needs:
+     0x0031 general status (19 bytes): elapsed 0.01 s (3) · distance 0.1 m (3) · workout type · interval type · workout state ·
+            rowing state (1 active) · stroke state · work distance (3) · workout duration (3) · duration type · drag factor
+     0x0032 additional status 1 (17): elapsed (3) · speed 0.001 m/s (2) · stroke rate a minute · pulse (255 none) · pace a 500 m
+            0.01 s (2) · average pace (2) · rest distance (2) · rest time (3) · machine type
+     0x0033 additional status 2 (20): elapsed (3) · interval count · average power (2) · calories so far (2) · …
+     0x0036 additional stroke data (18): elapsed (3) · stroke power W (2) · calories an hour (2) · strokes so far (2) · …
+   Nothing is written: the CSAFE commands that set a workout are not used (Ivan, 29 Dec: read the machines). */
+const BLE_C2={svc:0x0030,chr:[0x0031,0x0032,0x0033,0x0036]}, BLE_C2_BASE='-43e5-11e4-916c-0800200c9a66';
+/* the machine type (OBJ_ERGMACHINETYPE_T): 0–20 rowers, 128–143 ski, 192–207 bike, 224–226 the multi-machine of a MultiErg workout */
+const blePm5Kind=v=>v==null?'':v<=20||v===224?'row':v>=128&&v<=143||v===225?'ski':v>=192&&v<=207||v===226?'bikeerg':'';
+/* c: the characteristic (0x0031 …), b: its value → the fields it holds (the same names as bleMachine, plus kind), or null */
+function blePm5(c,b){
+  const r=bleRd(b), sec=r.u24()/100, o={sec:Math.round(sec*10)/10};
+  if(c===0x0031){
+    o.dist=Math.round(r.u24())/10; r.skip(2); o.state=r.u8(); o.active=r.u8()===1; r.skip(8); o.drag=r.u8();
+  }else if(c===0x0032){
+    const v=r.u16(), spm=r.u8(), hr=r.u8(), pace=r.u16(); r.skip(7); const k=r.u8();
+    o.kmh=Math.round(v*0.36)/100; o.spm=spm; o.hr=hr!==255&&bleHrOk(hr)?hr:null; o.pace=pace>0?pace/100:null; o.kind=blePm5Kind(k);
+  }else if(c===0x0033){
+    r.skip(3); o.kcal=r.u16();
+  }else if(c===0x0036){
+    o.w=r.u16(); r.skip(2); o.n=r.u16();
+    if(o.w>BLE_LIM.w)return null;
+  }else return null;
+  if(r.bad)return null;
   if(o.spm!=null&&o.spm>BLE_LIM.rpm)return null;
   return o;
 }

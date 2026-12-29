@@ -43,6 +43,7 @@ strings('trn',{
   forgetOk:    ['Forget','Забути'],
   'k.ftms':    ['Smart trainer','Розумний станок'],
   'k.any':     ['Trainer or gym machine','Станок або тренажер'],
+  'k.erg':     ['Rowing, ski or bike machine','Гребний, лижний чи велотренажер'],
   'k.power':   ['Power meter','Вимірювач потужності'],
   'k.csc':     ['Cadence or speed','Каденс чи швидкість'],
   'k.hr':      ['Heart rate','Пульс'],
