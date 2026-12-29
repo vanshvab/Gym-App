@@ -7,3 +7,6 @@
 !.claude/hooks/
 __pycache__/
 node_modules/
+
+# test/test-impact.test.js serves its throwaway pages from here (never from public/, which other tests walk)
+.impact-tmp/
