@@ -438,7 +438,7 @@ function counted(st, s) {
 }
 const TOOLS = [
   { name: 'get_overview', title: 'Overview',
-    description: 'Profile, goal, latest bodyweight, current training block (with the week it is in, counted by workouts as the app counts it), food targets, and how much data exists. Call first.',
+    description: 'Profile, goal, latest bodyweight, current training block (with the week it is in, counted by workouts as the app counts it), food targets, and how much data exists.',
     schema: { type: 'object', properties: {}, additionalProperties: false },
     run(st, a, x) {
       const p = st.profile || {}, ss = sessionsOf(st), bw = (p.bw || []).filter(b => b && DAY.test(b.date || '')).sort((a, b) => a.date < b.date ? 1 : -1);
@@ -520,7 +520,7 @@ const TOOLS = [
     schema: { type: 'object', properties: { from: { type: 'string', description: 'YYYY-MM-DD' }, to: { type: 'string', description: 'YYYY-MM-DD' } }, additionalProperties: false },
     run(st, a) { const r = range(a, 365, 1100); return Object.assign({ range: r }, cycleOut(st, r)); } },
   { name: 'find_exercises', title: 'Find exercises', terms: 2,
-    description: 'Searches the app\'s exercise catalogue and the person\'s own exercises by words of the name, main muscle or equipment. Returns the ids that create_program and log_workout take. When nothing is found it lists the muscle and equipment words to use.',
+    description: 'Searches the app\'s exercise catalogue and the person\'s own exercises by words of the name, main muscle or equipment. Returns each exercise with its id. When nothing is found it lists the muscle and equipment words it knows.',
     schema: { type: 'object', properties: { query: { type: 'string' }, muscle: { type: 'string' }, equipment: { type: 'string' }, limit: { type: 'integer', minimum: 1, maximum: 60 } }, additionalProperties: false }, run: (st, a) => findExercises(st, a) },
   Object.assign({ run: (st, a, x) => changesOf(x.env, x.who.grant_id, st) }, CHANGES_TOOL),
 ];

@@ -6349,6 +6349,10 @@ html:has(#view .k-pin){scroll-padding-top:calc(var(--pintop) + var(--tap) + var(
 .k-list>.swrow{padding:var(--sp-2) var(--sp-4);min-height:var(--row-h)}
 .k-row>svg:last-child{flex:none;color:var(--fg-3)}
 .k-ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:var(--r-sm);background:var(--ctl);color:var(--fg)}
+/* A service's own logo (CONN_LOGO, ui/screen-connect.js): its file unchanged, on the white or very light grey its owner's rules ask
+   for. The tile's own --ctl laid over white: white in dark, the light grey of its neighbours in light. */
+.k-ic.k-logo{background:linear-gradient(var(--ctl),var(--ctl)),#fff}
+.k-ic.k-logo>img{width:28px;height:28px;display:block}
 /* The iOS Settings look Ivan chose (variant B, 20 Dec), shared by every Settings section (ui/shell.js stTile,
    stRow, stGroup, stPage). Tiles are grey; only a row that stands for an area wears its hue, in the lines of its
    icon, never a state. */
@@ -9236,10 +9240,65 @@ html:has(#view .dct) nav.tabbar{display:none}
 @media (min-width:1024px){
   body.dkld{--col:1100px}
   #view>.dkld-l{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
-  body.dkld #view{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
+  body.dkld #view{display:grid;grid-template-columns:340px 24px minmax(0,1fr);gap:2px;align-items:start}
   #view>.dkld-d{min-width:0;max-width:680px}
   .dkld-l .dkld-on{background-color:var(--ctl)}
   .dkld-pick{margin:132px 0 0;text-align:center;color:var(--fg-3);font-size:var(--fs-sm)}
+  /* Recipes: the catalogue is the wide side, its strips laid as cards up to three abreast; the recipe a phone's width. */
+  body.dkld-rcp{--col:1200px}
+  body.dkld-rcp #view{grid-template-columns:minmax(0,1fr) 24px clamp(360px,40%,460px)}
+  body.dkld-rcp #view>.dkld-d{max-width:460px}
+  .dkld-rcp .dkld-l .hstrip.rcp-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));overflow:visible}
+  .dkld-rcp .dkld-l .rcp-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+  .dkld-rcp .dkld-l .rcp-strip>.rcp-card{max-width:none}
+  .dkld-rcp .dkld-l .rcp-card.dkld-on{background-color:transparent;box-shadow:inset 0 0 0 2px var(--fg)}
+  /* Chats: the conversation stands in its column, the height of the window, its own Back put away (the list is beside it). */
+  body.dkld-chat{--col:1100px}
+  body.dkld-chat #view{grid-template-columns:minmax(280px,360px) 24px minmax(0,1fr);padding-top:0}
+  body.dkld-chat #view>.dkld-d{max-width:none}
+  .dkld-chat .dkld-d .chatv{position:sticky;top:0;height:100vh;z-index:auto;border-left:1px solid var(--line)}
+  .dkld-chat .dkld-d .chatv>*{max-width:none}
+  .dkld-chat .dkld-d .chatv .composer{padding-bottom:var(--sp-4)}
+  html.chat-open:has(body.dkld-chat) nav.tabbar{display:flex!important}   /* the side bar stays: the chat is a column, not the whole window */
+  /* The bar between them (deskLdSplit): dragged for the width, its buttons hide a side. */
+  #view>.dkld-sp{position:sticky;top:0;align-self:start;height:100vh;display:flex;flex-direction:column;align-items:center}
+  .dkld-spbs{order:-1;display:flex;flex-direction:column;gap:var(--sp-1);padding-top:var(--sp-3)}
+  .dkld-spb.iconbtn{width:24px;height:36px;min-width:0;min-height:0;padding:0;border-radius:6px;color:var(--fg-3)}
+  .dkld-grip{flex:1 1 auto;width:24px;cursor:col-resize;position:relative;touch-action:none;outline:none}
+  .dkld-grip::after{content:'';position:absolute;left:11px;top:var(--sp-3);bottom:var(--sp-3);width:2px;border-radius:1px;background:transparent;transition:background-color .15s}
+  #view>.dkld-sp:hover .dkld-grip::after,body.dkld-drag .dkld-grip::after,.dkld-grip:focus-visible::after{background:var(--line-strong)}
+  body.dkld-drag{cursor:col-resize;user-select:none}
+  body.dkld-drag #view>.dkld-l{overflow:hidden}   /* narrowed past its rows: they are cut, not squeezed, and fade */
+  body.dkld-drag #view>.dkld-l>:not(.dkld-railbox){min-width:216px;opacity:var(--ldfade,1)}
+  body.dkld.dkld-w #view{grid-template-columns:var(--ldw) 24px minmax(0,1fr)}
+  body.dkld.dkld-hl #view{grid-template-columns:64px 24px minmax(0,1fr)}
+  /* folded: the rail of pictures stands for the list (deskLdRail) */
+  body.dkld.dkld-hl #view>.dkld-l>:not(.dkld-railbox){display:none}   /* the rail's first button is the fold button */
+  .dkld-railbox{display:none}
+  body.dkld.dkld-hl .dkld-railbox{display:flex;flex-direction:column;align-items:center;gap:var(--sp-2);padding:0 0 var(--sp-4)}
+  .dkld-rb{position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;border:0;padding:0;border-radius:12px;background:transparent;color:var(--fg);cursor:pointer;flex:none}
+  .dkld-rb:hover{background:var(--hov)}
+  .dkld-fold.iconbtn{width:var(--tap);height:var(--tap);min-width:0;padding:0;border-radius:10px;color:var(--fg-2);flex:none}
+  .dkld-fold.iconbtn:hover{background:var(--hov);color:var(--fg)}
+  .dkld-fold-row{display:flex;align-items:center}
+  :is(.dkld-l,#pinhost) .dkld-fold+.k-back{margin-left:0;margin-right:auto}   /* the Back right after it, not pushed across the header */
+  #pinhost>.dkld-fold-row{gap:var(--sp-1)}
+  .dkld-l .k-backsp.dkld-pinsp{width:calc(2 * var(--tap) + var(--sp-1))}   /* the room the pinned pair keeps in the list's head */
+  body.dkld.dkld-hl #pinhost>.dkld-fold-row{display:none}   /* folded: the rail's own first button is the fold button */
+  body.dkld.dkld-hl .dkld-railbox>.dkld-fold{align-self:flex-start;margin-bottom:var(--sp-2)}   /* where it stood over the list */
+  .dkld-rb.dkld-on{background:var(--ctl);outline:2px solid var(--fg);outline-offset:0}
+  .dkld-tip{position:fixed;z-index:60;transform:translateY(-50%);padding:6px 10px;border-radius:8px;background:var(--ctl);color:var(--fg);font-size:var(--fs-sm);white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+  .dkld-tip.below{transform:none}   /* the fold button's name under it, off the page's title */
+  .dkld-rb>.rcp-img{width:44px;height:44px;object-fit:cover;border-radius:10px;display:block}
+  .dkld-rb>.actic{margin:0}
+  .dkld-rb>.dkld-rbn{position:absolute;top:2px;right:2px;margin:0}
+  body.dkld #view>.dkld-l{grid-column:1} body.dkld #view>.dkld-sp{grid-column:2} body.dkld #view>.dkld-d{grid-column:3}   /* a hidden side keeps its column */
+  body.dkld.dkld-hd #view{grid-template-columns:minmax(0,1fr) 24px 0}
+  body.dkld.dkld-hd #view>.dkld-d{display:none}
+  body.dkld.dkld-w #view>.dkld-d{max-width:680px}
+  body.dkld.dkld-hl #view>.dkld-d{max-width:none}   /* folded: the rail keeps the list's left edge, the page grows into the room */
+  body.dkld-chat:is(.dkld-w,.dkld-hl) #view>.dkld-d{max-width:none}
+  body.dkld-rcp.dkld-hl #view>.dkld-d{max-width:680px}   /* a recipe is read at a page's width, not a photo the size of the window */
 }
 @media (min-width:1024px) and (hover:hover){#view>.dkld-l:hover{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}}
 
