@@ -1172,6 +1172,7 @@ const SYNC_PICKS=[
   ['profile','gym','lack'], // the things marked missing in my first gym (domain/gyms.js): one answer, empty included
   ['profile','gym','own'],  // the household things there are for it
   ['profile','sports'],     // what I do (first run, T37): in the order tapped, ['none'] is an answer too
+  ['profile','swim','eq'],  // what I take to the pool (domain/swim-drills.js): one answer, empty included
   ['profile','week','free'],// the days I can train (first run): seven ticks, Monday first
   ['profile','focus'],      // the zones my program leans on (first run): [] is "no emphasis"
   ['profile','mobility'],   // the mobility zones after a session (first run): [] is "none"

@@ -30,9 +30,10 @@ function stfWalkSub(s){
   return t('sfree.mixed',{list:st.map(x=>fmtNum(Math.round(x[1]/6)/10)).join(' · ')});
 }
 
-/* A pool session of the swim from nothing in words: 8 × 25 m, 40 s rest; 1000 m without stopping. */
+/* A pool session of the swim from nothing in words: 8 × 25 m, 40 s rest; 1000 m without stopping. Its main set, not the
+   warm-up or the technique drill before it (swdFirst). */
 function stfLearnSub(s){
-  const x=(s.st||[])[0]; if(!x)return'';
+  const x=(s.st||[]).find(y=>y[0]!=='warm'&&!(Array.isArray(y[1])&&(y[1][0][5]||{}).dr)); if(!x)return'';
   return Array.isArray(x[1])?t('sfree.learnReps',{n:x[0],m:fmtNum(x[1][0][1]),rest:x[1][1][1]}):t('sfree.learnCont',{m:fmtNum(x[1])});
 }
 

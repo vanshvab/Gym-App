@@ -42,6 +42,11 @@ const GW_ACTIVE=0, GW_REST=1, GW_TIME=0, GW_REPS=29, GW_REPEAT=6;
 const GW_MAX_STEPS=100;          // a FIT workout holds at most this many steps here
 const GW_OPEN=5;                 // until the Lap button (FIT SDK profile, wkt_step_duration) @source S355
 const GW_DIST=1, GW_T_SPEED=0, GW_T_HR=1, GW_T_OPEN=2, GW_T_CAD=3, GW_T_POWER=4;
+/* A swim's drill: the stroke "drill" (a kick too: the watch counts no strokes then) or freestyle for a pull, and the one piece of
+   kit a step can name (FIT SDK profile: wkt_step_target swim_stroke, swim_stroke, workout_equipment). @source S596 */
+const GW_T_STROKE=11, GW_STROKE={drill:4,free:0}, GW_EQ={fins:1,board:2,paddles:3,buoy:4};
+/* A pull names its buoy, a kick its board, a drill the fins: paddles are never the one piece written. */
+const GW_EQ_FIRST=['buoy','board','fins'];
 const GW_INTENSITY={warm:2,work:GW_ACTIVE,recover:4,cool:3};
 const GW_OFFSET={power:1000,hr:100};                 // workout_power / workout_hr offsets
 const GW_FIT_SPORT={run:1,bike:2,swim:5,strength:10};   // FIT sport, for the workout message
@@ -112,7 +117,9 @@ function gwFitStep(s,i){
     if(s.cad){f.secondaryTargetType=GW_T_CAD;f.secondaryTargetValue=0;
       f.secondaryCustomTargetValueLow=s.cad.lo;f.secondaryCustomTargetValueHigh=s.cad.hi}
   }else if(s.cad){f.targetType=GW_T_CAD;f.targetValue=0;f.customTargetValueLow=s.cad.lo;f.customTargetValueHigh=s.cad.hi}
+  else if(s.stroke!=null){f.targetType=GW_T_STROKE;f.targetValue=s.stroke}
   else f.targetType=GW_T_OPEN;
+  if(s.eq!=null)f.equipment=s.eq;
   return f;
 }
 /* How many of our steps or strokes are one turn of the file. */
@@ -143,6 +150,8 @@ function gwCardio(w,date,o){
       else if(!need)need=x.tgt.m;
     }
     if(x.cad){const c=o&&o.steps?1:gwCad(w.sport);s.cad={lo:Math.round(x.cad.lo/c),hi:Math.round(x.cad.hi/c)}}
+    const dr=w.sport==='swim'&&swdShown(x);                          // a drill, a kick or a pull with its kit (domain/swim-drills.js)
+    if(dr){s.stroke=dr==='pull'?GW_STROKE.free:GW_STROKE.drill;const g=swdGear(x,null),e=GW_EQ_FIRST.find(k=>g.indexOf(k)>=0);if(e)s.eq=GW_EQ[e]}
     return s;
   });
   const steps=conv(w.steps);
