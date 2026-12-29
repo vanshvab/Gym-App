@@ -155,5 +155,5 @@ function thrProfile(sc){
   if(!THR_MAIN[sc])return'';
   const go="go('zones',{sc:'"+sc+"'})", R=calList().filter(x=>x.kind==='race'&&x.sport===sc&&!x.skip&&x.date>=today())[0], d=R?loadDiff(today(),R.date):0;
   return'<div class="k-group"><div class="sectitle">'+esc(t(sc==='bike'?'zones.secBike':sc==='run'?'zones.secRun':'zones.secSwim'))+'</div>'+thrOfferCard(sc)+
-    uiList([thrRow(THR_MAIN[sc],sc,go),thrRow('hr',sc,go),sc==='bike'?curveRow():'',R?uiRow({pic:uiPic('calendar'),raw:true,label:esc(calName(R)+' · '+calDate(R.date)),sub:esc(d?t('zones.raceIn',{n:d}):t('cal.today')),chev:true,onclick:"go('calItem',{id:"+calArg(R.id)+"})"}):''].filter(Boolean))+'</div>';
+    uiList([thrRow(THR_MAIN[sc],sc,go),thrRow('hr',sc,go),sc==='bike'?curveRow():'',typeof rtcRow==='function'?rtcRow(sc):'',R?uiRow({pic:uiPic('calendar'),raw:true,label:esc(calName(R)+' · '+calDate(R.date)),sub:esc(d?t('zones.raceIn',{n:d}):t('cal.today')),chev:true,onclick:"go('calItem',{id:"+calArg(R.id)+"})"}):''].filter(Boolean))+'</div>';
 }
