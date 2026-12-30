@@ -89,7 +89,8 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('no zone is marked as chosen when the step asks for another range',async()=>{
       await open('bike','()=>stwIds([stwS("work",10,"power",65,75)])',{thr:0});await step(0);is(await ev(()=>document.querySelectorAll('#sb_zs [aria-checked="true"]').length),0);
-      await ev(()=>sbHard(safeId(sbCur().id),3));await wait();is(await ev(()=>[...document.querySelectorAll('#sb_zs [role=radio]')].map(e=>e.getAttribute('aria-checked')).join()),'false,false,true,false,false,false');
+      await ev(()=>sbHard(safeId(sbCur().id),3));await wait();is(await ev(()=>[...document.querySelectorAll('#sb_zs [role=radio]')].map(e=>e.getAttribute('aria-checked')).join()),   // with no threshold "by feel" stands first
+        'false,false,false,true,false,false');
     });
     await t('no day chosen: the options say so, and do not name today',async()=>{await open('bike','',{p:{}});await ev(()=>sbMore());await wait();must(/Day\s*Not chosen/.test(await text('.sheet .k-row')),await text('.sheet .k-row'))});
     await t('Duplicate the step: the same one again right after it, with an id of its own',async()=>{

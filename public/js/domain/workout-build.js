@@ -291,6 +291,8 @@ function stwCheck(w){
    threshold is known. Easy running is run, not walked: zones 1 and 2 of S42. */
 const stwS=(k,min,m,lo,hi)=>({k:k,dur:{t:'time',v:Math.round(min*60)},tgt:m?{m:m,lo:lo,hi:hi==null?lo:hi}:null});
 const stwR=(n,steps)=>({k:'rep',n:n,steps:steps});
+/* the same step by metres, a pool swim's own unit */
+const STW_M=(k,v,lo,hi)=>({k:k,dur:{t:'dist',v:v},tgt:{m:'css',lo:lo,hi:hi}});
 const STW_TPL={                                                      // @source S1110
   endurance:{sports:['bike','run','swim'],build:sp=>{
     if(sp==='bike')return[stwS('warm',10,'power',50,60),stwS('work',60,'power',65,75),stwS('cool',5,'power',50,55)];
@@ -306,6 +308,10 @@ const STW_TPL={                                                      // @source 
     if(sp==='bike')return[stwS('warm',12,'power',55,70),stwR(5,[stwS('work',3,'power',106,120),stwS('rest',3,'power',45,60)]),stwS('cool',8,'power',50,60)];
     return[stwS('warm',12,'pace',70,80),stwR(5,[stwS('work',3,'pace',105,110),stwS('rest',3,'pace',60,70)]),stwS('cool',8,'pace',65,75)]}}
 };
+/* Swims by metres: 100s at the critical swim speed with 20 s at the wall, and an easy set of 50s. */
+Object.assign(STW_TPL,{                                             // @source S474
+  css:{sports:['swim'],build:()=>[STW_M('warm',200,75,85),stwR(8,[STW_M('work',100,95,100),stwS('rest',20/60,null)]),STW_M('cool',200,70,80)]},
+  easy50:{sports:['swim'],build:()=>[STW_M('warm',300,75,85),stwR(10,[STW_M('work',50,80,88),stwS('rest',20/60,null)]),STW_M('cool',300,70,80)]}});
 function stwIds(nodes){return(nodes||[]).map(x=>Object.assign({},x,{id:uid()},x.k==='rep'?{steps:stwIds(x.steps)}:{},
   x.dur?{dur:Object.assign({},x.dur)}:{},x.tgt?{tgt:Object.assign({},x.tgt)}:{},x.cad?{cad:Object.assign({},x.cad)}:{}))}
 function stwFromTpl(key,sport){

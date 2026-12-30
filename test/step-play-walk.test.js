@@ -11,9 +11,11 @@ async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){conso
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
 /* what is on offer and which kinds there are, written out: a kind or a template taken away fails here */
 const KINDS={bike:['bike','trainer','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']};
-const TPL={bike:['endurance','recovery','sweetspot','threshold','vo2'],run:['endurance','recovery','threshold','vo2'],swim:['endurance','threshold']};
+const TPL={bike:['endurance','recovery','sweetspot','threshold','vo2'],run:['endurance','recovery','threshold','vo2'],swim:['endurance','threshold','css','easy50']};
 /* the first step, seconds, and the name of the one after it, from the ready workouts as they are described (STW_TPL) */
-const FIRST={bike:{endurance:600,recovery:1800,sweetspot:600,threshold:600,vo2:720},run:{endurance:600,recovery:1800,threshold:600,vo2:720},swim:{endurance:600,threshold:480}};
+const FIRST={bike:{endurance:600,recovery:1800,sweetspot:600,threshold:600,vo2:720},run:{endurance:600,recovery:1800,threshold:600,vo2:720},swim:{endurance:600,threshold:480,css:0,easy50:0}};
+/* what the hard steps are called: the builder's own word (sbWord); 0 s above: a step by metres, ended with a tap */
+const HARD={bike:'Сильно',run:'Швидко'}, isHard=k=>['sweetspot','threshold','vo2'].includes(k);
 (async()=>{
   const P=await boot({lang:'uk',seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{viewport:{width:390,height:844},isMobile:true,hasTouch:true,serviceWorkers:'block'}});
   if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}
@@ -39,11 +41,11 @@ const FIRST={bike:{endurance:600,recovery:1800,sweetspot:600,threshold:600,vo2:7
     const first=FIRST[sc][tpl], one=tpl==='recovery';
     eq(await E(()=>[smoRun().c.k,document.querySelector('.plr').dataset.i]),[k,'0'],'the first step');
     const sw=sc==='swim', name=async()=>sw?(await pg.textContent('.sw-2')).trim():text('pl_name');   // a swim has its own screen (ui/swim-play.js)
-    eq(await name(),sw?'розминка':one?'Робота':'Розминка'); const left=secs(await text(sw?'sw_t':'pl_big')); if(!(left<=first&&left>first-20))throw new Error('the first step has '+left+' s of '+first);
+    eq(await name(),sw?'розминка':one?'Робота':'Розминка'); const left=secs(await text(sw?'sw_t':'pl_big')); if(first?!(left<=first&&left>first-20):left>20)throw new Error('the first step has '+left+' s of '+first);
     if(sw?!(await pg.textContent('.sw-2c b')).trim():!(await text('pl_aim')).trim()||!(await text('pl_feel')).trim())throw new Error('no target and no effort');
-    await pass_(first);
+    if(first)await pass_(first);else{await pass_(240);await pg.click('#sw_done');await pg.waitForTimeout(100)}
     if(one)eq(await text('pl_name'),'План виконано');
-    else{eq([sw?'Робота':await name(),await E(()=>document.querySelector('.plr').dataset.i)],['Робота','1'],'it did not move on');await pg.click('#cd_pause')}
+    else{eq([sw?'':await name(),await E(()=>document.querySelector('.plr').dataset.i)],[sw?'':isHard(tpl)?HARD[sc]:'Робота','1'],'it did not move on');await pg.click('#cd_pause')}
     await pg.click('#sr_stop'); await pg.click('#sr_save');
     eq(await E(()=>[acts().length,acts()[0].mach,calList().length,calStatus(calList()[0]),calLink(today()).by[calList()[0].id].fact.id===acts()[0].id,smoRun()]),
       [1,k,1,one?'done':'partial',true,null],'the calendar');

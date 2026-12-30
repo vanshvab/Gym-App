@@ -87,7 +87,7 @@ t('every template of every sport makes a .FIT',()=>{
   let n=0;Object.keys(A.STW_TPL).forEach(k=>A.STW_TPL[k].sports.forEach(sp=>{const w=A.stwFromTpl(k,sp),r=A.wofFit(w,D,{name:k+' '+sp,now:NOW});
     if(!r.bytes)throw new Error(k+' '+sp+' '+JSON.stringify(r));n++;
     if(process.argv[2]){fs.writeFileSync(path.join(process.argv[2],k+'-'+sp+'.fit'),r.bytes);if(sp==='bike')fs.writeFileSync(path.join(process.argv[2],k+'.zwo'),A.wofZwo(w,{name:k}).text)}}));
-  is(n,11)});
+  is(n,13)});
 /* Read back with a reader of its own: the workout message (26) and the intensity of every step (27). */
 const read=(r)=>{const m={head:null,steps:[]};const all=n=>{const o={};for(let i=0;i<n;i++)o[i]=1;return o};A.fitWalk(r.bytes,{26:all(20),27:all(23)},function(num,f){if(num===26)m.head=f;if(num===27)m.steps.push(f)});return m};
 t('a swim says it is a swim in a pool, of 25 m or of the length chosen, and that the wall is a rest; a run says neither',()=>{

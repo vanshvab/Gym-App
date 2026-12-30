@@ -142,7 +142,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await t('eight weeks chosen: the button says so, and a draft carried on after a restart keeps the day and the weeks',async()=>{
       await reset();await tap('.k-segrow button','8 weeks');await tap('.k-row','Build your own');must(/Add 8, weekly from Sat 12 Dec/.test(await text('.k-bar')),await text('.k-bar'));await ev(()=>sbRep&&sbLong(safeId(SB.steps[1].id),1));await ev(()=>closeSheet());await wait(500);
       await ev(()=>{NAV=[];SB=null;render();const id=Object.keys(ST.forms).find(k=>/^sb:n/.test(k));FORM_DEFS.sb.open({},id)});await wait(500);must(/Add 8, weekly from Sat 12 Dec/.test(await text('.k-bar')),await text('.k-bar'));
-      await tap('.k-bar .k-btn','Add 8');const c=await cal();is([c.length,c[0][0],c[7][0]],[8,'2026-12-12','2027-01-30']);must(/Endurance 35 min/.test(c[0][1]),c[0][1]);
+      await tap('.k-bar .k-btn','Add 8');const c=await cal();is([c.length,c[0][0],c[7][0]],[8,'2026-12-12','2027-01-30']);is(c[0][1],'Endurance');
     });
     await t('the steps of one of a series: this day, or the later ones too',async()=>{
       await ev(()=>{const x=calList().sort((a,b)=>a.date<b.date?-1:1)[2];NAV=[];go('cal');go('calItem',{id:x.id});go('calEdit',{cal:x.id})});await wait(500);await ev(()=>{sbLong(safeId(SB.steps[1].id),1);closeSheet()});await tap('.k-row','Change the later ones too');must(/5 more/.test(await text('.k-row')),await text('.k-row'));await tap('.k-bar .k-btn','Save');

@@ -151,7 +151,7 @@ function ntGhost(v,keepHead){
     const at0=ph.getBoundingClientRect(), y=pb.getBoundingClientRect().top, l=ph.cloneNode(false);
     l.removeAttribute('id');
     l.style.cssText='position:absolute;z-index:21;left:'+(at0.left-vr.left)+'px;width:'+at0.width+'px;--pintop:'+y+'px';
-    l.appendChild(pb);v.appendChild(l);
+    l.appendChild(pb);while(ph.firstChild)l.appendChild(ph.firstChild);v.appendChild(l);   // and the strip behind it
   }
   if(hr&&hr.height>0&&hr.bottom>0){
     const c=head.cloneNode(true);
