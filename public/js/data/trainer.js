@@ -125,6 +125,13 @@ async function trnConnect(id){
   const U=trnUuid, C=TRN_CHR, sub=(k,c,cb)=>B.notify(id,U(TRN_SVC[k]),U(c),cb), hear=k=>b=>trnHear(id,k,b), quiet=p=>p.then(()=>true,()=>false);
   try{
     const kinds=trnKinds(await B.connect(id,()=>trnLost(id))); let any=false;
+    if(kinds.indexOf('c2')>=0){
+      /* a PM5: its own four notifications, nothing written; a Fitness Machine it may also offer is not read twice */
+      if(kinds.indexOf('ftms')>=0)kinds.splice(kinds.indexOf('ftms'),1);
+      d.fm=d.fm||'c2';
+      for(const c of BLE_C2.chr)any=await quiet(B.notify(id,trnC2(BLE_C2.svc),trnC2(c),b=>trnHear(id,'c2.'+c.toString(16).padStart(4,'0'),b)))||any;
+      if(!any)kinds.splice(kinds.indexOf('c2'),1);
+    }
     if(kinds.indexOf('ftms')>=0){
       /* which machine: the first of its data that can be subscribed to. Only a bike gets the control point. */
       let fm='';
@@ -185,6 +192,8 @@ const trnRiding=()=>{const r=trnRun();return!!r&&!r.t1};
 function trnHear(id,kind,bytes){
   const w=TRNM.wheel; if(kind==='csc'&&!w){const x=bleCsc(bytes);if(x&&x.wheel){TRNM.wheel=true;trnSay()}}
   trnRead(TRNM.L,id,kind,bytes,Date.now(),TRN_WHEEL[viewOf('trn.tyre',28)],(TRNM.dev[id]||{}).fm);
+  /* a PM5 says which machine it sits on: a rower, a ski or a bike machine */
+  const d=TRNM.dev[id], fm=(TRNM.L.fm||{})[id]; if(d&&fm&&d.fm!==fm){d.fm=fm;if(d.st==='on')trnRemember(d);trnSay()}
   trnBeat();
 }
 const trnNowLive=()=>trnNow(TRNM.L,Date.now(),trnPick());

@@ -38,7 +38,7 @@ const ALL=['endurance','recovery','sweetspot','threshold','vo2'];
   await t('nothing is asked of the phone before the person looks for a device; then the trainer and the strap are found, connected and remembered',async()=>{
     await clean(); await lib(3); eq(await E(()=>__fake.init),0,'the permission was asked too early');
     await tap('#cd_trn'); eq(await top(),'trn'); eq(await E(()=>__fake.init),0);
-    await tap('#trn_find'); await run(1200); eq(await P.page.$$eval('[data-near] .k-label',a=>a.map(x=>x.textContent)),['Test Trainer','Test Strap','Test Treadmill','Test Rower','Test Pedals']);
+    await tap('#trn_find'); await run(1500); eq(await P.page.$$eval('[data-near] .k-label',a=>a.map(x=>x.textContent)),['Test Trainer','Test Strap','Test Treadmill','Test Rower','PM5 430000000','Test Pedals']);
     await tap('[data-near]:has-text("Test Trainer")'); await run(1500); await tap('[data-near]:has-text("Test Strap")'); await run(2500);
     eq(await P.page.$$eval('[data-st]',a=>a.map(x=>[x.querySelector('.k-label').textContent,x.dataset.st])),[['Test Trainer','on'],['Test Strap','on']]);
     eq([await text('trn_b0'),await text('trn_c0'),await text('trn_b1')],['120','90 rpm','140'],'live'); eq(await E(()=>__fake.asked),[],'the trainer was taken hold of before a ride');
@@ -49,7 +49,16 @@ const ALL=['endurance','recovery','sweetspot','threshold','vo2'];
     eq(await P.page.$$eval('.trn-dv[data-st]',a=>a.map(x=>[x.querySelector('.k-label').textContent,x.dataset.st,x.dataset.k])).then(l=>l.slice(2)),[['Test Treadmill','on','kmh'],['Test Rower','on','w']]);
     eq([await text('trn_b2'),await text('trn_c2'),await text('trn_b3'),await text('trn_c3')],['10.5','2 %','230','28 /min'],'the treadmill: 10.5 km/h at 2 %; the rower: 230 W at 28 strokes a minute');
     eq(await E(()=>__fake.asked),[],'nothing was asked of the treadmill or the rower');
-    await E(()=>{['TM-1','RW-1'].forEach(trnForget)}); eq(await E(()=>trnKnown().length),2);
+    /* a Concept2 PM5 (Ivan, 29 Dec: «Concept2 PM5 (RowErg, SkiErg, BikeErg): його власний протокол»): its own profile, read only; it
+       says it sits on a ski machine, and the screen changes its picture by itself */
+    await E(()=>{['TM-1','RW-1'].forEach(trnForget);__fake.c2k=128}); await tap('#trn_find'); await run(1500);
+    eq(await P.page.textContent('[data-near]:has-text("PM5 430000000")').then(x=>/Rowing, ski or bike machine/.test(x)),true,'its kind before it is connected');
+    await tap('[data-near]:has-text("PM5 430000000")'); await run(2500);
+    eq(await E(()=>trnKnown().map(k=>[k.name,k.fm]).slice(2)),[['PM5 430000000','ski']]);
+    eq([await text('trn_b2'),(await text('trn_c2')).split(' · ').slice(0,2)],['212',['14.4 km/h','26 /min']],'212 W at 4 m a second, 26 strokes a minute');
+    eq(await E(()=>{const o=trnOf(TRNM.L,'C2-1',Date.now()),n=trnNowLive();return[o.w,o.spm,o.pace,n.w,n.by.w]}),[212,26,125,120,'TR-1'],'its own figures; the bike trainer beside it keeps the watts of a ride');
+    eq(await E(()=>__fake.asked),[],'nothing was written to it');
+    await E(()=>{trnForget('C2-1');__fake.c2k=0}); eq(await E(()=>trnKnown().length),2);
     await E(()=>navBack()); eq(await top(),'cready'); eq(await P.page.$$eval('.cd-ready [data-st]',a=>a.map(x=>x.dataset.st+' '+x.querySelector('.trn-st').textContent)),['on Connected 120 W · 90 rpm','on Connected 140 bpm · Battery 80 %']);
   });
   for(const [i,k] of ALL.entries())await t('the whole of '+k+': every step held at its watts, no jump over 50 W a second, and the ride is saved with them',async()=>{

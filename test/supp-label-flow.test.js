@@ -19,8 +19,8 @@ const path=require('path');
    same file with its one switch turned; at the end, as it ships. */
 async function boot(o){
   const p=await start(Object.assign({},o,{page:Object.assign({serviceWorkers:'block'},o.page)})); if(!p)return p;
-  let turned=0;
-  await p.page.route('**/js/domain/supplements.js*',async r=>{const a=await r.fetch(),b=await a.text(),c=b.replace('const SUPP_AI={label:false};','const SUPP_AI={label:true};');if(c!==b)turned++;await r.fulfill({response:a,body:c})});
+  let turned=0;   // the fetch is asked a second time if the test's own server resets it (CI, 29 Dec, PR 824: "route.fetch: read ECONNRESET" under four browsers at once)
+  await p.page.route('**/js/domain/supplements.js*',async r=>{const a=await r.fetch().catch(()=>r.fetch()),b=await a.text(),c=b.replace('const SUPP_AI={label:false};','const SUPP_AI={label:true};');if(c!==b)turned++;await r.fulfill({response:a,body:c})});
   await p.page.reload({waitUntil:'load'});await p.page.waitForTimeout(700);must(turned===1,'the switch was found and turned');
   return p;
 }

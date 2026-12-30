@@ -208,5 +208,33 @@ t('a machine that is not on the list reads as nothing',()=>{
   is(A.bleMachine('bike',B([0x00,0x00,0x00,0x00])),null); is(A.bleMachine('tread',null),null);
 });
 
+/* ---------- a Concept2 PM5, its own profile (Concept2 PM CSAFE Communication Definition rev 0.34, "Smart Bluetooth") ----------
+   Every notification starts with the elapsed time, 3 bytes in 0.01 s: 12550 = 0x003106 → 125.5 s (06 31 00). */
+const EL=[0x06,0x31,0x00];
+t('PM5 general status 0x0031: distance in tenths of a metre, the workout and rowing state, the drag factor',()=>{
+  /* 5123 × 0.1 = 512.3 m · workout type 1, interval type 255 · workout state 1 (rowing) · rowing state 1 (active) · stroke state 2 ·
+     work distance and duration 0 · duration type 0 · drag 120 */
+  is(A.blePm5(0x31,B(EL.concat([0x03,0x14,0x00, 0x01,0xFF, 0x01, 0x01, 0x02, 0,0,0, 0,0,0, 0x00, 0x78]))),{sec:125.5,dist:512.3,state:1,active:true,drag:120});
+});
+t('PM5 additional status 0x0032: speed in mm/s, stroke rate, no strap (255), pace a 500 m in hundredths, which machine',()=>{
+  /* 4000 mm/s × 3.6 = 14.4 km/h · 26 a minute · pulse 255 = none · 12500 × 0.01 = 125 s a 500 m (2:05) · average pace,
+     rest distance and rest time stepped over · machine type 0 (a Model D rower) */
+  const b=k=>B(EL.concat([0xA0,0x0F, 0x1A, 0xFF, 0xD4,0x30, 0xD4,0x30, 0,0, 0,0,0, k]));
+  is(A.blePm5(0x32,b(0)),{sec:125.5,kmh:14.4,spm:26,hr:null,pace:125,kind:'row'});
+  is([A.blePm5(0x32,b(128)).kind,A.blePm5(0x32,b(192)).kind,A.blePm5(0x32,b(225)).kind,A.blePm5(0x32,b(99)).kind],['ski','bikeerg','ski',''],'128 ski, 192 bike, 225 the ski part of a MultiErg, 99 none of them');
+  const h=B(EL.concat([0xA0,0x0F, 0x1A, 0x9B, 0xD4,0x30, 0xD4,0x30, 0,0, 0,0,0, 0])); is(A.blePm5(0x32,h).hr,155,'a strap paired with the monitor');
+});
+t('PM5 additional status 2 0x0033: calories so far',()=>{
+  /* interval count 0 · average power 180 (stepped over) · 37 calories · the split figures after it stepped over */
+  is(A.blePm5(0x33,B(EL.concat([0x00, 0xB4,0x00, 0x25,0x00, 0,0, 0,0, 0,0, 0,0,0, 0,0,0]))),{sec:125.5,kcal:37});
+});
+t('PM5 stroke data 0x0036: the watts of the stroke and the strokes so far',()=>{
+  /* 212 W · 900 cal an hour (stepped over) · 54 strokes · projected work 9 bytes */
+  is(A.blePm5(0x36,B(EL.concat([0xD4,0x00, 0x84,0x03, 0x36,0x00, 0,0,0, 0,0,0, 0,0,0]))),{sec:125.5,w:212,n:54});
+});
+t('PM5: short packets and characteristics it does not read are nothing',()=>{
+  is(A.blePm5(0x36,B(EL.concat([0xD4]))),null); is(A.blePm5(0x31,B(EL)),null); is(A.blePm5(0x35,B(EL.concat([0,0,0]))),null); is(A.blePm5(0x31,null),null);
+});
+
 console.log(pass+' passed, '+fail+' failed');
 process.exit(fail?1:0);

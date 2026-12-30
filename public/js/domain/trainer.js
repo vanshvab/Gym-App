@@ -21,14 +21,17 @@ const TRN={RISE:50,STALL:3,ANSWER:5,TRIES:3,FRESH:3};                           
 const TRN_WHEEL={23:2.096,25:2.105,28:2.136,32:2.155};                                          // @source S490
 
 /* ---------- what a device is ---------- */
-const TRN_SVC={ftms:0x1826,power:0x1818,csc:0x1816,hr:0x180D}, TRN_BAT=[0x180F,0x2A19];
+/* c2: a Concept2 PM5, found by the base of its own UUIDs (it is told apart from a Fitness Machine and read its own way, first) */
+const TRN_SVC={c2:'ce060000'+BLE_C2_BASE,ftms:0x1826,power:0x1818,csc:0x1816,hr:0x180D}, TRN_BAT=[0x180F,0x2A19];
 const TRN_CHR={bike:0x2AD2,feat:0x2ACC,range:0x2AD8,ctl:0x2AD9,stat:0x2ADA,power:0x2A63,csc:0x2A5B,hr:0x2A37,tread:0x2ACD,cross:0x2ACE,step:0x2ACF,stair:0x2AD0,row:0x2AD1};
 /* The machines of the Fitness Machine Service, in the order their data is asked for: the first that answers is what the device is.
    Only a bike is ever told anything (the control point); the rest are read. */
 const TRN_FM=['bike','tread','row','cross','step','stair'];
-const trnUuid=n=>'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
+const trnUuid=n=>typeof n==='string'?n:'0000'+n.toString(16).padStart(4,'0')+'-0000-1000-8000-00805f9b34fb';
+/* one of a PM5's own: its 16 bits in Concept2's base */
+const trnC2=n=>'ce06'+n.toString(16).padStart(4,'0')+BLE_C2_BASE;
 /* Services as they are announced → ['ftms', 'power', …], the trainer first. */
-const trnKinds=list=>Object.keys(TRN_SVC).filter(k=>(list||[]).some(u=>String(u).toLowerCase()===trnUuid(TRN_SVC[k])));
+const trnKinds=list=>Object.keys(TRN_SVC).filter(k=>(list||[]).some(u=>{u=String(u).toLowerCase();return k==='c2'?u.slice(0,4)==='ce06'&&u.slice(8)===BLE_C2_BASE:u===trnUuid(TRN_SVC[k])}));
 
 /* ---------- the target ---------- */
 /* o: what the player says now. Watts, or null for a step without them (by pulse, by feel, no threshold, past the end). */
@@ -137,6 +140,8 @@ function trnRead(L,dev,kind,bytes,now,circ,fm){
     else if(now-was.at>=TRN.FRESH*1000)put('kmh',0);
   };
   if(kind==='hr'){const r=bleHr(bytes);if(r&&r.contact!==false)put('hr',r.hr);return!!r}
+  /* a PM5: kind 'c2.0032' and so on, the characteristic it came by; its own kind of machine is noted for the device (L.fm) */
+  if(kind.slice(0,3)==='c2.'){const r=blePm5(parseInt(kind.slice(3),16),bytes);if(r){if(r.kind)(L.fm=L.fm||{})[dev]=r.kind;kind='gym';['w','hr','kmh'].concat(TRN_FM_V).forEach(k=>put(k,r[k]))}return!!r}
   if(kind==='ftms'&&fm&&fm!=='bike'){const r=bleMachine(fm,bytes);if(r){kind='gym';['w','hr','kmh'].concat(TRN_FM_V).forEach(k=>put(k,r[k]))}return!!r}
   if(kind==='ftms'){const r=bleBike(bytes);if(r){put('w',r.w);put('rpm',r.rpm==null?null:Math.round(r.rpm));put('hr',r.hr);put('kmh',r.kmh)}return!!r}
   if(kind==='power'){const r=blePower(bytes);if(r){put('w',r.w);turn(r.crank)}return!!r}
