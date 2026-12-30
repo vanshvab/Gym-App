@@ -73,7 +73,7 @@ const stpDid=p=>prepEntries(p).filter(x=>!x.off&&!x.skip&&x.date<=today()&&['don
 function stpSofterSlot(s,by){
   if(!s.st||!s.hard||s.soft||s.k==='long')return null;
   const r=JSON.parse(JSON.stringify(s)), i=r.st.length-2, w=r.st[i], end=r.st[i+1]; if(i<1||!end)return null;
-  const m=w[4]==='m'||Array.isArray(w[1])&&end[4]==='m', part=x=>x[4]==='m'?x[1]:s.sp==='swim'?0:m?stpM(x[1],end):x[1];      // a rest at the wall is no metres
+  const m=w[4]==='m'||Array.isArray(w[1])&&end[4]==='m', part=x=>Array.isArray(x[1])?x[0]*stpSum(x[1].map(part)):x[4]==='m'?x[1]:s.sp==='swim'?0:m?stpM(x[1],end):x[1];      // a rest at the wall is no metres
   let share;
   if(Array.isArray(w[1])){
     if(w[0]<2)return null;

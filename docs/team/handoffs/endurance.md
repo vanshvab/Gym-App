@@ -1,3 +1,17 @@
+# Endurance — handoff (30 Dec 2026, cycling: what the hard rides are made of)
+Asked by Ivan 30 Dec (voice): cycling programs of professional quality; the numbers by research and coaches' practice, he judges
+the look. Built: `domain/bike-plan.js` (S801–S805), called by `stpBuild` for the bike only; `ui/bike-plan.js`, strings `bkplan`.
+- Slots keep their shape; `f` is ss, thr, ou, vo2, micro, force, open or test. `ou` and `micro` nest a repeat inside a repeat, a step's
+  `x[5]={cad}` is its cadence. Base: sweet spot; build: threshold and over it by turns, each kind a ladder; week 8 (16 …), lighter, has a
+  20-minute test when there is a power meter; every second build week the long ride has firm blocks late in it.
+- Beginners and a year with pain: under the threshold only. The person's own `kinds` win over all of it. The 20 % share and "no two
+  hard days running" are start-plan.js's and did not move.
+- Fixed: the week of the start had ordinary rides longer than any other of the plan (101 min against 77); now at most 3/4 of the longest.
+- A plan made before keeps its rides until it is recounted; the recount goes on up the ladders from the weeks held.
+- Not done: programs without a start (threshold, climbs, keep the form, little time), a start with climbing, weeks by hours, a reason
+  beside each ride, a suggestion with "apply / keep mine": the picture goes to Ivan first. Zwift later, his word.
+- Tests: `bike-plan`, `bike-plan-screen`.
+
 # Endurance — handoff (29 Dec 2026, swim drills and the pool kit)
 
 Built, in every swim plan: `domain/swim-drills.js` (S595), `ui/swim-drills.js`, strings `swdrill`. A race plan's easy swim is

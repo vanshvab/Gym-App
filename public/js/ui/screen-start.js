@@ -58,6 +58,7 @@ function splSub(p,s,date){
   if(s.night)return t('ultra.night');
   if(s.k==='long'&&s.st&&s.st.length>1)return splFirmSub(p,s,date);
   if(s.k==='easy'||s.k==='long'||!s.st)return by&&by!=='min'&&s.st?splAim(by,[s.st[0][2],s.st[0][3]],s.sp,date):t('splan.feelEasy');
+  if(bkpIs(s))return bkpSub(p,s,date);      // a ride's own kinds (ui/bike-plan.js)
   if(s.f==='hill'||s.f==='fart')return t(s.f==='hill'?'spown.hillSub':'spown.fartSub',{n:s.st[s.st.length-2][0]});
   const w=s.st[s.st.length-2], n=Array.isArray(w[1])?w[0]:1, x=n>1?w[1][0]:w, len=splLen(x);
   if(x[2]==null)return t(s.k==='int'?'splan.feelInt':'splan.feelTempo',{len:n>1?t('splan.lenN',{n,len}):len});
@@ -75,6 +76,7 @@ function splBars(l,hue,fit){
 }
 function splProf(s){
   if(!s.st||s.st.length<2)return[[1,s.k==='long'?17:16]];
+  if(bkpIs(s))return bkpProf(s);
   /* metres stand as long as they take: easy ones slower than fast ones */
   const sec=x=>x[4]==='m'?x[1]/(x[0]==='work'?1.25:1)*.36:x[1], out=[], fast=s.k==='long'?s.st[1]:s.st[s.st.length-2], top=s.k==='long'?24:31;
   s.st.forEach(x=>{if(Array.isArray(x[1]))for(let i=0;i<x[0];i++)x[1].forEach(y=>out.push([sec(y),y[0]==='work'?top:9]));else out.push([sec(x),x===fast?top:13])});

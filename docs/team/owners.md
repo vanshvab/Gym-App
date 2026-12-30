@@ -281,6 +281,8 @@ endurance   public/js/domain/ble*.js
 endurance   public/js/domain/calendar.js
 endurance   public/js/domain/prep.js
 endurance   public/js/domain/start-plan.js
+endurance   public/js/domain/bike-plan.js
+endurance   public/js/ui/bike-plan.js
 endurance   public/js/domain/start-own.js
 endurance   public/js/domain/start-adapt.js
 endurance   public/js/ui/screen-start.js
