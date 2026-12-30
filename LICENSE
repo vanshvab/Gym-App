@@ -1,0 +1,39 @@
+OVERHUMAN — proprietary software
+Copyright (c) 2026 Shvab Systems (Norway, org. no. 931 868 535).
+All rights reserved.
+
+This repository can be read by the public. It is not open source, and being
+able to see it gives nobody a licence to use it.
+
+1. What is covered. "The Work" is everything in this repository that belongs
+   to Shvab Systems: source code, texts, translations, designs, pictures,
+   sounds, data and documentation, in this version and every earlier one.
+
+2. What is not allowed. Without prior written permission from Shvab Systems
+   you may not, in whole or in part:
+   - copy or reproduce the Work;
+   - change it, translate it or make other works based on it;
+   - publish, distribute, share, host or deploy it;
+   - sell, rent, license or otherwise make commercial use of it.
+
+3. Third-party material. Libraries, fonts, pictures, data and other material
+   made by others stay under their own licences and belong to their owners.
+   This file claims no right in them and limits no right those licences give
+   you. They are listed in LICENSES.md and in the notices kept beside the
+   files. Where a file or LICENSES.md offers something of ours under another
+   licence (for example, the route files under the ODbL), that licence
+   applies to it.
+
+4. What stays allowed. Nothing here limits rights that the law gives you and
+   that cannot be excluded, or the rights that GitHub's Terms of Service give
+   its users to view and fork a public repository on GitHub. A fork gives no
+   further rights to the Work. Use of the OVERHUMAN app itself is governed by
+   its terms: https://overhuman.app/terms
+
+5. Names. No right is given to the name OVERHUMAN or its logo.
+
+6. No warranty. As far as the law allows, the Work is provided as it is,
+   without warranty of any kind, and Shvab Systems is not liable for damage
+   that comes from its use.
+
+To ask for permission: hello@overhuman.app
