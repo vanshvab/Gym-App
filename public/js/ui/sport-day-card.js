@@ -19,7 +19,7 @@ const SPD_PL={run:{def:'out',alt:'treadmill',k:{out:'run',treadmill:'treadmill'}
   swim:{def:'pool',alt:'open',k:{pool:'pool',open:'openwater'}}};
 const SPD_PLK={out:'spd.out',treadmill:'spd.tread',trainer:'spd.trainer',pool:'spd.pool',open:'spd.openW'};
 const spdSc=sc=>SPD_PL[sc]?sc:'run';
-const spdPlace=sc=>{sc=spdSc(sc);const m=sc==='bike'&&bkfTodayPlace();if(m)return m;const P=SPD_PL[sc];return viewOf(sc+'.place',P.def)===P.alt?P.alt:P.def};
+const spdPlace=sc=>{sc=spdSc(sc);const m=sc==='bike'?bkfTodayPlace():sc==='swim'?swfTodayPlace():'';if(m)return m;const P=SPD_PL[sc];return viewOf(sc+'.place',P.def)===P.alt?P.alt:P.def};
 const spdT=(k,sc,o)=>t((SPD_W[sc]||{})[k]||k,o);
 /* the ride's and the swim's own words beside the run's */
 const SPD_W={bike:{'spd.where':'spd.where_bike','spd.whereSub':'spd.whereSub_bike','spd.noRun':'spd.noRun_bike','spd.nextOn':'spd.nextOn_bike','spd.nextTom':'spd.nextTom_bike','spd.seeNext':'spd.seeNext_bike','spd.clash':'spd.clash_bike','spd.swap':'spd.swap_bike','spd.onOut':'spd.onOut_bike'},
@@ -49,7 +49,7 @@ function spdAim(by,a,sp,date,at){
 /* {n, work, rest, warm, cool} of a tempo or interval workout, null for an easy one. */
 function spdParts(s){
   if(!s.st||s.k==='easy'||s.k==='long')return null;
-  const w=s.st[s.st.length-2], rep=Array.isArray(w[1])&&s.f!=='fart';
+  const w=stpMain(s), rep=Array.isArray(w[1])&&s.f!=='fart';
   return{n:rep?w[0]:1,work:rep?w[1][0]:s.f==='fart'?null:w,rest:rep?w[1][1]:null,warm:s.st[0],cool:s.st[s.st.length-1]};
 }
 /* {name, km, min, what: the goal in words, note, n, len}: what the card and the rows say of an entry. */
@@ -59,6 +59,7 @@ function spdOf(p,x,at){
   const s=spdSlot(p,x);
   if(!s){const c=calPlan(x);return{name:x.kind&&!x.name?splName(x.kind,sp):calName(x),km:c.dist,min:c.min,what:'',line:calLine(x)}}
   const by=(p.by||{})[sp], q=spdParts(s), o={name:splSlotName(s,sp),km:s.km,min:s.min,note:'',slot:s};
+  if(swfName(s))return Object.assign(o,swfOf(s,x.date));      // a swim's own sets (ui/swim-free.js)
   if(s.f==='start')return Object.assign(o,{km:0,what:t('bkfree.zeroRide')});
   if(s.f==='walk')return Object.assign(o,{km:0,what:stfWalkSub(s),note:t('sfree.walkNote')});
   if(s.f==='down')return Object.assign(o,{what:splSub(p,s,x.date),note:t('smore.downNote'),pic:STM_DOWNS});
@@ -103,9 +104,11 @@ const spdPlaceOfK=(sc,k)=>{const P=SPD_PL[spdSc(sc)];return Object.keys(P.k).fin
 /* Today's run is started here: the clock opens on the place chosen above and the result is tied to this very entry (cardioOpen,
    ui/cardio.js). A session that is running is opened, never started over. */
 const spdStart=x=>{const sc=spdSc(x.sport);return"cardioOpen({k:'"+SPD_PL[sc].k[spdPlace(sc)]+"',plan:"+calArg(x.id)+"})"};
+/* A pool swim in lengths, where they come out whole. */
+const spdLens=km=>{const n=Math.round(km*1000)/swimPool();return spdPlace('swim')==='pool'&&n%1===0?spdFig(t('swday.lens',{n}),n):''};
 function spdRun(p,i){
   const x=i.plan, o=spdOf(p,x), done=!!i.fact, steps=x.src==='stw'&&stwFlat(x.steps).length>1;
-  const figs=o.up?spdTime(o.min)+spdFig(t('smore.upFig',{n:fmtNum(o.up)}),fmtNum(o.up))+spdFig(t('smore.about',{km:splN(o.km)}),splN(o.km)):(o.km>0?x.sport==='swim'?spdFig(spdKmOf(o.km,'swim'),fmtNum(Math.round(o.km*1000))):spdFig(t('spd.km',{v:splN(o.km)}),splN(o.km)):'')+(o.min>0?spdTime(o.min):'')+(o.n>1?spdFig(t(o.slot.k==='int'?'spd.fast':'spd.firm',{n:o.n,len:o.len}),o.n):'');
+  const figs=o.up?spdTime(o.min)+spdFig(t('smore.upFig',{n:fmtNum(o.up)}),fmtNum(o.up))+spdFig(t('smore.about',{km:splN(o.km)}),splN(o.km)):(o.km>0?x.sport==='swim'?spdFig(spdKmOf(o.km,'swim'),fmtNum(Math.round(o.km*1000)))+spdLens(o.km):spdFig(t('spd.km',{v:splN(o.km)}),splN(o.km)):'')+(o.min>0?spdTime(o.min):'')+(o.n>1?spdFig(t(o.slot.k==='int'?'spd.fast':'spd.firm',{n:o.n,len:o.len}),o.n):'');
   const box=done?formTwo(x,i.fact):(o.what?'<b>'+esc(o.race?o.what:t('spd.goal',{what:o.what}))+'</b>':'')+(o.pic?'<span class="stm-g" aria-hidden="true">'+splDrawP(o.pic)+'</span>':steps?calGraph(x,40):'')+(o.note?'<small>'+esc(o.note)+'</small>':'');
   const act=done?spdBtn(t('form.open'),calFactOpen(i.fact))+(o.race?'':spdBtn(x.feel?t(SPL_FEEL[x.feel]):t('spown.feelQ'),"go('splanFeel',{id:"+calArg(x.id)+'})','','spdfeel')):(o.race?spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen'):spdBtn(smoRun()&&smoRun().c?cardioEntryOf(x.sport):t('cardio.begin'),spdStart(x),'primary wkstart','spdstart')+spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
   return spdHero(p,done?'done':'',spdDayN(p),o.name,(i.st==='today'?'':'<div class="spd-st">'+calChip(i.st)+'</div>')+(o.race||done?'':spdPin(x.sport))+'<div class="dc-fig">'+figs+'</div>',
@@ -121,10 +124,11 @@ function spdRest(p,out,next){
 }
 
 /* ---------- what comes, and how the weeks grow ---------- */
+const spdCap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 function spdAhead(p,runs){
   const T=today(), rows=runs.map(function(i){
     const x=i.plan, o=spdOf(p,x), bars=o.race?[[1,31]]:o.slot?splProf(o.slot):[[1,16]];
-    return{date:i.date,html:splRow({date:i.date,num:1,pic:splBars(bars,'var(--sport)'),name:o.name,sub:o.race?splWhat(p.goal.km):o.what||o.line,v:o.km>0?spdKmOf(o.km,p.sports[0]):o.min>0?splHM(o.min):'',v2:o.km>0&&o.min>0?splHM(o.min):'',go:spdGo(x)})};
+    return{date:i.date,html:splRow({date:i.date,num:1,pic:splBars(bars,'var(--sport)'),name:o.name,sub:o.race?splWhat(p.goal.km):spdCap(o.what||o.line||''),v:o.km>0?spdKmOf(o.km,p.sports[0]):o.min>0?splHM(o.min):'',v2:o.km>0&&o.min>0?splHM(o.min):'',go:spdGo(x)})};
   }).concat(splGym({from:addDays(T,1)},1)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0).slice(0,SPD_ROWS);
   return rows.length?'<div class="k-group" id="spdahead"><div class="spd-h"><h3>'+esc(t('spd.ahead'))+'</h3></div><div class="card spl-wk">'+rows.map(r=>r.html).join('')+'</div></div>':'';
 }
@@ -146,7 +150,7 @@ function sportDay(sc){
   const all=calItems(T,p.to,sc).filter(own), day=all.filter(i=>i.date===T), ahead=all.filter(i=>i.date>T&&i.st!=='skipped');
   /* the run still to be done stands before one already done, and a run left out is the last to speak */
   const cur=day.find(i=>i.st==='today'||i.st==='ask')||day.find(i=>i.st!=='skipped'), out=cur?null:(day[0]||{}).plan||null, ask=splAskCard(p);
-  return{id:cur?cur.plan.id:'',start:!!cur&&!cur.fact&&cur.plan.kind!=='race',html:'<div class="k-stack spd">'+(ask?'<div class="spl">'+ask+'</div>':'')+(p.sports[0]==='bike'?'<div class="spl">'+bkdAsk(p)+'</div>':'')+(cur?spdRun(p,cur):spdRest(p,out,ahead[0]))+(sc==='bike'&&cur&&!cur.fact&&cur.plan.kind!=='race'?bkdCards(p,cur.plan):'')+'</div>',
+  return{id:cur?cur.plan.id:'',start:!!cur&&!cur.fact&&cur.plan.kind!=='race',html:'<div class="k-stack spd">'+(ask?'<div class="spl">'+ask+'</div>':'')+(p.sports[0]==='bike'?'<div class="spl">'+bkdAsk(p)+'</div>':p.sports[0]==='swim'?'<div class="spl">'+swyAsk(p)+'</div>':'')+(cur?spdRun(p,cur):spdRest(p,out,ahead[0]))+(sc==='bike'&&cur&&!cur.fact&&cur.plan.kind!=='race'?bkdCards(p,cur.plan):sc==='swim'&&cur&&cur.plan.kind!=='race'?swyCards(p,cur.plan,!!cur.fact):'')+'</div>',
     more:[spdAhead(p,ahead),spdWeeks(p)]};
 }
 
@@ -155,7 +159,7 @@ function sportDay(sc){
    (cardioPicked, ui/cardio.js), and a kind of a place picked there moves the place here (cardioPick). Ivan, 29 Dec: «я не можу
    змінити, де я його треную». */
 function spdPlaceTo(v,sc){
-  sc=spdSc(sc);viewSet(sc+'.place',v);if(sc==='bike')viewSet('bike.placeDay',today());viewSet(cardioPickKey(sc),SPD_PL[sc].k[v]);closeSheet();haptic('tap');render();
+  sc=spdSc(sc);viewSet(sc+'.place',v);if(sc!=='run')viewSet(sc+'.placeDay',today());viewSet(cardioPickKey(sc),SPD_PL[sc].k[v]);closeSheet();haptic('tap');render();
   toast(t(SPD_SAID[sc][v]||SPD_SAID[sc][SPD_PL[sc].def]),{kind:'ok'});
 }
 /* free: from the page with no plan's card, where Start opens whatever kind was picked last; there the other kinds of the sport

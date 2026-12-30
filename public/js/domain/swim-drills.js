@@ -23,7 +23,7 @@ const SWD_KIT=['board','buoy','fins','paddles'];
    as S595 says. */
 const SWD={
   bbb:{fins:0,first:1}, side:{fins:1,first:1}, s616:{fins:1,first:1}, catchup:{fins:0,first:1}, onearm:{fins:1,first:1},
-  finger:{fins:0,first:1}, fist:{fins:0,first:0}, scull:{fins:0,first:0}, sight:{fins:0,first:0}, kick:{set:1}, pull:{set:1}};
+  finger:{fins:0,first:1}, fist:{fins:0,first:0}, scull:{fins:0,first:0}, sight:{fins:0,first:0}, nowall:{fins:0,first:0}, count:{fins:0,first:1}, kick:{set:1}, pull:{set:1}};
 /* The order a race plan takes them in, one a session. */
 const SWD_TURN=['side','s616','catchup','finger','onearm','fist','scull'];
 /* The swim from nothing, week by week: the two drills of the week, and how many lengths of 25 m. @source S595 */
@@ -33,7 +33,7 @@ const SWD_FIRST={DR:[['bbb','side'],['bbb','side'],['side','s616'],['side','s616
    SLOW: a drill or a kick takes about this many times as long as the easy swim of the same metres. SIGHT: the weeks before
    the start in which every second hard swim drills sighting. @source S595 */
 const SWD_SET={DRILL:{share:.12,m:50,n:[2,8],rest:15},HARD:{share:.07,n:[2,4]},KICK:{share:.08,m:50,n:[2,6],rest:20},
-  PULL:{share:.12,m:100,n:[1,4],rest:20},WARM:.2,COOL:[.1,100,200],MAIN:200,SLOW:1.4,SIGHT:6};
+  PULL:{share:.12,m:100,n:[1,4],rest:20},WARM:.2,COOL:[.1,100,200],MAIN:200,COUNT:4,SLOW:1.4,SIGHT:6};
 
 /* ---------- the kit ---------- */
 /* What the person brings to the pool: the whole list is one answer (SYNC_PICKS ['profile','swim','eq']). */
@@ -74,20 +74,26 @@ const swdPieces=(dr,n,m,rest,half)=>[n,[['work',m,null,null,'m',Object.assign({d
 const swdOne=s=>!s.st?true:s.st.length===1&&!Array.isArray(s.st[0][1]);
 /* An easy swim with its parts: warm-up, drills, the kick or the pull, the swim, the cool-down. It keeps its metres; the
    minutes grow by what the slower drills take. extra: 'kick', 'pull' or null. Too short for it: as it was. */
-function swdEasy(s,dr,extra){
+/* o: {share, also, count}: another share of drills (a program with its own), a second drill beside the first, and four pieces
+   of 50 m in which the strokes are counted. */
+function swdEasy(s,dr,extra,o){
   if(s.k!=='easy'||!swdOne(s))return s;
   const S=SWD_SET, M=Math.round(s.km*1000), one=s.st&&s.st[0], v=M/(s.min*60); if(!(M>0&&v>0))return s;
   const time=!!one&&one[4]!=='m', a=one?[one[2],one[3]]:[null,null];
-  const warm=Math.max(100,swd50(M*S.WARM)), cool=clamp(swd50(M*S.COOL[0]),S.COOL[1],S.COOL[2]), D=S.DRILL, dn=clamp(Math.round(M*D.share/D.m),D.n[0],D.n[1]);
+  const warm=Math.max(100,swd50(M*S.WARM)), cool=clamp(swd50(M*S.COOL[0]),S.COOL[1],S.COOL[2]), D=S.DRILL, own=!!o&&o.share!=null, room=Math.max(0,Math.floor((M-warm-cool-S.MAIN-(o&&o.count?S.COUNT*D.m:0))/D.m)),
+    dn=own?Math.min(room,Math.round(M*o.share/D.m)):clamp(Math.round(M*D.share/D.m),D.n[0],D.n[1]);
   const E=extra==='kick'?S.KICK:extra==='pull'?S.PULL:null; let en=E?clamp(Math.round(M*E.share/E.m),E.n[0],E.n[1]):0;
   let main=M-warm-cool-dn*D.m-en*(E?E.m:0);
   if(main<S.MAIN&&en){main+=en*E.m;en=0}
   if(main<S.MAIN)return s;
   const leg=(k,m)=>time?[k,Math.round(m/v),a[0],a[1]]:[k,m,a[0],a[1],'m'];
-  s.st=[leg('warm',warm),swdPieces(dr,dn,D.m,D.rest,1)].concat(en?[swdPieces(extra,en,E.m,E.rest,0)]:[],[leg('work',main),leg('cool',cool)]);
+  const cn=o&&o.count&&main>=S.MAIN+S.COUNT*D.m?S.COUNT:0;main-=cn*D.m;
+  /* many drills are two kinds in turn */
+  const two=o&&o.also&&dn>1?Math.floor(dn/2):0, drills=(dn-two?[swdPieces(dr,dn-two,D.m,D.rest,1)]:[]).concat(two?[swdPieces(o.also,two,D.m,D.rest,1)]:[],cn?[swdPieces('count',cn,D.m,D.rest,0)]:[]);
+  s.st=[leg('warm',warm)].concat(drills,en?[swdPieces(extra,en,E.m,E.rest,0)]:[],[leg('work',main),leg('cool',cool)]);
   /* a kick is slow; a pull with the buoy is swum at about the easy pace, its rest counted all the same */
   const slow=dn*D.m+(extra==='kick'?en*E.m:0);
-  s.min=Math.round(s.min+(slow/v*(S.SLOW-1)+dn*D.rest+en*(E?E.rest:0))/60);
+  s.min=Math.round(s.min+(slow/v*(S.SLOW-1)+(dn+cn)*D.rest+en*(E?E.rest:0))/60);
   return s;
 }
 /* A hard swim (stpSwimSlot): a short drill set out of its warm-up, so that the main set stays the point. */
@@ -98,22 +104,6 @@ function swdHard(s,dr){
   s.st=[[w[0],w[1]-m].concat(w.slice(2)),swdPieces(dr,n,D.m,D.rest,1)].concat(st.slice(1));
   s.min=Math.round(s.min+(m/v*(SWD_SET.SLOW-1)+n*D.rest)/60);
   return s;
-}
-/* The weeks of a race plan, drills put in: every easy and hard swim gets one drill, one easy swim a week a kick set and
-   another a pull set (a single easy swim takes them in turn, week by week); sighting in the hard swims of the last weeks.
-   o: {level}. The weeks are changed in place and given back. */
-function swdWeeks(weeks,o){
-  const turn=(o&&o.level)==='new'?SWD_TURN.filter(k=>SWD[k].first):SWD_TURN, last=weeks.length;
-  weeks.forEach(function(w,wi){
-    let e=0,h=0;
-    (w.slots||[]).forEach(function(s,i){
-      if(s.sp!=='swim')return;
-      const dr=turn[(w.w*3+i)%turn.length];
-      if(s.k==='easy'){swdEasy(s,dr,e<2?['kick','pull'][(w.w+e)%2]:null);e++}
-      else if(s.k==='tempo'||s.k==='int'){swdHard(s,last-wi<=SWD_SET.SIGHT&&h%2===0?'sight':dr);h++}
-    });
-  });
-  return weeks;
 }
 /* A session of the swim from nothing: its lengths of drill first, and from the week the pieces reach 100 m an easy
    warm-up. week: 1…10, i: the session of the week. */

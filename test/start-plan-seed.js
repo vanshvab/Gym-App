@@ -86,6 +86,16 @@ const MOUNT="stpMake({sport:'bike',km:100,up:1500,ground:'hills',date:addDays(we
 const BIKEOF=f=>"{const l=calList().filter(x=>x.prep&&x.sport==='bike'&&x.date>=today()),x=l.find(x=>"+f+"),o=l.find(y=>y.date===today()&&y!==x);if(o)calSet(o.id,{date:x.date});calSet(x.id,{date:today()})};";
 const TESTED="{const p=stpOn('bike'),w=p.weeks[7],s=w.slots.find(s=>s.f==='test'),n=dayGap(addDays(w.from,s.d),today())-2;p.v-=n*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,n)});p.from=p.weeks[0].from;p.to=addDays(p.to,n);ST.cal={};const x=prepEntry(p,w,s);ST.cal[x.id]=x;normalizePrep();ST.activities.unshift({id:'spbtest',type:'bike',date:x.date,t:'17:30',dist:s.km,dur:s.min,hr:160,pw:200,best:{1200:243},source:'fit'});save()};";
 const bset=(f,step)=>"formDraftPut('splan:bike',"+JSON.stringify(f).replace('"2027-04-04"','addDays(weekStart(today()),139)')+');'+at('splanSet',{sc:'bike',step});
+/* three swims a week of autumn: 1.8, 1.6 and 2.2 km at 22 minutes a kilometre, a threshold of 1:45 for 100 m; a program of `mode`
+   with its first swim like that on today; the test two days ago, 400 m in 6:32 and 200 m in 3:08, which is 1:42 for 100 m */
+const SWIMS=FILL+';'+ZERO+"ST.activities=ST.activities.filter(a=>!/^sps/.test(a.id));for(let w=0;w<14;w++)[[1,1.8],[3,1.6],[5,2.2]].forEach(([d,km],i)=>ST.activities.push({id:'sps'+w+i,type:'swim',date:addDays(weekStart(today()),d-7*(w+1)),t:'07:30',dist:km,dur:km*22,hr:135,source:'manual'}));ST.activities.sort((a,b)=>a.date<b.date?1:-1);ST.thr=Object.assign({},ST.thr,{spscss:{id:'spscss',kind:'css',sport:'swim',v:100/105,from:addDays(today(),-60),at:1,src:'typed',off:false}});save();";
+const SWOF=(m,o)=>"stmMake(Object.assign({sport:'swim',mode:'"+m+"',days:[1,3,5],pain:false},"+JSON.stringify(o||{})+"));";
+const SWIMAT=f=>"{const p=stpOn('swim'),l=calList().filter(x=>x.prep&&x.sport==='swim'&&x.date>=today()),x=l.find(x=>{const s=p.weeks.find(w=>w.w===x.prep.w).slots.find(s=>s.s===x.prep.s);return "+f+"}),o=l.find(y=>y.date===today()&&y!==x);if(o)calSet(o.id,{date:x.date});calSet(x.id,{date:today()})};";
+const SWTEST="{const p=stpOn('swim'),w=p.weeks[7],s=w.slots.find(s=>s.f==='test'),n=dayGap(addDays(w.from,s.d),today())-2;p.v-=n*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,n)});p.from=p.weeks[0].from;p.to=addDays(p.to,n);ST.cal={};const x=prepEntry(p,w,s);ST.cal[x.id]=x;normalizePrep();ST.activities.unshift({id:'spstest',type:'swim',date:x.date,t:'07:30',dist:s.km,dur:s.min,hr:150,laps:[{s:480,km:.4},{s:60,km:.05},{s:392,km:.4},{s:188,km:.2},{s:130,km:.1}],source:'manual',plan:x.id});save()};";
+/* strokes said after the swims of the weeks behind: 22, 21, 20; the plan stands in its fourth week */
+const STROKES="{const p=stpOn('swim');p.v-=21*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,-21)});p.from=p.weeks[0].from;p.to=addDays(p.to,-21);ST.cal={};p.weeks.slice(0,3).forEach((w,i)=>{const s=w.slots.find(swfCounts),x=prepEntry(p,w,s);x.strokes=22-i;ST.cal[x.id]=x});normalizePrep();save()};";
+const swset=(f,step)=>"formDraftPut('splan:swim',"+JSON.stringify(f)+');'+at('splanSet',{sc:'swim',step});
+const SWDAY="NAV=[];TAB='train';viewSet('sport.scope','swim');";
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -194,5 +204,19 @@ const SCREENS=[
   {id:'splanWeeks bike',go:BIKES+LIFT+at('splanWeeks',{sc:'bike'})},
   {id:'nd-sport-bike-why',go:BIKES+LIFT+BIKEOF("x.kind==='tempo'")+"NAV=[];TAB='train';viewSet('sport.scope','bike');"},
   {id:'bikeThr',go:BIKES+LIFT+TESTED+at('bikeThr',{})},
+  /* swimming programs with no start, a swim step by step, the advice after the test (Ivan, 30 Dec) */
+  {id:'splanSet swim list',go:SWIMS+swset({},'dist')+";viewSet('splan.prog','free')"},
+  {id:'splanSet swim fast',go:SWIMS+swset({sp_free:'base',sp_mode:'sfast',sp_days:'1,3,5'},'size')},
+  {id:'splanSet swim tech',go:SWIMS+swset({sp_free:'base',sp_mode:'stech',sp_days:'1,3,5'},'size')},
+  {id:'splanSet swim open',go:SWIMS+swset({sp_free:'base',sp_mode:'sopen',sp_days:'1,3,5',sp_amt:'2'},'size')},
+  {id:'splanSet swim time',go:SWIMS+swset({sp_free:'base',sp_mode:'stime',sp_days:'1,3,5',sp_amt:'40',sp_pain:'yes'},'size')},
+  {id:'splan swim fast',go:SWIMS+SWOF('sfast')+at('splan',{sc:'swim'})},
+  {id:'splan swim tech',go:SWIMS+SWOF('stech')+STROKES+at('splan',{sc:'swim'})},
+  {id:'splanTune swim time',go:SWIMS+SWOF('stime',{amt:40,tech:20,sty:'back',where:'pool'})+at('splanTune',{sc:'swim'})},
+  {id:'splanTune swim open',go:SWIMS+SWOF('sopen',{amt:2,where:'summer'})+at('splanTune',{sc:'swim'})},
+  {id:'splanWeeks swim',go:SWIMS+"stpMake({sport:'swim',km:1.9,date:addDays(weekStart(today()),83),days:[1,3,5],size:'easy',name:''});"+at('splanWeeks',{sc:'swim'})},
+  {id:'nd-sport-swim-why',go:SWIMS+SWOF('sfast')+SWIMAT("x.prep.w===2&&s.f==='key'")+SWDAY},
+  {id:'nd-sport-swim-count',go:SWIMS+SWOF('stech')+SWIMAT('swfCounts(s)')+SWDAY},
+  {id:'swimThr',go:SWIMS+SWOF('sfast')+SWTEST+at('swimThr',{})},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={BIKES,LIFT,MOUNT,BIKEOF,TESTED,bset,KEEP,CLIMB,DAYOF,ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={SWIMS,SWOF,SWIMAT,SWTEST,STROKES,swset,SWDAY,BIKES,LIFT,MOUNT,BIKEOF,TESTED,bset,KEEP,CLIMB,DAYOF,ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

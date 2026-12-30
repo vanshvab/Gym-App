@@ -4,7 +4,7 @@
    all rounded to whole pieces; a drill or kick takes 1.4 times the easy time.
      node test/swim-drills.test.js */
 const boot=require('./start-plan-boot.js');
-const NAMES='blank,save,addDays,calAll,calPlan,prepGet,stpMake,stfC25k,swdEasy,swdHard,swdWeeks,swdFirst,swdGear,swdShown,swdKit,swdKitSet,swdIn,gwCardio,gwFitSteps,prepSteps,SWD,SWD_TURN';
+const NAMES='blank,save,addDays,calAll,calPlan,prepGet,stpMake,stfC25k,swdEasy,swdHard,swfWeeks,swdFirst,swdGear,swdShown,swdKit,swdKitSet,swdIn,gwCardio,gwFitSteps,prepSteps,SWD,SWD_TURN';
 const T='2026-12-14';      // a Monday
 const X=boot(NAMES);
 let pass=0,fail=0;
@@ -61,18 +61,20 @@ t('in a plan every easy and hard swim has one drill set right after its warm-up;
   X.fresh(T);swims();css(1);const p=plan(1.9,12);ok(p,'ASSUMPTION BROKEN: no plan');let n=0;
   p.weeks.forEach(w=>w.slots.forEach(s=>{
     is(metres(s.st),Math.round(s.km*1000),'metres of '+s.k);
+    if(s.f==='test')return;                       // 400 and 200 m: its warm-up has no drill (test/swim-free.test.js)
     if(s.k==='long'){is(drills(s.st),[]);return}
     const d=drills(s.st);ok(d.length>=1&&d.length<=2,s.k+' '+J(d));ok(s.st[0][0]==='warm'&&Array.isArray(s.st[1][1])&&s.st[1][1][0][5].half,'the drill comes second');
     ok(d.slice(1).every(k=>k==='kick'||k==='pull'),'only a kick or a pull after the drill');n++;
   }));
   ok(n>20,'swims with drills '+n);
 });
-t('a week has at most one kick and one pull, and only in easy swims; with one easy swim a week they take turns',()=>{
+/* since 30 Dec a pull may close the hard swim of a week whose one easy swim has the kick (Ivan, of the picture plavannia) */
+t('a week has at most one kick and one pull, the kick only in easy swims; with one easy swim a week they take turns',()=>{
   X.fresh(T);swims();css(1);const p=plan(1.9,12);
   p.weeks.forEach(w=>{const all=[].concat(...w.slots.map(s=>drills(s.st).map(k=>[s.k,k])));
-    ['kick','pull'].forEach(k=>ok(all.filter(x=>x[1]===k).length<=1,'week '+w.w+' '+k));all.filter(x=>x[1]==='kick'||x[1]==='pull').forEach(x=>is(x[0],'easy'))});
+    ['kick','pull'].forEach(k=>ok(all.filter(x=>x[1]===k).length<=1,'week '+w.w+' '+k));all.filter(x=>x[1]==='kick').forEach(x=>is(x[0],'easy'))});
   const one=[{w:1,slots:[{k:'easy',sp:'swim',km:1.4,min:28,st:null}]},{w:2,slots:[{k:'easy',sp:'swim',km:1.4,min:28,st:null}]}];
-  X.swdWeeks(one,{level:'mid'});is(one.map(w=>drills(w.slots[0].st)[1]),['pull','kick']);
+  X.swfWeeks(one,{level:'mid'});is(one.map(w=>drills(w.slots[0].st)[1]),['pull','kick']);
 });
 t('sighting is drilled in every second hard swim of the last six weeks, and never before',()=>{
   X.fresh(T);swims();css(1);const p=plan(1.9,12), N=p.weeks.length;
@@ -81,7 +83,7 @@ t('sighting is drilled in every second hard swim of the last six weeks, and neve
 });
 t('a new swimmer\'s plan has no front scull and no fists; the turn of the others is kept',()=>{
   const W=[1,2,3,4,5,6,7].map(w=>({w:w,slots:[{k:'easy',sp:'swim',km:1.4,min:28,st:null},{k:'easy',sp:'swim',km:1.4,min:28,st:null}]}));
-  X.swdWeeks(W,{level:'new'});const all=[].concat(...W.map(w=>w.slots.map(s=>drills(s.st)[0])));
+  X.swfWeeks(W,{level:'new'});const all=[].concat(...W.map(w=>w.slots.map(s=>drills(s.st)[0])));
   ok(all.indexOf('scull')<0&&all.indexOf('fist')<0,J(all));is(new Set(all).size,5);
 });
 

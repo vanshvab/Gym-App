@@ -29,7 +29,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
 
   await t('each sport lists all of its programmes, counted from the programmes themselves',async()=>{
     await run(FILL);
-    for(const [sc,n] of [['gym',9],['run',16],['bike',21],['swim',10]]){await open(sc);const l=await all();is(l.length,n,sc);is(new Set(l).size,n,sc+' twice')}
+    for(const [sc,n] of [['gym',9],['run',16],['bike',21],['swim',15]]){await open(sc);const l=await all();is(l.length,n,sc);is(new Set(l).size,n,sc+' twice')}
   });
   await t('under All each sport shows three, and its "All n" opens that sport',async()=>{
     await open();const l=await cards();

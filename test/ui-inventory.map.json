@@ -31466,6 +31466,265 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-swim-count|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Bubble, bubble, breathe": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Cleaner technique": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Count your strokes": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Form, Fresh, +# · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Goal: #–# /# m": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Pool # m": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Sat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Threshold swim pace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Thu": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Today, # December: Swim · Easy, Today; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Tue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Weather outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|Week #: # m planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|button|🏊": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|range|How many strokes in one length?": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-count|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-swim-day|button|# km": {
   "tab": "train",
   "mode": "gym",
@@ -31501,6 +31760,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-swim-day|button|Fingertip drag": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-swim-day|button|Fitness, #, fatigue #": {
   "tab": "train",
   "mode": "gym",
@@ -31530,6 +31796,13 @@
   "view": "як є"
  },
  "nd-sport-swim-day|button|Goal: # × # m at #–# /# m": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-day|button|Goal: every # m in #": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -31691,6 +31964,251 @@
   "view": "як є"
  },
  "nd-sport-swim-day|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Form, Fresh, +# · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Front scull": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Goal: every # m in #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Pool # m": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Sat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Swim faster": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Threshold swim pace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Thu": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Today, # December: Swim · Tempo, Today": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Tue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Weather outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|Week #: # m planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|button|🏊": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-why|tab|Swim": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -57765,6 +58283,97 @@
   "block": "splan",
   "view": "як є"
  },
+ "splan swim fast|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim fast|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim fast|button|Sat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim fast|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim fast|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim fast|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim tech|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim tech|button|Leave it out": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim tech|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim tech|button|Move it": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim tech|button|Sat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim tech|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan swim tech|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
  "splan swim0|button|Back": {
   "tab": "train",
   "mode": null,
@@ -59466,7 +60075,77 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet swim fast|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim fast|button|Days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim fast|button|Start the program": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim fast|radio|# m pool": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim fast|radio|Lake or sea": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim fast|tab|It did": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim fast|tab|It does": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim fast|tab|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet swim free|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim free|button|Cleaner technique": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim free|button|Fits you now": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -59480,7 +60159,28 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet swim free|button|Keep your form": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim free|button|Little time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet swim free|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim free|button|Open water": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -59530,6 +60230,321 @@
   "view": "як є"
  },
  "splanSet swim free|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Cleaner technique": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Fits you now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|From zero to # km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Keep your form": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Little time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Open water": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Swim regularly": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Your own # km swim": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|button|Your own goal": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|tab|Mine": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|tab|No race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|tab|To a race": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim list|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|button|Days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|radio|Only at the start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|radio|Only in summer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|radio|There is now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|range|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|tab|It did": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|tab|It does": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim open|tab|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim tech|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim tech|button|Days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim tech|button|Pool kit": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim tech|button|Start the program": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim tech|tab|It did": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim tech|tab|It does": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim tech|tab|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|button|Days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|button|Pool kit": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|button|Stroke of the cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|radio|# m pool": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|radio|Lake or sea": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|range|Swims a week": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|range|Technique": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|range|Time in the water": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|tab|It did": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|tab|It does": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet swim time|tab|No": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -60229,6 +61244,195 @@
   "block": "splanTune",
   "view": "як є"
  },
+ "splanTune swim open|button|# swims": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|button|Pool kit": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|radio|Only at the start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|radio|Only in summer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|radio|There is now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|range|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim open|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|# swims": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|Pool kit": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|button|Stroke of the cool-down": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|range|Technique": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|range|Time in the water": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune swim time|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanTune|button|# runs": {
   "tab": "train",
   "mode": null,
@@ -60447,6 +61651,55 @@
   "view": "як є"
  },
  "splanWeeks climb|button|Week #, taper": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks swim|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks swim|button|Week #: # × # m at race pace, # km in all, # km ": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks swim|button|Week #: # × # m at the threshold, # km in all, #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks swim|button|Week #: # × # m near the threshold, # km in all,": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks swim|button|Week #: Easier week, # km in all, # km fast. lig": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks swim|button|Week #: Easier, with a pace test, # km in all, #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks swim|button|Week #: Fewer metres before the start, # km in a": {
   "tab": "train",
   "mode": null,
   "screen": "splanWeeks",
@@ -61223,6 +62476,13 @@
   "block": "store",
   "view": "як є"
  },
+ "store|button|Swim faster": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
  "store|button|Swim regularly": {
   "tab": "train",
   "mode": "gym",
@@ -61893,6 +63153,27 @@
   "mode": "gym",
   "screen": "swap",
   "block": "swap",
+  "view": "як є"
+ },
+ "swimThr|button|Apply": {
+  "tab": "train",
+  "mode": null,
+  "screen": "swimThr",
+  "block": "swimThr",
+  "view": "як є"
+ },
+ "swimThr|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "swimThr",
+  "block": "swimThr",
+  "view": "як є"
+ },
+ "swimThr|button|Keep #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "swimThr",
+  "block": "swimThr",
   "view": "як є"
  },
  "tab-food|button|# – #": {

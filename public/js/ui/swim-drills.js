@@ -12,6 +12,8 @@ const SWD_TX={bbb:['swdrill.n_bbb','swdrill.c_bbb','swdrill.f_bbb','swdrill.h_bb
   fist:['swdrill.n_fist','swdrill.c_fist','swdrill.f_fist','swdrill.h_fist'],
   scull:['swdrill.n_scull','swdrill.c_scull','swdrill.f_scull','swdrill.h_scull'],
   sight:['swdrill.n_sight','swdrill.c_sight','swdrill.f_sight','swdrill.h_sight'],
+  nowall:['swdrill.n_nowall','swdrill.c_nowall','swdrill.f_nowall','swdrill.h_nowall'],
+  count:['swdrill.n_count','swdrill.c_count','swdrill.f_count','swdrill.h_count'],
   kick:['swdrill.n_kick','swdrill.c_kick','swdrill.f_kick','swdrill.h_kick'],
   kickSide:['swdrill.n_kickSide','swdrill.c_kickSide','swdrill.f_kick','swdrill.h_kickSide'],
   pull:['swdrill.n_pull','swdrill.c_pull','swdrill.f_pull','swdrill.h_pull']};

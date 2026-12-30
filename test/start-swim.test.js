@@ -45,16 +45,22 @@ t('with a critical swim speed the swims are led by pace, and the calendar aims t
    29 Dec (test/swim-drills.test.js); its swum parts keep the same aim. */
 t('a long swim takes the time of its metres at the middle of 80–88 % of the swim threshold',()=>{
   X.fresh(T);swims();css(1);const p=plan(1.9,12);
-  slots(p).filter(s=>s.k==='long').forEach(s=>{is(s.st,[['work',Math.round(s.km*1000),80,88,'m']]);is(s.min,Math.round(s.km*1000/.84/60),s.km+' km')});
+  slots(p).filter(s=>s.k==='long'&&!s.f).forEach(s=>{is(s.st,[['work',Math.round(s.km*1000),80,88,'m']]);is(s.min,Math.round(s.km*1000/.84/60),s.km+' km')});
   slots(p).filter(s=>s.k==='easy').forEach(s=>{is(metres(s.st),Math.round(s.km*1000),s.km+' km');flat(s.st).filter(x=>x[0]!=='rest'&&!x[5]).forEach(x=>is([x[2],x[3]],[80,88]))});
 });
-t('fast work is pieces of 100 m with 20 seconds at the wall, four to ten of them, the rest easy before and after',()=>{
-  X.fresh(T);swims();css(1);const p=plan(1.9,12), fast=slots(p).filter(s=>s.k==='tempo'||s.k==='int');ok(fast.length>3,'fast swims '+fast.length);
-  fast.forEach(s=>{const r=s.st.find(x=>Array.isArray(x[1])&&!x[1][0][5]);ok(r,'no repeat');ok(r[0]>=4&&r[0]<=10,'pieces '+r[0]);
-    is(r[1],[['work',100].concat(s.k==='int'?[100,105]:[95,100],['m']),['rest',20]]);
-    is(metres(s.st),Math.round(s.km*1000),'the metres add up to the swim');
-    /* at 97.5 % of 1.0 m/s a piece takes 100 / 0.975 = 102.6 s; at 102.5 % 97.6 s */
-    is(s.hard,Math.round(100*r[0]/(s.k==='int'?1.025:.975)),'seconds of fast work')});
+/* since 30 Dec (Ivan, of the picture plavannia: «Так, будуй усе»; S1130): hundreds at the threshold with 15 s, 200 m with 20 s and
+   400 m with 30 s four to six seconds slower: of 100 s for 100 m that is 100/106 = 94 % to 100/104 = 96 % */
+t('fast work is pieces of 100, 200 or 400 m that change from week to week, the rest easy before and after',()=>{
+  X.fresh(T);swims();css(1);const p=plan(1.9,12), fast=slots(p).filter(s=>s.f==='key');ok(fast.length>3,'fast swims '+fast.length);const seen={};
+  fast.forEach(s=>{const r=s.st.find(x=>Array.isArray(x[1])&&!x[1][0][5]);ok(r,'no repeat');const m=r[1][0][1];seen[m]=1;
+    is(r[1],[['work',m].concat(m===100?[98,102]:[94,96],['m']),['rest',{100:15,200:20,400:30}[m]]]);ok(r[0]*m>=400&&r[0]*m<=s.km*600,'the set is at most 60 % of the swim');
+    is(metres(s.st),Math.round(s.km*1000),'the metres add up to the swim');is(s.hard,Math.round(m*r[0]/(m===100?1:.95)),'seconds of fast work')});
+  ok(seen[100]&&seen[200],Object.keys(seen).join());
+});
+/* the last two weeks before the taper: three of 30 % and two of 45 % of the start's distance, at 85-90 % with 30 s */
+t('the long swims before a start are swum in pieces of its distance',()=>{
+  X.fresh(T);swims();css(1);const p=plan(1.9,12), l=slots(p).filter(s=>s.f==='steady');ok(l.length,'none');
+  l.forEach(s=>{const r=s.st.find(x=>Array.isArray(x[1]));ok(r[0]===2&&r[1][0][1]===900||r[0]<=3&&r[1][0][1]===600,r[0]+' x '+r[1][0][1]);is(r[1][0].slice(2),[85,90,'m']);is(r[1][1],['rest',30]);is(metres(s.st),Math.round(s.km*1000))});
 });
 t('the pace of a piece in the person\'s numbers: 95–100 % of 1.0 m/s is 100 to 105 seconds per 100 m',()=>{
   X.fresh(T);css(1);const r=X.stwAbs({m:'css',lo:95,hi:100},'swim',T);is([Math.round(100/r.hi),Math.round(100/r.lo)],[100,105]);
@@ -63,7 +69,7 @@ t('the pace of a piece in the person\'s numbers: 95–100 % of 1.0 m/s is 100 to
 /* ---------- without one ---------- */
 t('without a critical swim speed the swims go by feel and the pieces carry no pace',()=>{
   X.fresh(T);swims();is(X.stpBy('swim',T),'min');const p=plan(1.9,12);ok(p,'no plan');is(p.by,{swim:'min'});
-  const f=slots(p).filter(s=>s.k==='tempo'&&s.st);ok(f.length,'no fast swim');f.forEach(s=>{const r=s.st.find(x=>Array.isArray(x[1])&&!x[1][0][5]);is(r[1],[['work',100,null,null,'m'],['rest',20]])});
+  const f=slots(p).filter(s=>s.f==='key');ok(f.length,'no fast swim');f.forEach(s=>{const r=s.st.find(x=>Array.isArray(x[1])&&!x[1][0][5]);is(r[1][0].slice(2),[null,null,'m'])});
   slots(p).filter(s=>s.k==='easy').forEach(s=>{is(s.zone,2);flat(s.st).forEach(x=>ok(x[2]==null,'a pace in a swim by feel'))});
 });
 
