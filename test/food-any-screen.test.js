@@ -41,6 +41,38 @@ const HAIKU='claude-haiku-5-5', SONNET='claude-sonnet-5-5';
   const lines=()=>run(()=>sayRows(sayEdit()).map(l=>[l.state,l.state==='ok'?bzName(l.o):l.said,l.state==='ok'?sayG(l):0])), kcal=()=>run(()=>{const l=sayRows(sayEdit())[0];return l.o.x.per.kcal*sayG(l)/100});
   const models=()=>sent.map(x=>x.model);
 
+  /* Ivan, 30 Dec, on his phone: «якщо я натискаю на камеру, мені потрібна камера» */
+  const OLD=[{w:null,names:['Mixed vegetables'],g:100,sure:.6},{w:null,names:['Carrots, raw'],g:50,sure:.8}], NEW=OLD.map(x=>Object.assign({name:'Овочі'},x));
+  const leave=async f=>{await run(f=>{if(SHEET)closeSheet();NAV=[];SAY=null;formDraftPut('say',f);addFoodSheet()},f);await z(400)};
+  const list=ph=>({sy_t:'',sy_e:JSON.stringify({ed:{},ph})});
+  const now=()=>run(()=>({on:SAY.on,rows:document.querySelectorAll('.syrow').length,draft:!!formDraftOf('say'),t:document.querySelector('#sy_t').value}));
+  await t('a list of a photo was left: the camera button opens the camera, the microphone button listens, the old list is gone',async()=>{
+    await leave(list(NEW));await p.tap('.fsayb:nth-of-type(3)');await z(300);let w=await now();is([w.on,w.rows,w.draft],['cam',0,false]);
+    await run(()=>{aiFeatWrite('voice',true,Date.now());const m=micStart;window.__heard=0;micStart=function(){window.__heard++;micStart=m}});
+    await leave(list(NEW));await p.tap('.fsayb:nth-of-type(2)');await z(300);w=await now();is([await run(()=>window.__heard),w.rows,w.draft],[1,0,false]);
+  });
+  await t('a sentence was left: the camera opens over it, and with no photo taken the sentence is still there from the card',async()=>{
+    await leave({sy_t:'два яйця',sy_e:''});await p.tap('.fsayb:nth-of-type(3)');await z(300);let w=await now();is([w.on,w.rows,w.t,w.draft],['cam',0,'',true]);
+    await run(()=>{sayHush();sayKeep();NAV=[];SAY=null;addFoodSheet()});await z(400);await p.tap('.fsayt');await z(300);w=await now();is([w.rows,w.t],[1,'два яйця']);
+  });
+  await t('under the photo a note is typed or said and can be corrected, also over the list: then the one button counts again with it',async()=>{
+    net.say=()=>({foods:[WOK]});await shoot('половина');await on('');const n=sent.length;
+    is(await p.inputValue('#sy_n'),'половина');ok(await p.$('#sy_add')&&!(await p.$('#sy_look')),'Add is not offered');
+    /* a clarification by voice joins the note and waits to be read over, nothing is sent by itself */
+    await run(()=>{window.__mic0=micStart;window.__vs=voiceSend;micStart=o=>{o.live();setTimeout(()=>o.done({}),200)};voiceSend=async()=>({text:'Без олії.'})});
+    await p.tap('.synf .iconbtn');await z(100);is(await run(()=>SAY.on),'hear');await z(600);
+    is(await p.inputValue('#sy_n'),'половина, Без олії');is(sent.length,n);is((await lines()).length,1,'the list was lost');ok(!(await p.$('#sy_add'))&&await p.$('#sy_look'),'nothing to count again with');
+    await p.fill('#sy_n','половина, без олії і рису');net.say=()=>({foods:[Object.assign({},WOK,{g:200})]});await p.tap('#sy_look');await z(100);await on('');
+    ok(/без олії і рису/.test(JSON.stringify(sent[sent.length-1])),'the corrected words were not sent');ok(await p.$('#sy_add'),'no Add after counting');
+    /* it fails: the list there was stays */
+    await p.fill('#sy_n','щось');net.say=()=>({foods:[]});await p.tap('#sy_look');await z(100);await on('');is((await lines()).length,1);
+    await run(()=>{micStart=window.__mic0;voiceSend=window.__vs;SAY=null;formDraftDrop('say')});
+  });
+  await t('a list read before foods had names is not brought back: no "Not found" rows of an old photo',async()=>{
+    await leave(list(OLD));await p.tap('.fsayt');await z(300);const w=await now();is([w.rows,w.on],[0,'']);
+    await run(()=>{NAV=[];SAY=null;formDraftDrop('say');render()});
+  });
+
   await t('a wok photographed: one dish with its ingredients, read by the stronger model, and it goes into the diary',async()=>{
     net.say=()=>({foods:[WOK]});await shoot();await on('');is(await lines(),[['ok','Біф вок із рисом',400]]);is(models(),[HAIKU,SONNET]);
     ok(await p.$('.syparts'),'the only dish of the list does not show what is in it');await p.tap('.syinb');await z(80);is((await p.textContent('.syinb')).replace(/[\u2060-\u2064\u200b]/g,''),'яловичина, рис, вок-соус');ok(/AI/.test(await p.textContent('#sy_r0 .sysub')),'not marked as an estimate');

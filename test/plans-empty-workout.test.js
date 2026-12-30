@@ -47,7 +47,9 @@ const PLAN="JSON.stringify((function(){const m=ST.mesos.find(x=>x.active);return
 
 (async()=>{
   for(const lang of ['en','uk']){
-    const a=await boot({lang,seed:'lifter',page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}});
+    /* today, from noon: a run that passed midnight saved the workout under yesterday and looked for it under today (CI, 30 Dec 23:59 Oslo) */
+    const noon=new Date();noon.setHours(12,0,0,0);
+    const a=await boot({lang,seed:'lifter',clockRun:noon.toISOString(),page:{viewport:{width:390,height:844},hasTouch:true,isMobile:true}});
     if(!a){console.log('SKIP: playwright is not installed here');process.exit(1)}
     const at=lang+': ';
     must(await a.value("ST.sessions.length===9&&!ST.draft"),'the fixture should start with 9 sessions and no open workout');
