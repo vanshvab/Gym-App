@@ -1,4 +1,125 @@
 {
  "cap": 90,
- "runs": []
+ "runs": [
+  {
+   "job": "catalogue",
+   "mode": "pilot",
+   "run_id": "50648675425",
+   "commit": "26e51ad1407c8da4388ff18d4fefe5ac85f83d4c",
+   "date": "2026-12-20T16:13:51.201Z",
+   "batch_id": "msgbatch_015UwHRLg7xZNoQC6skHhKso",
+   "stage": 1,
+   "model": "claude-sonnet-5-5",
+   "status": "ended",
+   "estimate_usd": 0.42,
+   "tokens": {
+    "claude-sonnet-5-5": {
+     "input": 24328,
+     "output": 1462,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.0316,
+   "ended": "2026-12-20T16:15:55.384Z",
+   "failed": 0
+  },
+  {
+   "job": "catalogue",
+   "mode": "pilot",
+   "run_id": "50652846327",
+   "commit": "253d1db9b77629172456efe5beb66e82f9e52a5a",
+   "date": "2026-12-20T16:55:38.303Z",
+   "batch_id": "msgbatch_01Q15A13RSkvGjYxc9iybzuC",
+   "stage": 1,
+   "model": "claude-sonnet-5-5",
+   "status": "ended",
+   "estimate_usd": 0.42,
+   "tokens": {
+    "claude-sonnet-5-5": {
+     "input": 25423,
+     "output": 1462,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.0327,
+   "ended": "2026-12-20T16:57:41.572Z",
+   "failed": 0
+  },
+  {
+   "job": "catalogue",
+   "mode": "full",
+   "run_id": "50662692228",
+   "commit": "9fb3c1f681b6d472b2bcb68fdc0d1ec1553111d6",
+   "date": "2026-12-20T18:23:40.523Z",
+   "batch_id": "msgbatch_01QjxpKNCYuxLQgp7k6bnYMr",
+   "stage": 1,
+   "model": "claude-sonnet-5-5",
+   "status": "ended",
+   "estimate_usd": 25.83,
+   "tokens": {
+    "claude-sonnet-5-5": {
+     "input": 1609784,
+     "output": 99992,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 2.1097,
+   "ended": "2026-12-20T18:26:44.675Z",
+   "failed": 0
+  },
+  {
+   "job": "food",
+   "mode": "pilot",
+   "run_id": "52713616682",
+   "commit": "7f2c575690f17323f68252db4c3f175e7b8793b1",
+   "date": "2026-12-30T08:39:27.466Z",
+   "batch_id": "msgbatch_014biR41b4tW5czJH8gBBv3M",
+   "stage": 1,
+   "model": "claude-haiku-5-5",
+   "status": "ended",
+   "estimate_usd": 0,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input": 1907,
+     "output": 666,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.0003,
+   "ended": "2026-12-30T08:40:30.451Z",
+   "failed": 0
+  },
+  {
+   "job": "formulas",
+   "mode": "pilot",
+   "run_id": "52713856179",
+   "commit": "7f2c575690f17323f68252db4c3f175e7b8793b1",
+   "date": "2026-12-30T08:41:03.385Z",
+   "batch_id": "msgbatch_013UHP2ezaBwj6jL4BoaT8fk",
+   "stage": 1,
+   "model": "claude-opus-5-5",
+   "status": "ended",
+   "estimate_usd": 1.73,
+   "tokens": {
+    "claude-opus-5-5": {
+     "input": 84803,
+     "output": 30821,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.4778,
+   "ended": "2026-12-30T12:41:15.140Z",
+   "failed": 0
+  }
+ ]
 }

@@ -1,0 +1,162 @@
+{
+ "job": "formulas",
+ "mode": "pilot",
+ "run_id": "52713856179",
+ "batch_id": "msgbatch_013UHP2ezaBwj6jL4BoaT8fk",
+ "stage2_batch_id": null,
+ "cost": {
+  "claude-opus-5-5": {
+   "input": 84803,
+   "output": 30821,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "searches": 0
+  }
+ },
+ "failures": [],
+ "proposals": [
+  {
+   "quantity": "progression: next load and reps",
+   "kind": "two-ways",
+   "severity": 2,
+   "where": [
+    "public/js/domain/supplements.js:740",
+    "public/js/domain/strength.js:108",
+    "public/js/domain/training.js:381",
+    "public/js/domain/records.js:55"
+   ],
+   "problem": "sessionProgress computes a lift's session-on-session change from e1rm(raw logged weight, reps, 0): no reps in reserve, no bodyweight share, no rep cap, no rec/lite filter, while the lift trend (liftTrend/liftStep via topSet) and the records (e1rm(loadOf, reps, setRIR)) count all of these, so the per-day progress % and the lift's trend disagree for the same sessions",
+   "evidence": "Lifter 80 kg, weighted pull-up 10 kg x5 -> 20 kg x5: sessionProgress 11.7 -> 23.3 = +100 %; on the whole load (BWF 1, S72) 105 -> 116.7 = +11 % (assuming loadOf adds the share, as liftSigned/S231 imply). 100x8 @RIR3 -> 100x8 @RIR0: sessionProgress 0 %, topSet with RIR (Epley, S15) about -7 %.",
+   "fix": "Compute each session's best in sessionProgress with the same function the trend uses (topSet / e1rm(loadOf(x,exId,date), reps, setRIR(x)) with the same rep cap and rec/lite filters), so the per-day % and the trend read one number."
+  },
+  {
+   "quantity": "progression: next load and reps",
+   "kind": "bug",
+   "severity": 2,
+   "where": [
+    "public/js/domain/supplements.js:740"
+   ],
+   "problem": "Assisted lifts read backwards (more assistance counted as more strength), and the previous session is read only from its first entry of the movement, which may have no work sets (lift silently skipped), while every entry of the current session is pushed separately",
+   "evidence": "Assisted pull-up 30 kg help -> 20 kg help (stronger) shows -33 %; exAsst / liftNewBests treat less help as better.",
+   "fix": "Use the signed load (liftSignW / bodyweight minus help) for assisted lifts, and take the best over all work-set entries of the movement in both sessions, excluding rec entries."
+  },
+  {
+   "quantity": "1RM estimate",
+   "kind": "bug",
+   "severity": 2,
+   "where": [
+    "public/js/domain/stimulus.js:78"
+   ],
+   "problem": "rir is added without numeric coercion (reps is coerced with +, rir is not), so a string RIR concatenates instead of adding",
+   "evidence": "S15: 1RM = w × (1 + (reps+RIR)/30). With w=100, reps=5, rir=\"2\": (5)+(\"2\") = \"52\", so the result is 100×(1+52/30) = 273.3 kg instead of 100×(1+7/30) = 123.3 kg. Whether any caller passes a string needs the full code.",
+   "fix": "Coerce rir the same way as reps: const r=(+reps||0)+(+rir||0); the Epley formula and the single rule stay as they are."
+  },
+  {
+   "quantity": "1RM estimate",
+   "kind": "bug",
+   "severity": 2,
+   "where": [
+    "public/js/domain/stimulus.js:78"
+   ],
+   "problem": "A set with 0 reps (a failed attempt) and no reserve gives r=0 ≤ 1 and returns the load as the 1RM estimate",
+   "evidence": "S15: 'a true single ... is its load' (the load lifted once); S16 takes the heaviest estimate in 6 weeks. A logged 0 × 140 kg would become an estimated max of 140 kg, feeding records, peak attempts (S151 92/96/102 %) and competition growth (S132). Whether records.js filters reps=0 before calling needs the full code.",
+   "fix": "Return 0 (no estimate) when +reps < 1, and keep the single rule for reps ≥ 1 with reps+RIR ≤ 1; the estimate stays on screen for every set actually lifted."
+  },
+  {
+   "quantity": "energy balance and expenditure",
+   "kind": "two-ways",
+   "severity": 2,
+   "where": [
+    "public/js/domain/food-label.js:84",
+    "public/js/domain/food-label.js:88",
+    "public/js/domain/food-crowd.js:60"
+   ],
+   "problem": "Label energy is checked against macros in two ways: labelEnergy adds 2 kcal/g for all fibre (EU convention, carbohydrate excludes fibre); fixEnergyOk adds fibre energy only up to the carbohydrate grams (min(fib,c)), which fits neither convention: under EU labels it drops fibre energy, and under US total-carbohydrate labels it counts fibre twice (once in F.c·c, again in F.fib·min). The same food can pass one check and fail the other.",
+   "evidence": "Chia, EU label per 100 g: P 17, C 2, F 31, fibre 34, ~450 kcal. labelEnergy = 68+8+279+68 = 423 (within 10%, ok). fixEnergyOk with F = 4/4/9/2: 68+8+279+2·min(34,2) = 359 (−20%, fails at a 10% tolerance). FIX_KCAL_PER_G and FIX_KCAL_TOL are not shown; their exact values need the full code.",
+   "fix": "Use one energy function for both checks: 4·P + 4·C + 9·F + 2·fibre with carbohydrate taken as available carbohydrate (EU), and, where a source gives total carbohydrate, subtract fibre first (4·(C−fib) + 2·fib). Share the same tolerance (max(10%, 5 kcal)) in both."
+  },
+  {
+   "quantity": "progression: next load and reps",
+   "kind": "formula-vs-source",
+   "severity": 1,
+   "where": [
+    "public/js/domain/meso.js:522",
+    "public/js/domain/meso.js:559"
+   ],
+   "problem": "The learned weekly load ceiling is clamped to cap0 ± move (3 %–7 %) before capMin/capMax (2.5 %–10 %), so the registered range 2.5 %–10 % is never reached; the second clamp is dead",
+   "evidence": "S73: 'learned per lift between 2.5 % and 10 % … moving at most 2 points'; code: clamp(cap, 0.03, 0.07) then clamp(cap, 0.025, 0.10) — result always within 3–7 %.",
+   "fix": "Make the code and register say one range: either state the effective 3–7 % in S73, or widen move so capMin/capMax can bind — the owner's choice of which bound is intended."
+  },
+  {
+   "quantity": "stimulating reps",
+   "kind": "bug",
+   "severity": 1,
+   "where": [
+    "public/js/domain/stimulus.js:251",
+    "public/js/ui/screen-train.js:32",
+    "public/js/ui/screen-train.js:356"
+   ],
+   "problem": "stimOf adds miniStim(s) even when the set itself has no RIR and is counted as 'unrated', so reps from a set the UI says is excluded still enter the stimulating-rep total. The help sheet says sets without RIR 'просто не входять у число', which is not what the number does.",
+   "evidence": "S153: mini-sets count min(reps,5) with no RIR logged. Example: 90×10 with no RIR plus three 4-rep myo-reps → main set 0 (unrated), mini-sets 3×min(4,5)=12 → stimLine shows '12 стим. повт. · без RIR: 1' while the sheet says unrated sets add nothing.",
+   "fix": "Keep the S153 convention and the number. Make the description match: in stimSheet (and, if wanted, in stimLine's 'без RIR' note) say that the main set without RIR is not counted but its mini-sets (myo-reps/drops) count up to 5 reps each. Alternatively, return a separate count of mini-set reps from unrated sets so the line can show it explicitly."
+  },
+  {
+   "quantity": "body fat estimate",
+   "kind": "formula-vs-source",
+   "severity": 1,
+   "where": [
+    "public/js/domain/bodyfat.js:126",
+    "public/js/domain/bodyfat.js:118"
+   ],
+   "problem": "Register S32 says BF_SCALE_SE 4.5 equals a medium-confidence photo error, but the code's medium photo SE is 4.",
+   "evidence": "S32: '4.5 … equal to a photo of medium confidence'; BF_PHOTO_SE={low:5,medium:4,high:3.5}. 4.5 lies between medium (4) and low (5).",
+   "fix": "Correct the S32 text to say 4.5 lies between a medium (4) and a low-confidence (5) photo; keep 4.5, which is inside the cited 3.1–7.5 bioimpedance SEE range."
+  },
+  {
+   "quantity": "body fat estimate",
+   "kind": "two-ways",
+   "severity": 1,
+   "where": [
+    "public/js/domain/bodyfat.js:41",
+    "public/js/domain/nutrition.js:335"
+   ],
+   "problem": "The valid body-fat range differs by input path: the tape estimate is kept from 2 %, a typed-in value is rejected below 3 %.",
+   "evidence": "navyBf keeps bf>=2&&bf<=60; setBodyFat requires pct>=3&&pct<=60. Example: a tape result of 2.6 % is shown, but entering 2.6 % by hand is refused.",
+   "fix": "Use one shared constant for the plausible range (e.g. BF_MIN=2, BF_MAX=60) in both navyBf and setBodyFat."
+  },
+  {
+   "quantity": "body fat estimate",
+   "kind": "bug",
+   "severity": 1,
+   "where": [
+    "public/js/ui/screen-body.js:209"
+   ],
+   "problem": "The 'apart' warning rounds the gap to a whole number, so a gap just over the 5-point threshold is shown as exactly 5.",
+   "evidence": "The rule is 'more than 5 points apart' (S62, BF_GAP/PF_GAP=5); a gap of 5.3 is displayed via Math.round(c.gap) as '5 points apart'.",
+   "fix": "Display the gap with one decimal (bfOne(c.gap)) so the shown number agrees with the rule that triggered the warning."
+  },
+  {
+   "quantity": "macros: protein, fat, carbohydrate targets",
+   "kind": "bug",
+   "severity": 1,
+   "where": [
+    "public/js/domain/nutrition.js:673"
+   ],
+   "problem": "rampMacros puts the whole calorie change on carbohydrate and clamps it at 0, so when the ramp drops calories by more than 4 × the plan's carbs the macros no longer sum to the ramped kcal",
+   "evidence": "plan 2500 kcal, c 200 g, ramp k 1600: c = max(0, 200 + round(-900/4)) = max(0,-25) = 0; the 25 g × 4 = 100 kcal shortfall is not taken from fat or protein, so P·4+F·9+C·4 exceeds the shown 1600 kcal by 100",
+   "fix": "After clamping carbs, take the remaining kcal from fat (down to DIET.FAT.perKg × weight) or raise the ramped kcal to what the macros sum to, so the shown kcal and macros stay consistent; keep every number on screen"
+  },
+  {
+   "quantity": "calories: BMR and TDEE",
+   "kind": "bug",
+   "severity": 1,
+   "where": [
+    "public/js/domain/year-plan.js:30",
+    "public/js/domain/nutrition.js:653"
+   ],
+   "problem": "yrTdee computes the weight-driven change in expenditure as the difference of two values each already rounded to 10 kcal by estimateTdee, so the change is quantised and carries up to ±10 kcal rounding noise instead of the MSJ slope of 15.5 kcal/kg.",
+   "evidence": "MSJ×1.55 gives 10×1.55 = 15.5 kcal per kg. Man, 30 y, 178 cm: 80.0 kg → TDEE 2972.1 → rounds to 2970; 79.7 kg → 2967.5 → rounds to 2970. yrTdee shows a change of 0 where the true change is −4.7 kcal; the difference of rounded terms can be off by up to ±10 kcal.",
+   "fix": "In yrTdee use the unrounded change: base + Math.round((bmrEstimate(w) - bmrEstimate(now)) * EST_ACTIVITY), or round only the final sum; keep estimateTdee's rounding for display."
+  }
+ ]
+}
