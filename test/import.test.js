@@ -524,7 +524,11 @@ t('the person can turn the choice over, once for the whole overlap, and undo put
   /* undo of one source leaves the other intact — including what it displaced */
   const u=A.undoImport(res.results[0].batch);
   is([u.foodDays,u.back],[7,4],'seven MacroFactor days gone, four Yazio days back: ');
-  is(JSON.stringify(A.ST.food.log.slice().sort((x,y)=>x.id<y.id?-1:1)),JSON.stringify(JSON.parse(yazio).sort((x,y)=>x.id<y.id?-1:1)),'Yazio is exactly as it was before the two met');
+  /* the four put back carry `back`, later than their tombstones, or the next sync would delete them again (26 Dec) */
+  const put=A.ST.food.log.filter(x=>x.back);
+  is(put.map(x=>x.date).sort(),[3,2,1,0].map(i=>A.addDays(last,-i)),'only the four put back are marked: ');
+  ok(put.every(x=>x.back>A.goneAll()['food:'+x.id]),'each mark is later than the tombstone');
+  is(JSON.stringify(A.ST.food.log.map(({back,...x})=>x).sort((x,y)=>x.id<y.id?-1:1)),JSON.stringify(JSON.parse(yazio).sort((x,y)=>x.id<y.id?-1:1)),'Yazio is exactly as it was before the two met');
   /* and the other way round: take the FIRST source out, the second stays whole */
   const res2=A.importCommit([A.importInspect('MacroFactor.csv',mf(m))],pick);
   const first=A.ST.imports.find(b=>b.app==='Yazio');

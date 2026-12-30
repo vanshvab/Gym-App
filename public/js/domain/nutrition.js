@@ -428,7 +428,10 @@ function phaseStory(){
 function curPhase(){
   const f=foodState();
   if(!isRec(f.phase)){
-    f.phase=dietNewPhase(dietKind(ST.profile.goal),{id:uid(),start:null,
+    /* Known to be under 18: no deficit from a stored goal either (phaseKindFor). An unknown age keeps the cut it had. */
+    const goal=dietKind(ST.profile.goal), kind=typeof ageMinorNow==='function'&&ageMinorNow()?phaseKindFor(goal):goal;
+    if(kind!==goal)ST.profile.goal=kind;
+    f.phase=dietNewPhase(kind,{id:uid(),start:null,
       startW:trendAt(trendSeries(30),today())});
     phaseNote('curPhase: there was none',f.phase);
   }
