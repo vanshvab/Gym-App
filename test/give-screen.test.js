@@ -79,7 +79,7 @@ const after = (ms, n) => { const d = new Date(ms), y = d.getFullYear(), m = d.ge
   });
   await t('a day of one\'s own behind the date; then for good; and the plan alone can be changed', async () => {
     await pick('olena'); await slide(1); await pg.click('.gv-day'); await pg.waitForSelector('#dtw_give_day .whitem, #dtw_give_day .dtcols'); await pg.waitForTimeout(400);
-    const day = ymd(new Date(new Date().setHours(12)).setDate(new Date().getDate() + 40)); await pg.evaluate(d => { const p = d.split('-'); wheelSet('dty_give_day', +p[0] - new Date().getFullYear()); wheelSet('dtm_give_day', +p[1] - 1); wheelSet('dtd_give_day', +p[2] - 1) }, day);
+    const day = ymd(new Date(new Date().setHours(12)).setDate(new Date().getDate() + 40)); await pg.evaluate(d => { const p = d.split('-'); /* the wheel starts at tomorrow's year: next year already on 31 December */ const tm = new Date(); tm.setDate(tm.getDate() + 1); wheelSet('dty_give_day', +p[0] - tm.getFullYear()); wheelSet('dtm_give_day', +p[1] - 1); wheelSet('dtd_give_day', +p[2] - 1) }, day);
     await pg.waitForTimeout(500); await pg.click('#dtw_give_day .btn.primary'); await pg.waitForFunction(() => !SHEET); is(await text('#give_big'), 'Своя дата'); await send(); is(ymd(row(olena.id).period_end), day);
     await pick('olena'); await slide('good'); ok((await send()).includes('Олена К.: Max назавжди')); is(row(olena.id).period_end, null);
     await pick('olena'); ok(!(await goShown()), 'nothing changed'); await pg.click('.gv-plan[data-tier=pro]'); await send(); is([row(olena.id).plan, row(olena.id).period_end], ['pro', null]);

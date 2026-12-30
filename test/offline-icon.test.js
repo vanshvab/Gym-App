@@ -61,7 +61,14 @@ const srv = http.createServer((q, r) => {
     S.mode = 'broken';
     await t(name + ': the site answering with an error opens the copy on the phone too', all('aaaaaaa'));
     S.mode = 'up'; S.build = 'bbbbbbb';
-    page = await ctx.newPage(); await page.goto(at + '/'); await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())); await settled(page, 'bbbbbbb'); await page.close();
+    page = await ctx.newPage(); await page.goto(at + '/'); await page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+    /* The old worker hands over once it is idle. Under Playwright's debugger a Chromium worker that was answering a request
+       at that moment never counts as idle, and the installed one waits for as long as the page is open (CI, 30 Dec: 40 s).
+       Then the app is closed and opened again, as a person does; nothing the test claims below is asked any less. */
+    const held = () => page.evaluate(() => navigator.serviceWorker.getRegistration().then(r => !!r.waiting)).catch(() => false);
+    for (let i = 0, n = 0; i < 100 && n < 30; i++) { n = await held() ? n + 1 : 0; await new Promise(r => setTimeout(r, 100)); }
+    if (await held()) { await page.close(); page = await ctx.newPage(); await page.goto(at + '/'); }
+    await settled(page, 'bbbbbbb'); await page.close();
     S.mode = 'gone';
     await t(name + ': right after an update, no signal: the same, and it is the new version', all('bbbbbbb'));
     await browser.close();

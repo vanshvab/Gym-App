@@ -25,22 +25,25 @@ const SAY_LINES=12, SAY_TIP_MS=4000, SAY_LEARNT=3, SAY_QUIET_MS=1400;
    on '' | 'cam' the viewfinder | 'note' the photo is taken | 'scan' it is being looked at | 'wait' the microphone is coming
    on | 'hear' | 'work' the words are being written down | 'pick' the foods are being found |
    'menu' the photo is a menu and a dish of it is being picked, s.menu [{no,name,what}] · err what went wrong, in words ·
-   R the last reading. SAYR: the answer this screen waits for, SAYUP: the yes on its way */
+   R the last reading · left a sentence from before waits in the draft. SAYR: the answer this screen waits for, SAYUP: the yes on its way */
 let SAY=null, SAYR=null, SAYT=0, SAYUP=null;
 function sayNow(){
   if(SAY)return SAY;
   const d=formDraftOf('say'), f=d&&d.f||{}; let k={};
   try{k=JSON.parse(f.sy_e||'{}')||{}}catch(e){k={}}
-  return{t:String(f.sy_t||''),ed:k.ed||{},w:k.w||null,v:!!k.v,ph:Array.isArray(k.ph)?k.ph:null,ai:k.ai&&Array.isArray(k.ai.f)?k.ai:null,st:!!k.st,note:String(k.note||''),img:'',on:'',err:'',R:null};
+  /* foods read before AI gave each its own name (30 Dec) cannot be counted or even named: such a list is not brought back */
+  const named=function(l){return Array.isArray(l)&&l.every(function(x){return x&&x.name})};
+  return{t:String(f.sy_t||''),ed:k.ed||{},w:k.w||null,v:!!k.v,ph:named(k.ph)?k.ph:null,ai:k.ai&&named(k.ai.f)?k.ai:null,st:!!k.st,note:String(k.note||''),img:'',on:'',err:'',R:null};
 }
 const sayEdit=()=>SAY||(SAY=sayNow());
 function sayKeep(){
   const s=sayEdit(), any=s.w||s.v||s.ph||s.ai||Object.keys(s.ed).length;
-  if(s.t.trim()||s.ph)formDraftPut('say',{sy_t:s.t,sy_e:any?JSON.stringify({ed:s.ed,w:s.w,v:s.v,ph:s.ph,ai:s.ai,st:s.st,note:s.note}):''});else formDraftDrop('say');
+  if(s.t.trim()||s.ph)s.left=false;
+  if(s.t.trim()||s.ph)formDraftPut('say',{sy_t:s.t,sy_e:any?JSON.stringify({ed:s.ed,w:s.w,v:s.v,ph:s.ph,ai:s.ai,st:s.st,note:s.note}):''});else if(!s.left)formDraftDrop('say');
 }
 const sayLang=()=>{const l=viewOf('say.lang','');return SAY_NAME[l]?l:LANGUAGE()==='uk'?'uk':'en'};
 const sayHere=()=>!!NAV.length&&NAV[NAV.length-1].screen==='say';
-if(typeof uiFormDef==='function')uiFormDef('say',{get title(){return t('say.title')},open:function(){go('say')}});
+if(typeof uiFormDef==='function')uiFormDef('say',{quiet:true,get title(){return t('say.title')},open:function(){go('say')}});
 
 /* ---------- the way in ---------- */
 /* The one card at the top of Add food (ui/screen-food.js). */
@@ -54,12 +57,14 @@ function sayOpen(how){
   if(shut&&proShut(shut)){proOpen(shut);return}
   const i=$('#sq'); if(i)i.blur();
   SAY=null; SAY=sayNow();
+  /* The microphone listens and the camera opens, whatever was left here (Ivan, 30 Dec: «якщо я натискаю на камеру, мені
+     потрібна камера», «тарілка… повинна обнулятися»). A sentence left stays a draft until there is something new; a photo's list does not. */
+  if(how){SAY={t:'',ed:{},w:null,v:false,ph:null,ai:null,st:false,note:'',img:'',on:'',err:'',R:null,left:!!SAY.t.trim()};sayKeep()}
   foodMoreLoad();
   go('say');
-  if(SAY.t||SAY.ph)return;                           // something was left here: it is shown, not talked over
   if(how==='mic')sayListen();                        // inside the tap, as Safari asks
   else if(how==='cam')sayCam();
-  else sayField();
+  else if(!SAY.t&&!SAY.ph)sayField();                // the words of the card: what was left is shown
 }
 /* What was typed in the search, worked out by AI (Ivan, 30 Dec: «З текстових запитів це має працювати ідентично»): under
    the foods the lists found, and alone where they found none. */
@@ -103,10 +108,10 @@ function sayListen(){
      та Max»); typing stays open to everybody */
   if(proShut('voice')){s.on=back;sayPaint();proOpen('voice');return}
   if(!aiFeatOn('voice')){s.on=back;sayPaint();sayAsk('voice',sayListen);return}
-  const me=SAYR={lang:sayLang(),back:back}, mine=function(fn){return function(a,b){if(SAYR===me)fn(a,b)}};
+  const me=SAYR={lang:sayLang(),back:back,note:!!s.img}, mine=function(fn){return function(a,b){if(SAYR===me)fn(a,b)}};
   s.on='wait';sayPaint();
   micStart({
-    live:mine(function(){s.on='hear';sayPaint();if(!back)sayTipRun()}),
+    live:mine(function(){s.on='hear';sayPaint();if(!me.note)sayTipRun()}),
     level:mine(function(v,on){micLevel(v);if(on)sayTipHold()}),
     done:mine(function(rec){if(rec)saySend(me,rec);else sayEnd(t('say.errQuiet'))}),
     fail:mine(function(k){sayEnd(t(k))})
@@ -121,7 +126,7 @@ async function saySend(me,rec){
   if(r.off){sayEnd(voiceWhy(r));return}
   if(!r.text){sayEnd(t('say.errQuiet'));return}
   const said=r.text.replace(/[.\s]+$/,'');
-  if(me.back){s.note=((s.note?s.note.replace(/[,.\s]+$/,'')+', ':'')+said).slice(0,200);sayEnd('');return}
+  if(me.note){s.note=((s.note?s.note.replace(/[,.\s]+$/,'')+', ':'')+said).slice(0,200);sayEnd('');return}
   const base=s.t.trim().replace(/[,.\s]+$/,'');
   s.v=true;sayText((base?base+', ':'')+said);
   sayGather(me);
@@ -193,7 +198,7 @@ function sayFile(input){
   i.src=url;
 }
 function sayTaken(img){const s=sayEdit();s.img=img;s.ph=null;s.st=false;s.on='note';sayPaint()}
-function sayNoted(el){sayEdit().note=el.value.slice(0,200)}
+function sayNoted(el){const s=sayEdit(), was=sayNewNote(s);s.note=el.value.slice(0,200);if(sayNewNote(s)!==was)sayFoot()}
 function sayAgain(){const s=sayEdit(),n=s.note;sayCam();s.note=n}
 async function sayLook(strong){
   const s=sayEdit(); if(!s.img)return;
@@ -203,10 +208,10 @@ async function sayLook(strong){
   if(proShut('meal')){proOpen('meal');return}
   if(!aiFeatOn('meal')){sayAsk('meal',function(){sayLook()});return}
   const me=SAYR={}, note=s.note.trim(), body=Object.assign({image:s.img,lang:sayLang()},note?{note:note}:{});
-  s.was=strong?s.ph:null;s.ph=null;
+  s.was=s.ph;s.ph=null;                              // the list there was comes back if the new look fails
   s.on='scan';sayPaint();
   if(SAYUP){await SAYUP;SAYUP=null}
-  const more=foodMoreLoad(), x=strong?await sayOnce(body):await sayBest(body,guessAhead(note),function(){return SAYR===me});
+  const more=foodMoreLoad(), x=strong?await sayOnce(body):await sayBest(body,s.st||guessAhead(note),function(){return SAYR===me});
   await more;
   if(SAYR===me&&!x.r.off)await sayShops(x.r.foods);
   if(SAYR!==me)return;
@@ -215,7 +220,7 @@ async function sayLook(strong){
   if(!r.off&&(r.menu||[]).length){SAYR=null;s.menu=r.menu;s.on='menu';haptic('ok');sayPaint();scrollTo(0,0);return}
   if(r.off||!r.foods.length){SAYR=null;s.on='note';s.err=r.off?sayWhy(r):t('say.noFood');haptic('bad');sayPaint();return}
   const box=$('.syph'), from=box&&!sayCalm()?box.getBoundingClientRect():null;
-  s.ph=r.foods;s.st=st;s.ed={};s.R=null;s.fresh=true;SAYR=null;s.on='';haptic('ok');sayKeep();sayPaint();
+  s.ph=r.foods;s.st=st;s.was=null;s.seen=note;s.ed={};s.R=null;s.fresh=true;SAYR=null;s.on='';haptic('ok');sayKeep();sayPaint();
   sayPhotoFly(from,s.img);
 }
 /* A dish of a photographed menu (Ivan, 30 Dec: «Чи може воно розбирати і такі фото і страви з інгредієнтами?»): its name and
@@ -443,7 +448,7 @@ function sayTyped(el){
   clearTimeout(SAYT);SAYT=setTimeout(function(){sayKeep();if(sayHere())sayPaint()},250);
   sayAiSoon();
 }
-function sayClear(){const s=sayEdit();s.hand=false;sayHush();clearTimeout(SAYQ);s.t='';s.ed={};s.w=null;s.v=false;s.ph=null;s.ai=null;s.note='';s.img='';s.on='';s.R=null;s.err='';const f=$('#sy_t');if(f)f.value='';sayKeep();sayPaint();sayField()}
+function sayClear(){const s=sayEdit();s.left=false;s.hand=false;sayHush();clearTimeout(SAYQ);s.t='';s.ed={};s.w=null;s.v=false;s.ph=null;s.ai=null;s.note='';s.img='';s.on='';s.R=null;s.err='';const f=$('#sy_t');if(f)f.value='';sayKeep();sayPaint();sayField()}
 /* The lines as they stand: read from the words, then what the person changed. */
 function sayRows(s){
   if(!s.R){
@@ -667,6 +672,14 @@ function sayChange(i){
 }
 const sayPh=(s,cls,over)=>'<div class="syph'+(cls?' '+cls:'')+'"><img alt="'+esc(t('say.yourPhoto'))+'" src="'+s.img+'">'+(over||'')+'</div>';
 /* What stands between the field and the bar. */
+/* The words under the photo, typed or said, before the foods are found and after (Ivan, 30 Dec: «під фото… опис, або записувати голосом,
+   або і редагувати відповідно текст», and clarify by voice). */
+function sayNoteHtml(s){
+  return'<div class="synf">'+uiField({id:'sy_n',rows:2,aria:t('say.note'),place:t('say.notePh'),value:s.note,oninput:'sayNoted(this)'})+
+    (micCan()?'<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.noteMic'))+'" onclick="sayListen()">'+icon('mic',22)+'</button>':'')+'</div>';
+}
+/* The note says something the list has not been counted with yet: the one button counts again instead of adding. */
+const sayNewNote=s=>!!(s.ph&&s.img&&s.note.trim()!==(s.seen||''));
 function sayListHtml(s){
   const err=s.err?'<p class="synote" role="status">'+esc(s.err)+'</p>':'';
   if(s.on==='cam')return'<div class="sycam"><div class="syct">'+esc(t('say.camTip'))+'</div><div class="sycv"><video id="sy_vid" playsinline muted autoplay></video><span>'+icon('camera',40)+esc(t('say.noCam'))+'</span></div>'+
@@ -674,13 +687,12 @@ function sayListHtml(s){
     '<button type="button" class="sysh" aria-label="'+esc(t('say.shoot'))+'" onclick="sayShot()"><i></i></button><i></i></div></div>';
   if(s.on==='menu'&&s.menu)return'<h3 class="sygrp">'+esc(t('say.menuT'))+'</h3>'+uiList(s.menu.map(function(m,i){
     return uiRow({raw:true,cls:'wk-wrap',label:usr((m.no?m.no.replace(/[.)]+$/,'')+'. ':'')+m.name),sub:m.what?usr(m.what):'',chev:true,onclick:'sayDish('+i+')'})}));
-  if(s.img&&!s.ph){
+  if(s.img&&(!s.ph||s.on)){
     const hear=s.on==='hear'||s.on==='wait'||s.on==='work';
     return'<div class="systage">'+sayPh(s,'big'+(s.on==='scan'?' scan':''),s.on==='scan'?'<span class="syray" aria-hidden="true"></span>':'')+err+
       '<div class="synb">'+(s.on==='scan'?'<div class="synw">'+uiWaitIn(t('say.looking'))+(s.note.trim()?'<span>'+esc('«'+s.note.trim()+'»')+'</span>':'')+'</div>':
         hear?'<div class="syhear small'+(s.on==='hear'?' on':'')+'">'+micBars()+'<span class="vh" role="status">'+esc(t(s.on==='work'?'say.working':'say.listening'))+'</span></div>':
-        '<div class="synf">'+uiField({id:'sy_n',rows:2,aria:t('say.note'),place:t('say.notePh'),value:s.note,oninput:'sayNoted(this)'})+
-          '<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.noteMic'))+'" onclick="sayListen()">'+icon('mic',22)+'</button></div>')+'</div></div>';
+        sayNoteHtml(s))+'</div></div>';
   }
   if(s.on)return'<div class="systage syhear'+(s.on==='hear'?' on':'')+'">'+(s.on==='pick'?'<p class="sywords">'+esc(s.t)+'</p>':'')+micBars()+
     '<div class="syunder">'+(s.on==='hear'?sayTipHtml():uiWaitIn(t(s.on==='wait'?'say.starting':s.on==='work'?'say.working':'say.picking')))+'</div></div>';
@@ -689,7 +701,7 @@ function sayListHtml(s){
     '<div class="sytwo">'+[['mic','say.speak','sayListen()'],['camera','say.photo','sayCam()']].filter(function(x){return x[0]!=='mic'||micCan()}).map(function(x){return'<button type="button" onclick="'+x[2]+'">'+icon(x[0],34)+'<span>'+esc(t(x[1]))+'</span></button>'}).join('')+'</div>';
   const sum=saySum(L), fresh=s.fresh&&!sayCalm();s.fresh=false;
   const tip=sayHint(s,L), ai=L.some(function(l){return l.ai&&l.state==='ok'&&l.guess});
-  return err+(s.ph&&s.img?sayPh(s,'',s.note.trim()?'<span class="sycap">'+esc(s.note.trim())+'</span>':''):'')+
+  return err+(s.ph&&s.img?sayPh(s,'','')+sayNoteHtml(s):'')+
     '<div class="syfound'+(fresh?' in':'')+'">'+
     '<div class="sytot" id="sy_tot" role="status">'+sayTotHtml(sum)+'</div>'+
     sayGroups(s,L).map(function(g,i,G){const w=G.length>1?sayWhere(s,g.w):null;
@@ -710,13 +722,14 @@ function sayBarHtml(s){
   if(s.on==='menu')return uiBtn(t('say.again'),'sayAgain()','ghost');
   if(s.on&&s.on!=='note')return uiBtn(t('say.cancel'),'sayStop()','ghost');
   if(s.on==='note')return'<div class="sybtns"><button type="button" class="k-btn sym" aria-label="'+esc(t('say.again'))+'" onclick="sayAgain()">'+icon('camera',22)+'</button><button type="button" class="k-btn primary" id="sy_look" onclick="sayLook()">'+esc(t('say.find2'))+(proMarked('meal')?' '+uiPro({in:true}):'')+'</button></div>';
-  const L=sayRows(s), m=saySum(L); if(!m.n)return'';
+  const L=sayRows(s), m=saySum(L); if(!m.n)return sayNewNote(s)?uiBtn(t('say.recount'),'sayLook()','primary',' id="sy_look"'):'';
   const G=sayGroups(s,L), w=sayWhere(s,G[0].w), many=G.length>1, days=[...new Set(G.map(function(g){return sayDay(sayWhere(s,g.w).d)}))];
   if(many){w.meal=t('say.meals',{n:G.length});w.sub=days.join(', ')}else w.sub=w.d===today()?hmOf(w.t):sayDay(w.d);
   return'<div class="sybtns"><button type="button" class="sywhen" aria-label="'+esc(t('say.when',{when:many?w.meal+', '+w.sub:w.meal+', '+sayDay(w.d)+', '+hmOf(w.t)}))+'" onclick="sayWhenSheet()">'+
       '<b>'+esc(w.meal)+icon('down',14)+'</b><span>'+esc(w.sub)+'</span></button>'+
       (micCan()&&!s.ph?'<button type="button" class="k-btn sym" aria-label="'+esc(t('say.more'))+'" onclick="sayListen()">'+icon('mic',22)+'</button>':'')+
-      '<button type="button" class="k-btn primary" id="sy_add" onclick="sayAdd()">'+esc(m.n<L.length?t('say.addOf',{n:m.n,all:L.length}):t('say.add'))+'</button></div>';
+      (sayNewNote(s)?uiBtn(t('say.recount'),'sayLook()','primary',' id="sy_look"')+'</div>':
+      '<button type="button" class="k-btn primary" id="sy_add" onclick="sayAdd()">'+esc(m.n<L.length?t('say.addOf',{n:m.n,all:L.length}):t('say.add'))+'</button></div>');
 }
 function sayFoot(){
   const s=sayEdit(), b=$('#sy_bar'), h=$('#sy_tot'); if(b)b.innerHTML=tr(sayBarHtml(s));

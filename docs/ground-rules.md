@@ -80,6 +80,9 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    (`domain/food-guess.js`).
    A simple food is read by the cheaper model, a hard one by the stronger, and «Порахувати точніше» asks the stronger by hand
    (same day: «Давай спершу пробувати дешевшу модель … а для складного сонет»).
+   The microphone button always listens at once and the camera button always opens the camera, on an empty plate; nothing left from
+   before is shown or asked about (same day: «якщо я натискаю на камеру, мені потрібна камера»). Under the photo a note is typed or
+   said and can be corrected, before the foods are found and after.
 2. Every AI answer is marked as made by AI.
 3. Off until the person agrees. Only what the feature needs is sent: no name, email, notes, medicines, diagnoses or cycle.
 4. Requests go to Anthropic only. Personal data is not used to train models. One exception (Ivan, 28 Dec: «давай підключимо або Azure,
