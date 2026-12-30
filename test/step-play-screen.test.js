@@ -63,7 +63,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await E(()=>[...document.querySelectorAll('#view .k-bar button')].map(b=>b.id)),['cd_pause']);
     await tap('#pl_go'); eq([await text('pl_name'),await text('pl_nl')],['Recovery','Next']); eq(await tops(),y,'jumped');
     await go(120); eq(await text('pl_name'),'Cool-down'); eq(await tops(),y,'jumped');
-    await tap('#pl_prev'); eq(await text('pl_name'),'Easy'); await E(()=>smoRunClear());
+    await tap('#pl_prev'); eq(await text('pl_name'),'Recovery'); await E(()=>smoRunClear());
   });
   await t('three beeps and the change; silent for whoever silenced the rest, and for a change slept through',async()=>{
     await clean('bike'); await E(()=>{window.__b=[];window.sndTone=()=>__b.push('beep');window.sndPlay=()=>__b.push('change')});
