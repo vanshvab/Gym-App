@@ -31,6 +31,11 @@ const SWIMF="if(!ST.activities.some(a=>/^sps/.test(a.id))){for(let w=0;w<12;w++)
 const SWIM=SWIMF+"stpMake({sport:'swim',km:1.5,date:addDays(weekStart(today()),76),days:[1,3,6],size:'easy',name:''});";
 const SWIMDAY="{const p=stpOn('swim'),x=p&&calList().filter(x=>x.prep&&x.prep.id===p.id&&x.date>=today()&&x.kind==='tempo').sort((a,b)=>a.date<b.date?-1:1)[0];if(x)calSet(x.id,{date:today()})};";
 const BIKEDAY="{const p=stpOn('bike'),x=calList().find(x=>x.prep&&x.prep.id===p.id&&x.date>=today());if(x)calSet(x.id,{date:today()})};";
+/* the form kept on two days; a trail of 15 km with 600 m up, trails near by */
+const KEEP="stmMake({sport:'run',mode:'keep',days:[1,6],pain:false});";
+const CLIMB="stpMake({sport:'run',km:15,up:600,ground:'hills',date:addDays(weekStart(today()),7*16+6),days:[1,3,6],size:'mid',name:''});";
+/* the plan moved so that its first workout like this one is today */
+const DAYOF=f=>"{const p=prepList()[0],w=p.weeks.find(w=>w.slots.some("+f+")),s=w.slots.find("+f+"),n=dayGap(addDays(w.from,s.d),today());p.v-=60*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,n)});p.from=p.weeks[0].from;const r=ST.cal[p.race.slice(2)];ST.cal={r1:Object.assign({},r,{id:'r1',date:addDays(p.to,n)})};p.to=addDays(p.to,n);p.race='c:r1';normalizePrep()};";
 const C25K="stfC25kMake([1,3,5]);", TRAIL="stpMake({sport:'run',km:21,up:800,date:addDays(weekStart(today()),111),days:[1,3,6],size:'easy',name:''});",
   BASE="stfBaseMake({sport:'run',days:[1,3,6],size:'mid',pain:false});";
 /* an Olympic triathlon 17 weeks ahead on five days, the swims of SWIMF beside the runs and rides of FILL */
@@ -124,6 +129,17 @@ const SCREENS=[
   {id:'splan c25k',go:FILL+';'+ZERO+C25K+at('splan',{sc:'run'})},
   {id:'splan trail',go:FILL+';'+ZERO+TRAIL+at('splan',{sc:'run'})},
   {id:'splan base',go:FILL+';'+ZERO+BASE+at('splan',{sc:'run'})},
+  /* the usual week held, and a trail climbed step by step (ui/screen-more.js) */
+  {id:'splanSet keep',go:set('size',{sp_free:'base',sp_mode:'keep',sp_days:'1,6',sp_pain:'no'})},
+  {id:'splanSet faster',go:set('size',{sp_free:'base',sp_mode:'fast',sp_days:'1,2,4,6',sp_pain:'no'})},
+  {id:'splanSet hills',go:set('size',{sp_free:'base',sp_mode:'hills',sp_days:'1,3,6',sp_pain:'no'})},
+  {id:'splan keep',go:FILL+';'+ZERO+KEEP+at('splan',{sc:'run'})},
+  {id:'splanTune keep',go:FILL+';'+ZERO+KEEP+at('splanTune',{sc:'run'})},
+  {id:'splan climb',go:FILL+';'+ZERO+CLIMB+at('splan',{sc:'run'})},
+  {id:'splanWeeks climb',go:FILL+';'+ZERO+CLIMB+at('splanWeeks',{sc:'run'})},
+  {id:'splanTune climb',go:FILL+';'+ZERO+CLIMB+at('splanTune',{sc:'run'})},
+  {id:'nd-sport-run-climb',go:FILL+';'+ZERO+CLIMB+DAYOF("s=>s.k==='long'&&s.up>0")+HOME},
+  {id:'nd-sport-run-down',go:FILL+';'+ZERO+CLIMB+DAYOF("s=>s.f==='down'")+HOME},
   {id:'nd-sport-run-c25k',go:FILL+';'+ZERO+C25K+HOME},
   /* the ride's programs and its day on Sport > Bike (Ivan, 28 Dec, of the picture bike-2026-12-28) */
   {id:'splanSet bike',go:set('dist',{},'bike')+";viewSet('splan.prog','race')"},
@@ -158,4 +174,4 @@ const SCREENS=[
   {id:'raceTime bike',go:FILL+';'+ZERO+"if(!(ST.profile.bw||[]).length){ST.profile.bw=[{date:addDays(today(),-3),kg:75}];save()}viewSet('rtime.sport','bike');viewSet('rtime.km.bike','90');NAV=[{screen:'raceTime',params:{}}];"},
   {id:'raceTime swim',go:FILL+';'+ZERO+"viewSet('rtime.open','open');NAV=[{screen:'raceTime',params:{sport:'swim'}}];"},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={KEEP,CLIMB,DAYOF,ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

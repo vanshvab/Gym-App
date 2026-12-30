@@ -60,6 +60,8 @@ function spdOf(p,x,at){
   if(!s){const c=calPlan(x);return{name:x.kind&&!x.name?splName(x.kind,sp):calName(x),km:c.dist,min:c.min,what:'',line:calLine(x)}}
   const by=(p.by||{})[sp], q=spdParts(s), o={name:splSlotName(s,sp),km:s.km,min:s.min,note:'',slot:s};
   if(s.f==='walk')return Object.assign(o,{km:0,what:stfWalkSub(s),note:t('sfree.walkNote')});
+  if(s.f==='down')return Object.assign(o,{what:splSub(p,s,x.date),note:t('smore.downNote'),pic:STM_DOWNS});
+  if(s.up>0&&!s.st)return Object.assign(o,{what:t('smore.even'),note:t('smore.evenNote'),up:s.up,pic:STM_HILL});
   if(s.f==='learn')return Object.assign(o,{name:t('sfree.learnName'),what:stfLearnSub(s),note:t('sfree.learnNote')});
   if(!q){
     const a=s.st&&by&&by!=='min'?spdAim(by,[s.st[0][2],s.st[0][3]],sp,x.date,at):'';
@@ -68,7 +70,7 @@ function spdOf(p,x,at){
   if(!q.work)return Object.assign(o,{what:splSub(p,s,x.date),note:t('spd.parts1',{warm:splLen(q.warm),cool:splLen(q.cool)})});
   const len=splLen(q.work), a=q.work[2]==null?'':spdAim(by,[q.work[2],q.work[3]],sp,x.date,at);
   return Object.assign(o,{n:q.n,len:len,what:!a?splSub(p,s,x.date):q.n>1?t('splan.parts',{n:q.n,len:len,aim:a}):t('splan.part',{len:len,aim:a}),
-    note:q.rest?t(sp==='swim'?'spd.partsN_swim':'spd.partsN',{warm:splLen(q.warm),rest:splLen(q.rest),cool:splLen(q.cool)}):t('spd.parts1',{warm:splLen(q.warm),cool:splLen(q.cool)})});
+    note:q.rest?t(sp==='swim'?'spd.partsN_swim':'spd.partsN',{warm:splLen(q.warm),rest:splLen(q.rest),cool:splLen(q.cool)})+(s.f==='hill'&&p.ground==='flat'?' '+t('smore.incline'):''):t('spd.parts1',{warm:splLen(q.warm),cool:splLen(q.cool)})});
 }
 
 /* ---------- the card ---------- */
@@ -100,8 +102,8 @@ const spdPlaceOfK=(sc,k)=>{const P=SPD_PL[spdSc(sc)];return Object.keys(P.k).fin
 const spdStart=x=>{const sc=spdSc(x.sport);return"cardioOpen({k:'"+SPD_PL[sc].k[spdPlace(sc)]+"',plan:"+calArg(x.id)+"})"};
 function spdRun(p,i){
   const x=i.plan, o=spdOf(p,x), done=!!i.fact, steps=x.src==='stw'&&stwFlat(x.steps).length>1;
-  const figs=(o.km>0?x.sport==='swim'?spdFig(spdKmOf(o.km,'swim'),fmtNum(Math.round(o.km*1000))):spdFig(t('spd.km',{v:splN(o.km)}),splN(o.km)):'')+(o.min>0?spdTime(o.min):'')+(o.n>1?spdFig(t(o.slot.k==='int'?'spd.fast':'spd.firm',{n:o.n,len:o.len}),o.n):'');
-  const box=done?formTwo(x,i.fact):(o.what?'<b>'+esc(o.race?o.what:t('spd.goal',{what:o.what}))+'</b>':'')+(steps?calGraph(x,40):'')+(o.note?'<small>'+esc(o.note)+'</small>':'');
+  const figs=o.up?spdTime(o.min)+spdFig(t('smore.upFig',{n:fmtNum(o.up)}),fmtNum(o.up))+spdFig(t('smore.about',{km:splN(o.km)}),splN(o.km)):(o.km>0?x.sport==='swim'?spdFig(spdKmOf(o.km,'swim'),fmtNum(Math.round(o.km*1000))):spdFig(t('spd.km',{v:splN(o.km)}),splN(o.km)):'')+(o.min>0?spdTime(o.min):'')+(o.n>1?spdFig(t(o.slot.k==='int'?'spd.fast':'spd.firm',{n:o.n,len:o.len}),o.n):'');
+  const box=done?formTwo(x,i.fact):(o.what?'<b>'+esc(o.race?o.what:t('spd.goal',{what:o.what}))+'</b>':'')+(o.pic?'<span class="stm-g" aria-hidden="true">'+splDrawP(o.pic)+'</span>':steps?calGraph(x,40):'')+(o.note?'<small>'+esc(o.note)+'</small>':'');
   const act=done?spdBtn(t('form.open'),calFactOpen(i.fact))+(o.race?'':spdBtn(x.feel?t(SPL_FEEL[x.feel]):t('spown.feelQ'),"go('splanFeel',{id:"+calArg(x.id)+'})','','spdfeel')):(o.race?spdBtn(t('spd.open'),spdGo(x),'primary wkstart','spdopen'):spdBtn(smoRun()&&smoRun().c?cardioEntryOf(x.sport):t('cardio.begin'),spdStart(x),'primary wkstart','spdstart')+spdBtn(t('spd.change'),'spdChange('+calArg(x.id)+')','','spdchange'));
   return spdHero(p,done?'done':'',spdDayN(p),o.name,(i.st==='today'?'':'<div class="spd-st">'+calChip(i.st)+'</div>')+(o.race||done?'':spdPin(x.sport))+'<div class="dc-fig">'+figs+'</div>',
     (done||o.race?box?'<div class="spd-goal">'+box+'</div>':'':

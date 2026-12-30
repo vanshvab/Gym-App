@@ -117,9 +117,9 @@ const staKey=x=>'calm:'+x.id+':'+x.date;
 /* The same kilometres easy; a long one with a firm part stays the long one, without it. */
 /* part: the share of a long one that is left on a morning with two or more readings worse than usual. */
 function staEasySlot(p,s,km,part){
-  const sp=p.sports[0], by=staBy(p), long=s.k==='long', trail=long&&s.eff>0&&p.goal.up>0, f=part||1, cut=v=>f<1?Math.min(v,Math.max(stpDn(v*f,STP_DAY.STEP[sp]),STP_DAY.MIN[sp])):v;
+  const sp=p.sports[0], by=staBy(p), long=s.k==='long', climb=s.eff>0&&s.km>0&&!!stmGround(p.ground), trail=climb||long&&s.eff>0&&p.goal.up>0, f=part||1, cut=v=>f<1?Math.min(v,Math.max(stpDn(v*f,STP_DAY.STEP[sp]),STP_DAY.MIN[sp])):v;
   let r=stpSlot(sp,by,stpEasy(by,{kmh:p.base.kmh},sp),s.d,long?'long':'easy',cut(trail?s.eff:km||s.km),0);
-  if(trail)r=stfTrail([{slots:[r]}],p.goal.km,p.goal.up)[0].slots[0];
+  if(climb)r=stmClimb(r,s.up/s.km);else if(trail)r=stfTrail([{slots:[r]}],p.goal.km,p.goal.up)[0].slots[0];
   return Object.assign(r,{s:s.s,calm:true},s.mv?{mv:true}:{});
 }
 function staTired(p){
