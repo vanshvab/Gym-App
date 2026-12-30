@@ -43,17 +43,17 @@ const HAIKU='claude-haiku-5-5', SONNET='claude-sonnet-5-5';
 
   await t('a wok photographed: one dish with its ingredients, read by the stronger model, and it goes into the diary',async()=>{
     net.say=()=>({foods:[WOK]});await shoot();await on('');is(await lines(),[['ok','Біф вок із рисом',400]]);is(models(),[HAIKU,SONNET]);
-    is((await p.textContent('.syin')).replace(/[\u2060-\u2064\u200b]/g,''),'яловичина, рис, вок-соус');ok(/AI/.test(await p.textContent('#sy_r0 .sysub')),'not marked as an estimate');
+    ok(await p.$('.syparts'),'the only dish of the list does not show what is in it');await p.tap('.syinb');await z(80);is((await p.textContent('.syinb')).replace(/[\u2060-\u2064\u200b]/g,''),'яловичина, рис, вок-соус');ok(/AI/.test(await p.textContent('#sy_r0 .sysub')),'not marked as an estimate');
   });
   await t('the question under it: a tap adds the oil and its 88 kcal at once, nothing is asked of AI, and it is still answered after a reload of the screen',async()=>{
-    const k=await kcal(), n=sent.length;is(await p.$$eval('.syqa .k-chip',l=>l.map(x=>x.getAttribute('aria-pressed'))),['true','false']);
-    await p.tap('.syqa .k-chip:nth-child(2)');await z(100);const k2=await kcal();ok(Math.abs(k2-k-88.4)<4,k+' → '+k2);is((await lines())[0][2],410);is(sent.length,n);
-    await run(()=>{sayKeep();SAY=null;render()});await z(100);is((await lines())[0][2],410,'the answer was lost');is(await p.$$eval('.syqa .k-chip',l=>l.map(x=>x.getAttribute('aria-pressed'))),['false','true']);
+    const k=await kcal(), n=sent.length;is(await p.$$eval('.syopt button',l=>l.map(x=>x.getAttribute('aria-pressed'))),['true','false']);
+    await p.tap('.syopt button:nth-child(2)');await z(100);const k2=await kcal();ok(Math.abs(k2-k-88.4)<4,k+' → '+k2);is((await lines())[0][2],410);is(sent.length,n);
+    await run(()=>{sayKeep();SAY=null;render()});await z(100);is((await lines())[0][2],410,'the answer was lost');is(await p.$$eval('.syopt button',l=>l.map(x=>x.getAttribute('aria-pressed'))),['false','true']);
   });
-  await t('its sheet: less of one ingredient changes that one alone, and the answered question stays answered',async()=>{
-    await p.tap('#sy_r0 .syn');await z(300);const g=()=>run(()=>sayRows(sayEdit())[0].parts.map(x=>x.g));const was=await g();is(was.length,4);
+  await t('its ingredients in its card: less of one ingredient changes that one alone, and the answered question stays answered',async()=>{
+    if(!(await p.$('.syparts')))await p.tap('.syinb');await z(80);const g=()=>run(()=>sayRows(sayEdit())[0].parts.map(x=>x.g));const was=await g();is(was.length,4);
     await p.tap('.syparts li:nth-child(2) button:first-of-type');await z(150);const now=await g();is(now,[was[0],was[1]-10,was[2],was[3]]);
-    await run(()=>closeSheet());await z(200);await p.tap('.syqa .k-chip:nth-child(1)');await z(100);is(await g(),now.slice(0,3),'the oil is out, the rice as it was set');
+    await p.tap('.syopt button:nth-child(1)');await z(100);is(await g(),now.slice(0,3),'the oil is out, the rice as it was set');
     await p.tap('#sy_add');await z(400);is(await run(()=>ST.food.log.filter(e=>e.date===today()).map(e=>[e.name,e.g])),[['Біф вок із рисом',390]]);
   });
   await t('half of it eaten, then a quarter: counted from the whole, and «all» brings the whole back',async()=>{

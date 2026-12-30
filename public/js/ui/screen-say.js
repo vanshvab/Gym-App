@@ -497,7 +497,7 @@ function sayPartStep(i,j,d){
   const P=sayParts(l), n=l.src.parts.length, gs=Array(n).fill(0); P.forEach(function(p){gs[p.j]=p.g});
   const st=gs[j]<10||d<0&&gs[j]===10?1:gs[j]<50||d<0&&gs[j]===50?5:10, g=Math.max(0,Math.round((gs[j]+d*st)/st)*st);
   if(!g&&P.length<2||g>FOOD_MAX_G)return;
-  gs[j]=g;saySet(l.k,{pg:gs,g:null,w:null});if(SHEET)sayChange(i);
+  gs[j]=g;saySet(l.k,{pg:gs,g:null,w:null});
 }
 /* A question under a food answered with a tap; the sums change at once, and nothing is asked of AI again. Grams set part by
    part stay, but for the ingredient the answer is about. */
@@ -513,11 +513,23 @@ function sayUsual(i){
   const l=sayRows(sayEdit())[i], x=l&&l.usual; if(!x)return;
   haptic('tap');saySet(l.k,{f:{x:foodCore(x)},g:+x.g,u:null,ug:1,st:10,w:null,qa:null,pg:null});
 }
+/* What the dish is made of, in the dish's own card (Ivan, 30 Dec, of a sheet that held it: «Не зручно. Треба краще видачу зробити»):
+   open when it is the only food of the list, else a tap away; s.open what the person opened or closed, by the line. */
+const sayIsOpen=l=>{const s=sayEdit(), o=(s.open||{})[l.k];return o!=null?o:sayRows(s).length===1};
+function sayOpenIn(i){const s=sayEdit(), l=sayRows(s)[i];if(!l)return;const was=sayIsOpen(l);s.open=Object.assign({},s.open,{[l.k]:!was});haptic('tap');sayPaint()}
+function sayInHtml(l,i){
+  if(!(l.parts&&l.parts.length))return'';
+  const on=sayIsOpen(l), b=function(p,d,k,ic){return'<button type="button" aria-label="'+esc(t(k,{name:p.name}))+'" onclick="sayPartStep('+i+','+p.j+','+d+')">'+icon(ic,18)+'</button>'};
+  return'<div class="syin"><button type="button" class="syinb" aria-expanded="'+on+'" onclick="sayOpenIn('+i+')"><span>'+(on?esc(t('say.inside')):usr(l.parts.map(function(p){return p.name}).join(', ')))+'</span>'+icon(on?'up':'down',16)+'</button>'+
+    (on?'<ul class="syparts">'+sayParts(l).map(function(p){
+      return'<li><span class="sytx"><span class="sypn">'+usr(p.name)+'</span><span class="sysub num">'+esc(t('say.part',{pct:p.pct,kcal:t('food.kcalN',{n:fmtNum(Math.round(p.kcal))})}))+'</span></span>'+
+        b(p,-1,'say.partLess','minus')+'<output class="num">'+esc(fmtNum(fnum(p.g))+' '+t('food.wrG'))+'</output>'+b(p,1,'say.partMore','plus')+'</li>'}).join('')+'</ul>':'')+'</div>';
+}
 function sayAsksHtml(l,i){
   return(l.usual?'<div class="syqa"><div class="k-chips"><button type="button" class="k-chip syusual" onclick="sayUsual('+i+')">'+icon('clock',16)+'<span>'+usr(t('say.usualIs',{name:l.usual.name,n:fmtNum(fnum(l.usual.g))}))+'</span></button></div></div>':'')+(l.asks||[]).map(function(q){
     const on=l.qa[q.i]!=null?l.qa[q.i]:q.on;
-    return'<div class="syqa" role="group" aria-label="'+usr(q.q)+'"><span>'+usr(q.q)+'</span><div class="k-chips">'+q.opts.map(function(o,j){
-      return'<button type="button" class="k-chip'+(j===on?' on':'')+'" aria-pressed="'+(j===on)+'" onclick="sayAnswer('+i+','+q.i+','+j+')">'+usr(o.t)+'</button>'}).join('')+'</div></div>'}).join('');
+    return'<div class="syqa" role="group" aria-label="'+usr(q.q)+'"><span>'+usr(q.q)+'</span><div class="syopt">'+q.opts.map(function(o,j){
+      return'<button type="button" aria-pressed="'+(j===on)+'" onclick="sayAnswer('+i+','+q.i+','+j+')">'+usr(o.t)+'</button>'}).join('')+'</div></div>'}).join('');
 }
 /* The ingredients at the amount the line stands at. */
 function sayParts(l){const w=l.parts.reduce(function(a,p){return a+p.g},0), k=sayG(l)/w;return l.parts.map(function(p){return Object.assign({},p,{g:Math.round(p.g*k*10)/10,kcal:p.kcal*k,pct:Math.round(p.g/w*100)})})}
@@ -623,9 +635,8 @@ function sayRowHtml(l,i){
   if(l.state==='ok'){
     const nm=bzName(l.o);
     return'<div class="syrow" id="sy_r'+i+'" data-padrow'+d+'><button type="button" class="syn" aria-label="'+esc(t('say.change',{name:nm}))+'" onclick="sayChange('+i+')">'+
-        foodPic(l.o.x,48)+'<span class="sytx"><span class="syname">'+fName(l.o.x)+'</span><span class="sysub">'+saySub(l)+'</span>'+
-          (l.parts&&l.parts.length?'<span class="syin">'+usr(l.parts.map(function(p){return p.name}).join(', '))+'</span>':'')+'</span></button>'+
-      '<label class="syamt num'+(l.guess?' est':'')+'">'+uiPadField({id:'sy_q'+i,value:fmtNum(fnum(l.o.d?sayG(l):l.q,1)),label:t('food.bzQty',{name:nm}),max:5,oninput:'sayPad('+i+',this.value)'})+'<span>'+esc(sayUnitTxt(l))+'</span></label>'+sayAsksHtml(l,i)+'</div>';
+        foodPic(l.o.x,48)+'<span class="sytx"><span class="syname">'+fName(l.o.x)+'</span><span class="sysub">'+saySub(l)+'</span></span></button>'+
+      '<label class="syamt num'+(l.guess?' est':'')+'">'+uiPadField({id:'sy_q'+i,value:fmtNum(fnum(l.o.d?sayG(l):l.q,1)),label:t('food.bzQty',{name:nm}),max:5,oninput:'sayPad('+i+',this.value)'})+'<span>'+esc(sayUnitTxt(l))+'</span></label>'+sayAsksHtml(l,i)+sayInHtml(l,i)+'</div>';
   }
   /* a photo's foods come named in English: read aloud by the name the person sees */
   const x='<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.drop',{name:!l.photo?l.said:l.alts[0]?bzName(l.alts[0]):t('say.byAi')}))+'" onclick="sayOff('+i+')">'+icon('trash',20)+'</button>';
@@ -649,10 +660,6 @@ function sayChange(i){
       '<output class="num" aria-live="polite">'+esc(bzAmt(l.o,l.q))+(l.o.unit&&!l.o.d&&!/^(мл|ml)$/.test(l.o.unit)?'<small>'+esc(fmtNum(fnum(sayG(l)))+' '+t('food.wrG'))+'</small>':'')+'</output>'+ /* cyr-ok a stored unit name */
       '<button type="button" aria-label="'+esc(t('food.bzMoreA',{name:nm}))+'" onclick="sayStepIn('+i+',1)">'+icon('plus',26)+'</button></div>'+
     '<p class="sydid">'+esc(t('say.eat'))+'</p>'+sayEatHtml(l,i)+
-    (l.parts&&l.parts.length?'<p class="sydid">'+esc(t('say.inside'))+'</p><ul class="syparts">'+sayParts(l).map(function(p){
-      const b=function(d,k,ic){return'<button type="button" aria-label="'+esc(t(k,{name:p.name}))+'" onclick="sayPartStep('+i+','+p.j+','+d+')">'+icon(ic,20)+'</button>'};
-      return'<li><span class="sytx"><span class="sypn">'+usr(p.name)+'</span><span class="sysub num">'+esc(t('say.part',{pct:p.pct,kcal:t('food.kcalN',{n:fmtNum(Math.round(p.kcal))})}))+'</span></span>'+
-        b(-1,'say.partLess','minus')+'<output class="num">'+esc(fmtNum(fnum(p.g))+' '+t('food.wrG'))+'</output>'+b(1,'say.partMore','plus')+'</li>'}).join('')+'</ul>':'')+
     '<p class="sydid">'+esc(t('say.changeT'))+'</p><div class="sych">'+alts+'<button type="button" class="sypick" onclick="saySearch('+i+')"><i>'+icon('search',22)+'</i><span>'+esc(t('say.find'))+'</span></button></div>'+
     '<div class="sybtns"><button type="button" class="k-btn sym" aria-label="'+esc(t('say.drop',{name:nm}))+'" onclick="sayOff('+i+')">'+icon('trash',22)+'</button>'+uiBtn(t('say.done'),'closeSheet()','primary')+'</div></div>');
 }
@@ -713,12 +720,15 @@ function sayFoot(){
   const s=sayEdit(), b=$('#sy_bar'), h=$('#sy_tot'); if(b)b.innerHTML=tr(sayBarHtml(s));
   if(h)h.innerHTML=tr(sayTotHtml(saySum(sayRows(s))));
 }
+const sayShort=s=>!s.on&&sayRows(s).length>0;
 const sayTopOn=s=>!s.on&&!s.img&&!s.ph;
 /* Only what is under the field is drawn again: the field itself, and the keyboard with it, never moves. */
 function sayPaint(){
   if(!sayHere()||!$('#sy_list'))return;
   const s=sayEdit(), x=$('#sy_x');
   $('#sy_list').innerHTML=tr(sayListHtml(s));
+  /* once there is a list the sentence takes one line; not under the finger that is typing it */
+  $('#sy_top').classList.toggle('short',sayShort(s)&&document.activeElement!==$('#sy_t'));
   $('#sy_top').hidden=!sayTopOn(s);$('.syscr').dataset.on=s.on;
   if(x)x.classList.toggle('off',!s.t);
   sayFoot();micRun();camGuard();
@@ -728,7 +738,7 @@ function viewSay(){
   foodMoreLoad();setTimeout(micRun,0);
   return'<div class="syscr" data-on="'+s.on+'">'+uiScreen({title:t('say.title'),compact:true,
     right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.howT'))+'" onclick="sayHowSheet()">'+uiInfoGlyph()+'</button><button type="button" class="sylang" aria-label="'+esc(t('say.lang',{lang:SAY_NAME[l]}))+'" onclick="sayLangSheet()"><span lang="'+l+'" translate="no">'+l.toUpperCase()+'</span>'+icon('down',14)+'</button>',
-    body:'<div class="sybox" id="sy_top"'+(sayTopOn(s)?'':' hidden')+'>'+uiField({id:'sy_t',rows:2,aria:t('say.field'),place:t('say.fieldPh'),value:s.t,oninput:'sayTyped(this)'})+
+    body:'<div class="sybox'+(sayShort(s)?' short':'')+'" id="sy_top"'+(sayTopOn(s)?'':' hidden')+'>'+uiField({id:'sy_t',rows:2,aria:t('say.field'),place:t('say.fieldPh'),value:s.t,oninput:'sayTyped(this)'})+
         '<button type="button" id="sy_x" class="srchclr'+(s.t?'':' off')+'" aria-label="'+esc(t('say.clear'))+'" onclick="sayClear()">'+icon('close',18)+'</button></div><div id="sy_list">'+sayListHtml(s)+'</div>',
     bar:'<div id="sy_bar">'+sayBarHtml(s)+'</div>'})+'</div>';
 }
