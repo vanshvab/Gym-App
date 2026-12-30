@@ -337,11 +337,13 @@ const near=(a,b)=>Math.abs(a-b)<=4;
       await pg.evaluate(function(){formDraftList().forEach(function(d){formDraftDrop(d.id)});if(SHEET)closeSheet();NAV=[];TAB='train';render()});
       await pg.goto(base+'?open=body',{waitUntil:'load'});
       await pg.waitForFunction(function(){return typeof render==='function'&&document.getElementById('view').children.length>0});
-      await pg.waitForTimeout(900);
+      /* until the app has put its own step into the history (navHistory): on a loaded machine 900 ms ended before it, Back went
+         to the page before the link, and that page was measured (30 Dec, CI; the same with the processor slowed 12 times) */
+      await pg.waitForFunction(function(){return NAVPUSHED},null,{timeout:30000});
       const top=await pg.evaluate(function(){return NAV.length?NAV[NAV.length-1].screen:null});
       must(top==='body','the link did not open Body (top is '+top+')');
       await pg.goBack().catch(function(){});
-      await pg.waitForTimeout(600);
+      await pg.waitForFunction(function(){return !NAV.length},null,{timeout:10000}).catch(function(){});
       const w=await pg.evaluate(function(){return {tab:TAB,nav:NAV.map(function(x){return x.screen})}}).catch(function(e){return {left:String(e)}});
       if(w.left||!/127\.0\.0\.1|localhost/.test(pg.url()))throw new Error('Back left the app: '+pg.url());
       eq([w.tab,w.nav],['me',[]],'after Back from the link: Body\'s parent, More');
