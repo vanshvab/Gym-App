@@ -183,8 +183,10 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Start from the builder: the start carries the workout whole (`put: 'raw|…'`, `calRawOf`), nothing is written before the clock (`sbStarted`).
   Opened from a start (`pick:1`) it goes back into that start. `own` in the session: this start put the plan on today, so throwing it away takes it off.
 - Ivan, 30 Dec: training numbers follow research and professional practice, done and reported; only looks go to him as a picture first.
-- Next, in a change of its own: 60 to 99 typed as minutes; run percentages of the ready workouts (45 to 60 % of threshold pace is walking);
-  numbers typed with no threshold; the 300 % ceiling of watts. Waits for a picture and Ivan's yes: one word list for the card and the builder; the header; one way a tap on a card works.
+- Numbers, 30 Dec, second change: figures alone in a length are minutes (`stwLong`; a pace keeps `stwClock`); ready runs and swims (S1110); watts up to 1000 % (S351).
+- Typed with no threshold: `tgt.of` holds what lo and hi are percents of (`stwOwn`), so 200 W stay 200 W. Read a target through `stwRel` (percent of the
+  person's threshold, or null), `stwZ` (its zone, 0 when unknown), `stwAbs`; never `stwF` or `zoneOf` on a raw one. No zone, load or advice before a threshold.
+- Waits for a picture and Ivan's yes: one word list for the card and the builder; the header; one way a tap on a card works.
 - The Sport page (trainer row, a second Start) was left alone: PR 818 rewrites it.
 
 ## 25 Dec: a ramp, a cadence, sets, a step until the Lap button (branch `pr/workout-builder-more-1225`, waits for Ivan's yes to the look)

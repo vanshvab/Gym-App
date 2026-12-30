@@ -48,7 +48,7 @@ function wsSheet(id){
 /* {file, data, type} or {err, …} as domain/workout-file.js says it. */
 function wsFile(x,p){
   const w={name:calName(x),sport:x.sport,steps:x.steps};
-  const r=p.ext==='fit'?wofFit(w,x.date,{pool:wsPool()}):wofZwo(w);
+  const r=p.ext==='fit'?wofFit(w,x.date,{pool:wsPool()}):wofZwo(w,{date:x.date});
   return r.err?r:{file:r.file,data:r.text||r.bytes,type:p.ext==='fit'?'application/octet-stream':'application/xml',stairs:r.stairs};
 }
 /* A phone shares the file, a computer keeps it; a phone that cannot share this kind keeps it as well. */

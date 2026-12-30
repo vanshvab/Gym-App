@@ -49,8 +49,8 @@ function calGraph(x,h){
   if(!T)return'';
   let at=0;
   return'<svg class="cal-g" viewBox="0 0 '+W+' '+h+'" preserveAspectRatio="none" height="'+h+'" aria-hidden="true">'+fl.map(function(o){
-    const f=o.s.tgt?stwF(o.s.tgt):.4, z=o.s.tgt?zoneOf(STW_ZKIND[o.s.tgt.m],f)||1:1, b=o.sec/T*W, tall=q=>Math.max(4,Math.min(1,q/1.2)*h), H=tall(f), X=at; at+=b;
-    if(o.s.tgt&&o.s.tgt.ramp){const e=stwEnds(o.s.tgt).map(p=>(h-tall(p/100)).toFixed(1)), l=(X+.6).toFixed(1), r=(X+.6+Math.max(1,b-1.2)).toFixed(1);return'<path d="M'+l+' '+e[0]+'L'+r+' '+e[1]+'V'+h+'H'+l+'z" fill="var(--sport,var(--acc))" opacity="'+CAL_ZOP[z-1]+'"/>'}
+    const g=o.s.tgt?stwDraw(o.s.tgt,x.steps,x.date):null, f=g?stwF(g):.4, z=stwZ(o.s.tgt,x.date)||1, b=o.sec/T*W, tall=q=>Math.max(4,Math.min(1,q/1.2)*h), H=tall(f), X=at; at+=b;
+    if(g&&g.ramp){const e=stwEnds(g).map(p=>(h-tall(p/100)).toFixed(1)), l=(X+.6).toFixed(1), r=(X+.6+Math.max(1,b-1.2)).toFixed(1);return'<path d="M'+l+' '+e[0]+'L'+r+' '+e[1]+'V'+h+'H'+l+'z" fill="var(--sport,var(--acc))" opacity="'+CAL_ZOP[z-1]+'"/>'}
     if(o.lap)return[1,.7,.4,.15].map((k,i)=>'<rect x="'+(X+.6+i*b/4).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+(b/4).toFixed(1)+'" height="'+H.toFixed(1)+'" fill="var(--sport,var(--acc))" opacity="'+(CAL_ZOP[z-1]*k).toFixed(2)+'"/>').join('');
     return'<rect x="'+(X+.6).toFixed(1)+'" y="'+(h-H).toFixed(1)+'" width="'+Math.max(1,b-1.2).toFixed(1)+'" height="'+H.toFixed(1)+'" rx="1.5" fill="var(--sport,var(--acc))" opacity="'+CAL_ZOP[z-1]+'"/>';
   }).join('')+'</svg>';
@@ -119,21 +119,22 @@ function calOpen(sc,p){if(CAL_SCOPES().indexOf(sc)>=0)viewSet('cal.scope',sc);go
 /* ---------- one planned workout ---------- */
 function calAbs(s,sp,date){
   if(!s.tgt)return t('cal.free');
-  const a=calAbsV(s.tgt,sp,date); return a.v?a.v+' · '+a.pct:a.pct;
+  const a=calAbsV(s.tgt,sp,date); return[a.v,a.pct].filter(Boolean).join(' · ');
 }
-/* {v: the target in the person's own figures, '' with no threshold; pct: the same in per cent of it}. */
+/* {v: the target in the person's own figures, '' with no threshold; pct: the same in per cent of it, '' for figures typed
+   without one}. */
 function calAbsV(tgt,sp,date){
-  const s={tgt:tgt}, lo=Math.round(s.tgt.lo), hi=Math.round(s.tgt.hi), pct=t('cal.ofThr',{v:lo===hi?lo:lo+'–'+hi}), a=stwAbs(s.tgt,sp,date), r=a?(a.lo===a.hi?a.lo:a.lo+'–'+a.hi):'';
+  const s={tgt:tgt}, rel=stwRel(tgt,date), lo=rel?Math.round(rel.lo):0, hi=rel?Math.round(rel.hi):0, pct=rel?t('cal.ofThr',{v:lo===hi?lo:lo+'–'+hi}):'', a=stwAbs(s.tgt,sp,date), r=a?(a.lo===a.hi?a.lo:a.lo+'–'+a.hi):'';
   const m=sp==='swim'?100:1000, pace=v=>{const c=Math.round(m/v);return Math.floor(c/60)+':'+String(c%60).padStart(2,'0')};
   if(s.tgt.ramp){                                                     // from where to where: 150 → 250 W
-    const way=(p,q)=>s.tgt.ramp==='up'?p+' → '+q:q+' → '+p, pc=t('cal.ofThr',{v:way(lo,hi)}), n=a&&(a.unit==='m/s'?way(pace(a.lo),pace(a.hi)):way(a.lo,a.hi));
+    const way=(p,q)=>s.tgt.ramp==='up'?p+' → '+q:q+' → '+p, pc=rel?t('cal.ofThr',{v:way(lo,hi)}):'', n=a&&(a.unit==='m/s'?way(pace(a.lo),pace(a.hi)):way(a.lo,a.hi));
     return{v:a?t(a.unit==='m/s'?sp==='swim'?'cal.pace100':'cal.paceKm':a.unit==='W'?'cal.watts':'cal.bpm',{v:n}):'',pct:pc};
   }
   if(a&&a.unit==='m/s')return{v:t(sp==='swim'?'cal.pace100':'cal.paceKm',{v:a.lo===a.hi?pace(a.lo):pace(a.hi)+'–'+pace(a.lo)}),pct:pct};
   return{v:a&&s.tgt.m==='power'?t('cal.watts',{v:r}):a&&s.tgt.m==='hr'?t('cal.bpm',{v:r}):'',pct:pct};
 }
 function calSteps(x){
-  const row=(s,ind)=>uiRow({raw:true,cls:ind?'cal-ind'+(ind>1?' two':''):'',pic:'<i class="cal-zc" style="opacity:'+CAL_ZOP[(s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))||1)-1]+'"></i>',
+  const row=(s,ind)=>uiRow({raw:true,cls:ind?'cal-ind'+(ind>1?' two':''):'',pic:'<i class="cal-zc" style="opacity:'+CAL_ZOP[(stwZ(s.tgt,x.date)||1)-1]+'"></i>',
     label:esc(t(CAL_STEP[s.k]||CAL_STEP.work)+' · '+(s.dur.t==='lap'?t('build.lap'):s.dur.t==='dist'?(s.dur.v%1000?t('build.m',{v:fmtNum(s.dur.v)}):t('cal.km',{v:fmtNum(s.dur.v/1000)})):s.dur.v%60?t('cal.sec',{n:s.dur.v}):t('cal.min',{n:s.dur.v/60}))),sub:esc(calAbs(s,x.sport,x.date)+(s.cad&&SB_CAD[x.sport]?' · '+t(SB_CAD[x.sport],{v:s.cad.lo===s.cad.hi?s.cad.lo:s.cad.lo+'–'+s.cad.hi}):''))});
   const walk=(l,ind)=>l.reduce((a,s)=>a.concat(s.k==='rep'?['<div class="cal-rep'+(ind?' in':'')+'">'+icon('repeat',16)+'<span>'+esc(t('cal.times',{n:s.n}))+'</span></div>'].concat(walk(s.steps,ind+1)):[s.dr&&SWD[s.dr]?swdRow(s,x,ind,plrLen(s)):row(s,ind)]),[]);
   /* a swim with drills says what is taken to the pool, and the kit is one tap away (ui/swim-drills.js) */

@@ -167,4 +167,4 @@ function wrdFit(u8,thrOf){
 /* The same steps, whatever ids they got: a file picked twice is one workout. A warm-up with a range has always been written
    into a .ZWO as one that rises, and a cool-down as one that falls, so read back they are still the same workout. */
 const wrdRise=x=>x.tgt.ramp&&!(x.k==='warm'&&x.tgt.ramp==='up')&&!(x.k==='cool'&&x.tgt.ramp==='down')?[x.tgt.ramp]:[];
-const wrdKey=w=>w.sport+JSON.stringify((function bare(l){return l.map(x=>x.k==='rep'?[x.n,bare(x.steps)]:[x.k,x.dur.t,x.dur.v,x.tgt?[x.tgt.m,x.tgt.lo,x.tgt.hi].concat(wrdRise(x)):0,x.cad?[x.cad.lo,x.cad.hi]:0])})(w.steps));
+const wrdKey=w=>w.sport+JSON.stringify((function bare(l){return l.map(x=>x.k==='rep'?[x.n,bare(x.steps)]:[x.k,x.dur.t,x.dur.v,x.tgt?[x.tgt.m,x.tgt.lo,x.tgt.hi].concat(x.tgt.of||[],wrdRise(x)):0,x.cad?[x.cad.lo,x.cad.hi]:0])})(w.steps));

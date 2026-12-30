@@ -45,7 +45,7 @@ const plrName=(x,s)=>x.src==='free'?t(CAL_KIND[x.kind]||CAL_KIND.easy):t(CAL_STE
 function plrAim(o,s){
   const g=plrTgt(s.tgt,o.load), z=plrZone(s,o.load)||(s.k==='work'?0:1), a=g?calAbsV(g,o.x.sport,o.x.date):null, sp=o.x.sport,
     cad=s.cad&&SB_CAD[sp]?t(SB_CAD[sp],{v:s.cad.lo===s.cad.hi?s.cad.lo:s.cad.lo+'–'+s.cad.hi}):'', talk=z?t((sp==='swim'?PLR_S:PLR_T)[z]):'';
-  if(a&&a.v)return{v:a.v,p:[t(PLR_E[z])+'.',talk,cad].filter(Boolean).join(' ')};
+  if(a&&a.v)return{v:a.v,p:[z?t(PLR_E[z])+'.':'',talk,cad].filter(Boolean).join(' ')};
   return{v:z?t(PLR_E[z]):t('play.feel'),p:[talk,a?a.pct:'',cad].filter(Boolean).join(' ')};
 }
 /* Every word and figure of the player, by the id it stands in. */

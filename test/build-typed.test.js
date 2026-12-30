@@ -75,6 +75,18 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await t('without a threshold: zones and by feel, and a quiet way to set it, and nothing invented',async()=>{
       await open('run',R);await ev(()=>{ST.thr={};save();render()});await step(1);must(/Zone/.test(await text('.sb button'))&&/1 · Easy/.test(await text('.sb-zs')),'no zones');must(!/\/km/.test(await text('.sb')),await text('.sb'));await seg('Pace');must(/Set your threshold/.test(await text('.k-row')),'no way');await p.tap('.k-row:has-text("Set your threshold")');await wait();is(await ev(()=>NAV[NAV.length-1].screen),'thrEdit');await ev(()=>navBack());await wait();is(await ev(()=>[NAV[NAV.length-1].screen,!!sbCur()]),['calEdit',true],'back on the open step');
     });
+    await t('no threshold: 4:30 to 4:10 typed all the same, read back in the list and after opening again; no zone and no load is said; a threshold set later leaves it 4:10–4:30',async()=>{
+      await open('run',R);await ev(()=>{ST.thr={};save();render()});await step(1);await seg('Pace');await type('sb_a','410');await key('next');await keys(['4',':','3','0']);await key('hide');is([await val('sb_a'),await val('sb_b')],['4:10','4:30']);
+      is(await ev(()=>[stwZ(sbCur().tgt),stwTotals({sport:'run',steps:SB.steps}).load]),[0,null]);await ev(()=>{const c=sbCur();sbStep(safeId(c.id))});await wait();const row=()=>ev(()=>document.querySelectorAll('.sb-st')[1].textContent);must(/4:10–4:30 \/km/.test(await row()),await row());
+      await step(1);is([await val('sb_a'),await val('sb_b')],['4:10','4:30']);await type('sb_a','4300');must(await ev(()=>$('#sb_a').getAttribute('aria-invalid'))==='true','43:00 taken');await key('hide');is(await val('sb_a'),'4:10');
+      await ev(()=>{ST.thr={r:{id:'r',kind:'pace',sport:'run',v:4,from:'2026-01-01',at:Date.now(),src:'typed',off:false}};save();render()});await wait();is([await val('sb_a'),await val('sb_b')],['4:10','4:30']);is(await ev(()=>stwZ(sbCur().tgt)),4);
+    });
+    await t('no threshold on a bike: 200 W, + makes it 205, a rise, and by heart rate and back; the page draws it with no error',async()=>{
+      await open('bike');await ev(()=>{ST.thr={};save();render()});await step(1);await seg('Power');await type('sb_a','200');await key('hide');is([await val('sb_a'),await val('sb_b')],['200','200']);
+      await ev(()=>{const e=$('#sb_b');e.value=sbBump(e,1);sbAimIn(safeId(sbCur().id),e)});await ev(()=>sbLeave($('#sb_b')));is([await val('sb_a'),await val('sb_b')],['200','205']);
+      await ev(()=>sbRamp(safeId(sbCur().id)));await wait();is([await val('sb_a'),await val('sb_b'),(await leaf(1)).tgt.ramp],['200','205','up']);await ev(()=>sbRamp(safeId(sbCur().id)));await wait();is([await val('sb_a'),await val('sb_b')],['200','205']);
+      await seg('Heart rate');await seg('Power');is([await val('sb_a'),await val('sb_b')],['200','205']);
+    });
     /* ---------- what is said ---------- */
     await t('3:20 typed for 3 minutes, the best being 4:00: said under the field with both numbers, and in the workout with one button that answers it, and Undo',async()=>{
       await open('run',R);await step(1);await type('sb_a','320');await wait(700);must(/^3:20 is too fast\. Your best pace for 3 min is 4:00 \/km\.$/.test((await text('#sb_stv')).trim()),await text('#sb_stv'));await key('hide');await ev(()=>{const c=sbCur();if(c)sbStep(safeId(c.id))});await wait();

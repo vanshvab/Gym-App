@@ -41,7 +41,7 @@ function trnWatts(o){
   const g=stwOpenHi(s.tgt)?Object.assign({},s.tgt,{hi:s.tgt.lo}):s.tgt;
   const p=bleCtlPlan({steps:[Object.assign({},s,{tgt:plrTgt(g,o.load)})]},o.x.date)[0]; if(p.w==null)return null;
   const w=p.sec>0?bleCtlAt([p],Math.min(o.pos.sec,p.sec-0.001)).w:p.w;
-  return Math.min(w,Math.round(thrAt('power','bike',o.x.date)*STW_PCT[1]/100));
+  const thr=thrAt('power','bike',o.x.date); return thr>0?Math.min(w,Math.round(thr*STW_PCT[1]/100)):w;
 }
 
 /* ---------- the trainer ----------

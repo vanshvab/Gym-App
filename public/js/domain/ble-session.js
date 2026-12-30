@@ -79,14 +79,14 @@ function bleSessAct(s,P){
 
 /* ---------- the trainer, step by step ---------- */
 /* [{k, sec, w}] for the date: w is the step's mid-point in watts, null for
-   a step with no power target (ridden free, resistance 0) or no threshold.
+   a step with no power target (ridden free, resistance 0) or no threshold; watts typed
+   without one are held as they are.
    A ramp has w where it starts and `to` where it ends; a step until the Lap
    button has lap and no sec. Cadence is the rider's own, no trainer holds it. */
 function bleCtlPlan(w,date){
-  const ftp=thrAt('power','bike',date||today());
   return stwFlat(w&&w.steps).map(function(x){
     const sec=x.dur.t==='time'?x.dur.v:null;
-    const e=x.tgt&&x.tgt.m==='power'&&ftp>0?stwEnds(x.tgt).map(p=>Math.round(ftp*p/100)):null;
+    const ftp=x.tgt&&x.tgt.m==='power'?stwThr(x.tgt,date):null, e=ftp>0?stwEnds(x.tgt).map(p=>Math.round(ftp*p/100)):null;
     return Object.assign({k:x.k,sec:sec,w:e?e[0]:null},e&&e[1]!==e[0]?{to:e[1]}:{},x.dur.t==='lap'?{lap:true}:{});
   });
 }

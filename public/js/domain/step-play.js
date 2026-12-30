@@ -56,7 +56,7 @@ function plrTgt(g,load){
 }
 const plrLoads=flat=>flat.some(o=>o.s.tgt&&o.s.tgt.m!=='hr');
 /* The zone a step asks for, 1 to 5: 0 when it has no target. */
-function plrZone(s,load){const g=plrTgt(s.tgt,load);return g?zoneOf(STW_ZKIND[g.m],stwF(g))||1:0}
+function plrZone(s,load){const g=plrTgt(s.tgt,load);return stwZ(g)}
 
 /* ---------- the running session ---------- */
 /* {r, x, flat, pos, load, left}, or null when nothing runs, it follows no plan, or the plan has gone (taken off on another
