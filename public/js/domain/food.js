@@ -281,7 +281,7 @@ function recipeFood(o){
    own foods: what it is and where it came from, never the log entry's date. */
 function foodCore(o){
   const c={name:o.name,per:o.per,code:o.code||null};
-  ['units','nut','src','q','base','en','fdc','mvt','tab','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk','rcp'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
+  ['units','nut','src','q','base','en','fdc','mvt','tab','brand','pack','liquid','parts','cook','chk','img','nutGap','drink','dk','rcp','ai'].forEach(function(k){if(o[k]!=null)c[k]=o[k]});
   return typeof dishNutOf==='function'?dishNutOf(c):c;
 }
 /* The units a food can be weighed in. Grams always; then whatever the food
