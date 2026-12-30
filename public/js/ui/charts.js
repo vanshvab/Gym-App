@@ -197,6 +197,7 @@ const DZ_PERKEY={week:'dist.per.week',block:'dist.per.block',year:'dist.per.year
 let DZ_OPEN=null;                        // the row opened, in memory like RADAR_OPEN
 let DZ_SEEN='';                          // what was drawn last: the bars fill only when it changes
 
+const CHART_REF='gridroquinbri22h4f';
 const dzPer=()=>{const v=viewOf('dist.period','week');return DZ_PER.indexOf(v)<0?'week':v==='year'&&!statsOpen(365)?'block':v};   // a year: domain/stats.js statsOpen
 function dzSetPer(v){if(DZ_PER.indexOf(v)<0||v===dzPer())return;
   if(v==='year'&&!statsOpen(365)){proOpen('stats');return}

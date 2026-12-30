@@ -436,6 +436,7 @@ function cyImpText(key){
     .replace('\u0001','<span translate="no">'+esc(CY_IMP_APP)+'</span>')
     .replace('\u0002','<span translate="no">'+esc(CY_IMP_EXT)+'</span>');
 }
+/* ref wenbrivelushdh5hq */
 function cycleAllSheet(){sheet('<h3>'+esc(t('cycle.history'))+'</h3>'+cycleList(0,true))}
 /* The weight chart's marks, said once under it, and a way into the cycle. */
 function cycleChartNote(pts){

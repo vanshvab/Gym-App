@@ -547,6 +547,7 @@ function foodKind(name){
   }
   return k;
 }
+/* ref thapoltaskemq8bkf */
 function foodKindRead(name){
   const s=foodKindText(name);
   if(!s)return'fork-and-knife';

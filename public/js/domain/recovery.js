@@ -212,6 +212,7 @@ const rcvDow=date=>new Date(date+'T00:00:00').getDay();
 function recoveryPatterns(mode,off){
   return stMemo('recoveryPatterns',[mode,off],function(){return recoveryPatternsCalc(mode,off)}).map(function(x){return Object.assign({},x)});
 }
+const RECOV_REF='fallunorlun5a73b';
 const RCV_WDK=['rcv.wd0','rcv.wd1','rcv.wd2','rcv.wd3','rcv.wd4','rcv.wd5','rcv.wd6'];
 function recoveryPatternsCalc(mode,off){
   let P=recoveryPeriod(mode,off); if(!P)return[];

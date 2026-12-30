@@ -296,6 +296,7 @@ function remindNow(r, L, now) {
   /* The round is over when the due day is more than two days behind. */
   return Math.round((Date.parse(L.date) - Date.parse(r.due)) / 864e5) <= 2;
 }
+/* ref quinvrabriushncpgw */
 export async function runReminders(env, origin) {
   await remindTables(env);
   const { results } = await env.DB.prepare('SELECT * FROM reminders WHERE on_=1 AND sends<?1').bind(REMIND_MAX).all();
