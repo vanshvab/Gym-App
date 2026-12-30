@@ -50,7 +50,7 @@ t('nothing chosen: the plan is what it was to the letter, and every broken answe
 t('how hard is apart from how much: the same kilometres, other fast minutes',()=>{
   const p=made(), h=d=>{const W=weeks(p,{diff:d}).slice(4,14);return[sum(W.map(X.stpKm)),sum(W.map(w=>sum(w.slots.map(s=>fast(s,3.4)))))]}, a=h('easy'), b=h('mid'), c=h('hard');
   is(a[0],b[0]);is(b[0],c[0]);ok(a[1]<b[1]&&b[1]<c[1],J([a,b,c]));
-  is([X.stpDiff({size:'easy',own:{diff:'hard'},base:{level:'new'}}),X.stpDiff({size:'mid',own:{diff:'hard'},base:{level:'adv'},pain:true}),X.stpDiff({size:'easy',own:{diff:'hard'},base:{level:'adv'}})],['mid','mid','hard'])});
+  is([X.stpDiff({size:'easy',own:{diff:'hard'},base:{level:'new'}}),X.stpDiff({size:'mid',own:{diff:'hard'},base:{level:'adv'},pain:true}),X.stpDiff({size:'easy',own:{diff:'hard'},base:{level:'adv'}})],['hard','mid','hard'])});
 t('hills: each piece a minute, two easy after it; a fartlek is 1, 2 and 3 minutes; the race pace is the goal\'s own',()=>{
   /* 21.1 km in 6600 s is 3.197 m/s, 94 % of 3.4 */
   const p=made(), W=weeks(p,{kinds:['hill','fart','pace']}).filter(w=>w.phase==='build'&&!w.light), get=f=>[].concat(...W.map(w=>w.slots)).find(s=>s.f===f), mid=s=>s.st[s.st.length-2];

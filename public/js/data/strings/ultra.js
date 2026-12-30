@@ -10,13 +10,7 @@ strings('ultra',{
   hoursBad:   ['Between 8 and 72 hours.','Від 8 до 72 годин.'],
 
   /* who may start */
-  gateT:      ['First a shorter start','Спершу коротший старт'],
-  gateRun:    ['{what} needs one run of {long} km or more in the last {m} months (yours: {has} km) and a usual week of {week} km (yours: {hasW}).','Для {what} потрібен один біг від {long} км за останні {m} місяців (у тебе {has} км) і звичайний тиждень від {week} км (у тебе {hasW}).'],
-  gateRunH:   ['{what} needs one run of {long} km or {h} h or more in the last {m} months (yours: {has} km) and a usual week of {week} km (yours: {hasW}).','Для {what} потрібен один біг від {long} км або від {h} год за останні {m} місяців (у тебе {has} км) і звичайний тиждень від {week} км (у тебе {hasW}).'],
-  gateBike:   ['{what} needs one ride of {long} km or more in the last {m} months (yours: {has} km) and a usual week of {week} km (yours: {hasW}).','Для {what} потрібен один заїзд від {long} км за останні {m} місяців (у тебе {has} км) і звичайний тиждень від {week} км (у тебе {hasW}).'],
   gateNew:    ['A 100 miler or 600 km waits until you have a full year of training behind you.','100 миль чи 600 км чекають, поки за тобою буде повний рік тренувань.'],
-  gateWhy:    ['This is how race organisers and coaches build people up: each distance opens the next, and the plan for the shorter one builds you up to this one.','Так організатори й тренери ведуть людей: кожна дистанція відкриває наступну, і план до коротшої підводить тебе до цієї.'],
-  nearUltra:  ['An ultra needs at least {n} weeks.','Ультра потребує щонайменше {n} тижнів.'],
 
   /* the plan */
   b2b:        ['Second long day','Другий довгий день'],

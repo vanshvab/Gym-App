@@ -106,7 +106,9 @@ t('nor does a plan counted again after weeks done in part, not at all, or over t
     let miss=0, held=0;
     for(let j=i-1;j>=Math.max(0,i-4);j--){const w=p.weeks[j], km=w.slots.reduce((s,x)=>s+x.km,0), d=X.stpDone(h.q.sport,w.from,day(6,w.from));
       if(d<km*.7){if(++miss>1)break}else if(km&&!w.light&&w.phase!=='taper'){held=Math.min(d,km);break}}
-    B.week=Math.max(B.week,held);
+    /* few workouts: no lower than the longest of thirty days; nothing done: two of the shortest a week, by hand 3, 12 and 0.4 km */
+    if(B.n<6||!B.week)B.week=Math.max(B.week,B.long)||2*{run:3,bike:12,swim:.4}[h.q.sport];
+    B.week=held>0?Math.max(held,0):B.week;
     /* this week: what is done in it and what is ahead together */
     const done=X.stpDone(h.q.sport,mon,now), U=UP[h.q.sport][r.size], w0=ahead[0].slots.reduce((s,x)=>s+x.km,0);
     ok(!w0||w0+done<=Math.max(B.week*(1+U[0]),B.week+U[1])+1e-6,'history '+k+': this week '+w0+' and '+done+' done, from '+B.week);
@@ -138,15 +140,29 @@ t('the same run from two services is counted once; an electric bike is not the l
   X.fresh(T);past([[1,30],[5,50]],8,{sport:'bike',pace:2.4});X.ST.activities.forEach(a=>{a.ebike=true});is(X.stpBase('bike').n,0)});
 
 /* ---------- what closes a plan ---------- */
-const code=q=>{const S=X.stpSizes(ask(q));return S.stop?S.stop.code:S.list.map(r=>r.shut?r.shut.code:'open').join(' ')};
-t('too little history, too little time, too far, too long a start: each closed with its own reason',()=>{
-  X.fresh(T);is(code(),'few');past([[6,5]],2);is(code({km:5}),'few');
-  X.fresh(T);past(RUN40,14);is(code({date:day(20)}),'near');is(code({date:day(300)}),'early');is(code({km:60}),'ultra');is(code({km:200}),'far');
-  X.fresh(T);past([[1,4],[5,5]],12);is(code(),'least');is(X.stpSizes(ask()).nearer,10);
-  X.fresh(T);past([[1,8],[3,8],[6,10]],12);const S=X.stpSizes(ask({date:day(69)}));ok(S.list.every(r=>r.shut),'a marathon in ten weeks is open');is(S.pick,null);is(S.list[0].shut.code,'time')});
-t('the date a closed size names does open it, and a week less does not',()=>{
-  X.fresh(T);past([[1,8],[3,8],[6,10]],12);const S=X.stpSizes(ask({date:day(97)})), r=S.list[0];ok(r.shut&&r.shut.date,'ASSUMPTION BROKEN: '+J(r.shut));
-  const at=d=>X.stpSizes(ask({date:d})).list[0].shut;ok(!at(r.shut.date),'still closed');ok(at(day(-7,r.shut.date)),'open a week before')});
+/* one run of 8.4 km ten days ago, as on Ivan's screen */
+const one1=()=>X.ST.activities.push({id:'only',type:'run',date:day(-10),dist:8.4,dur:58,source:'garmin'});
+const code=q=>{const S=X.stpSizes(ask(q));return S.stop?S.stop.code:S.warn?S.warn.code:S.list.map(r=>r.shut?r.shut.code:'open').join(' ')};
+t('too little training closes nothing: the plan is made, with what is short said beside it; only too far a start is closed',()=>{
+  /* Ivan, 30 Dec: a half marathon from 2 km a week said "still far off" and gave no plan */
+  const makes=q=>['easy','mid','hard'].map(size=>{const p=X.stpMake(Object.assign({size},ask(q)));if(p)X.prepStop(p.id);return p&&p.weeks.some(w=>w.slots.length)?1:0}).join('');
+  const past1=(q,c)=>{const S=X.stpSizes(ask(q));is([S.stop,S.warn&&S.warn.code,S.pick],[null,c,null],J(q));is(makes(q),'111',J(q))};
+  X.fresh(T);past1({km:21.1},'few');
+  X.fresh(T);one1();past1({km:21.1},'few');past1({km:42.2},'few');
+  is([code({km:5}),X.stpSizes(ask({km:5})).pick],['open open open','easy'],'one run of 8.4 km is enough for 5 km');
+  /* 8.4 km was run once: the first week is that and no less, 8.4 + 1.5 = 9.9 at the most */
+  {const w=X.stpKm(X.stpSizes(ask({km:21.1})).list[0].b.weeks[0]);ok(w>=8&&w<=9.9,'first week '+w)}
+  X.fresh(T);past(RUN40,14);past1({date:day(20)},'near');
+  /* three lighter weeks from 40 km: 30, 22 and 16 at the most; the card says the first of them, never 0 */
+  {const b=X.stpSizes(ask({date:day(20)})).list[0].b, m=Math.max(...b.weeks.map(X.stpKm));ok(m>20&&m<=30,'weeks '+b.weeks.map(X.stpKm));is(b.top.week,m)}
+  past1({km:60},'ultra');
+  X.fresh(T);past([[1,4],[5,5]],12);past1({},'least');
+  X.fresh(T);past(RUN40,14);is(code({date:day(300)}),'early');is(code({km:200}),'far');
+  X.fresh(T);past([[1,4],[5,5]],12);is(X.stpSizes(ask()).nearer,10);
+  X.fresh(T);past([[1,8],[3,8],[6,10]],12);const S=X.stpSizes(ask({date:day(69)}));ok(S.list.every(r=>r.warn&&!r.shut),'a marathon in ten weeks is advised');is(S.pick,null);is(S.list[0].warn.code,'time')});
+t('the date a size names is the first it is advised for, and a week less does not',()=>{
+  X.fresh(T);past([[1,8],[3,8],[6,10]],12);const S=X.stpSizes(ask({date:day(97)})), r=S.list[0];ok(r.warn&&r.warn.date,'ASSUMPTION BROKEN: '+J(r.warn));
+  const at=d=>X.stpSizes(ask({date:d})).list[0].warn;ok(!at(r.warn.date),'still not advised');ok(at(day(-7,r.warn.date)),'advised a week before')});
 t('under 18, and with no age given: only the easy plan, and nothing longer than 10 km or 50 km by bike',()=>{
   X.fresh(T);past(RUN40,14);X.ST.profile.born=2010;X.ST.profile.bday='2010-02-02';is(X.ageClassNow(),'minor');
   is(code(),'minor');is(code({km:21.1}),'minor');is(code({km:10,date:day(80)}),'open young young');
@@ -155,9 +171,9 @@ t('a marked knee, a marked pregnancy, an illness of three days ago: no plan',()=
   X.fresh(T);past(RUN40,14);X.ST.profile.events=[{kind:'ill',date:day(-3)}];is(code(),'ill');is(X.stpStop('run').until,day(4));X.ST.profile.events=[{kind:'ill',date:day(-8)}];ok(code()!=='ill','still ill');
   X.ST.profile.inj=[{area:'knee',at:1}];is(code(),'mark');ok(X.stpStop('run').area,'no place named');X.ST.profile.inj=[];
   if(X.PRIV){X.PRIV.periods=['2026-05-01'];X.PRIV.preg={'2026-05-01':true};is(code(),'preg');X.PRIV.periods=[];X.PRIV.preg={}}});
-t('the hard size is closed for a beginner and under half of its biggest week',()=>{
-  X.fresh(T);past([[1,4],[5,8]],14);is(X.stpSizes(ask({km:10,date:day(120)})).list[2].shut.code,'level');
-  X.fresh(T);past([[1,9],[5,12]],14);is(X.stpSizes(ask({km:21.1,date:day(150)})).list[2].shut.code,'half')});
+t('the hard size is not advised to a beginner nor under half of its biggest week, and is open to both',()=>{
+  X.fresh(T);past([[1,4],[5,8]],14);is(X.stpSizes(ask({km:10,date:day(120)})).list[2].warn.code,'level');ok(X.stpMake(Object.assign({size:'hard'},ask({km:10,date:day(120)}))),'refused');
+  X.fresh(T);past([[1,9],[5,12]],14);is(X.stpSizes(ask({km:21.1,date:day(150)})).list[2].warn.code,'half')});
 
 /* ---------- days and hard work ---------- */
 t('hard work goes off a leg day and the day after when another day is free, and is marked when none is',()=>{
@@ -228,10 +244,10 @@ t('two hard ones are not given on three days, after pain or to a beginner; a day
 t('the choices outlive the next count, and a plan made before them is counted as it was',()=>{
   const p=made({days:[1,3,5,6]}), old=J(X.stpAgain(p).patch.weeks);is(old,J(p.weeks));X.prepRebuild(p.id,X.stpAgain(p,{longOn:5,fast:0}).patch);
   const q=X.stpOn('run');is([q.longOn,q.fast],[5,0]);X.at(day(7));const b=X.stpAgain(q);is([b.patch.longOn,b.patch.fast],[5,0]);ok(b.b.weeks.every(w=>!w.slots.some(HARD)),'hard work came back')});
-t('a size of the plan in force: open with its weeks, closed for the same reasons a new plan has',()=>{
+t('a size of the plan in force: open with its weeks, none closed to a grown-up',()=>{
   /* 40 km a week: the demanding marathon takes half of 80, so it is open; on 23 it is not */
   const p=made();is(X.stpTune(p,{}).map(r=>r.shut&&r.shut.code),[null,null,null]);const top=X.stpTune(p,{}).map(r=>r.a.b.top.week);ok(top[0]<top[1]&&top[1]<top[2],J(top));
-  X.fresh(T);past([[1,6],[3,7],[6,10]],14);const q=X.stpMake(ask({km:21.1,size:'mid'}));is(X.stpTune(q,{})[2].shut,{code:'half',week:30,hasW:23})});
+  X.fresh(T);past([[1,6],[3,7],[6,10]],14);const q=X.stpMake(ask({km:21.1,size:'mid'}));ok(!X.stpTune(q,{})[2].shut&&X.stpTune(q,{})[2].a,'closed')});
 t('one long run missed in week 5 puts the plan a step back, not under the week done before it; two empty weeks do not jump back up',()=>{
   /* weeks 1 to 5 are 42.5, 45, 48, 36 light, then 48 × 1.07 = 51: with the long one missed under 70 % is done, so week 6 grows from the 48 of week 3 */
   const p=made();doThe(p,5,(w,s)=>!(w.w===5&&s.k==='long'));X.at(day(35));ok(X.stpAsk(p),'nothing asked');is(X.stpHeld(p,day(35)),48);

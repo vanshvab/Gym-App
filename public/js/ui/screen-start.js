@@ -245,9 +245,9 @@ function splSeasonRow(p){
 /* No plan: what one would start from, or why there can be none. */
 function splEmpty(sc){
   if(splShut(sc))return splShutView(sc);
-  const B=stpBase(sc), stop=stpStop(sc), b=sc==='bike', f=(k,v)=>'<div class="spl-f"><span>'+esc(t(k))+'</span><b>'+esc(v)+'</b></div>';
+  const own=stpBase(sc), B=own.n?stpSeed(sc,own):own, stop=stpStop(sc), b=sc==='bike', f=(k,v)=>'<div class="spl-f"><span>'+esc(t(k))+'</span><b>'+esc(v)+'</b></div>';
   return splWrap(sc,{title:t('splan.title'),body:'<div class="spl-hero mt"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(t('splan.emptyT'))+'</h2></div>'+
-    (stop?splStopCard(sc,stop)+(stop.code==='few'&&sc!=='bike'?'<div class="k-stack">'+uiBtn(t('sfree.fewGo'),"stfFew('"+sc+"')",'primary')+'</div>':''):'<div class="card spl-md"><p class="spl-p">'+esc(t(splS(sc,'splan.empty_run','splan.empty_bike','splan.empty_swim')))+'</p>'+f('splan.factWeek',splKm(B.week))+f(splS(sc,'splan.factLong_run','splan.factLong_bike','splan.factLong_swim'),splKm(B.long))+f('splan.factHeld',String(B.held))+'</div>'),
+    (stop?splStopCard(sc,stop):'<div class="card spl-md"><p class="spl-p">'+esc(t(splS(sc,'splan.empty_run','splan.empty_bike','splan.empty_swim')))+'</p>'+f('splan.factWeek',splKm(B.week))+f(splS(sc,'splan.factLong_run','splan.factLong_bike','splan.factLong_swim'),splKm(B.long))+f('splan.factHeld',String(B.held))+(stpThin(B)?'<p class="spl-p">'+esc(t('splan.emptyFew'))+'</p>':'')+'</div>'+(stpThin(B)&&sc!=='bike'?'<div class="k-stack">'+uiBtn(t('sfree.fewGo'),"stfFew('"+sc+"')")+'</div>':'')),
     bar:stop?'':uiBtn(t('splan.begin'),"splNew('"+sc+"')",'primary grow')});
 }
 const splCard=(h,s,b)=>'<div class="card spl-ask"><h3>'+esc(h)+'</h3><p>'+esc(s)+'</p>'+(b||'')+'</div>';
@@ -255,7 +255,6 @@ const stpGoalKmOf=sc=>splDraft(sc).km;
 function splStopCard(sc,s,nearer){
   const d=splDay, near=nearer?uiBtn(t('splan.takeKm',{what:splWhat(nearer)}),"splTake('"+sc+"','km',"+nearer+')','primary'):'', dist=uiBtn(t('splan.otherDist'),"splStep('"+sc+"','dist')"), when=v=>uiBtn(t('splan.takeDate',{date:d(v)}),"splTake('"+sc+"','date','"+v+"')",near?'':'primary');
   const two=l=>'<div class="k-stack">'+l.filter(Boolean).join('')+'</div>';
-  if(s.code==='few')return splCard(t('splan.xFewT'),t('splan.xFew',{n:s.n,need:s.need}));
   if(s.code==='mark')return splCard(t('splan.xMarkT'),t('splan.xMark',{area:tr(s.area)}));
   if(s.code==='preg')return splCard(t('splan.xPregT'),t('splan.xPreg'));
   if(s.code==='ill')return splCard(t('splan.xIllT'),s.open?t('wko.xIllOpen',{date:d(s.date)}):t('splan.xIll',{date:d(s.date),until:d(s.until)}));
@@ -263,11 +262,19 @@ function splStopCard(sc,s,nearer){
   if(s.code==='minor')return splCard(t('splan.xMinorT'),t('splan.xMinor',{km:s.km}),two([near,dist]));
   if(s.code==='far')return splCard(t('splan.xFarT'),t('splan.xFar',{km:splN(s.km)}),two([near,dist]));
   if(s.code==='near')return splCard(t('splan.xNearT'),t('splan.xNear',{date:d(s.date)}),two([near,when(s.date)]));
-  if(s.code==='ultra'){const g=s.need, h=s.has, what=splWhat(stpGoalKmOf(sc)), k=sc==='bike'?'ultra.gateBike':g.h?'ultra.gateRunH':'ultra.gateRun';
-    return splCard(t('ultra.gateT'),(s.level?t('ultra.gateNew'):t(k,{what,long:splN(g.long),h:g.h,m:s.tier===2?18:12,has:splN(h.long),week:splN(g.week),hasW:splN(h.week)}))+' '+t('ultra.gateWhy'),two([near,dist]))}
-  if(s.code==='near'&&s.ultra)return splCard(t('splan.xNearT'),t('splan.xNear',{date:d(s.date)})+' '+t('ultra.nearUltra',{n:ultraWeeks(ultraOf({sport:sc,km:stpGoalKmOf(sc),hours:splDraft(sc).hours}))||12}),two([near,when(s.date)]));
-  if(s.code==='early')return splCard(t('splan.xEarlyT'),t('splan.xEarly',{date:d(s.date)}),two([uiBtn(t('splan.otherDate'),"splStep('"+sc+"','date')")]));
-  return splCard(t('splan.xLeastT'),t('splan.xLeast',{w:splN(s.week),l:splN(s.long),hw:splN(s.hasW),hl:splN(s.hasL)}),two([near,dist]));
+  return splCard(t('splan.xEarlyT'),t('splan.xEarly',{date:d(s.date)}),two([uiBtn(t('splan.otherDate'),"splStep('"+sc+"','date')")]));
+}
+/* What is short for a goal, over the sizes that are all open: the figures, and the shorter start or the later day as a choice
+   beside them (Ivan, 30 Dec: «Може не рекомендувати, але точно не обмежувати»). */
+const splWarnRows=(sc,s)=>{
+  if(s.code==='near')return'<p>'+esc(t('splan.wNear',{n:s.n,date:splDay(s.date)}))+'</p>';
+  const u=s.code==='ultra', h=u?[s.has.week,s.has.long,s.need.week,s.need.long]:[s.hasW,s.hasL,s.week,s.long], row=(k,v,f)=>'<div class="spl-f"><span>'+esc(t(k))+'<small>'+esc(t('splan.wFrom',{v:splKm(f)}))+'</small></span><b>'+esc(splKm(v))+'</b></div>';
+  return'<div>'+row('splan.wWeek',h[0],h[2])+row(splS(sc,'splan.factLong_run','splan.factLong_bike','splan.factLong_swim'),h[1],h[3])+'</div>'+(s.level?'<p>'+esc(t('ultra.gateNew'))+'</p>':'');
+};
+function splWarnCard(sc,S){
+  const s=S.warn; if(!s)return'';
+  const b=(S.nearer?uiBtn(t('splan.takeKm',{what:splWhat(S.nearer)}),"splTake('"+sc+"','km',"+S.nearer+')'):'')+(s.code==='near'?uiBtn(t('splan.takeDate',{date:splDay(s.date)}),"splTake('"+sc+"','date','"+s.date+"')"):'');
+  return'<div class="card spl-ask"><h3>'+esc(t('splan.warnT'))+'</h3>'+splWarnRows(sc,s)+'<p>'+esc(t('splan.wGo'))+'</p>'+(b?'<div class="k-stack">'+b+'</div>':'')+'</div>';
 }
 
 /* ---------- the menu and what it does ---------- */
@@ -394,8 +401,7 @@ const splQ=D=>Object.assign({km:D.km,date:D.date,days:D.days,pain:D.pain==='yes'
 function viewSplanSet(q){
   const sc=splSc(q), b=sc==='bike'; if(!splRoom(sc))return splShutView(sc);
   let step=q&&SPL_STEPS.indexOf(q.step)>=0?q.step:'dist'; const D=splDraft(sc), fr=D.free==='c25k'||D.free==='base';
-  /* someone with too few runs may still start from nothing (ui/screen-free.js) */
-  const stop=stpStop(sc); if(stop&&!(stop.code==='few'&&fr&&step!=='dist'))return splEmpty(sc);
+  const stop=stpStop(sc); if(stop)return splEmpty(sc);
   /* the app opened again on a later question with no answers before it */
   if(fr){if(step==='dist'||step==='trail'||step==='date')step='days';else if(D.free==='c25k')step='days';else if(step==='size'&&!D.pain)step='pain'}
   else if(step==='trail'&&sc!=='run')step='dist';
@@ -434,12 +440,12 @@ function viewSplanSet(q){
     else{
       const S=D.free==='base'?stfBaseSizes(Object.assign({sport:sc},splQ(D))):stpSizes(Object.assign({sport:sc},splQ(D)));
       if(S.stop)body=splStopCard(sc,S.stop,S.nearer);
-      else if(!S.list.some(r=>!r.shut)){const e=S.list[0].shut, day=e.code==='time'&&e.date;
-        body=splCard(t('splan.xAllT'),(e.code==='days'?t('splan.sDays',{n:e.n}):t('splan.xAll'))+(day?' '+t('splan.xAllDate',{date:splDay(day)}):''),
-          uiStack(day?uiBtn(t('splan.takeDate',{date:splDay(day)}),"splTake('"+sc+"','date','"+day+"')",'primary'):'',S.nearer?uiBtn(t('splan.takeKm',{what:splWhat(S.nearer)}),"splTake('"+sc+"','km',"+S.nearer+')',day?'':'primary'):'',uiBtn(t('splan.daysT'),"splStep('"+sc+"','days')")))}
       else{
         const open=k=>S.list.some(r=>r.size===k&&!r.shut), cur=open(D.size)?D.size:S.pick||S.list.find(r=>!r.shut).size;
-        body='<div class="spl-sizes" role="radiogroup" aria-label="'+esc(h)+'">'+S.list.map(r=>splSizeCard(sc,r,cur,S.pick)).join('')+'</div>'+
+        /* nothing fits the date in full: the day it would, the shorter start and the days are offered under the sizes */
+        const e=!S.warn&&!S.pick&&D.free!=='base'?(S.list[0].warn||{}):null, day=e&&e.code==='time'&&e.date;
+        body=splWarnCard(sc,S)+'<div class="spl-sizes" role="radiogroup" aria-label="'+esc(h)+'">'+S.list.map(r=>splSizeCard(sc,r,cur,S.pick,D.km)).join('')+'</div>'+
+          (e?'<div class="k-stack">'+(day?uiBtn(t('splan.takeDate',{date:splDay(day)}),"splTake('"+sc+"','date','"+day+"')"):'')+(S.nearer?uiBtn(t('splan.takeKm',{what:splWhat(S.nearer)}),"splTake('"+sc+"','km',"+S.nearer+')'):'')+uiBtn(t('splan.daysT'),"splStep('"+sc+"','days')")+'</div>':'')+
           (sc!=='run'||D.free==='base'?'':'<div class="card spl-form">'+uiField({id:'sp_goal',label:t('splan.goalT'),value:D.sec,mode:'numeric',place:'1:55'}).replace('inputmode="numeric"','inputmode="none" data-pad="clock" maxlength="7"')+'<p class="spl-p">'+esc(t('splan.goalSub'))+'</p></div>')+
           wkaLong(sc,D)+
           (stpOn(sc)&&stpOn(sc).to>=today()?'<p class="spl-p">'+esc(t('splan.replaces'))+'</p>':'');
@@ -450,11 +456,14 @@ function viewSplanSet(q){
   return splWrap(sc,{title:t(step==='dist'?(splS(sc,'splan.progsT','splan.progsT_bike','splan.progsT_swim')):'splan.setT'),body:'<div id="splform" class="spl-set">'+(h?'<h2 class="spl-qh">'+esc(h)+'</h2>':'')+splHid(D,shown)+body+'</div>',bar});
 }
 const SPL_RISK=['splan.risk0','splan.risk1','splan.risk2'], SPL_SIZE={easy:'splan.easy',mid:'splan.mid',hard:'splan.hard'};
-function splSizeCard(sc,r,cur,pick){
-  const s=r.shut, why=!s?'':s.code==='level'?t('splan.sLevel'):s.code==='half'?t('splan.sHalf',{a:splN(s.week),b:splN(s.hasW)}):s.code==='young'?t('splan.sYoung'):s.code==='days'?t('splan.sDays',{n:s.n}):s.date?t('splan.sTime',{date:splDay(s.date)}):t('splan.sTimeNo');
+/* Why a size is not advised, in one or two sentences. km: the start's. */
+const splSizeWarn=(r,km)=>{const w=r.warn, l=r.b.top.long;
+  return w.code==='level'?t('splan.sLevel'):w.code==='half'?t('splan.sHalf',{a:splN(w.week),b:splN(w.hasW)}):w.code==='days'?t('splan.sDays',{n:w.n}):(km&&l<km*.9?t('splan.wReach',{l:splN(l),km:splN(km)}):t('splan.wReachOk'))+(w.date?' '+t('splan.wReachDate',{date:splDay(w.date)}):'')};
+function splSizeCard(sc,r,cur,pick,km){
+  const s=r.shut, why=s?t('splan.sYoung'):'';
   const mx=!s&&r.b&&r.b.weeks&&!splRoom(sc,r.b.weeks.length);   // longer than a plan below Max may be: it says so, and the tap opens Max
   const in2='<span class="t"><b>'+esc(t(SPL_SIZE[r.size]))+'</b>'+(r.size===pick?'<em>'+esc(t('splan.sugg'))+'</em>':'')+(mx?uiPro({in:true,max:true}):'')+(!s&&r.size===cur?icon('check',18):'')+'</span>'+
-    (s?'<small>'+esc(why)+'</small>':'<small>'+esc(t('splan.sizeSub',{km:splN(r.b.top.week),l:splN(r.b.top.long)}))+'</small><small>'+esc(t(SPL_RISK[r.risk]))+'</small>');
+    (s?'<small>'+esc(why)+'</small>':'<small>'+esc(t('splan.sizeSub',{km:splN(r.b.top.week),l:splN(r.b.top.long)}))+'</small><small>'+esc(r.warn?splSizeWarn(r,km):t(SPL_RISK[r.risk]))+'</small>');
   return s?'<div class="card spl-size shut" aria-disabled="true" role="radio" aria-checked="false">'+in2+'</div>':'<button type="button" class="card spl-size" role="radio" aria-checked="'+(r.size===cur)+'" onclick="splSize(\''+sc+"','"+r.size+'\')">'+in2+'</button>';
 }
 function splMake(sc,size){

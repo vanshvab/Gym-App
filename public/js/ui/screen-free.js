@@ -41,7 +41,7 @@ function stfLearnSub(s){
 /* the fewest weeks a run, ride or swim of one's own usually takes: run 5 / 10 km, ride 50 / 100 km, swim 1 / 2 km */
 const stfWks=(km,sc)=>sc==='bike'?(km<=50?8:km<=100?10:12):sc==='swim'?(km<=1?8:km<=2?10:12):km<=5?8:km<=10?10:12, STF_SOLO={run:[5,10],bike:[50,100],swim:[1,2]};
 function splFree(sc){
-  const B=stpBase(sc), few=!!stpStop(sc), go=f=>uiAttr(f);
+  const B=stpBase(sc), few=!!stpFew(sc), go=f=>uiAttr(f);
   const bk=sc==='bike', sw=sc==='swim', lead=bk?'':'<button type="button" class="card spw-top" id="stfc25k" onclick="'+go("stfGo('"+sc+"','c25k')")+'"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async">'+
     (few||B.level==='new'?'<span class="spw-tag">'+esc(t(sw?'sfree.swim0Tag':'sfree.c25kTag'))+'</span>':'')+'<h3>'+esc(t(sw?'sfree.swim0':'sfree.c25k'))+'</h3><p>'+esc(t(sw?'sfree.swim0Sub':'sfree.c25kSub'))+'<br>'+esc(t(sw?'sfree.swim0Sub2':'sfree.c25kSub2'))+'</p></button>';
   const tile=(h,s,tag,on,id)=>'<button type="button" class="spw-p"'+(id?' id="'+id+'"':'')+' onclick="'+go(on)+'"><b>'+esc(h)+'</b><small>'+esc(s)+'</small>'+(tag?'<span class="spw-tag">'+esc(tag)+'</span>':'')+'</button>';
