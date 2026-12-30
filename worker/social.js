@@ -113,7 +113,7 @@ async function visOf(env, userId) {
 }
 
 /* May `viewerId` see the workouts of `ownerId`? One rule for the feed, likes,
-   comments and reports: oneself, a friend, or an accepted follower — and never
+   reading comments and reports: oneself, a friend, or an accepted follower — and never
    across a block. `areFriends` comes from index.js. */
 export async function canSeeWorkouts(env, viewerId, ownerId, areFriends) {
   if (viewerId === ownerId) return true;
@@ -124,6 +124,17 @@ export async function canSeeWorkouts(env, viewerId, ownerId, areFriends) {
     "SELECT 1 FROM follows WHERE follower_id = ?1 AND followee_id = ?2 AND status = 'accepted'"
   ).bind(viewerId, ownerId).first();
   return !!f;
+}
+
+/* May `userId` write a comment under a workout of `ownerId`? One rule for every
+   path that writes one: oneself or a friend, never across a block (Ivan, 28 Dec:
+   «в коментарі звичайним людям можуть писати лише друзі»). An accepted follower
+   reads and likes, but does not write. The rule is for ordinary people: whatever
+   is decided for the workouts of a professional goes here, before the last line. */
+export async function canComment(env, userId, ownerId) {
+  if (userId === ownerId) return true;
+  if (await blockBetween(env, userId, ownerId)) return false;
+  return friendsQ(env, userId, ownerId);
 }
 
 /* ---------- messages: follow, then a yes, then the chat ---------- */

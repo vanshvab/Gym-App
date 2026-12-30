@@ -1758,6 +1758,8 @@ html:has(#view .k-bar .cps-go) nav.tabbar{display:none}
 .pd-com p{margin:0;font-size:var(--fs-md);line-height:1.35;overflow-wrap:anywhere}
 .pd-com .fact{align-self:flex-start;margin:-10px -10px 0 0;min-width:var(--tap);justify-content:center;flex:none}
 .pd-in{display:flex;gap:var(--sp-2);align-items:center;width:100%}
+/* the line in place of the field, with the field's own box, so the bar is one height either way */
+.pd-shut{margin:0;width:100%;min-height:var(--tap);padding:13px 14px;border:1px solid transparent;text-align:center;color:var(--fg-2)}
 .pd-in input{flex:1;min-width:0;min-height:var(--tap);border-radius:var(--r-sm);border:0;background:var(--ctl);color:var(--fg);padding:0 var(--sp-4);font-size:var(--fs-md)}
 .pd-in input::placeholder{color:var(--ph)}
 .pd-in .k-btn{width:var(--tap);min-width:var(--tap);padding:0;border-radius:var(--r-sm);flex:none}

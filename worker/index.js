@@ -40,6 +40,7 @@ import { competeRoute } from './compete.js';
 import { familyRoute } from './family.js';
 import { liveRoute, liveOpen, liveSweep } from './live.js';
 import { mcpHandle, mcpProtectedResource, mcpAuthServer, mcpRegister, mcpAuthorize, mcpToken, mcpRevoke, mcpRequestInfo, mcpDecide, mcpGrants, mcpServices, mcpGrantRevoke, mcpGrantWrite, mcpGrantCycle, mcpTables, mcpSweep, mcpOrigin } from './mcp.js';
+import { canComment } from './social.js';
 import { claudeWaits, mcpChanges, mcpChangesDone, mcpAdvicePut } from './mcp-write.js';
 import { ownApiList, ownApiMake, ownApiDrop, ownApiRead } from './own-api.js';
 import { linksStatus, linkConnect, linkCallback, linkDisconnect, linkWaiting, linkFile, linkTaken, linkHook, linksSweep, linksHeld } from './links.js';
@@ -2125,7 +2126,9 @@ const ROUTES = checkRoutes([
 
   /* A word under someone's workout. Readable by exactly whoever can see the
      workout itself, which is the same rule likes run on, so the check lives
-     in one place: a comment must never be the thing that leaks a session. */
+     in one place: a comment must never be the thing that leaks a session.
+     Writing one is for friends (canComment, worker/social.js); `can_comment`
+     tells the phone whether to show the field. */
   { method: ['GET', 'POST', 'DELETE'], path: 'comments', auth: 'user', handler: async ({ env, url, method, body, me }) => {
     const wid = String((method === 'GET' ? url.searchParams.get('workout_id') : body.workout_id) || '');
     const w = await env.DB.prepare('SELECT user_id FROM workouts WHERE id = ?1').bind(wid).first();
@@ -2145,6 +2148,7 @@ const ROUTES = checkRoutes([
           ORDER BY c.created_at LIMIT 200`
       ).bind(wid, me.id).all();
       return json({
+        can_comment: await canComment(env, me.id, w.user_id),
         comments: (results || []).map(r => ({
           id: r.id, mine: r.user_id === me.id, handle: r.handle,
           name: r.name || r.handle, body: r.body, at: r.created_at,
@@ -2153,6 +2157,9 @@ const ROUTES = checkRoutes([
     }
     if (method === 'POST') {
       const held = await modRefusal(env, me); if (held) return held;
+      /* An app from before this rule still shows the field and says the message as it comes, so it is in both languages. */
+      if (!(await canComment(env, me.id, w.user_id)))
+        return json({ error: { code: 'comment.friends', message: 'Only friends can comment · Коментувати можуть лише друзі' } }, 403);
       const text = String(body.body || '').trim().slice(0, 500);
       if (!text) return bad('Порожній коментар');
       if (!(await socialWithin(env, me, 'comment'))) return tooManyMine();
