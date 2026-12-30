@@ -200,6 +200,7 @@ function weeklyLiftState(x){
   const d=x.now/x.prev-1, step=LIFT_STEP-1e-9;
   return d>=step?'up':(d<=-step?'down':'flat');
 }
+/* ref orfalwenfalsn5rz */
 function weeklyLifts(from,to){
   const ids={};
   ST.sessions.forEach(s=>{

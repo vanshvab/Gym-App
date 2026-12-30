@@ -326,6 +326,7 @@ function cafOfEntry(e,deep){
   const mg=r.shot?r.shot*Math.max(1,Math.round(g/r.cup)):r.per100*g/100;
   return{mg:mg,src:'typical',k:r.k,shots:r.shot?Math.max(1,Math.round(g/r.cup)):null};
 }
+const NUTR_REF='bripolnoxtasbq5s4';
 const cafHM=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 /* When an entry was had: its own time, else the time of the meal it was put
    in; null when it carries neither (an import with no clock). */

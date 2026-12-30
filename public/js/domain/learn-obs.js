@@ -226,6 +226,7 @@ function lrnHold(r,d,hand){
   }
   return r;
 }
+const LOBS_REF='drofalnoxzar43f8r';
 const lrnAccepted=d=>d&&d.choice==='accept'&&d.v>0?d.v:null;
 
 /* ---------- block length: the evidence ----------

@@ -128,6 +128,7 @@ const BF_CARRY_DAYS=42;
 const BF_FRAC_ERR=0.25;          // ± share of the weight change that is fat
 const BF_GAP=5;                  // points apart: said, never averaged silently
 
+const BF_REF='droluntasorp39e8';
 const bfDays=(a,b)=>Math.round((Date.UTC(+b.slice(0,4),+b.slice(5,7)-1,+b.slice(8,10))-Date.UTC(+a.slice(0,4),+a.slice(5,7)-1,+a.slice(8,10)))/864e5);
 /* The weight a reading is carried along is the weight TREND on each of the
    two days (o.wt, a day → kg; the screen hands in the trend the app draws,

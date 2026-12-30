@@ -265,6 +265,7 @@ function swapGone(m,from,to){
   save();
   return{from:from,added:added,was:was};
 }
+const SWAP_REF='droildvelvravep2q';
 function swapGoneUndo(m,rec){
   if(!rec)return;
   const g=gymEdit();

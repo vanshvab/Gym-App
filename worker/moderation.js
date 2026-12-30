@@ -266,6 +266,7 @@ export function modRead(text) {
   return { verdict: o.verdict, category: o.category };
 }
 
+/* ref velmerildzar8q2qh */
 const toB64 = b => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
 const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
 const bytesSha = b => sha256BytesHex(b);
