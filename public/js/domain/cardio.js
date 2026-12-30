@@ -65,22 +65,24 @@ const cardioPart=v=>encodeURIComponent(v||'');
 const cardioUnpart=v=>{try{return decodeURIComponent(v||'')}catch(e){return''}};
 function cardioRead(s){
   const p=String(s||'').split(':'); if(p[0]!=='c'||!cardioDef(p[1]))return null;
-  return{k:p[1],at:p[2]||'',s0:+p[3]||0,draft:cardioUnpart(p[4]),ex:cardioUnpart(p[5]),plan:cardioUnpart(p[6]),go:cardioGoRead(p[7]),laps:lapRead(p[8]),auto:p[9]==='a'?1:0};
+  return{k:p[1],at:p[2]||'',s0:+p[3]||0,draft:cardioUnpart(p[4]),ex:cardioUnpart(p[5]),plan:cardioUnpart(p[6]),go:cardioGoRead(p[7]),laps:lapRead(p[8]),auto:p[9]==='a'?1:0,own:p[10]==='o'?1:0};
 }
 function cardioGoRead(s){const m=/^(\d+)-(\d+)-(\d+)$/.exec(s||'');return m?{i:+m[1],at:+m[2],load:+m[3]}:null}
 function cardioText(c){
-  const more=[c.go?[c.go.i,c.go.at,c.go.load||100].join('-'):'',c.laps?lapText(c.laps):'',c.auto?'a':'']; while(more.length&&!more[more.length-1])more.pop();
+  const more=[c.go?[c.go.i,c.go.at,c.go.load||100].join('-'):'',c.laps?lapText(c.laps):'',c.auto?'a':'',c.own?'o':'']; while(more.length&&!more[more.length-1])more.pop();
   return['c',c.k,c.at||'',c.s0,cardioPart(c.draft),cardioPart(c.ex),cardioPart(c.plan)].concat(more).join(':');
 }
 function cardioWrite(r){
   ST.settings.sportRun=[cardioDef(r.c.k).mode,r.t0,r.t1||0,cardioText(r.c)].concat(r.tp?[r.tp]:[]).join('@');return save();
 }
-/* o: {at, draft, ex, plan}. A session that is running is never overwritten. */
+/* o: {at, draft, ex, plan, own}; own: this start itself put the plan on today. A session that is running is never overwritten. */
 function cardioStart(k,o,now){
   const d=cardioDef(k); if(!d||smoRun())return false;
   now=now||Date.now(); o=o||{};
-  return cardioWrite({t0:now,t1:0,c:{k:k,at:d.at.indexOf(o.at)>=0?o.at:d.at[0],s0:now,draft:o.draft,ex:o.ex,plan:o.plan}});
+  return cardioWrite({t0:now,t1:0,c:{k:k,at:d.at.indexOf(o.at)>=0?o.at:d.at[0],s0:now,draft:o.draft,ex:o.ex,plan:o.plan,own:o.own}});
 }
+/* Thrown away: a workout that is on today only because it was started goes with it; one that was planned stays. */
+function cardioUnplan(r){if(r&&r.c&&r.c.own&&r.c.plan&&calGet(r.c.plan))calOff(r.c.plan)}
 function cardioPause(now){const r=smoRun();if(!r||!r.c||r.t1||r.tp)return false;r.tp=now||Date.now();return cardioWrite(r)}
 function cardioGo(now){const r=smoRun();if(!r||!r.c||r.t1||!r.tp)return false;r.t0+=(now||Date.now())-r.tp;r.tp=0;r.c.auto=0;return cardioWrite(r)}
 /* Stopped while paused: the time ends where the pause began. */

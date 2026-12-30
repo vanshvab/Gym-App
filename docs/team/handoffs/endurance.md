@@ -163,6 +163,16 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   the calm size up to 10 km run and 50 km ridden; 7 days after an illness is marked; the bike table is our own, no study read.
 - A marked back does not count as a leg place (`sportMarked`); pregnancy is known only from imported marks of the cycle.
 
+## 30 Dec: the builder's faults (shipped; not tried on a real iPhone)
+- A walk through the builder gave 37 findings; the plain faults are fixed and held by `test/build-faults.test.js`.
+- The black screen: `sbHold` kept the scroll by growing `#sb_end`. The room now goes when no step would be in sight, and as the page is scrolled up.
+- Start from the builder: the start carries the workout whole (`put: 'raw|…'`, `calRawOf`), nothing is written before the clock (`sbStarted`).
+  Opened from a start (`pick:1`) it goes back into that start. `own` in the session: this start put the plan on today, so throwing it away takes it off.
+- Ivan, 30 Dec: training numbers follow research and professional practice, done and reported; only looks go to him as a picture first.
+- Next, in a change of its own: 60 to 99 typed as minutes; run percentages of the ready workouts (45 to 60 % of threshold pace is walking);
+  numbers typed with no threshold; the 300 % ceiling of watts. Waits for a picture and Ivan's yes: one word list for the card and the builder; the header; one way a tap on a card works.
+- The Sport page (trainer row, a second Start) was left alone: PR 818 rewrites it.
+
 ## 25 Dec: a ramp, a cadence, sets, a step until the Lap button (branch `pr/workout-builder-more-1225`, waits for Ivan's yes to the look)
 - Ivan: «Додавай звісно. Працюй.» Model: `tgt.ramp:'up'|'down'` beside lo and hi (never lo as the start), `dur:{t:'lap',v:0}`, `cad`, a repeat in a repeat.
   Chosen so that a phone with the old app keeps the record and reads a range; there a run with a Lap step shows the known time without "from".

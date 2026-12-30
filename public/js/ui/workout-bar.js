@@ -141,7 +141,7 @@ function openRun(){
 function cancelRun(){
   const r=smoRun(); if(!r)return;
   confirmSheet(t('smode.discardT'),t('wkb.dropB'),t('smode.discardOk'),function(){
-    uiFormDone('srun:'+r.t0); smoRunClear(); NAV=NAV.filter(x=>x.screen!=='srun'); render();
+    uiFormDone('srun:'+r.t0); if(typeof cardioUnplan==='function')cardioUnplan(r); smoRunClear(); NAV=NAV.filter(x=>x.screen!=='srun'); render();
   });
 }
 function renderWorkoutBar(){

@@ -243,7 +243,7 @@ function viewCalAdd(p){
   }
   else{
     /* one's own stands above the weeks and the templates (Ivan, 24 Dec) */
-    if(STW_METRICS[sp]&&only!=='ready'&&!sub)blocks.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('edit'),label:esc(t('build.own')),sub:esc(t('build.ownSub')),chev:true,onclick:"go('calEdit',{sport:'"+sp+"'"+(only==='pick'?'':",date:'"+date+"',rep:"+rep)+"})"})]));
+    if(STW_METRICS[sp]&&only!=='ready'&&!sub)blocks.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('edit'),label:esc(t('build.own')),sub:esc(t('build.ownSub')),chev:true,onclick:"go('calEdit',{sport:'"+sp+"'"+(only==='pick'?',pick:1':",date:'"+date+"',rep:"+rep)+"})"})]));
     if(only!=='pick')blocks.push('<div class="k-group"><div class="k-sec">'+esc(t('cal.repeat'))+'</div>'+uiSeg({id:'caladdrep',label:t('cal.repeat'),cur:String(rep),act:'calAddRep({v})',items:[['1',t('cal.once')]].concat([4,8,12].map(n=>[String(n),t('cal.weeks',{n:n})]))})+'</div>');
     /* on: the day it next stands in the calendar, so the list says what is already planned (Ivan, 28 Dec: «Маркери, типу, то збережено, то додано»). */
     const row=(w,name,go,on)=>{const x={src:'stw',sport:sp,date:date,steps:w.steps,name:name}, line=calLine(x), d=calNextOf(on);return'<button type="button" class="cal-tpl" onclick="'+go+'"><span class="cal-t"><b>'+(w.name===name?usr(name):esc(name))+'</b></span>'+calGraph(x,26)+(line?'<small>'+esc(line)+'</small>':'')+
@@ -334,7 +334,7 @@ function calWDo(kind,key,when){
   const w=calWOf(kind,key); if(!w){calWGone();return}
   if(when==='pick'){calDays({put:[kind,key]});return}
   const a=calAddNow(); closeSheet();
-  if(when==='edit'){go('calEdit',kind==='tpl'?Object.assign({sport:w.sport,tpl:key,rep:a.rep},calNav().date?{date:a.date}:{}):{id:w.id});return}
+  if(when==='edit'){go('calEdit',kind==='tpl'?Object.assign({sport:w.sport,tpl:key,rep:a.rep},calNav().date?{date:a.date}:{},calNav().only==='pick'?{pick:1}:{}):{id:w.id});return}
   /* Start now: nothing is written until the clock starts (calPutNow, from cardioBegin); a copy already on today is the one run */
   if(when==='now'){if(smoRun()){cardioOpen({});return}const on=calTodayOf(calWStw(kind,key,w)), o=on?{plan:on}:{put:[kind,key,w.sport,a.rep].join('|')};
     if(calNav().only==='pick'&&plrTake(o))return;        // chosen from a start: that start takes it
@@ -343,13 +343,22 @@ function calWDo(kind,key,when){
 }
 /* {w, kind, key, rep} of what Start now carries, null when it has been removed meanwhile. */
 function calPutOf(put){
-  const p=String(put||'').split('|'), w=p[0]==='tpl'?stwFromTpl(p[1],p[2]):stwList().find(x=>safeId(x.id)===p[1]);
+  const p=String(put||'').split('|'); if(p[0]==='raw')return calRawOf(p);
+  const w=p[0]==='tpl'?stwFromTpl(p[1],p[2]):stwList().find(x=>safeId(x.id)===p[1]);
   return w?{w:w,kind:p[0],key:p[1],rep:+p[3]||1}:null;
+}
+/* One just built (sbStart, ui/screen-build.js) travels whole; what is no workout any more is none. */
+function calRawOf(p){
+  try{
+    const o=JSON.parse(decodeURIComponent(p[1])), w={id:uid(),name:String(o.n||''),sport:p[2],tpl:'',steps:o.s};
+    return stwCheck(w).length?null:{w:w,kind:'raw',key:'',rep:+p[3]||1,keep:!!o.k,draft:String(o.d||'')};
+  }catch(e){return null}
 }
 /* The workout Start now carried, put on today the moment its clock starts: 'kind|key|sport|weeks'. -> the entry's id, or ''. */
 function calPutNow(put){
   const q=calPutOf(put); if(!q)return'';
   const w=q.w, kind=q.kind, key=q.key, rep=q.rep;
+  if(kind==='raw')sbStarted(q);
   const on=calTodayOf(calWStw(kind,key,w)); if(on)return on;
   const e=rep>1?calSeries({date:today()},rep,w)[0]:calPut({date:today()},w); return e?e.id:'';
 }
