@@ -435,8 +435,23 @@ const ALL=['ydays','yvol','fact','ylift','yrec','ymus','yhour','ysport','far','f
     /* By hand, with the Øresund Bridge (7.845 km, S730): 40 km of riding is 5 crossings (39.2 km, 2 % off) and 30 km of running 4 (31.4 km, 4.4 % off), both inside the 5 % */
     is(r.fars.map(x=>[x.kind,x.km,x.f.id,x.f.n,x.f.how]),[['bike',40,'oresund',5,'times'],['run',30,'oresund',4,'times'],['swim',1.5,'pool',30,'times']]);
     is([await show('far'),await show('far1'),await show('far2')].map(x=>x.replace(/\u00a0/g,' ')).map(x=>[/Ridden in 2026/.test(x),/Run in 2026/.test(x),/Swum in 2026/.test(x)]),[[true,false,false],[false,true,false],[false,false,true]],'the sport and the year are said');
-    await show('fact');const q=await ev(()=>[document.querySelector('.rc-text').innerText.replace(/\s+/g,' '),document.querySelector('.rc-art').getAttribute('src'),(document.querySelector('.rc-fact')||{}).textContent]);
+    await ev(id=>viewSet('recap.thing',id),r.fact.id);await show('fact');const q=await ev(()=>[document.querySelector('.rc-text').innerText.replace(/\s+/g,' '),document.querySelector('.rc-art').getAttribute('src'),(document.querySelector('.rc-fact')||{}).textContent]);
     ok(/58 t lifted in 2026/.test(q[0].replace(/\u00a0/g,' ')),q[0]);ok(q[1].indexOf('img/things/'+r.fact.scene+'.')===0,q[1]);ok(q[2]&&q[2].length>10,'no fact');
+  });
+  /* By hand: 58,275 ÷ 1,540 = 37.8 cars, ÷ 40,000 = 1.46 lorries (1.5), ÷ 6,000 = 9.7 elephants (9.5). */
+  await t('the year\'s weight is beside several things, a strip chooses one, and the choice is what is shared (Ivan, 30 Dec)',async()=>{
+    await ev(()=>viewSet('recap.thing','all'));const s=(await show('fact')).replace(/\s+/g,' ');
+    ok(/58 ?t lifted in 2026/.test(s)&&/≈ 38 cars/.test(s)&&/≈ 1\.5 loaded lorries/.test(s)&&/≈ 9\.5 African elephants/.test(s),s);
+    const top=()=>ev(()=>Math.round(document.querySelector('.rc-thp').getBoundingClientRect().top)), y0=await top();
+    await pg.click('.rc-th[data-k="lorry"]');is(await ev(()=>[document.querySelector('.rc-art').getAttribute('src').split('.')[0],document.querySelector('.rc-num').textContent,viewOf('recap.thing','')]),['img/things/lorry','≈ 1.5','lorry']);
+    is(await top(),y0,'the strip moved under the finger');
+    await ev(()=>render());is(await ev(()=>document.querySelector('.rc-th.on').dataset.k),'lorry','the choice after a redraw');
+    await pg.click('.rc-th[data-k="all"]');await pg.click('.rc-thg[data-k="elephant"]');is(await ev(()=>document.querySelector('.rc-th.on').dataset.k),'elephant','a tile opens its thing');
+    await pg.click('.rc-shot');await pg.waitForSelector('#rcthimg[src]');const a=await ev(()=>document.querySelector('#rcthimg').src);
+    await pg.click('.rc-th[data-k="car"]');await pg.waitForFunction(a=>document.querySelector('#rcthimg').src!==a,a);
+    is(await ev(async()=>{const was=recapYGive;let f=[];recapYGive=async x=>{f=x;return'cancelled'};try{await recapThGo(document.querySelector('.cps-go'),'2026')}finally{recapYGive=was}return[f.length,f[0].type,viewOf('recap.thing','')]}),[1,'image/png','car']);
+    is(await ev(async()=>{const o=[];for(const k of['all'].concat(recapThings(recapOf('2026')).map(x=>x.id))){viewSet('recap.thing',k);const R=recapOf('2026');o.push(...(await recapYShot(R,R.screens.indexOf('fact'))).shareOver)}viewSet('recap.thing','all');return o}),[],'words past the edge of the picture');
+    await ev(()=>navBack());is(await ev(()=>[!!document.querySelector('.rcs'),document.querySelectorAll('.rc-thg').length]),[true,4],'Back to the story');
   });
   await t('it stops at the last screen',async()=>{
     await ev(()=>{viewSet('recap.at','2026:yend');render()});await pg.clock.runFor(20000);is(await at(),13);

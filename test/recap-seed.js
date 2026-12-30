@@ -12,6 +12,8 @@ const FILL="if(!ST.sessions.some(s=>s.id==='rcp0')){window.__rcp=JSON.stringify(
 const RCP_UNDO="if(window.__rcp){const o=JSON.parse(window.__rcp);ST.sessions=o.s;ST.daily=o.d;ST.profile.bw=o.b;ST.food.log=o.f;ST.activities=o.a;ST.profile.bp=o.ph||[];ST.profile.born=o.bo;if(o.r)ST.recap=o.r;else delete ST.recap;delete window.__rcp;save()}";
 const at=k=>FILL+";viewSet('recap.look','body');viewSet('recap.at','2026-11:"+k+"');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026-11'}}]";
 const LOOK=(k,v)=>at(k)+";viewSet('recap.look','"+v+"')";
+/* the weight beside several things, one of them, and its picture to share */
+const TH=(k,id)=>k+";viewSet('recap.thing','"+id+"')";
 const SCREENS=['gym','weeks','rec','mus','wt','sleep','end'].map(k=>({id:'recap '+k,root:'.rcs',go:at(k)})).concat([
   {id:'recap radar',root:'.rcs',go:LOOK('mus','group')},{id:'recap radar detail',root:'.rcs',go:LOOK('mus','muscle')},
   {id:'recapNums', go:FILL+";NAV=[{screen:'recap',params:{ym:'2026-11'}},{screen:'recapNums',params:{ym:'2026-11'}}]"},
@@ -26,6 +28,8 @@ const yat=k=>YFILL+";viewSet('recap.play','off');viewSet('recap.look','body');vi
 /* The photos of the year: days and choices only. The pictures are files of a phone, so here they are missing ones. */
 const PH=YFILL+";ST.profile.born=1990;ST.profile.bp=['2026-11-06','2026-08-20','2026-05-09','2026-01-20'].map(d=>({date:d,poses:['front','side','back']}));ST.recap=ST.recap||{};ST.recap['2026']={ph:{'2026-01':'bp-2026-01-20-front','2026-08':'bp-2026-08-20-side','2026-11':'bp-2026-11-06-back'},at:1};save();viewSet('recap.play','off');viewSet('recap.ph','2026-08')";
 SCREENS.splice(SCREENS.length-1,0,...['ydays','yvol','ylift','yrec','ymus','yhour','ysport','ynum','yme','yend'].map(k=>({id:'recap '+k,root:'.rcs',go:yat(k)})),
+  {id:'recap fact',root:'.rcs',go:TH(at('fact'),'all')},{id:'recap fact one',root:'.rcs',go:TH(yat('fact'),'elephant')},{id:'recap yfact',root:'.rcs',go:TH(yat('fact'),'all')},
+  {id:'recapThing',go:TH(YFILL,'elephant')+";NAV=[{screen:'recap',params:{ym:'2026'}},{screen:'recapThing',params:{ym:'2026'}}]"},
   {id:'recap yph',root:'.rcs',go:PH+";viewSet('recap.at','2026:yph');NAV=[{screen:'recapList'},{screen:'recap',params:{ym:'2026'}}]"},
   {id:'recapPhotos',go:PH+";NAV=[{screen:'recap',params:{ym:'2026'}},{screen:'recapPhotos',params:{ym:'2026'}}]"},
   {id:'recapShare year',go:YFILL+";NAV=[{screen:'recap',params:{ym:'2026'}},{screen:'recapShare',params:{ym:'2026'}}]"});

@@ -382,6 +382,7 @@ async function recapYGive(files,title){
 }
 async function recapYSend(btn){
   const N=RECAP_NOW;if(!N||!N.R.year||!recapYCanShare(N.R,N.i))return;
+  if(N.R.screens[N.i]==='fact'){recapThOpen();return}      // what it is compared with is chosen first
   clearTimeout(RECAP_YT);RECAP_YT=0;RECAP_YHOLD=0;
   await uiBusy(btn,async()=>{if(await recapYGive(await recapYFiles(N.R,[N.i]),recapTitle(N.ym))==='saved')toast(t('share.saved'),{kind:'ok'})});
   recapYClock();

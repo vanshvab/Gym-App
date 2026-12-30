@@ -171,6 +171,8 @@ function recapTipUndo(ym){
 /* What the weight of a month or a year was as one of the drawn things, and its kilometres as a real distance:
    the same pick as the share card (domain/share-things.js, share-far.js), seeded by the period so it stays put. */
 function recapFactOf(kg,id){return sharePick(kg,'recap:'+id)}
+/* The same weight beside several things, that pick among the four shown together (Ivan, 30 Dec). */
+function recapThings(R){return R&&R.fact?shareMany(R.fact.total,'recap:'+R.ym,R.fact,SHARE_TOGETHER):[]}
 /* Each sport on its own (Ivan, 28 Dec: «окремо треба розділяти велосипед, окремо… біг… Окремо плавання»): its own
    kilometres, its own comparison from its own list, and how many of them a machine counted. Most kilometres first. */
 function recapFarsOf(list,id,prev){

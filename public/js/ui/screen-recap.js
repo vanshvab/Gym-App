@@ -121,14 +121,19 @@ weeks(R){
     bot:(rest?'<div class="rc-wr">'+rest+'</div>':'')+uiBtn(t('recap.wkOpen'),"recapWeekOpen('"+x.from+"')",'')};
 },
 /* The month's (or the year's) weight as one of the drawn things, with its true fact: the share card's pick (Ivan, 28 Dec:
-   «на всіх тваринах… і місячні… і річні звіти»). */
+   «на всіх тваринах… і місячні… і річні звіти»), and since 30 Dec beside several at once: four together, then any one
+   whole, chosen from the strip («кілька прикладів … а не один з лінивцем»). */
 fact(R){
-  const p=R.fact, kg=p.total, v=kg>=10000?recapYT(kg)+' '+t('recap.t'):shareKgText(kg)+' '+t('share.kg'), fk=SHARE_FACT_KEY[p.scene]||SHARE_FACT_KEY[p.id];
-  const src=shareArtUrl(p.scene)||shareArtUrl(p.id), name=shareThingName(p.id,p.shown);
-  return{area:'train',num:(p.exact?'':'≈ ')+fmtNum(p.shown),h:name,
-    p:R.year?t('recap.factPY',{v,y:R.ym}):t('recap.factP',{v,at:t(RECAP_AT[recapMi(R.ym)-1])}),a:t('recap.factA',{what:t(SHARE_WHAT_KEY[p.id])}),kind:'art',
+  const L=recapThings(R), cur=recapThCur(L), kg=R.fact.total, v=kg>=10000?recapYT(kg):shareKgText(kg), u=t(kg>=10000?'recap.t':'share.kg');
+  const at=R.year?'':t(RECAP_AT[recapMi(R.ym)-1]), strip=L.length>1?recapThStrip(L,cur?cur.id:'all','recapThSet'):'';
+  if(!cur)return{area:'train',num:v,unit:u,mid:true,h:R.year?t('recap.thLiftY',{y:R.ym}):t('recap.thLift',{at}),a:'',kind:'things',
+    stage:L.slice(0,SHARE_TOGETHER).map(p=>'<button type="button" class="rc-thg" data-k="'+p.id+'" onclick="recapThSet(\''+p.id+'\')"><img class="rc-in" src="'+uiAttr(recapThSrc(p))+'" alt="" decoding="async"><b>'+esc(recapThNum(p))+'</b> <span>'+esc(shareThingName(p.id,p.shown))+'</span></button>').join(''),
+    bot:'<div class="rc-ths"></div>'+strip};
+  const p=cur, fk=SHARE_FACT_KEY[p.scene]||SHARE_FACT_KEY[p.id], src=recapThSrc(p);
+  return{area:'train',num:recapThNum(p),mid:true,h:shareThingName(p.id,p.shown),
+    p:R.year?t('recap.factPY',{v:v+' '+u,y:R.ym}):t('recap.factP',{v:v+' '+u,at}),a:t('recap.factA',{what:t(SHARE_WHAT_KEY[p.id])}),kind:'art',
     stage:src?'<img class="rc-art rc-in" src="'+uiAttr(src)+'" alt="" decoding="async">':'',
-    bot:(fk?'<p class="rc-fact">'+esc(t(fk))+'</p>':'')+'<p class="rc-calc">'+esc(t('share.calc',{total:shareKgText(kg),kg:shareKgText(p.kg),what:t(SHARE_WHAT_KEY[p.id])}))+'</p>'};
+    bot:'<div class="rc-ths">'+(fk?'<p class="rc-fact">'+esc(t(fk))+'</p>':'')+'<p class="rc-calc">'+esc(t('share.calc',{total:shareKgText(kg),kg:shareKgText(p.kg),what:t(SHARE_WHAT_KEY[p.id])}))+'</p></div>'+strip};
 },
 /* One sport's kilometres as a real distance, with the place at the end of it (the share card's), said in plain words
    (Ivan, 28 Dec: «пиши конкретно, що ти маєш на увазі, чому дорівнює ця відстань»; «окремо велосипед, окремо біг,
@@ -230,6 +235,60 @@ function recapWkSet(key,v){
   N.html=[];recapShow(root,N.i,1);recapAhead(N);
   const b=root.querySelector(key==='recap.wk'?'.rc-wk.on':'.k-seg [aria-selected="true"]');if(b)b.focus({preventScroll:true});
 }
+/* What the weight stands beside: 'all' of them together, or one by its id. One that this period's weight does not fit
+   is not shown, and the choice stays for the period it fits. */
+const recapThCur=L=>L.length<2?L[0]||null:L.find(p=>p.id===viewOf('recap.thing','all'))||null;
+const recapThNum=p=>(p.exact?'':'≈ ')+fmtNum(p.shown);
+const recapThSrc=p=>shareArtUrl(p.scene)||shareArtUrl(p.id);
+function recapThStrip(L,cur,fn){
+  const btn=(k,label,html)=>'<button type="button" class="rc-th'+(k===cur?' on':'')+'" data-k="'+k+'" aria-pressed="'+(k===cur)+'"'+(label?' aria-label="'+uiAttr(esc(label))+'"':'')+' onclick="'+fn+'(\''+k+'\')">'+html+'</button>';
+  return'<div class="rc-pick rc-thp" role="group" aria-label="'+uiAttr(esc(t('recap.thPick')))+'">'+btn('all','',esc(t('recap.yAll')))+
+    L.map(p=>btn(p.id,recapThNum(p)+' '+shareThingName(p.id,p.shown),'<img src="'+uiAttr(recapThSrc(p))+'" alt="" decoding="async">')).join('')+'</div>';
+}
+/* The words and the picture are drawn anew; the strip stays under the finger where it was slid to. */
+function recapThSet(k){
+  if(recapSwiped())return;
+  viewSet('recap.thing',k);
+  const N=RECAP_NOW, main=document.querySelector('#view .rc-main');if(!N||!main||!main.querySelector('.rc-thp'))return;
+  const tile=document.activeElement&&document.activeElement.classList.contains('rc-thg');
+  N.html[N.i]=null;const box=document.createElement('div');box.innerHTML=recapHtml(N,N.i);
+  ['.rc-text','.rc-stage','.rc-ths'].forEach(q=>main.querySelector(q).replaceWith(box.querySelector(q)));
+  recapThMark(main,k);if(tile)main.querySelector('.rc-th.on').focus({preventScroll:true});
+  if(!ntCalm()&&main.animate)main.querySelectorAll('.rc-text,.rc-stage,.rc-ths').forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:220,easing:'ease-out'}));
+}
+function recapThMark(root,k){
+  root.querySelectorAll('.rc-th').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+  recapYStripTo(root);
+}
+/* The picture to share: the screen of the story as it is sent, with the same choice under it. */
+let RECAP_THD=0, RECAP_THPREV=null;   // the draw last asked for; the picture last drawn: {k, url}
+function viewRecapThing(p){
+  const ym=p&&(ymOk(p.ym)||recapYOk(p.ym))?p.ym:ymPrev(ymOf(today())), R=recapOf(ym), L=recapThings(R), cur=recapThCur(L), title=t('recap.thShare');
+  if(!L.length)return uiScreen({title,compact:true,body:'<p class="k-sub">'+esc(t('recap.empty'))+'</p>'});
+  recapThDraw(R);
+  return uiScreen({title,compact:true,body:uiStack('<div class="cps-prev story'+(RECAP_THPREV?'':' wait')+'"><img id="rcthimg" alt="'+uiAttr(t('share.alt'))+'"'+(RECAP_THPREV?' src="'+RECAP_THPREV+'"':'')+'>'+uiWaitIn(t('share.drawing'))+'</div>',
+      L.length>1?'<div class="k-group"><div class="k-sec">'+esc(t('recap.thWith'))+'</div>'+recapThStrip(L,cur?cur.id:'all','recapThPick')+'</div>':''),
+    bar:uiBtn(t(navigator.share&&typeof File==='function'?'share.send':'share.save'),"recapThGo(this,'"+ym+"')",'primary grow cps-go')});
+}
+function recapThDraw(R){
+  const n=++RECAP_THD;
+  setTimeout(async()=>{
+    const blob=await recapYBlob(await recapYShot(R,R.screens.indexOf('fact')));if(n!==RECAP_THD)return;
+    const img=document.getElementById('rcthimg');if(!img)return;
+    const was=RECAP_THPREV;RECAP_THPREV=URL.createObjectURL(blob);img.src=RECAP_THPREV;img.closest('.cps-prev').classList.remove('wait');
+    if(was)setTimeout(()=>{try{URL.revokeObjectURL(was)}catch(e){}},500);
+  },0);
+}
+function recapThPick(k){
+  viewSet('recap.thing',k);
+  const p=NAV.length?NAV[NAV.length-1].params||{}:{}, R=recapOf(p.ym), root=document.querySelector('#view .rc-thp');
+  if(!R||!root)return;
+  recapThMark(root.parentNode,k);recapThDraw(R);
+}
+async function recapThGo(btn,ym){
+  const R=recapOf(ym);if(!R)return;
+  await uiBusy(btn,async()=>{if(await recapYGive(await recapYFiles(R,[R.screens.indexOf('fact')]),recapTitle(ym))==='saved')toast(t('share.saved'),{kind:'ok'})});
+}
 /* A week opens its weekly report, on the same seven days; Back returns to this screen of the story. */
 function recapWeekOpen(from){if(recapSwiped())return;recapKeep();go('weekly',{from})}
 /* The figures of the closing screen when there is no tip: what the month holds, never a weight. */
@@ -302,10 +361,13 @@ function viewRecap(p){
   return'<div class="rcs" data-a="'+recapArea(R,i)+'" role="group" aria-label="'+uiAttr(esc(recapTitle(ym)))+'">'+
     '<button type="button" class="rc-tap l" aria-label="'+uiAttr(esc(t('recap.back')))+'" onclick="recapStep(-1)"'+(i?'':' disabled')+'></button>'+
     '<button type="button" class="rc-tap r" aria-label="'+uiAttr(esc(t('recap.next')))+'" onclick="recapStep(1)"'+(i<R.screens.length-1?'':' disabled')+'></button>'+
-    '<div class="rc-top"><div class="rc-seg" aria-hidden="true">'+recapSegs(R,i)+'</div><div class="rc-hd"><span>'+esc(recapTitle(ym))+'</span>'+(R.year?recapYTools(R,i):'')+
+    '<div class="rc-top"><div class="rc-seg" aria-hidden="true">'+recapSegs(R,i)+'</div><div class="rc-hd"><span>'+esc(recapTitle(ym))+'</span>'+(R.year?recapYTools(R,i):recapMTools(R,i))+
       '<button type="button" class="rc-x" data-back="1" aria-label="'+uiAttr(esc(t('recap.close')))+'" onclick="navBack()">'+icon('close',22)+'</button></div></div>'+
     '<div class="rc-main">'+recapInner(R,i)+'</div></div>';
 }
+/* A month's own Share is on its last screen; the screen of things has one of its own, for the thing chosen. */
+function recapMTools(R,i){return'<button type="button" class="rc-x rc-shot" aria-label="'+uiAttr(esc(t('recap.yShot')))+'" onclick="recapThOpen()"'+(R.screens[i]==='fact'?'':' hidden')+'>'+icon('share',21)+'</button>'}
+function recapThOpen(){const N=RECAP_NOW;if(N){recapKeep();go('recapThing',{ym:N.ym})}}
 function recapStep(d){
   const N=RECAP_NOW, root=document.querySelector('#view .rcs'); if(!N||!root||recapSwiped())return;
   const i=N.i+d; if(i<0||i>=N.R.screens.length)return;
@@ -342,6 +404,7 @@ function recapShow(root,i,d){
   root.setAttribute('data-a',recapArea(N.R,i));
   root.querySelector('.rc-seg').innerHTML=recapSegs(N.R,i);
   if(N.R.year)recapYMoved(root,N.R,i);
+  else{const b=root.querySelector('.rc-shot');if(b)b.hidden=N.R.screens[i]!=='fact'}
   root.querySelector('.rc-tap.l').disabled=i===0;
   root.querySelector('.rc-tap.r').disabled=i===N.R.screens.length-1;
   try{hydratePhotos()}catch(e){}

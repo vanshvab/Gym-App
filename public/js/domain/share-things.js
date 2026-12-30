@@ -54,9 +54,12 @@ const THING_TREX=8200;         // @source S266
 const THING_ORCA=10000;        // @source S267
 const THING_ROLLER=11555;      // @source S440
 const THING_HUBBLE=12200;      // @source S93
+const THING_BIGBEN=13700;      // @source S742
 const THING_BUS=14000;         // @source S94
 const THING_TRAM=17000;        // @source S441
+const THING_EXCAVATOR=21300;   // @source S743
 const THING_FIRETRUCK=29257;   // @source S442
+const THING_LORRY=40000;       // @source S744
 const THING_HUMPBACK=36000;    // @source S95
 const THING_B737=41000;        // @source S96
 const THING_LOCOMOTIVE=85000;  // @source S97
@@ -95,9 +98,9 @@ const SHARE_THINGS=[
   ['elephant',THING_ELEPHANT,'animal'],['groomer',THING_GROOMER,'machine'],
   ['trex',THING_TREX,'animal'],['orca',THING_ORCA,'animal'],
   ['roller',THING_ROLLER,'machine'],
-  ['hubble',THING_HUBBLE,'space'],['bus',THING_BUS,'machine'],
-  ['tram',THING_TRAM,'machine'],['firetruck',THING_FIRETRUCK,'machine'],
-  ['humpback',THING_HUMPBACK,'animal'],['b737',THING_B737,'machine'],
+  ['hubble',THING_HUBBLE,'space'],['bigben',THING_BIGBEN,'place'],['bus',THING_BUS,'machine'],
+  ['tram',THING_TRAM,'machine'],['excavator',THING_EXCAVATOR,'machine'],['firetruck',THING_FIRETRUCK,'machine'],
+  ['humpback',THING_HUMPBACK,'animal'],['lorry',THING_LORRY,'machine'],['b737',THING_B737,'machine'],
   ['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
   ['b747',THING_B747,'machine'],['liberty',THING_LIBERTY,'place'],
   ['a380',THING_A380,'machine'],['iss',THING_ISS,'space'],
@@ -154,9 +157,9 @@ function shareFits(total,all){
     .map(x=>Object.assign({n:t/x.kg},x)).filter(x=>x.n>=1&&x.n<=SHARE_FIT_MAX);
 }
 /* A count as the card says it: halves below ten (2.5 elephants), whole
-   numbers from ten up. `exact` when the rounding changed nothing. */
+   numbers from ten up, tens from a hundred up (1,370 cars). `exact` when the rounding changed nothing. */
 function shareCount(n){
-  const v=n<10?Math.round(n*2)/2:Math.round(n);
+  const v=n<10?Math.round(n*2)/2:n<100?Math.round(n):Math.round(n/10)*10;
   return{v:Math.max(1,v),exact:Math.abs(v-n)<1e-9};
 }
 /* A small stable number from an id: the same workout, the same fact. */
@@ -175,6 +178,22 @@ function sharePick(total,seed,avoid){
   if(avoid&&f.length>1&&f[i].id===avoid)i=(i+1)%f.length;
   const x=f[i], c=shareCount(x.n);
   return{id:x.id,scene:shareScene(x.id,seed),kg:x.kg,fam:x.fam,n:x.n,shown:c.v,exact:c.exact,total:Math.round(+total)};
+}
+/* The same total beside several things at once (Ivan, 30 Dec: «Було б гарно мати кілька прикладів … а не один»): the ones
+   everybody has stood next to first, then the rest of the list. Here a count may be a crowd — cars by the thousand —
+   because the others stand beside it; past SHARE_MANY_MAX it is a figure nobody pictures. @source S745 */
+const SHARE_KNOWN=['car','lorry','elephant','bigben','excavator','firetruck','bus','iss','locomotive','b737','piano','cow','gorilla','fridge','barbell'];
+const SHARE_MANY_MAX=2000, SHARE_MANY=9, SHARE_TOGETHER=4;   // @source S745
+/* `pick` (sharePick's answer for the same total and seed) is always among them, and among the first `lead`. */
+function shareMany(total,seed,pick,lead){
+  const kg=+total||0, one=x=>{const n=kg/x.kg, c=shareCount(n);return{id:x.id,scene:shareScene(x.id,seed),kg:x.kg,fam:x.fam,n,shown:c.v,exact:c.exact,total:Math.round(kg)}};
+  const fit=SHARE_THINGS.filter(x=>shareScenes(x.id).length&&kg>=x.kg&&kg/x.kg<=SHARE_MANY_MAX);
+  const at=x=>{const i=SHARE_KNOWN.indexOf(x.id);return i<0?SHARE_KNOWN.length:i};
+  const out=fit.map((x,i)=>[at(x),-i,x]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(r=>r[2]).slice(0,SHARE_MANY).map(one);
+  if(!pick)return out;
+  const i=out.findIndex(x=>x.id===pick.id);if(i>=0)out.splice(i,1);
+  out.splice(i>=0&&i<lead?i:Math.min(lead-1,out.length),0,pick);
+  return out.slice(0,SHARE_MANY);
 }
 /* The finished workout before this one (by date, then by id), from a sorted
    copy: a read never reorders the state it draws. */
