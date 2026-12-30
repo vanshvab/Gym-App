@@ -16,7 +16,19 @@ able to see it gives nobody a licence to use it.
    - publish, distribute, share, host or deploy it;
    - sell, rent, license or otherwise make commercial use of it.
 
-3. Third-party material. Libraries, fonts, pictures, data and other material
+3. What follows if you do it anyway. Copying, changing, publishing or selling
+   the Work without permission infringes copyright. Shvab Systems may then:
+   - require you to stop at once and to take down and delete every copy;
+   - ask GitHub, app stores, hosting providers and others to remove it;
+   - go to court for an order against you, and for payment.
+   Under the Norwegian Copyright Act (åndsverkloven) the payment can be a
+   reasonable fee together with damages, or the profit you made, and double
+   the fee where it was done on purpose or with gross negligence (section
+   81). Infringement can also be a crime: a fine or up to one year in prison,
+   up to three years where it is gross (sections 79 and 80). In other
+   countries their own copyright law applies too.
+
+4. Third-party material. Libraries, fonts, pictures, data and other material
    made by others stay under their own licences and belong to their owners.
    This file claims no right in them and limits no right those licences give
    you. They are listed in LICENSES.md and in the notices kept beside the
@@ -24,15 +36,15 @@ able to see it gives nobody a licence to use it.
    licence (for example, the route files under the ODbL), that licence
    applies to it.
 
-4. What stays allowed. Nothing here limits rights that the law gives you and
+5. What stays allowed. Nothing here limits rights that the law gives you and
    that cannot be excluded, or the rights that GitHub's Terms of Service give
    its users to view and fork a public repository on GitHub. A fork gives no
    further rights to the Work. Use of the OVERHUMAN app itself is governed by
    its terms: https://overhuman.app/terms
 
-5. Names. No right is given to the name OVERHUMAN or its logo.
+6. Names. No right is given to the name OVERHUMAN or its logo.
 
-6. No warranty. As far as the law allows, the Work is provided as it is,
+7. No warranty. As far as the law allows, the Work is provided as it is,
    without warranty of any kind, and Shvab Systems is not liable for damage
    that comes from its use.
 
