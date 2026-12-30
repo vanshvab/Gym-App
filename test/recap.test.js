@@ -261,7 +261,7 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
 
   await t('a tap on the right goes on, on the left goes back, and a stopped app comes back to the same screen',async()=>{
     await open();const at=()=>ev(()=>[...document.querySelectorAll('.rc-seg i.on')].length);
-    is(await at(),1);await pg.touchscreen.tap(330,500);is(await at(),2);await pg.touchscreen.tap(330,170);is(await at(),3);await pg.touchscreen.tap(40,500);is(await at(),2);
+    is(await at(),1);await pg.touchscreen.tap(330,500);is(await at(),2);await pg.touchscreen.tap(330,170);is(await at(),3);/* the four things are buttons since 30 Dec: a tap beside them steps */await pg.touchscreen.tap(40,170);is(await at(),2);
     await pg.waitForTimeout(800);is(await ev(()=>viewOf('recap.at','')),'2026-12:weeks');
     await ev(()=>{render()});is(await at(),2,'after a redraw');
     await ev(()=>recapStep(1));await ev(()=>window.dispatchEvent(new Event('pagehide')));is(await ev(()=>viewOf('recap.at','')),'2026-12:fact','a step just before the app is stopped');
@@ -274,13 +274,13 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
     for(const how of['x','swipe']){
       await ev(()=>{TAB='prog';NAV=[];viewSet('stats.scope','all');render();window.scrollTo(0,500)});await pg.waitForTimeout(450);const y=await ev(()=>Math.round(scrollY));must(y>=400,'the page is too short');
       await ev(()=>recapOpen('2026-12'));await pg.waitForTimeout(450);
-      if(how==='x')await pg.click('.rc-x');else{await drag(0,50);ok(await pg.$('#view .rcs'),'closed by a short pull');await drag(-120,5);is(await ev(()=>RECAP_NOW.i),1,'sideways');await pg.waitForTimeout(400);await drag(4,200)}
+      if(how==='x')await pg.click('.rc-x[data-back]');else{await drag(0,50);ok(await pg.$('#view .rcs'),'closed by a short pull');await drag(-120,5);is(await ev(()=>RECAP_NOW.i),1,'sideways');await pg.waitForTimeout(400);await drag(4,200)}
       await pg.waitForTimeout(450);ok(!await pg.$('#view .rcs'),how+' did not close');is(await ev(()=>TAB),'prog');ok(Math.abs(await ev(()=>scrollY)-y)<=4,how+': the page is at '+await ev(()=>scrollY)+', it was at '+y);
     }
   });
   await t('VoiceOver: every screen has its place, its picture in words and named buttons; the ends do not step past',async()=>{
     for(const k of['gym','weeks','fact','far','far1','rec','mus','wt','sleep','end']){await show(k);
-      const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img],.rcs .rc-wk')||{getAttribute:()=>null}).getAttribute('aria-label'),
+      const a=await ev(()=>({step:document.querySelector('.rc-text .vh').textContent,img:(document.querySelector('.rc-stage[role=img],.rcs .rc-wk')||{getAttribute:()=>null}).getAttribute('aria-label')||(document.querySelector('.rc-thg')||{}).innerText,
         no:[...document.querySelectorAll('.rcs button')].filter(b=>!(b.getAttribute('aria-label')||b.innerText).trim()).length,l:document.querySelector('.rc-tap.l').disabled,r:document.querySelector('.rc-tap.r').disabled}));
       ok(/^Screen \d+ of 10$/.test(a.step),a.step);ok(a.img||k==='end',k+' has no words for its picture');is(a.no,0,k+' buttons without a name');is([a.l,a.r],[k==='gym',k==='end'],k)}
   });
@@ -289,11 +289,19 @@ const clone='window.__was=JSON.stringify(ST)', back='ST=JSON.parse(window.__was)
   await t('the month\'s 18,676 kg are told as one of the drawn things, with its fact, its arithmetic and its picture',async()=>{
     const f=(await R()).fact;is(f.total,18676,'the month\'s kilograms');
     ok(Math.abs(f.n-18676/f.kg)<1e-9,'the count is the kilograms over the thing\'s own weight: '+f.n+' for '+f.kg+' kg');
+    await ev(id=>viewSet('recap.thing',id),f.id);
     const s=await show('fact'), q=await ev(()=>({src:(document.querySelector('.rc-art')||{}).getAttribute&&document.querySelector('.rc-art').getAttribute('src'),
       fact:(document.querySelector('.rc-fact')||{}).textContent||'',calc:(document.querySelector('.rc-calc')||{}).textContent||'',img:document.querySelector('.rc-stage[role=img]')&&document.querySelector('.rc-stage[role=img]').getAttribute('aria-label')}));
     ok(/19 t lifted in December/.test(s.replace(/\u00a0/g,' ')),s);
     ok(q.src&&q.src.indexOf('img/things/'+f.scene+'.')===0,'the picture of the pick: '+q.src+' for '+f.scene);
     ok(q.fact.length>10,'no fact under the noun');ok(/^18[ ,\u00a0\u202f]?676 kg ÷ /.test(q.calc),q.calc);ok(q.img&&/^Picture: /.test(q.img),'no words for the picture');
+  });
+  /* Ivan, 30 Dec: several beside each other. By hand: 18,676 ÷ 1,540 = 12.1 cars, ÷ 6,000 = 3.1 elephants, said "3". */
+  await t('the month\'s weight stands beside several things; its Share opens the picture of the one chosen',async()=>{
+    await ev(()=>viewSet('recap.thing','all'));const s=(await show('fact')).replace(/\s+/g,' ');
+    ok(/≈ 12 cars/.test(s)&&/≈ 3 African elephants/.test(s)&&/lifted in December/.test(s),s);is(await ev(()=>[document.querySelectorAll('.rc-thg').length,document.querySelector('.rc-shot').hidden]),[4,false]);
+    await show('gym');is(await ev(()=>document.querySelector('.rc-shot').hidden),true,'Share on a screen that has none');
+    await show('fact');await ev(()=>document.querySelector('.rc-shot').click());await pg.waitForSelector('#rcthimg[src]');is(await ev(()=>NAV[NAV.length-1]),{screen:'recapThing',params:{ym:'2026-12'}});
   });
   await t('a month of runs tells its kilometres as a real distance with the place drawn',async()=>{
     await with_(BARE+"ST.activities=[{id:'r1',date:'2026-12-06',type:'run',dist:21.1,dur:120}]",async()=>{

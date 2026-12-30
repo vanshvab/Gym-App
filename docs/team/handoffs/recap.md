@@ -39,3 +39,4 @@ Open
 - List: the running month is a card with nothing to open; month letters stand under the year's days; a key names the two tones where both are there.
 - The year switch slides from three years, in the look of the sports strip.
 - The way in from Statistics is the tile of `ui/progress-strip.js` (`pgsRecap`): its name and line are `recap.all` and `recap.allSub`; with a year's story and no finished month it is there without a picture.
+- 30 Dec, screen `fact` of the month and the year: the weight beside several things (`shareMany`, `recapThings`): four together, or one from the strip; the choice is `recap.thing`, shared by both. Its Share opens `recapThing`: the picture as it is sent and the same strip. The seeded pick (`recapFactOf`) is always among the four.

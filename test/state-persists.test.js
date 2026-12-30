@@ -580,6 +580,11 @@ const CONTROLS=[
    read:"(function(){const ym=recapMonths()[0];return{at:viewOf('recap.at',''),i:(R=>R.screens[recapAt(R)])(recapMonth(ym)),closed:recapRec(ym).closed,on:recapShOn(ym),look:recapLook(),wk:[recapWkMet([{k:'sets'},{k:'sleep'}]),recapWkCur([{from:'2026-11-02'},{from:'2026-11-09'}],[1,1],'sets')]}})()",
    also:x=>{ok(x.i&&x.at.endsWith(':'+x.i)&&x.i!=='gym','the second screen');is(x.closed,true,'the card');is(x.on.join(),'sleep','the switch');is(x.look,'muscle','the look of the muscles');is(x.wk,['sleep',1],'the figure and the week of the weeks')}},
 
+  {name:'the thing the recap compares the weight with',
+   do:"const y=today().slice(0,4),nav=NAV,at=viewOf('recap.at','');viewSet('recap.at',y+':fact');NAV=[{screen:'recap',params:{ym:y}}];render();const b=[...document.querySelectorAll('.rc-th')].find(b=>b.dataset.k!=='all');window.__th=b.dataset.k;b.click();viewSet('recap.at',at);NAV=nav",
+   read:"(function(){const p=recapThCur(recapThings(recapOf(today().slice(0,4))));return{id:p&&p.id}})()",
+   also:x=>ok(x.id,'the chosen thing')},
+
   {name:'the yearly recap: Pause, the sport its days light up, its card put away',
    /* The story's own buttons. Two months of last year and a run make a year to tell; the run goes again, since
       with one the Statistics rows below would open on Overall,

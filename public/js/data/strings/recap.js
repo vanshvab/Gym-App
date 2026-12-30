@@ -298,6 +298,12 @@ strings('recap',{
   /* the weight of the period as one of the drawn things, and its kilometres as a real distance (the share card's pictures) */
   factP:       ['{v} lifted {at}','{v} піднято {at}'],
   factPY:      ['{v} lifted in {y}','{v} піднято за {y} рік'],
+  /* the same weight beside several things, one of them chosen from a strip of pictures (Ivan, 30 Dec) */
+  thLift:      ['lifted {at}','піднято {at}'],
+  thLiftY:     ['lifted in {y}','піднято за {y} рік'],
+  thPick:      ['What to compare it with','З чим порівняти'],
+  thWith:      ['Compare with','Порівняти з'],
+  thShare:     ['Share','Поділитися'],
   factA:       ['Picture: {what}','Малюнок: {what}'],
   /* what the kilometres were, one sport per screen (Ivan, 28 Dec): the sport and the period, then what they are as far as */
   'farDid.run':  ['Run {when}','Пробіжки {when}'],

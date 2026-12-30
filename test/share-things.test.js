@@ -64,7 +64,7 @@ const MASS={barbell:20,plate:25,labrador:33,fridge:69,washer:74,komodo:80,gorill
   moose:480,piano:483,camel:500,polarbear:500,cow:680,helicopter:683,cessna:762,curiosity:899,
   libertybell:940,horse:950,giraffe:1192,caravan:1429,hippo:1546,car:1540,shark:2000,van:2155,rhino:2300,
   yacht:3515,anchor:4000,tractor:4057,foodtruck:5670,elephant:6000,groomer:6030,trex:8200,orca:10000,roller:11555,
-  hubble:12200,bus:14000,tram:17000,firetruck:29257,humpback:36000,b737:41000,
+  hubble:12200,bus:14000,tram:17000,stonehenge:20000,excavator:21300,firetruck:29257,humpback:36000,lorry:40000,b737:41000,
   locomotive:85000,bluewhale:150000,b747:223850,liberty:254000,a380:277000,iss:420000,mriya:640000,vasa:1210000,
   shuttle:2041166,londoneye:2100000,saturnv:2800000,eiffel:10100000,pisa:14500000,titanic:53150000,carrier:101605000};
 
@@ -91,6 +91,21 @@ t('below ten the count is in halves, from ten up in whole numbers',function(){
   is(A.shareCount(12450/762),{v:16,exact:false});
   is(A.shareCount(41000/41000),{v:1,exact:true});
   is(A.shareCount(3),{v:3,exact:true});
+});
+t('from a hundred up the count is in tens',function(){
+  /* 2,105,000 / 1,540 = 1,366.9 → 1,370; 2,105,000 / 14,000 = 150.4 → 150; 99.4 stays 99 */
+  is(A.shareCount(2105000/1540),{v:1370,exact:false});is(A.shareCount(2105000/14000),{v:150,exact:false});is(A.shareCount(99.4),{v:99,exact:false});
+  is(A.shareCount(200),{v:200,exact:true});is(A.shareCount(205),{v:210,exact:false});
+});
+t('a weight stands beside several things at once, the one picked for it among the four shown (Ivan, 30 Dec: «кілька прикладів … а не один»)',function(){
+  /* By hand for 2,105 t: 52.6 lorries of 40 t, 98.8 excavators of 21.3 t, 105.3 stones of 20 t (110), 350.8 elephants of 6 t; a 480 kg moose 4,385 times is past 2,000 */
+  const pick=A.sharePick(2105000,'recap:2026'), L=A.shareMany(2105000,'recap:2026',pick,4), by=id=>(L.find(x=>x.id===id)||{}).shown;
+  is([by('car'),by('lorry'),by('elephant'),by('excavator'),by('stonehenge')],[1370,53,350,99,110]);is(L.length,9);
+  ok(L.findIndex(x=>x.id===pick.id)<4,'the pick is not among the four');
+  for(let kg=100;kg<5e7;kg*=1.07){const p=A.sharePick(kg,'k'), l=A.shareMany(kg,'k',p,4), ids=l.map(x=>x.id);
+    is(new Set(ids).size,ids.length,'twice at '+kg);ok(ids.length>=3&&ids.length<=9,ids.length+' things at '+kg);ok(ids.slice(0,4).indexOf(p.id)>=0,'the pick at '+kg);
+    l.forEach(x=>{ok(x.n>=1&&x.n<=2000,x.id+' '+x.n);ok(Math.abs(x.n-kg/MASS[x.id])<1e-6*x.n,x.id)})}
+  is(A.shareMany(19,'k',null,4),[]);
 });
 t('nothing is said of a total smaller than the lightest object, or larger than twenty of the heaviest',function(){
   is(A.shareFits(19).length,0);

@@ -4480,6 +4480,19 @@ html:has(#view>.rcs) nav.tabbar,html:has(#view>.rcs) .wkbar{display:none}
 .rc-art{display:block;flex:1;min-height:0;width:100%;max-height:340px;object-fit:contain}
 .rc-fact{margin:0;font-size:var(--fs-md);line-height:1.35;color:var(--fg-2)}
 .rc-calc{margin:var(--sp-1) 0 0;font-size:var(--fs-sm);line-height:1.35;color:var(--fg-3)}
+/* the weight beside four things, and the strip of pictures one of them is chosen from (Ivan, 30 Dec) */
+.rc-stage.things{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:10px;padding-top:var(--sp-4)}
+.rc-thg{display:flex;flex-direction:column;min-height:0;min-width:0;padding:clamp(8px,1.4vh,12px) 14px;border-radius:20px;background:var(--tile);color:var(--fg);text-align:left}
+.rc-thg img{flex:1;min-height:0;width:100%;object-fit:contain;margin-bottom:6px}
+.rc-thg b{flex:none;font:800 clamp(20px,3.1vh,27px)/1.2 var(--font-brand);letter-spacing:-.03em;white-space:nowrap}
+.rc-thg span{flex:none;font-size:var(--fs-md);line-height:19px;min-height:38px;margin-top:2px;color:var(--fg-2)}
+.rc-pick.rc-thp{gap:8px;margin-top:var(--sp-3)}
+.k-group>.rc-pick.rc-thp{--rx:18px;margin-top:0}
+.cps-prev.story #rcthimg{height:clamp(340px,calc(100dvh - 350px),580px)}
+.rc-th{flex:none;width:76px;height:60px;border-radius:14px;background:var(--tile);display:grid;place-items:center;font-size:var(--fs-md);font-weight:600;color:var(--fg-2)}
+.rc-th img{width:60px;height:46px;object-fit:contain}
+.rc-th.on{background:var(--fg);color:var(--bg)}
+.rc-th.on:has(img){background:color-mix(in srgb,var(--acc-train) 42%,var(--tile-2))}
 .rc-stage.weeks{padding-bottom:var(--sp-3);justify-content:flex-end}
 .rc-stage.weeks .rc-plot{max-height:330px}
 .rc-stage.weeks .rc-t{border-radius:min(12px,3px + 4%)}.rc-stage.weeks .rc-t.sm{border-radius:3px}

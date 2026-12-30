@@ -222,6 +222,15 @@ strings('share',{
   'thing.firetruck': [{one:"{n} ladder truck",other:"{n} ladder trucks"},
       {one:"{n} пожежна автодрабина",few:"{n} пожежні автодрабини",many:"{n} пожежних автодрабин",other:"{n} пожежної автодрабини"}],
   'what.firetruck': ["a US ladder truck, fully equipped","американська, повністю споряджена"],
+  'thing.stonehenge': [{one:"{n} Stonehenge stone",other:"{n} Stonehenge stones"},
+      {one:"{n} камінь Стоунхенджа",few:"{n} камені Стоунхенджа",many:"{n} каменів Стоунхенджа",other:"{n} каменя Стоунхенджа"}],
+  'what.stonehenge': ["a typical standing stone","звичайний стоячий камінь"],
+  'thing.excavator': [{one:"{n} excavator",other:"{n} excavators"},
+      {one:"{n} екскаватор",few:"{n} екскаватори",many:"{n} екскаваторів",other:"{n} екскаватора"}],
+  'what.excavator': ["a mid-size one, ready to dig","середній, готовий до роботи"],
+  'thing.lorry': [{one:"{n} loaded lorry",other:"{n} loaded lorries"},
+      {one:"{n} вантажна фура",few:"{n} вантажні фури",many:"{n} вантажних фур",other:"{n} вантажної фури"}],
+  'what.lorry': ["the most allowed on EU roads","найбільше дозволено на дорогах ЄС"],
   'thing.londoneye': [{one:"{n} London Eye",other:"{n} London Eyes"},
       {one:"{n} «Лондонське око»",few:"{n} «Лондонські ока»",many:"{n} «Лондонських очей»",other:"{n} «Лондонського ока»"}],
   'what.londoneye': ["the wheel with its capsules, official figure","колесо з кабінами, офіційна цифра"],
@@ -297,6 +306,9 @@ strings('share',{
   'fact.trex': ['A T. rex bit with the force of 3.5 tonnes','Сила укусу тиранозавра — 3,5 тонни'], // Bates & Falkingham 2012: 35,000 N
   'fact.orca': ['Orcas swim at up to 56 km/h','Косатки пливуть зі швидкістю до 56 км/год'], // NOAA Fisheries: 34 mph
   'fact.hubble': ['Hubble has made over 1.6 million observations','На рахунку Габбла понад 1,6 мільйона спостережень'], // NASA
+  'fact.stonehenge': ['The great stones of Stonehenge have stood for about 4,500 years','Великі камені Стоунхенджа стоять близько 4 500 років'], // English Heritage: raised about 2500 BC
+  'fact.excavator': ['An excavator weighs more than three African elephants','Екскаватор важчий за трьох африканських слонів'], // S743 ÷ S92: 21,300 ÷ 6,000 = 3.55
+  'fact.lorry': ['A loaded lorry weighs as much as 26 cars','Завантажена фура важить як 26 авто'], // S744 ÷ S90: 40,000 ÷ 1,540 = 25.97
   'fact.bus': ['All 16,000 buses of Shenzhen run on electricity','Усі 16 000 автобусів Шеньчженя їздять на електриці'], // The Guardian, 2018
   'fact.humpback': ['A humpback\'s song can last 20 minutes','Пісня горбатого кита триває до 20 хвилин'], // NOAA Fisheries
   'fact.komodo': ['A Komodo dragon can eat 80% of its own weight in one meal','Комодський варан може зʼїсти за раз 80 % власної ваги'], // Smithsonian National Zoo
