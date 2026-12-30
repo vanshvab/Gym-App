@@ -5,7 +5,8 @@
        four ready workouts of STW_TPL that name running (endurance, recovery, threshold, vo2): thirteen;
      cycling the programmes it had, fifteen, and the six of 30 Dec (Ivan: «Так, будуй усі»): a mountain start, raise the threshold,
        stronger uphill, little time, keep the form, start riding: twenty-one;
-     swimming four distances, from zero, swim regularly, two of one's own and two workouts (endurance, threshold): ten.
+     swimming four distances, from zero, swim regularly, two of one's own and two workouts (endurance, threshold), and the five of 30 Dec (Ivan:
+       «Так, будуй усе»): swim faster, technique, open water, keep the form, little time: fifteen.
    At most three days a week leaves the gym's three-day weeks: full body, bars full body, bodyweight.
    The runner of test/start-plan-seed.js runs 5 + 6 + 9 = 20 km a week: the marathon asks 22 (STP_RUN), the rest at most 14.
    A lifter with twelve sessions in the last four weeks trains 12 / 4 = 3 days a week: the three-day full body is for them.

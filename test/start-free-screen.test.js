@@ -115,13 +115,14 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await run(S.SCREENS.find(x=>x.id==='splanSet swim').go);ok(await pg.$('#seg-splprog'),'no tabs on the swim');
     const all=await ev(()=>[...document.querySelectorAll('.spw-top h3, .spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' ')));
     ok(['750 m','1.5 km','1.9 km','3.8 km'].every(x=>all.indexOf(x)>=0),JSON.stringify(all));
-    await tap('#seg-splprog [data-v="free"]');is(await text('#stfc25k h3'),'From zero to 1 km');
-    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Your own 1 km swim','Your own 2 km swim','Swim regularly','Your own goal']);
+    await tap('#seg-splprog [data-v="free"]');is(await text('#swfsfast h3'),'Swim faster');
+    /* since 30 Dec the programs of the approved picture stand first; from nothing is a tile among them */
+    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Cleaner technique','Open water','Keep your form','Little time','From zero to 1 km','Your own 1 km swim','Your own 2 km swim','Swim regularly','Your own goal']);
   });
-  await t('the swim of the day on Sport > Swim: pieces of 100 m at 1:40–1:45 per 100 m, a pool starts a pool swim, open water an open-water one',async()=>{
+  await t('the swim of the day on Sport > Swim: every 100 m in 1:40, the next one starts at 1:55, a pool starts a pool swim, open water an open-water one',async()=>{
     await run(S.SCREENS.find(x=>x.id==='nd-sport-swim-day').go+"viewSet('swim.place','pool');viewSet('run.place','out')");
     ok(await pg.$('#spdcard #spdstart'),'no Start on the swim');ok(/Pool 25 m/.test(await text('#spdplace')),await text('#spdplace'));
-    ok(/\d+ × 100 m at 1:40–1:45 \/100 m/.test(await text('#spdgoal')),await text('#spdgoal'));ok(/20 s rest at the wall/.test(await text('#spdgoal')),await text('#spdgoal'));
+    ok(/every 100 m in 1:40/.test(await text('#spdgoal')),await text('#spdgoal'));ok(/Start every 1:55, so 15 s of rest/.test(await text('#spdgoal')),await text('#spdgoal'));
     ok(/k:'pool'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'the pool is not a pool swim');
     await tap('#spdplace');ok(/Where you swim/.test(await text('.sheet h3')),await text('.sheet h3'));await tap('.sheet [role="radio"][aria-checked="false"]');
     is(await ev(()=>[viewOf('swim.place'),viewOf('run.place')]),['open','out']);ok(/Open water/.test(await text('#spdplace')),await text('#spdplace'));
