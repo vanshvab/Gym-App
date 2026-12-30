@@ -45,7 +45,7 @@ function broken(done,p){
       if(s.k==='long')longs.push(date);
       if(s.k==='tempo'||s.k==='int'){hardDays.push(date);
         /* metres of work back into seconds by the threshold and the middle of the range */
-        const q=s.st.reduce((a,x)=>a+(Array.isArray(x[1])?x[0]*x[1].reduce((b,y)=>b+(y[0]==='work'?(y[4]==='m'?y[1]/(p.thr*(y[2]+y[3])/200):y[1]):0),0):x[0]==='work'?(x[4]==='m'?x[1]/(p.thr*(x[2]+x[3])/200):x[1]):0),0);
+        const add=l=>l.reduce((a,x)=>a+(Array.isArray(x[1])?x[0]*add(x[1]):x[0]==='work'?(x[4]==='m'?x[1]/(p.thr*(x[2]+x[3])/200):x[1]):0),0), q=add(s.st);
         hard+=q;if(!(q>0))bad.push('week '+w.w+': a hard day with no hard work')}
     });
     if(hard>min*60*.2+30)bad.push('week '+w.w+': hard '+Math.round(hard/60)+' of '+min+' min');

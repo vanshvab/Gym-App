@@ -56,8 +56,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     /* Wednesday tempo, Saturday easy, Sunday long; Thursday is free, Friday strength */
     const BK=S.FILL+';'+S.ZERO+S.BIKE+S.WEEK6.replace(/a\.type==='run'/g,"a.type==='bike'").replace("type:'run'","type:'bike'"), home=S.HOME.replace("'run'","'bike'");
     const bike=async(d,js)=>{await at('07');await run('ST.daily={};'+BK);await at(d);await run((js||'')+home)};
-    await bike('10');is(await week(),['9 tempo','12 easy','13 long'],'ASSUMPTION BROKEN');await has('#spl_day',/Tempo ride, 16 km: Thu is free\./);
-    await tap(btn('move'));is(await week(),['10 tempo','12 easy','13 long']);await has('#spdcard',/Tempo ride/);await P.tap('#island .iact');await wait();is(await week(),['9 tempo','12 easy','13 long']);
+    await bike('10');is(await week(),['9 tempo','12 easy','13 long'],'ASSUMPTION BROKEN');await has('#spl_day',/Threshold ride, 16 km: Thu is free\./);
+    await tap(btn('move'));is(await week(),['10 tempo','12 easy','13 long']);await has('#spdcard',/Threshold ride/);await P.tap('#island .iact');await wait();is(await week(),['9 tempo','12 easy','13 long']);
     await tap(btn('out'));is(await week(),['12 easy','13 long']);
     await bike('09',sleepy);await has('#spl_day',/You slept 5 h.*The same distance at an easy pace/);await tap(btn('easy'));is(await week(),['9 easy','12 easy','13 long']);await has('#spdcard',/Easy ride/);
   });
