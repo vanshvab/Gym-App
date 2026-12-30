@@ -38,7 +38,7 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
   const row=(name,root)=>p.locator((root||'#view')+' .k-row',{hasText:name}).first();
   const btn=(name,root)=>p.locator((root||'#view')+' button',{hasText:name}).last();
   const save=async()=>{await p.locator('#view [data-save]').click();await wait()};
-  const km=async()=>(await text('.gr .actgrid b'))[0];
+  const km=async()=>(await text('.gr-odo .gr-tv'))[0];
   try{
     await t('Sport, Manage, Gear: the way in is the first row (the calendar stands above, on the screen itself), and an empty list says what to do',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
@@ -49,9 +49,10 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
       const r=await ev(()=>[...document.querySelectorAll('.gr-kind')].map(e=>{const b=e.getBoundingClientRect();return b.left>=0&&b.right<=innerWidth&&b.bottom<innerHeight&&b.height>=44}));is(r,Array(9).fill(true));
     });
     await t('the kind changed after the name was typed and a figure cleared: the name stays, the cleared figure stays cleared',async()=>{
-      await p.fill('#gr_name','Чорний шосейний');await p.fill('#gr_km','55');await p.fill('#gr_km','');await btn('Кросівки').click();await wait();
-      is(await ev(()=>[gr_name.value,gr_km.value,!!document.getElementById('gr_every')]),['Чорний шосейний','',true]);
-      await btn('Велосипед').click();await wait();is(await ev(()=>gr_name.value),'Чорний шосейний');
+      await btn('Велосипед').click();await wait();
+      await p.fill('#gr_name','Чорний шосейний');await p.fill('#gr_km','55');await p.fill('#gr_km','');await btn('Інший вид').click();await wait();await btn('Кросівки').click();await wait();
+      await row('Нагадати перевірити').click();await wait();is(await ev(()=>[gr_name.value,gr_km.value,!!document.getElementById('gr_every')]),['Чорний шосейний','',true]);
+      await btn('Інший вид').click();await wait();await btn('Велосипед').click();await wait();is(await ev(()=>gr_name.value),'Чорний шосейний');
     });
     await t('the page is closed half way: after a restart the form is offered with what was typed',async()=>{
       await p.fill('#gr_km','1200');await wait(400);await ev(()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))});
@@ -81,7 +82,7 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
     await t('a reminder the person set: past it the part says «Час перевірити»; checked, only its own counter starts again, and Undo gives it back',async()=>{
       await ev(id=>{const c=gearParts(id).now.find(x=>x.kind==='pads');gearAddCare(c.id,{kind:'check',every:{m:'km',v:900}});closeSheet();NAV=[];go('gearItem',{id:id})},id);await wait();
       ok(/Час перевірити/.test(await row('Гальмівні колодки').textContent()),'nothing is said');
-      await row('Гальмівні колодки').click();await wait(350);await row('Перевірено','#scrim').click();await wait(300);
+      await row('Гальмівні колодки').click();await wait(350);await btn('Перевірено','#scrim').click();await wait(300);
       is(await ev(id=>[gearDue().length,Math.round(gearUsed(gearParts(id).now.find(x=>x.kind==='pads').id).km)],id),[0,Math.round(1200+LAST.dist)]);
       await p.locator('button',{hasText:'Скасувати'}).last().click();await wait();is(await ev(()=>gearDue().length),1);
     });
@@ -89,13 +90,13 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
       is(await ev(()=>[grStand({every:{m:'days',v:5},used:23,due:true}).sub,grStand({every:{m:'days',v:21},used:1}).sub,grStand({every:{m:'n',v:5},used:22,due:true}).sub]),['23 дні, нагадування на 5','1 із 21 дня','22 рази, нагадування на 5']);
     });
     await t('the chain replaced: the old one is in the history with its distance, the new one starts from zero, the bike goes on',async()=>{
-      await row('Ланцюг').click();await wait(350);await row('Замінити','#scrim').click();await wait();is(await cur(),'gearSwap');
+      await row('Ланцюг').click();await wait(350);await btn('Замінити','#scrim').click();await wait();is(await cur(),'gearSwap');
       await p.fill('#gr_name','Ланцюг 11');await btn('Замінити').click();await wait();is(await cur(),'gearItem');
       is(await ev(id=>[gearParts(id).now.find(x=>x.kind==='chain').name,gearUsed(gearParts(id).now.find(x=>x.kind==='chain').id).km,gearParts(id).was.map(x=>Math.round(gearUsed(x.id).km))],id),['Ланцюг 11',0,[Math.round(1200+LAST.dist)]]);
-      ok((await text('#view .sectitle')).includes('Історія'),'no history');is(await km(),say(1200+LAST.dist)+' км');
+      ok(/1/.test(await row('Історія частин').textContent()),'no history');is(await km(),say(1200+LAST.dist)+' км');
     });
     await t('past rides, three at once: the button says how much they add, the 1 200 km of before is spoken of, and all of it can be undone',async()=>{
-      await ev(id=>{NAV=[];go('gear')});await wait();await row('Призначити старі тренування').click();await wait();
+      await ev(id=>{NAV=[];go('gear')});await wait();await row('Тренування без спорядження').click();await wait();
       await ev(id=>gearOldPick(id),id);await wait();const l=p.locator('#view .k-row[aria-pressed]');is(await l.count(),8);
       for(const i of[0,1,2]){await l.nth(i).click();await wait(80)}
       const add=sum(OLD.slice(5));is((await text('#view .k-bar button'))[0],'Призначити 3 · +'+say(add)+' км');ok((await text('#view')).join(' ').includes('вже записано 1 200 км'),'the start is not spoken of');
@@ -106,6 +107,17 @@ const PUT='ST.activities=(ST.activities||[]).filter(a=>a.type!=="bike").concat('
       await ev(()=>{ST.activities.filter(a=>/^o[01]$/.test(a.id)).forEach(a=>{a.gearN='Winter bike'});save();NAV=[];go('gearFile')});await wait();
       await row('Winter bike').click();await wait(350);await row('Гравійний','#scrim').click();await wait();
       ok(Math.abs(await ev(()=>gearUsed(B2).km)-sum(OLD.slice(0,2)))<.02);ok(/Гравійний/.test(await row('Winter bike').textContent()));
+    });
+    await t('the list: what is time to check stands first and says so, a chip leaves one group, and nothing in use is lost under «Усе»',async()=>{
+      await ev(()=>{NAV=[];go('gear')});await wait();const l=()=>text('#view .gr-tile .gr-tn');
+      is((await l()).sort(),['Гравійний','Літні','Чорний шосейний'].sort());ok(/Чорний шосейний[\s\S]*Гальмівні колодки: час/.test((await text('#view .gr-tile')).join(' ')),'the nearest care is not said');
+      await ev(id=>{gearAddCare(id,{kind:'service',every:{m:'km',v:10}});render()},id);is((await text('#view .gr-tile')).map(x=>/Чорний.*Перевірити: 2/.test(x)),[true,false,false]);
+      await p.locator('#view .k-chip',{hasText:'Взуття'}).click();await wait();is(await l(),['Літні']);await p.locator('#view .k-chip',{hasText:'Усе'}).click();await wait();is((await l()).length,3);
+    });
+    await t('two chains waiting: the next one in turn asks which, the one chosen goes on, the other still waits',async()=>{
+      await ev(id=>{gearAddPart(id,{kind:'chain',name:'Б',queue:true});gearAddPart(id,{kind:'chain',name:'В',queue:true});NAV=[];go('gearItem',{id:id})},id);await wait();
+      ok(/Далі: Б і ще 1/.test(await row('Ланцюг').textContent()),await row('Ланцюг').textContent());await row('Ланцюг').click();await wait(350);await btn('Наступний','#scrim').click();await wait(350);
+      await row('В','#scrim').click();await wait();is(await ev(id=>[gearParts(id).now.filter(x=>x.kind==='chain').map(x=>x.name),gearQueue(id).map(x=>x.name).sort()],id),[['В'],['Б','Ланцюг 11']]);
     });
     await t('retired: no longer offered on a ride, its figures stay under «Списане», Undo puts it back as the default',async()=>{
       await ev(id=>{NAV=[];go('gearItem',{id:id})},id);await wait();await row('Списати').click();await wait();

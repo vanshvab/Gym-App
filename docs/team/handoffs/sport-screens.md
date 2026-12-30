@@ -1,5 +1,18 @@
 # Sport screens — handoff
 
+## State (30 Dec): gear made simpler
+
+- Ivan, 30 Dec: «Простіше, стильовіше, легше для сприйняття але без втрати функцій», then «Так, роби так» to the pictures and
+  «Публікую» to the finished screens. Only the look and the order: `domain/gear.js` is not touched, no figure is counted differently.
+- The list is pictures (`grTile`): the odometer, the nearest reminder of the thing or its parts, what is due first. The chip is
+  kept as `gear.group`. The taken off and the retired share `gearOut`.
+- A thing: one large odometer, whose tap (`gearOdoSheet`) shows what it is made of (before the app, workouts with no distance);
+  parts and care by how soon they are due; the parts it had before on `gearWas`. What a thing usually gives moved from
+  every row into the part's sheet (`grUsualTip`) and the reminder's form.
+- A part: two big buttons and the rest as tiles. With several waiting, «Next one» asks which (`gearNext`).
+- A new thing and a new part in two steps: the kind (`grKindPick`), then the name; other fields open from their row (`grFold`).
+  What was typed survives a change of kind, through the form's draft.
+
 ## State (28 Dec): the volume card over any period, without the Columns tab
 
 - Branch `pr/volume-periods-1228`. His words: «треба більш детальніших налаштувань, кастомізації, як мінімум
