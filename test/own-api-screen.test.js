@@ -61,10 +61,11 @@ const NOW='2026-12-25T10:00:00', A=proAnswers(NOW);
       ok(await ev(()=>!!document.querySelector('[onclick="go(\'ownapiNew\')"]')),'no way to make another')});
 
     await t(lang+': without Pro the row says Pro and leads there with the reason; a key already made can still be deleted, not joined',async()=>{
-      KEYS=[];await as(A.free);await io();await wait(ROW+' .k-pro');await pg.click(ROW);eq(await scr(),['pro','api']);
+      KEYS=[];await as(A.free);await io();await wait(ROW+' .k-pro');await pg.click(ROW);await wait('#pro_popgo');   // one short window for every item outside the plan (Ivan, 29 Dec), the page behind its button
+      ok(/My API|Мій API/.test(await ev(()=>document.querySelector('.pro-pop').innerText)),'the window does not say which');await pg.click('#pro_popgo');eq(await scr(),['pro','api']);
       ok(/My API is part of|Мій API входить/.test(await text()),'does not say why');ok(await ev(()=>!!document.querySelector('#pro_gets [data-item="api"]')&&!!document.querySelector('#pro_gets [data-item="apikey"]')),'it is not on the Pro page');
       KEYS=keys(1);await as(A.free);await io();await wait(ROW+':not(:has(.k-pro))');await pg.click(ROW);await wait('[onclick^="ownApiDropAsk"]');
-      ok(!(await ev(()=>!!document.querySelector('[onclick="go(\'ownapiNew\')"]'))),'a new key without Pro');await pg.click('.pro-mark');eq(await scr(),['pro','api'])});
+      ok(!(await ev(()=>!!document.querySelector('[onclick="go(\'ownapiNew\')"]'))),'a new key without Pro');await pg.click('.pro-mark');await wait('#pro_popgo');await pg.click('#pro_popgo');eq(await scr(),['pro','api'])});
 
     await t(lang+': a refusal is said in words: syncing is off, too many today',async()=>{
       KEYS=[];await as(A.paid);for(const [r,re] of [[['api.sync',403],/syncing|синхронізацію/],[['api.many',429],/tomorrow|завтра/]]){

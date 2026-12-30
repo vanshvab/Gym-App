@@ -42,11 +42,13 @@ if(typeof uiFormDef==='function')uiFormDef('say',{get title(){return t('say.titl
 /* ---------- the way in ---------- */
 /* The one card at the top of Add food (ui/screen-food.js). */
 function sayCard(){
-  return'<div class="fsay"><button type="button" class="fsayt" onclick="sayOpen()"><b>'+esc(t('say.cardT'))+'</b><span>'+esc(t('say.cardB'))+'</span></button>'+
+  return'<div class="fsay"><button type="button" class="fsayt" onclick="sayOpen()"><b>'+esc(t('say.cardT'))+(proShut('voice')||proShut('meal')?' '+uiPro({in:true}):'')+'</b><span>'+esc(t('say.cardB'))+'</span></button>'+
     '<button type="button" class="fsayb" aria-label="'+esc(t('say.open'))+'" onclick="sayOpen(\'mic\')">'+icon('mic',26)+'</button>'+
     '<button type="button" class="fsayb" aria-label="'+esc(t('say.photo'))+'" onclick="sayOpen(\'cam\')">'+icon('camera',26)+'</button></div>';
 }
 function sayOpen(how){
+  const shut=how==='mic'?'voice':how==='cam'?'meal':'';
+  if(shut&&proShut(shut)){proOpen(shut);return}
   const i=$('#sq'); if(i)i.blur();
   SAY=null; SAY=sayNow();
   foodMoreLoad();
@@ -82,7 +84,7 @@ function sayListen(){
   const no=sayStop1(); if(no){s.err=no;s.on=back;sayPaint();return}
   /* speech into words belongs to Pro and Max (Ivan, 29 Dec: «розпізнання по фото чи розпізнання по голосу… входить в Pro
      та Max»); typing stays open to everybody */
-  if(proMarked('voice')){s.on=back;sayPaint();proOpen();return}
+  if(proShut('voice')){s.on=back;sayPaint();proOpen('voice');return}
   if(!aiFeatOn('voice')){s.on=back;sayPaint();sayAsk('voice',sayListen);return}
   const me=SAYR={lang:sayLang(),back:back}, mine=function(fn){return function(a,b){if(SAYR===me)fn(a,b)}};
   s.on='wait';sayPaint();
@@ -178,7 +180,7 @@ async function sayLook(){
   const f=$('#sy_n'); if(f)f.blur();
   s.err='';
   const no=sayStop1(); if(no){s.err=no;sayPaint();return}
-  if(proMarked('meal')){proOpen();return}
+  if(proShut('meal')){proOpen('meal');return}
   if(!aiFeatOn('meal')){sayAsk('meal',sayLook);return}
   const me=SAYR={}, note=s.note.trim();
   s.on='scan';sayPaint();
@@ -206,10 +208,10 @@ async function sayMeal(body){
   try{const r=await api('ai/meal',{method:'POST',body:body});return r&&(r.off||Array.isArray(r.foods))?r:{off:true,reason:'down'}}
   catch(e){return{off:true,reason:/^(offline|unreachable|timeout)$/.test(e&&e.code)?'net':'down'}}
 }
-const sayWhy=r=>r.reason==='limit'?aiLimitText(r):t(r.reason==='net'?'say.errNet':r.reason==='consent'?(aiAllOff()?'say.aiConsent':'say.errAsk'):r.reason==='age'?'say.errAge':'say.aiDown');
+const sayWhy=r=>r.reason==='limit'?aiLimitText(r):t(r.reason==='plan'?'pro.whyVoice':r.reason==='net'?'say.errNet':r.reason==='consent'?(aiAllOff()?'say.aiConsent':'say.errAsk'):r.reason==='age'?'say.errAge':'say.aiDown');
 /* The lines of the sentence that are not settled: not found, more than one food, or no amount said. */
 const sayLoose=()=>sayRows(sayEdit()).filter(function(l){return!l.mine&&!l.ai&&(l.state!=='ok'||l.guess&&!l.last)}).slice(0,12);
-const sayAiMay=()=>signedIn()&&!aiAllOff()&&!proMarked('meal')&&navigator.onLine!==false;
+const sayAiMay=()=>signedIn()&&!aiAllOff()&&!proShut('meal')&&navigator.onLine!==false;
 const sayFlat=s=>String(s.t||'').trim().replace(/\s+/g,' ');
 /* Anything not settled, and the whole sentence goes, not its pieces. Ivan, 29 Dec: «якщо людина скаже там велике речення
    і дуже багато слів, які не зв'язні, не відповідають їжі, воно повинно із того всього наговореного виділити тільки їжу».
@@ -249,7 +251,7 @@ function sayFromAi(f,L){
 /* By hand, from the list: the button under an unknown word. */
 async function sayAiNow(){
   const s=sayEdit(), no=sayStop1(); if(no){toast(no);return}
-  if(proMarked('meal')){proOpen();return}
+  if(proShut('meal')){proOpen('meal');return}
   if(!aiFeatOn('meal')){sayAsk('meal',sayAiNow);return}
   const me=SAYR={}; s.on='pick';sayPaint();
   const r=await sayAiLines(me); if(SAYR!==me)return;
@@ -330,6 +332,7 @@ function sayHowPick(i){
 }
 /* After a sentence, one thing that would make the next one better, about this very list; nothing when all is clear. */
 function sayHint(s,L){
+  if(sayFar(s))return t('say.far');
   if(!s.v||s.on)return'';
   if(L.some(function(l){return l.state==='none'}))return t('say.tipName');
   if(!L.some(function(l){return l.ai})&&sayTipsOn()&&L.some(function(l){return l.state==='ok'&&l.guess&&!l.last}))return t('say.tipAmt');
@@ -354,7 +357,7 @@ function sayRows(s){
   if(!s.R){
     const L=sayLang();
     s.R=s.ph?{when:{},lines:s.ph.map(function(f){return{said:f.names[0],state:'none',alts:[],photo:f}})}:
-      s.ai&&s.ai.t===sayFlat(s)?{when:sayRead(s.t,[L]).when,lines:s.ai.f.map(function(f){return sayFromAi(f,L)})}:
+      s.ai&&s.ai.t===sayFlat(s)?{when:sayRead(s.t,[L]).when,lines:s.ai.f.map(function(f){const i=s.t.toLowerCase().indexOf(f.w.toLowerCase());return Object.assign(sayFromAi(f,L),{from:i<0?null:i})})}:
       s.t.trim()?sayRead(s.t,[L]):{when:{},lines:[]};
   }
   const seen={};
@@ -410,11 +413,23 @@ function sayPicked(f){
 }
 
 /* ---------- which meal ---------- */
-function sayWhere(s){
-  const w=s.R&&s.R.when||{}, d=w.day!=null?addDays(today(),w.day):foodDay(), now=d===today()?minsNow():null;
+/* A day the diary's strip does not reach (DAYSTRIP back, DAYAHEAD on): said so, and the open day stays. */
+const sayFar=s=>{const w=s.R&&s.R.when||{};return(w.list||[w]).some(function(x){return x.day!=null&&(x.day>DAYAHEAD||x.day<1-DAYSTRIP)})};
+/* The days and meals of one sentence ("tomorrow for breakfast porridge, for lunch rice"): [{w, L: its lines}], in the order
+   said. A meal chosen by hand is one for all of them. */
+function sayGroups(s,L){
+  const W=s.R&&s.R.when||{}, out=[]; let last=W;
+  L.forEach(function(l){
+    const w=!W.list||s.w?W:l.from==null?last:sayWhenAt(W,l.from), g=out[out.length-1];last=w;
+    if(g&&g.w===w)g.L.push(l);else out.push({w:w,L:[l]});
+  });
+  return out;
+}
+function sayWhere(s,one){
+  const w=one||s.R&&s.R.when||{}, d=w.day!=null&&!sayFar(s)?addDays(today(),w.day):foodDay(), now=d===today()?minsNow():null;
   const ms=dayMeals(d).filter(function(m){return!m.none}), of=function(id){return ms.find(function(m){return m.id===id})};
   let m=null, at=null;
-  if(s.w&&s.w.d===d){if(s.w.now)at=now;else{m=of(s.w.mid)||null;at=m?pfMealT(m):null}}
+  if(s.w&&s.w.d===d&&!(one&&one!==s.R.when)){if(s.w.now)at=now;else{m=of(s.w.mid)||null;at=m?pfMealT(m):null}}
   else{
     if(w.meal)m=of(w.meal)||ms.find(function(x){return x.id.indexOf(w.meal)===0})||null;
     if(w.t!=null)at=sayClock(w,now);
@@ -424,7 +439,7 @@ function sayWhere(s){
   const time=at==null?minsNow():at, id=m?m.id:mealOfEntry({t:time},ms), shown=m||of(id);
   return{d:d,t:time,mid:m?m.id:null,ms:ms,meal:shown?mealName(shown):'',on:m?m.id:null};
 }
-const sayDay=d=>d===today()?t('say.today'):d===addDays(today(),-1)?t('say.yesterday'):fmtDate(d,{day:'numeric',month:'long'});
+const sayDay=d=>d===today()?t('say.today'):d===addDays(today(),-1)?t('say.yesterday'):d===addDays(today(),1)?t('say.tomorrow'):fmtDate(d,{day:'numeric',month:'long'});
 function sayWhenSheet(){
   const s=sayEdit();sayRows(s);const w=sayWhere(s);
   const row=function(id,label,time){return uiRow({raw:true,label:esc(label),value:time,onclick:"sayWhen1('"+safeId(id)+"')",attr:'aria-pressed="'+(w.on===id)+'"',
@@ -437,19 +452,21 @@ function sayWhen1(id){const s=sayEdit(), w=sayWhere(s);s.w=id==='now'?{d:w.d,now
 /* ---------- into the diary ---------- */
 function sayAdd(){
   const s=sayEdit(); if(SAYR)sayHush();
-  const all=sayRows(s), list=all.filter(function(l){return l.state==='ok'}), w=sayWhere(s); if(!list.length)return;
+  const all=sayRows(s), list=all.filter(function(l){return l.state==='ok'}), G=sayGroups(s,list), wh=G.map(function(g){return sayWhere(s,g.w)}), w=wh[0]; if(!list.length)return;
   const ids=[], keep={t:s.t,ed:s.ed,w:s.w,v:s.v,ph:s.ph,ai:s.ai,note:s.note,img:s.img}; let tip=null;
-  list.forEach(function(l){
+  G.forEach(function(g,i){const w=wh[i];g.L.forEach(function(l){
     LASTADD=null;
     tip=logFood(Object.assign(foodCore(l.o.x),{name:bzName(l.o),date:w.d,t:w.t,g:Math.round(sayG(l)*10)/10,qty:l.o.unit?l.q:null,unit:l.o.unit,mid:w.mid}))||tip;
     if(LASTADD)ids.push(LASTADD.id);
-  });
+  })});
   if(s.v&&sayTipsOn())viewSet('say.used',viewOf('say.used',0)+1);
   formDraftDrop('say');SAY=null;
   while(NAV.length&&/^(say|search)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   render();
   if(tip){junkSheet(tip);return}
-  toast(t('food.bzAdded',{n:ids.length}),{sub:list.map(function(l){return bzName(l.o)}).join(', '),kind:'ok',
+  /* on another day than the open one the list shows nothing new: the words say where it went */
+  const oth=wh.filter(function(x){return x.d!==foodDay()});
+  toast(oth.length?t('say.addedTo',{when:oth.length>1?[...new Set(oth.map(function(x){return sayDay(x.d)}))].join(', '):(oth[0].meal?oth[0].meal+', ':'')+sayDay(oth[0].d)}):t('food.bzAdded',{n:ids.length}),{sub:list.map(function(l){return bzName(l.o)}).join(', '),kind:'ok',
     /* back as it was a moment ago: the diary without them, the sentence still here to be put right */
     action:{label:t('train.undo'),fn:function(){SAY=Object.assign({on:'',err:'',R:null},keep);sayKeep();SAY=null;bzUndo(ids)}}});
 }
@@ -522,8 +539,9 @@ function sayListHtml(s){
   return err+(s.ph&&s.img?sayPh(s,'',s.note.trim()?'<span class="sycap">'+esc(s.note.trim())+'</span>':''):'')+
     '<div class="syfound'+(fresh?' in':'')+'">'+
     '<div class="sytot" id="sy_tot" role="status">'+sayTotHtml(sum)+'</div>'+
-    '<div class="sylist">'+L.map(sayRowHtml).join('')+'</div>'+
-    (ai||tip?'<p class="syhint">'+icon('bulb',18)+'<span>'+esc(ai?t('say.aiNote'):tip)+'</span></p>':'')+'</div>';
+    sayGroups(s,L).map(function(g,i,G){const w=G.length>1?sayWhere(s,g.w):null;
+      return(w?'<h3 class="sygrp">'+esc(w.meal)+'<span>'+esc(sayDay(w.d))+'</span></h3>':'')+'<div class="sylist">'+g.L.map(function(l){return sayRowHtml(l,L.indexOf(l))}).join('')+'</div>'}).join('')+
+    (ai||tip?'<p class="syhint">'+icon('bulb',18)+'<span>'+esc(ai&&!sayFar(s)?t('say.aiNote'):tip)+'</span></p>':'')+'</div>';
 }
 function saySum(L){
   const ok=L.filter(function(l){return l.state==='ok'}), g=function(k){return fmtNum(Math.round(ok.reduce(function(a,l){return a+(macroKnown(l.o.x.per[k])?l.o.x.per[k]:0)*sayG(l)/100},0)))};
@@ -538,9 +556,10 @@ function sayBarHtml(s){
   if(s.on&&s.on!=='note')return uiBtn(t('say.cancel'),'sayStop()','ghost');
   if(s.on==='note')return'<div class="sybtns"><button type="button" class="k-btn sym" aria-label="'+esc(t('say.again'))+'" onclick="sayAgain()">'+icon('camera',22)+'</button><button type="button" class="k-btn primary" id="sy_look" onclick="sayLook()">'+esc(t('say.find2'))+(proMarked('meal')?' '+uiPro({in:true}):'')+'</button></div>';
   const L=sayRows(s), m=saySum(L); if(!m.n)return'';
-  const w=sayWhere(s);
-  return'<div class="sybtns"><button type="button" class="sywhen" aria-label="'+esc(t('say.when',{when:w.meal+', '+sayDay(w.d)+', '+hmOf(w.t)}))+'" onclick="sayWhenSheet()">'+
-      '<b>'+esc(w.meal)+icon('down',14)+'</b><span>'+esc(w.d===today()?hmOf(w.t):sayDay(w.d))+'</span></button>'+
+  const G=sayGroups(s,L), w=sayWhere(s,G[0].w), many=G.length>1, days=[...new Set(G.map(function(g){return sayDay(sayWhere(s,g.w).d)}))];
+  if(many){w.meal=t('say.meals',{n:G.length});w.sub=days.join(', ')}else w.sub=w.d===today()?hmOf(w.t):sayDay(w.d);
+  return'<div class="sybtns"><button type="button" class="sywhen" aria-label="'+esc(t('say.when',{when:many?w.meal+', '+w.sub:w.meal+', '+sayDay(w.d)+', '+hmOf(w.t)}))+'" onclick="sayWhenSheet()">'+
+      '<b>'+esc(w.meal)+icon('down',14)+'</b><span>'+esc(w.sub)+'</span></button>'+
       (micCan()&&!s.ph?'<button type="button" class="k-btn sym" aria-label="'+esc(t('say.more'))+'" onclick="sayListen()">'+icon('mic',22)+'</button>':'')+
       '<button type="button" class="k-btn primary" id="sy_add" onclick="sayAdd()">'+esc(m.n<L.length?t('say.addOf',{n:m.n,all:L.length}):t('say.add'))+'</button></div>';
 }

@@ -8,6 +8,13 @@
      less   "without": the word after it is not eaten
      skip   words that are not food            soft   words about a food that change nothing (fresh, home-made)
      not    "did not eat": the words up to the next comma are left out
+     day    a day by its distance from today       part  a part of the day: m morning, n midday, e evening, x before sleep
+     dadj   "yesterday's", a day only in front of a meal: a dish of yesterday is eaten today
+     atPart  "at" only where a part of the day follows the hour · hourW  the word "hour" after a number
+     bare   a part of the day only right after a day: "tomorrow morning", never "good morning"
+     wday   the days of the week from Monday       mon   the months, in the form said after a number
+     wpre   may stand before a day; wnext, wlast: the one to come, the one that has been
+     rel    "in two days", "a week ago": in, lead (opens a phrase that ends with ago), ago, days, week · th after a number of the month
      plain  a word said alone and the food meant: one key is the food, several are a real question (сир: hard or cottage)
    A key is b:<base id> (data/foods.js) or d:<drink id> (CAF_DRINKS, domain/nutrients.js). */
 const FOOD_SAY={
@@ -34,13 +41,21 @@ const FOOD_SAY={
       /* the talk around the food in a long sentence (Ivan, 29 Dec: «виділити тільки їжу»): never a food, so never a line */
       'але','а','потім','ще','вже','значить','тож','тому','бо','що','от','ага','ж','же','можливо','він','вона','вони','ти','мама','мами','мамі','тато','тата','друг','подруга',
       'зробила','зробив','приготувала','приготував','купив','купила','хотів','хотіла','хочу','встиг','встигла','поспішав','поспішала','роботу','роботі','тренування','після','перед',
+      'планую','запланувати','заплануй','сплануй','буду','будемо','їсти','зʼїм','зʼїмо','випʼю','поїм','внеси','занеси','постав','збережи','щоденник','щоденника','щоденнику','раціон','меню','має','треба','прийом','їжі','їжа','їжу',
       'зʼїсти','випити','поїсти','поїв','поїла','перекусив','перекусила','поснідав','поснідала','пообідав','пообідала','повечеряв','повечеряла'],
     hard:['цільнозерн'],
     soft:['домашн','свіж','смачн','велик','маленьк','невелик','гаряч','холодн','тепл','середн','звичайн','міцн','один','ціл','готов','стигл','вчорашн','улюблен'],
     not:['не'],
-    meal:{b:['на сніданок','сніданок','за сніданком','снідання'],l:['на обід','в обід','обід','за обідом','в обідню перерву'],d:['на вечерю','вечеря','вечерю','за вечерею'],s:['на перекус','перекус','полуденок','на полуденок','перекусив','перекусила']},
-    day:{'0':['сьогодні'],'-1':['учора','вчора'],'-2':['позавчора']},
-    at:['о','об','в','у'], atPlain:false, halfTo:['пів на'], am:['ранку'], pm:['вечора','дня'],
+    meal:{b:['на сніданок','сніданок','за сніданком','снідання','до сніданку','для сніданку','у сніданок','в сніданок'],l:['на обід','в обід','у обід','на ланч','ланч','обід','за обідом','в обідню перерву','в обідню пору','в обідній час','в пообідній час','по обіді','після обіду','до обіду','для обіду','за обід'],d:['на вечерю','вечеря','вечерю','за вечерею','до вечері','для вечері','у вечерю','в вечерю'],s:['на перекус','перекус','полуденок','на полуденок','до перекусу','полудник','на полудник','перекусив','перекусила','на другий сніданок','другий сніданок','на підвечірок','підвечірок']},
+    day:{'0':['сьогодні','на сьогодні','за сьогодні','на сьогоднішній день'],'-1':['учора','вчора','за вчора','за учора','на вчора','на учора','за вчорашній день'],'-2':['позавчора','за позавчора','на позавчора'],
+      '1':['завтра','на завтра','назавтра','на завтрашній день','завтрашній','на завтрашній','у завтрашній','в завтрашній','завтрашнього','завтрашньому','завтрашню','на завтрашню','у завтрашню','завтрашнє'],'2':['післязавтра','на післязавтра']},
+    dadj:{'0':['сьогоднішній','сьогоднішню','сьогоднішнього','сьогоднішньої'],'-1':['вчорашній','учорашній','вчорашню','учорашню','вчорашнього','вчорашньої'],'-2':['позавчорашній','позавчорашню']},
+    part:{m:['на ранок','зранку','вранці','уранці','ранком','з самого ранку','в першій половині дня','на першу половину дня'],n:['вдень','удень','посеред дня','у другій половині дня','в другій половині дня','на другу половину дня'],e:['на вечір','ввечері','увечері','вечором','під вечір'],x:['на ніч','перед сном','вночі','уночі']},
+    wday:['понеділок понеділка понеділку','вівторок вівторка вівторку','середа середу середи середі','четвер четверга четвергу','пʼятниця пʼятницю пʼятниці','субота суботу суботи суботі вихідні вихідних','неділя неділю неділі'],
+    wpre:['у','в','на','за','цей','цього','цю','цієї'], wnext:['на','наступний','наступного','наступну','наступної'], wlast:['за','минулий','минулого','минулу','минулої','попередній','попереднього','попередню','попередньої'],
+    mon:['січня','лютого','березня','квітня','травня','червня','липня','серпня','вересня','жовтня','листопада','грудня'], th:['го','е','число','числа'], thOnly:['число','числа'],
+    rel:{in:['через','за'],lead:[],ago:['тому'],days:['день','дні','днів','дня'],week:['тиждень','тижні','тижнів']},
+    at:['о','об','в','у'], atPlain:false, atPart:['на','до'], hourW:['година','годину','годині','години'], halfTo:['пів на'], am:['ранку'], pm:['вечора','дня'],
     hours:[['першій','перша','першу'],['другій','друга','другу'],['третій','третя','третю'],['четвертій','четверта','четверту'],['пʼятій','пʼята','пʼяту'],['шостій','шоста','шосту'],['сьомій','сьома','сьому'],
       ['восьмій','восьма','восьму'],['девʼятій','девʼята','девʼяту'],['десятій','десята','десяту'],['одинадцятій','одинадцята','одинадцяту'],['дванадцятій','дванадцята','дванадцяту']],
     plain:[['яйц яєц яєчк яєчок','b:egg-boil'],['яєчн глазун','b:egg-fry'],['сирник','b:bX930252'],['омлет','b:egg-scr'],['тост грінк','b:bread-w'],['хліб хлібц','b:bread-w'],['цільнозернов_хліб цільнозернов_хлібц','b:bread-ww'],
@@ -62,11 +77,19 @@ const FOOD_SAY={
       ['tbsp','tbsp tablespoon tablespoons'],['tsp','tsp teaspoon teaspoons'],['spoon','spoon spoons spoonful spoonfuls'],['glass','glass glasses'],['cup','cup cups mug mugs'],['slice','slice slices bit bits chunk chunks square squares'],
       ['piece','piece pieces pcs pc'],['handful','handful handfuls'],['portion','portion portions serving servings plate plates bowl bowls scoop scoops'],['can','can cans tin tins pack packet packs'],['bottle','bottle bottles']],
     join:['and','plus','then','also','&'], with:['with','on','in'], less:['without','no'],
-    skip:['i','we','my','me','ate','eaten','had','have','having','drank','drunk','drink','add','log','please','of','the','some','just','about','around','roughly','maybe','um','uh','so','like','it','was','were','today','to','for','this','that','little','few','got','is','ive','id','really','well'],
+    skip:['i','we','my','me','ate','eaten','had','have','having','drank','drunk','drink','add','log','please','of','the','some','just','about','around','roughly','maybe','um','uh','so','like','it','was','were','today','to','for','this','that','little','few','got','is','ive','id','really','well','put','plan','planned','will','going','eat','eating','ill','write','down','save','record','diary','want','meal','later','plus'],
     soft:['fresh','homemade','home','made','big','large','small','medium','hot','cold','warm','nice','plain','regular','strong','whole','ripe','tasty','more'],
     not:['not','didnt','dont','never'],
-    meal:{b:['for breakfast','breakfast','at breakfast'],l:['for lunch','lunch','at lunch'],d:['for dinner','dinner','at dinner','for supper','supper','for tea'],s:['for a snack','as a snack','snack','for snack']},
-    day:{'0':['today'],'-1':['yesterday'],'-2':['the day before yesterday','day before yesterday']},
+    meal:{b:['for breakfast','breakfast','at breakfast'],l:['for lunch','lunch','at lunch','lunchtime','at lunchtime','for lunchtime','after lunch'],d:['for dinner','dinner','at dinner','for supper','supper','for tea'],s:['for a snack','as a snack','snack','for snack']},
+    day:{'0':['today','for today','tonight','for tonight','this morning','this afternoon','this evening'],'-1':['yesterday','for yesterday','last night'],'-2':['the day before yesterday','day before yesterday'],
+      '1':['tomorrow','for tomorrow'],'2':['the day after tomorrow','day after tomorrow','for the day after tomorrow']},
+    part:{m:['in the morning','this morning','for the morning'],n:['in the afternoon','this afternoon','in the late afternoon','late afternoon','at noon','at midday'],e:['in the evening','this evening','for the evening','tonight','for tonight','last night'],x:['before bed','before sleep','late at night']},
+    dadj:{'0':['todays'],'-1':['yesterdays'],'1':['tomorrows']},
+    bare:{m:['morning'],n:['afternoon'],e:['evening','night']},
+    wday:['monday mondays','tuesday tuesdays','wednesday wednesdays','thursday thursdays','friday fridays','saturday saturdays weekend','sunday sundays'],
+    wpre:['on','for','this'], wnext:['for','next','coming'], wlast:['last','past'],
+    mon:['january','february','march','april','may','june','july','august','september','october','november','december'], th:['st','nd','rd','th'], thOnly:[],
+    rel:{in:['in'],lead:[],ago:['ago'],days:['day','days'],week:['week','weeks']},
     at:['at'], halfTo:[], halfPast:['half past'], am:['am','a.m.','in the morning'], pm:['pm','p.m.','in the evening','in the afternoon','at night'],
     hours:[['one'],['two'],['three'],['four'],['five'],['six'],['seven'],['eight'],['nine'],['ten'],['eleven'],['twelve']],
     plain:[['egg boiled_egg','b:egg-boil'],['fried_egg','b:egg-fry'],['syrniki quark_pancake cottage_cheese_pancake','b:bX930252'],['scrambled_egg omelette omelet','b:egg-scr'],['toast white_toast','b:bread-w'],['bread','b:bread-w'],['coffee black_coffee','b:coffee'],['tea black_tea','d:tea'],['green_tea','d:green'],['espresso','d:espresso'],['americano','d:americano'],['cappuccino','d:cappuccino'],['latte','d:latte'],['cola coke coca_cola','d:cola'],['coke_zero diet_coke','d:cola0'],['energy_drink','d:energy'],
@@ -83,11 +106,18 @@ const FOOD_SAY={
     unit:[['g','g gram grammer'],['kg','kg kilo kilogram'],['ml','ml milliliter'],['dl','dl desiliter'],['l','l liter'],['tbsp','ss spiseskje spiseskjeer'],['tsp','ts teskje teskjeer'],['spoon','skje skjeer'],['glass','glass glasset'],['cup','kopp kopper krus'],
       ['slice','skive skiver bit biter stykke stykker rute ruter'],['piece','stk stykk'],['handful','neve never håndfull'],['portion','porsjon porsjoner tallerken tallerkener bolle skål skåler'],['can','boks bokser pakke pakker beger begre'],['bottle','flaske flasker']],
     join:['og','pluss','så','deretter','samt'], with:['med','på','i','til'], less:['uten'],
-    skip:['jeg','vi','har','hadde','spist','spiste','drakk','drukket','legg','noter','litt','av','cirka','ca','omtrent','kanskje','det','var','bare','også','den','de','min','mitt','mine','noen','eh','øh','dag','nå','takk','ring'],
+    skip:['jeg','vi','har','hadde','spist','spiste','drakk','drukket','legg','noter','litt','av','cirka','ca','omtrent','kanskje','det','var','bare','også','den','de','min','mitt','mine','noen','eh','øh','dag','nå','takk','ring','skriv','opp','planlegg','skal','vil','spise','drikke','sett','inn','dagbok','dagboka','måltid'],
     soft:['fersk','hjemmelaget','hjemmelagd','stor','liten','lite','små','store','varm','kald','vanlig','sterk','svart','hel','helt','fin','fint','god','moden'],
     not:['ikke'],
     meal:{b:['til frokost','frokost'],l:['til lunsj','lunsj'],d:['til middag','middag','til kvelds','kvelds'],s:['til mellommåltid','mellommåltid','som snack','snack']},
-    day:{'0':['i dag'],'-1':['i går'],'-2':['i forgårs']},
+    day:{'0':['i dag','for i dag','i kveld','i morges','i ettermiddag'],'-1':['i går','for i går'],'-2':['i forgårs'],'1':['i morgen','til i morgen','for i morgen'],'2':['i overmorgen','overmorgen','til overmorgen']},
+    part:{m:['om morgenen','i morges'],n:['midt på dagen','på dagen','om formiddagen','om ettermiddagen','i ettermiddag'],e:['om kvelden','på kvelden','i kveld'],x:['før leggetid','før sengetid','om natta','om natten']},
+    dadj:{'0':['dagens'],'-1':['gårsdagens'],'1':['morgendagens']},
+    bare:{m:['tidlig','morgen'],n:['ettermiddag'],e:['kveld']},
+    wday:['mandag','tirsdag','onsdag','torsdag','fredag','lørdag','søndag'],
+    wpre:['på','til','for','nå'], wnext:['på','til','neste','kommende'], wlast:['forrige','sist','siste'],
+    mon:['januar','februar','mars','april','mai','juni','juli','august','september','oktober','november','desember'], th:[], thOnly:[],
+    rel:{in:['om'],lead:['for'],ago:['siden'],days:['dag','dager'],week:['uke','uker']},
     at:['klokka','klokken','kl','kl.'], halfTo:['halv'], am:['om morgenen'], pm:['om kvelden','om ettermiddagen'],
     hours:[['ett','en'],['to'],['tre'],['fire'],['fem'],['seks'],['sju','syv'],['åtte'],['ni'],['ti'],['elleve'],['tolv']],
     plain:[['egg kokt_egg kokte_egg','b:egg-boil'],['speilegg stekt_egg stekte_egg','b:egg-fry'],['eggerøre omelett','b:egg-scr'],['brødskive brød loff toast ristet_brød','b:bread-w'],['grovbrød grov_brødskive grove_brødskiver','b:bread-ww'],['knekkebrød','b:knekkebrod'],['kaffe','b:coffee'],['te','d:tea'],['grønn_te','d:green'],['espresso','d:espresso'],['americano','d:americano'],['cappuccino','d:cappuccino'],['latte kaffe_latte','d:latte'],['cola','d:cola'],['cola_zero pepsi_max','d:cola0'],['energidrikk','d:energy'],

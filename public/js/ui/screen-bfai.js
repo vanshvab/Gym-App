@@ -285,7 +285,7 @@ function bfaiErrText(e,c){
 }
 async function bfaiRun(){
   const v=bfaiView(); if(BFAI.busy||bfaiBlocked()||!v.on||!v.now)return;
-  if(proMarked('bodyfat')){proOpen();return}   // the server would refuse it: no photo leaves the phone for a no
+  if(proMarked('bodyfat')){proOpen('bodyfat');return}   // the server would refuse it: no photo leaves the phone for a no
   if(!signedIn()){BFAI=Object.assign({},BFAI0,{chk:{sig:bfaiSig(v),need:true,hit:null},err:t('body.aiErrSign')});render();return}
   BFAI=Object.assign({},BFAI0,{busy:true});render();
   const failed={chk:{sig:bfaiSig(v),need:true,hit:null}};        // a failed try leaves the set still to be estimated

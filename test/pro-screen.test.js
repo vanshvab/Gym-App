@@ -252,12 +252,12 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
         const r=await ev(()=>{const h=document.querySelector('.pro-hero');return[h.dataset.pic,[...h.querySelectorAll('img')].filter(i=>i.getClientRects().length).map(i=>i.getAttribute('src'))]});
         eq(r[0],want,k);eq(r[1].length,1,k+': pictures shown');ok(r[1][0].startsWith('/img/pro/'+want+'-'),r[1][0]);seen[r[1][0]]=1}
       eq(Object.keys(seen).length,3);
-      await open(A.free,'free');for(const [w,p] of [['stats','steps']]){await ev(w=>{NAV=[];proOpen(w)},w);eq(await ev(()=>document.querySelector('.pro-hero').dataset.pic),p,w)}});
+      await open(A.free,'free');for(const [w,p] of [['stats','steps']]){await ev(w=>{NAV=[];proOpen(w);document.querySelector('#pro_popgo').click()},w);eq(await ev(()=>document.querySelector('.pro-hero').dataset.pic),p,w)}});
     await t(lang+': only what the owner has under Pro stands on the screen: switched off, a row and its words are gone, and nothing unbuilt is named',async()=>{
       const ids=()=>ev(()=>[...document.querySelectorAll('.pro-item')].map(e=>e.dataset.item));
       const w=over=>{const f=Object.assign({},A.free.features,over);return Object.assign({},A.free,{features:f,free:f})}, open1=o=>Object.assign({},A.free.features.open,o);
-      await open(A.free,'free');/* Max (Ivan, 28 Dec): the plan to a start, own intervals without a limit and the year plan moved from Pro to Max, with three
-         times the AI; they stand in the Max group, after what Pro gives */
+      await open(A.free,'free');/* Max (Ivan, 28 Dec): the plan to a start, own intervals without a limit and the year plan moved from Pro to Max, with a
+         larger AI month; they stand in the Max group, after what Pro gives */
       eq(await ids(),['explain','weekly','label','swap','stats','strength','periods','api','bodyfat','programs','meso','lift','exercises','gyms','recipes','integrations','history','compare','apikey','ai','race','workouts','yearplan','ai3','clients','support']);
       eq(await ev(()=>[...document.querySelectorAll('.pro-gh')].map(e=>e.textContent)),lang==='uk'?['Тренування','Їжа','Дані та AI','З Max','Скоро']:['Training','Food','Data and AI','With Max','Coming soon']);
       /* every number is the server\'s: change the map and the rows say the new one */
@@ -308,7 +308,7 @@ const PRICE={en:{month:'89 kr',year:'649 kr',per:'54 kr',order:'Order and pay',w
     await t(lang+': while nothing can be bought: one headline and one line, no recommendation, "cannot be bought yet" once and under the benefits, no price, no button, no question about age',async()=>{
       const W=await ev(()=>[t('pro.more'),t('pro.soon'),t('pro.rec')]), times=(x,w)=>x.split(w).length-1;
       for(const [me,st,born,why] of [[A.soon,'free',1995],[A.soon,'free',null],[A.early,'early',1995],[A.soon,'free',1995,'stats']]){
-        await open(me,st,born);if(why){await ev(w=>{NAV=[];proOpen(w)},why);await wait('#pro_why')}
+        await open(me,st,born);if(why){await ev(w=>{NAV=[];proOpen(w);document.querySelector('#pro_popgo').click()},why);await wait('#pro_why')}
         await noBuy();if(st==='free')await noSum();ok(!(await has('#pro_togo'))&&!(await has('#pro_age')),'a way that leads nowhere');
         const all=await text('#view'),n=await ev(()=>[document.querySelectorAll('.pro-top p:not(.pro-now)').length,document.querySelectorAll('.pro-foot p').length]);
         eq(times(all,W[1]),1,'said twice or never');ok((await text('.pro-foot')).includes(W[1]),'not under the benefits');ok(!all.includes(W[2]),'recommends what cannot be bought');

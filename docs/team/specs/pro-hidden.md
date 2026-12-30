@@ -1,7 +1,7 @@
 # Pro: hidden 24 Dec, shown again 25 Dec 2026 (Ivan)
 
-**Now:** Ivan, 25 Dec: «Ну тоді включай, вмикай про.» The date is in both blocks, `PRO_SPLIT` stays `"0"`: nothing is limited or sold until
-Stripe is connected; there is no button to buy and the Pro screen says so. The day Pro can be bought the date is set anew, so nobody's free months run
+**Now:** Ivan, 25 Dec: «Ну тоді включай, вмикай про.» The date is in both blocks, nothing is sold until
+Stripe is connected. Since 29 Dec `PRO_SPLIT` is `"1"` (Ivan: «У кого немає підписки… вона буде показуватися, але її не можна буде використати… попап: перейдіть на Pro або Max», «для будь-якої функції»): the free plan's limits hold for an account whose free months are over, and a closed thing opens `proOpen(why)`'s short window. There is no button to buy and the Pro screen says so. The day Pro can be bought the date is set anew, so nobody's free months run
 out before there is anything to buy. Held by `test/pro-on.test.js`; below is how it was hidden and how to hide it again.
 
 Ivan: «Pro ХОВАЄМО й відкладаємо, нічого не видаляємо.» No date. Code, tables, tests, pictures and the places of the first 30 stay.

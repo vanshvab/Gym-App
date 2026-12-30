@@ -87,7 +87,6 @@ export const BILL = {
      rows (project files, group-pro-2026-12-28/prices-by-country.json) come in with the shop in their currencies. */
   prices: { month: 12900, year: 99000, currency: 'NOK', max: { month: 19900, year: 149000 },
     famPro: { half: 199000, year: 249000 }, famMax: { half: 299000, year: 379000 } },
-  maxAi: 3,                       // Max: the account's AI month is this many times the usual one (worker/ai-guard.js aiSeat)
   terms: '2026-12-28',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
   earlyMonths: 3,                 // accounts that existed at launch
   trialDays: 14,                  // accounts made since, no card
@@ -152,7 +151,7 @@ const PRO_ITEMS = [
 export function proFeatures(pro, off = [], tier) {
   const lv = !pro ? null : tier === 'pro' ? 'pro' : 'max';
   const has = i => off.includes(i.k) || (i.max ? lv === 'max' : !!lv), ai = PRO_ITEMS.filter(i => i.ai);
-  return Object.assign({ tier: lv, aiX: lv === 'max' ? BILL.maxAi : 1, maxOnly: PRO_ITEMS.filter(i => i.max).map(i => i.k), ai: ai.every(has), api: has({ k: 'api' }), coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
+  return Object.assign({ tier: lv, maxOnly: PRO_ITEMS.filter(i => i.max).map(i => i.k), ai: ai.every(has), api: has({ k: 'api' }), coach: !!pro, coachSeats: pro ? 1 : 0, cycling: true,
     open: Object.fromEntries(PRO_ITEMS.filter(i => !i.free).map(i => [i.k, has(i)])) },
     Object.fromEntries(PRO_ITEMS.filter(i => i.free).map(i => [i.k, has(i) ? null : i.free])));
 }
@@ -388,13 +387,11 @@ export async function integrationsFull(env, userId, held) {
   const n = (await entitlement(env, userId)).features.integrations;
   return n != null && held >= n;
 }
-/* How many times the usual AI month this account has (worker/ai-guard.js aiSeat): BILL.maxAi for Max and the owner, 1
-   otherwise. While no limits hold, everybody keeps the usual month: what Max is for is not given away before it is sold. */
-export async function aiTimes(env, userId) {
-  if (!userId) return 1;
-  if (roleOf(env, { id: userId }) === 'owner') return BILL.maxAi;
-  if (!enforced(env)) return 1;
-  return (await entitlement(env, userId)).features.aiX || 1;
+/* Which AI month this account has (worker/ai-guard.js monthCap): Max's own for Max and the owner, the usual one for
+   everybody else, however the plan came (Ivan, 29 Dec: «$1,5 в місяць на людину. На Pro і 2,5 на Max»). */
+export async function aiMax(env, userId) {
+  if (!userId) return false;
+  return roleOf(env, { id: userId }) === 'owner' || (await entitlement(env, userId)).features.tier === 'max';
 }
 /* What the free plan holds, for the Pro screen: the same map, for anyone, signed in or not. */
 export const freePlan = async env => proFeatures(false, await proOff(env));

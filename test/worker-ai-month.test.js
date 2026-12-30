@@ -28,8 +28,9 @@ const PROGRAM = JSON.stringify(require('./import-fixtures.js').PROGRAM);
 async function stand(env) {
   CLOCK = MID;
   const log = { ai: [], mail: [], busy: [], during: null };
-  /* the pace guards out of reach: the money is what is tested */
-  const W = await boot({ env: Object.assign({}, DEPLOYED, { AI_IMPORT_KEY: 'sk-test', RESEND_API_KEY: 're-test', AI_BURST_MIN: '1000', AI_BURST_HOUR: '1000' }, env),
+  /* the pace guards out of reach: the money is what is tested. The month is $1 for everybody here, so that the sums below
+     are read at a glance; the deployed ones have tests of their own */
+  const W = await boot({ env: Object.assign({}, DEPLOYED, { AI_IMPORT_KEY: 'sk-test', RESEND_API_KEY: 're-test', AI_BURST_MIN: '1000', AI_BURST_HOUR: '1000', AI_MONTH_USD: '1', AI_MONTH_MAX_USD: '1' }, env),
     net: async (url, init) => {
       url = String(url);
       if (/api\.resend\.com/.test(url)) { log.mail.push(JSON.parse(init.body)); return new Response('{"id":"x"}', { status: 200 }) }
@@ -53,8 +54,8 @@ const sum = (W, who) => W.DB.db.prepare('SELECT COALESCE(SUM(usd),0) AS s FROM a
 const limited = r => [r.data.off, r.data.reason, r.data.limit];
 
 (async () => {
-  await t('the deployed month is $1 at Claude, $1 at OpenAI and $2 in all, and no daily cap per account is left', async () => {
-    is([DEPLOYED.AI_MONTH_CLAUDE_USD, DEPLOYED.AI_MONTH_OPENAI_USD, DEPLOYED.AI_MONTH_USD, DEPLOYED.AI_USER_DAY_USD, DEPLOYED.AI_IMPORT_DAY_USD], ['1', '1', '2', undefined, undefined]);
+  await t('the deployed month is $1.50 and $2.50 on Max, with no part of it kept for a provider and no daily cap per account', async () => {
+    is([DEPLOYED.AI_MONTH_USD, DEPLOYED.AI_MONTH_MAX_USD, DEPLOYED.AI_MONTH_CLAUDE_USD, DEPLOYED.AI_MONTH_OPENAI_USD, DEPLOYED.AI_USER_DAY_USD, DEPLOYED.AI_IMPORT_DAY_USD], ['1.5', '2.5', undefined, undefined, undefined, undefined]);
   });
 
   await t('every feature and import count together: $0.60 of explanations and $0.40 of imports use the month up for both', async () => {
@@ -158,15 +159,19 @@ const limited = r => [r.data.off, r.data.reason, r.data.limit];
     ok(held >= floor, 'reserved $' + held + ', the text and the longest answer are $' + floor);
   });
 
-  await t('each provider has its own $1 and both together $2: Claude used up leaves OpenAI\'s, and a smaller total stops it earlier', async () => {
-    const { aiSeat } = await import(path.join(ROOT, 'worker', 'ai-guard.js'));
-    const W = await stand(), me = W.user('two');
-    const seat = (model, usd, env) => aiSeat(Object.assign({}, W.env, env), { id: 's' + (++n), user: me.id, kind: 'explain', at: MID, model, usd, tier: 'light', job: null, fresh: 0 });
-    spent(W, me, 1, 'explain', 0, null);                          // from before the vendor column: Claude's
-    is(await seat('claude-haiku-5-5', 0.01), false, 'Claude past its $1: ');
-    is(await seat('gpt-x', 0.6, { AI_MONTH_USD: '1.5' }), false, 'past a total of $1.50: ');
-    is([await seat('gpt-x', 0.6), await seat('gpt-x', 0.4), await seat('gpt-x', 0.01)], [true, true, false], 'OpenAI\'s own $1: ');
-    is(sum(W, me), 2);
+  await t('all providers share one month: $1.50, and $2.50 on Max, for a call, a dearer second try and speech alike', async () => {
+    const { aiSeat, aiSeatMove, aiVoiceSeat, aiMonthOver } = await import(path.join(ROOT, 'worker', 'ai-guard.js'));
+    for (const [max, cap] of [[false, 1.5], [true, 2.5]]) {
+      const W = await stand({ AI_MONTH_USD: DEPLOYED.AI_MONTH_USD, AI_MONTH_MAX_USD: DEPLOYED.AI_MONTH_MAX_USD }), me = W.user('two'), row = (model, usd) => ({ id: 's' + (++n), user: me.id, kind: 'explain', at: MID, model, usd, tier: 'light', job: null, fresh: 0, max });
+      spent(W, me, cap - 0.5, 'explain', 0, null);
+      const first = row('claude-haiku-5-5', 0.1);
+      is([await aiSeat(W.env, first), await aiSeat(W.env, row('gpt-x', 0.3)), await aiSeat(W.env, row('gpt-x', 0.11))], [true, true, false], cap + ': ');
+      is([await aiSeatMove(W.env, Object.assign({}, first, { usd: 0.21 })), await aiSeatMove(W.env, Object.assign({}, first, { usd: 0.2 }))], [false, true], cap + ', the second try: ');
+      is(Math.round(sum(W, me) * 1e6) / 1e6, cap);
+      is((await aiVoiceSeat(W.env, Object.assign(row('@cf/openai/whisper-large-v3-turbo', 0.001), { kind: 'voice' }))).no, 'month', cap + ', speech: ');
+      is((await aiMonthOver(W.env, me.id, MID, 'claude-haiku-5-5', max)).left, 0);
+      ok(W.log.mail.some(m => m.text.includes('its cap is $' + cap.toFixed(2))), 'the letter names another cap');
+    }
   });
 
   console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

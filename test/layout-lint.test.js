@@ -250,6 +250,7 @@ const SCREENS=[
   {id:'say cam',   go:SAY_CAM},
   {id:'say scan',  go:SAY_SCAN},
   {id:'say photo', go:SAY_PHOTO},
+  {id:'say meals', go:"TAB='food';SAY=null;NAV=[{screen:'say'}];SAY=sayNow();SAY.t='Tomorrow for breakfast porridge and a banana, for lunch rice, for dinner salmon'"},
   {id:'say found', go:SAY_SEED+"NAV=[{screen:'say'}]", input:'#sy_t'},
   {id:'water',     go:"TAB='food';setWaterOn(true);if(!waterEntries(today()).length){waterAdd(250);waterAdd(500)}NAV=[{screen:'water'}]", input:'#w_goal'},
   /* the check-in (Ivan, 22 Dec): what is due, one done and one put off, and the end of it */
@@ -551,6 +552,7 @@ const CREW_SHEETS=[
   {id:'sheet:safety',go:CN_AT+"(function(){const s=ST.settings,a=s.safety,r=s.sportRun,d=ST.draft,c=CL().consent;s.safety=null;s.sportRun='';ST.draft=null;CL().consent=null;safetyFirst(function(){});s.safety=a;s.sportRun=r;ST.draft=d;CL().consent=c})()"},
   {id:'sheet:shown in a program', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('prog')"},
   {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
+  {id:'sheet:pro pop', go:PRO_SIGN('free')+"NAV=[];TAB='food';render();proOpen('stats')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
   {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
   /* the analysis is on Analytics · Gym: chosen here, as with a ride among the workouts the tab opens on all of them */

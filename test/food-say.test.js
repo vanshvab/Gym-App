@@ -19,7 +19,7 @@ const fs=require('fs'),path=require('path'),vm=require('vm');
 const ROOT=path.join(__dirname,'..','public','js');
 function world(){
   const c={console};vm.createContext(c);
-  for(const f of ['domain/nutrients.js','domain/food.js','data/foods.js','domain/food-base.js','domain/food-basic.js','data/food-say.js','domain/food-say.js','data/foods-more.js'])
+  for(const f of ['core/dates.js','domain/nutrients.js','domain/food.js','data/foods.js','domain/food-base.js','domain/food-basic.js','data/food-say.js','domain/food-say.js','data/foods-more.js'])
     vm.runInContext(fs.readFileSync(path.join(ROOT,f),'utf8').replace(/^(const|let) /gm,'var '),c);
   c.ST={food:{recent:[],fav:[],custom:[],log:[]},settings:{}};c.LANGUAGE=()=>'en';c.t=k=>k;
   c.foodMoreReady();
@@ -292,6 +292,47 @@ for(const [n,L] of [['Ukrainian',UK],['English',EN],['Norwegian',NO]])
     if(bad.length)throw new Error(bad.length+' misread\n  '+bad.map(b=>'«'+b[0]+'» '+b[1]).join('\n  '));
   });
 module.exports={UK,EN,NO};
+/* Ivan, 29 Dec 2026: «Також я не можу сказати голосом щось типу запиши завтра на обід чи сьогодні на вечір та всі інші
+   можливі варіанти». The day is Tuesday 29 December 2026; every distance is counted on the calendar by hand. */
+const DAYS={uk:[
+ ['запиши завтра на обід борщ','1 l'],['на завтрашній обід борщ','1 l'],['внеси вчорашню вечерю рис','-1 d'],['додай до обіду банан','l'],['запиши на обід о другій годині борщ','l 2:00'],['на вихідні рис','4'],['завтра на обід двісті грамів курки','1 l'],['сьогодні на вечір омлет','0 d'],['запиши на сьогодні на вечір рис','0 d'],
+ ['сьогодні ввечері кефір','0 d'],['завтра вранці вівсянка','1 b'],['на завтра на сніданок два яйця','1 b'],['завтра вдень банан','1 l'],['заплануй на післязавтра на вечерю лосось','2 d'],
+ ['банан на завтра на перекус','1 s'],['завтра о восьмій вечора банан','1 20:00'],['завтра ввечері о восьмій банан','1 20:00'],['завтра зранку о сьомій кава','1 7:00'],['вчора ввечері рис','-1 d'],
+ ['завтра банан','1'],['кефір перед сном','22:00'],['завтра на ніч кефір','1 22:00'],['на ланч борщ','l'],
+ ['у пʼятницю на обід борщ','3 l'],['на пʼятницю на обід борщ','3 l'],['на неділю на сніданок млинці','5 b'],['у понеділок на обід борщ','-1 l'],['на понеділок борщ','6'],['минулої пʼятниці на вечерю рис','-4 d'],
+ ['минулого вівторка рис','-7'],['у вівторок рис','0'],['на вівторок рис','0'],['наступного вівторка рис','7'],['наступної середи на обід рис','1 l'],['за неділю на вечерю рис','-2 d'],
+ ['2 січня на обід борщ','4 l'],['на 31 грудня на вечерю шинка','2 d'],['27 грудня банан','-2'],['3-го числа банан','5'],
+ ['через два дні на обід рис','2 l'],['через тиждень рис','7'],['три дні тому на вечерю рис','-3 d'],['тиждень тому банан','-7'],['2 дні тому банан','-2']],
+en:[
+ ['tomorrow for lunch rice','1 l'],["add rice to tomorrow's lunch",'1 l'],["add salmon to yesterday's dinner",'-1 d'],['rice for later tonight','0 d'],['a banana after lunch','l'],['record rice for the day after tomorrow at 7 pm','2 19:00'],['I had pizza on Saturday night','-3 d'],['add rice for tomorrow lunch','1 l'],['rice tonight','0 d'],['today in the evening rice','0 d'],['tomorrow morning porridge','1 b'],['this evening a banana','0 d'],
+ ['the day after tomorrow for dinner salmon','2 d'],['on Friday for lunch rice','3 l'],['last Friday rice','-4'],['next Tuesday rice','7'],['Friday evening rice','3 d'],['Monday dinner rice','-1 d'],['in two days rice','2'],['three days ago a banana','-3'],
+ ['a week ago rice','-7'],['January 2 rice','4'],['2nd of January for lunch rice','4 l'],['last night rice','-1 d'],['banana before bed','22:00'],['tomorrow evening at eight a banana','1 20:00'],['yesterday morning coffee','-1 b']],
+no:[
+ ['i morgen til lunsj ris','1 l'],['i kveld laks','0 d'],['i morgen tidlig havregrøt','1 b'],['i overmorgen til middag laks','2 d'],['på fredag til lunsj ris','3 l'],['forrige fredag ris','-4'],['om to dager ris','2'],
+ ['for tre dager siden en banan','-3'],['2. januar ris','4'],['om en uke ris','7'],['i går kveld ris','-1 d']]};
+t('the day and the meal, near and far, are heard, and the food beside them is still the food',()=>{
+  const w=world();w.today=()=>'2026-12-29';const bad=[];
+  for(const L in DAYS)DAYS[L].forEach(x=>{
+    const s=said(w,w.sayRead(x[0],[L]));
+    if(s.when!==x[1])bad.push('«'+x[0]+'» when «'+s.when+'», meant «'+x[1]+'»');
+    if(s.got.length!==1||s.got[0]==='-')bad.push('«'+x[0]+'» foods '+s.got.join(' '));
+  });
+  if(bad.length)throw new Error(bad.length+'\n  '+bad.join('\n  '));
+});
+t('several meals in one sentence: each food goes to its own',()=>{
+  const w=world();w.today=()=>'2026-12-29';
+  const at=(x,L)=>{const r=w.sayRead(x,[L||'uk']);return r.lines.map(l=>{const g=w.sayWhenAt(r.when,l.from);return id(l.o||{k:'?'})+' '+[g.day,g.meal].join(' ')})};
+  eq(at('завтра на сніданок вівсянка, на обід борщ і хліб, на вечерю лосось').map(x=>x.split(' ').slice(1).join(' ')),['1 b','1 l','1 l','1 d']);
+  eq(at('рис на обід, лосось на вечерю'),['rice-w-c  l','salmon-c  d'],'said after the food');
+  eq(at('яйця на сніданок і рис на обід завтра'),['egg-boil 1 b','rice-w-c 1 l'],'the one day named is the day of both');
+  eq(at('rice today for lunch and salmon tomorrow for dinner','en'),['rice-w-c 0 l','salmon-c 1 d']);
+  eq(!!w.sayRead('завтра на обід рис і лосось',['uk']).when.list,false,'one meal is no list');
+});
+t('words of a day or a number that are food stay food',()=>{
+  const w=world();w.today=()=>'2026-12-29';
+  eq(said(w,w.sayRead('два банани і рис',['uk'])),{when:'',got:['banana=236','rice-w-c~158']});
+  eq(said(w,w.sayRead('200 грамів рису на обід',['uk'])),{when:'l',got:['rice-w-c=200']});
+});
 t('the language chosen does not have to be the one spoken',()=>{
   eq(c.sayRead('два яйця',['en']).lang,'uk');
   eq(c.sayRead('two eggs and a slice of bread',['uk','no']).lang,'en');

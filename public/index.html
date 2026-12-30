@@ -5563,9 +5563,10 @@ html.pad #sfoot .k-bar{margin-bottom:var(--padh,0px)}
 .syscr[data-on] .k-screen{--k-gap:var(--sp-3)}
 #sy_list{display:flex;flex-direction:column;gap:var(--sp-4)}#sy_top+#sy_list{margin-top:0}#sy_top[hidden]+#sy_list{margin-top:0}
 /* the way in, on top of Add food */
+.pro-pop{display:flex;flex-direction:column;gap:var(--sp-3);padding-top:var(--sp-2)}.pro-pop .tags{display:flex;gap:var(--sp-2);margin:0}.pro-pop h3{margin:0;font-size:26px;line-height:1.12;letter-spacing:-.02em}.pro-pop .now{margin:0;font-size:17px;font-weight:600}.pro-pop .sub{margin:0;font-size:15px;line-height:1.4;color:var(--fg-2)}.pro-pop .k-stack{margin-top:var(--sp-2)}
 .fsay{display:grid;grid-template-columns:minmax(0,1fr) 64px 64px;gap:8px;align-items:center;margin-bottom:12px;padding:12px 12px 12px 18px;border-radius:24px;background:var(--tile)}
 .fsayt{display:flex;flex-direction:column;justify-content:center;gap:3px;min-height:64px;text-align:left;color:var(--fg)}
-.fsayt b{font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.02em}.fsayt span{font-size:14px;line-height:1.3;color:var(--fg-2)}
+.fsayt b{font-size:20px;line-height:1.15;font-weight:700;letter-spacing:-.02em}.fsayt>span{font-size:14px;line-height:1.3;color:var(--fg-2)}
 .fsayb{height:64px;border-radius:20px;display:grid;place-items:center;background:var(--ctl);color:var(--acc);transition:transform .18s cubic-bezier(.22,1,.36,1)}
 .fsayb:active{transform:scale(.94)}
 .sytwo{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:var(--sp-3)}
@@ -5639,6 +5640,7 @@ html:has(.syscr[data-on="cam"]) nav.tabbar{display:none}.syscr[data-on="cam"] :i
 .sypick{flex:1 1 0;min-width:104px}.sypick:has(i):not(:only-child){flex:0 0 78px;min-width:0}.sypick i{height:40px;display:grid;place-items:center;color:var(--fg-2)}.sypick:active{background:var(--ctl-press)}
 .syhint{display:flex;gap:var(--sp-2);align-items:flex-start;margin:0 4px;font-size:15px;line-height:1.4;color:var(--fg-2)}
 .syhint .ic,.syhint svg{flex:0 0 auto}
+.sygrp{display:flex;align-items:baseline;gap:var(--sp-2);margin:0;padding:var(--sp-2) 2px 0;font-size:20px;font-weight:600}.sygrp span{color:var(--fg-2);font-size:15px;font-weight:400}
 .syfound.in .sytot,.syfound.in .syrow,.syfound.in .syhint{animation:syup .46s cubic-bezier(.22,1,.36,1) both}
 .syfound.in .syrow{animation-delay:calc(90ms + min(var(--i,0),7)*75ms)}.syfound.in .syhint{animation-delay:520ms}
 @keyframes syup{from{opacity:0;transform:translateY(18px)}}
