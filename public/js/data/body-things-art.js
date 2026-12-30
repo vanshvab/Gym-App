@@ -34,7 +34,6 @@ const THINGS_ART={
   trex:'webp',
   orca:'webp',
   hubble:'webp',
-  bigben:'webp',
   bus:'webp',
   excavator:'webp',
   humpback:'webp',

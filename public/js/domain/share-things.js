@@ -54,7 +54,6 @@ const THING_TREX=8200;         // @source S266
 const THING_ORCA=10000;        // @source S267
 const THING_ROLLER=11555;      // @source S440
 const THING_HUBBLE=12200;      // @source S93
-const THING_BIGBEN=13700;      // @source S742
 const THING_BUS=14000;         // @source S94
 const THING_TRAM=17000;        // @source S441
 const THING_EXCAVATOR=21300;   // @source S743
@@ -98,7 +97,7 @@ const SHARE_THINGS=[
   ['elephant',THING_ELEPHANT,'animal'],['groomer',THING_GROOMER,'machine'],
   ['trex',THING_TREX,'animal'],['orca',THING_ORCA,'animal'],
   ['roller',THING_ROLLER,'machine'],
-  ['hubble',THING_HUBBLE,'space'],['bigben',THING_BIGBEN,'place'],['bus',THING_BUS,'machine'],
+  ['hubble',THING_HUBBLE,'space'],['bus',THING_BUS,'machine'],
   ['tram',THING_TRAM,'machine'],['excavator',THING_EXCAVATOR,'machine'],['firetruck',THING_FIRETRUCK,'machine'],
   ['humpback',THING_HUMPBACK,'animal'],['lorry',THING_LORRY,'machine'],['b737',THING_B737,'machine'],
   ['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
@@ -182,7 +181,7 @@ function sharePick(total,seed,avoid){
 /* The same total beside several things at once (Ivan, 30 Dec: «Було б гарно мати кілька прикладів … а не один»): the ones
    everybody has stood next to first, then the rest of the list. Here a count may be a crowd — cars by the thousand —
    because the others stand beside it; past SHARE_MANY_MAX it is a figure nobody pictures. @source S745 */
-const SHARE_KNOWN=['car','lorry','elephant','bigben','excavator','firetruck','bus','iss','locomotive','b737','piano','cow','gorilla','fridge','barbell'];
+const SHARE_KNOWN=['car','lorry','elephant','excavator','firetruck','bus','iss','locomotive','b737','piano','cow','gorilla','fridge','barbell'];
 const SHARE_MANY_MAX=2000, SHARE_MANY=9, SHARE_TOGETHER=4;   // @source S745
 /* `pick` (sharePick's answer for the same total and seed) is always among them, and among the first `lead`. */
 function shareMany(total,seed,pick,lead){

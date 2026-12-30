@@ -275,7 +275,7 @@ const SHARE_THING_KEY={
   saturnv:'share.thing.saturnv',eiffel:'share.thing.eiffel',pisa:'share.thing.pisa',
   titanic:'share.thing.titanic',carrier:'share.thing.carrier',
   fridge:'share.thing.fridge',washer:'share.thing.washer',caravan:'share.thing.caravan',van:'share.thing.van',yacht:'share.thing.yacht',
-  anchor:'share.thing.anchor',tractor:'share.thing.tractor',foodtruck:'share.thing.foodtruck',groomer:'share.thing.groomer',roller:'share.thing.roller',tram:'share.thing.tram',firetruck:'share.thing.firetruck',bigben:'share.thing.bigben',excavator:'share.thing.excavator',lorry:'share.thing.lorry',londoneye:'share.thing.londoneye'
+  anchor:'share.thing.anchor',tractor:'share.thing.tractor',foodtruck:'share.thing.foodtruck',groomer:'share.thing.groomer',roller:'share.thing.roller',tram:'share.thing.tram',firetruck:'share.thing.firetruck',excavator:'share.thing.excavator',lorry:'share.thing.lorry',londoneye:'share.thing.londoneye'
 };
 const SHARE_WHAT_KEY={
   barbell:'share.what.barbell',plate:'share.what.plate',labrador:'share.what.labrador',
@@ -293,12 +293,12 @@ const SHARE_WHAT_KEY={
   saturnv:'share.what.saturnv',eiffel:'share.what.eiffel',pisa:'share.what.pisa',
   titanic:'share.what.titanic',carrier:'share.what.carrier',
   fridge:'share.what.fridge',washer:'share.what.washer',caravan:'share.what.caravan',van:'share.what.van',yacht:'share.what.yacht',
-  anchor:'share.what.anchor',tractor:'share.what.tractor',foodtruck:'share.what.foodtruck',groomer:'share.what.groomer',roller:'share.what.roller',tram:'share.what.tram',firetruck:'share.what.firetruck',bigben:'share.what.bigben',excavator:'share.what.excavator',lorry:'share.what.lorry',londoneye:'share.what.londoneye'
+  anchor:'share.what.anchor',tractor:'share.what.tractor',foodtruck:'share.what.foodtruck',groomer:'share.what.groomer',roller:'share.what.roller',tram:'share.what.tram',firetruck:'share.what.firetruck',excavator:'share.what.excavator',lorry:'share.what.lorry',londoneye:'share.what.londoneye'
 };
 
 /* The true fact under the noun, by the picture drawn (Ivan, 28 Dec): every key written out whole. */
 const SHARE_FACT_KEY={
-  bigben:'share.fact.bigben',excavator:'share.fact.excavator',lorry:'share.fact.lorry',
+  excavator:'share.fact.excavator',lorry:'share.fact.lorry',
   barbell:'share.fact.barbell',plate:'share.fact.plate',labrador:'share.fact.labrador',gorilla:'share.fact.gorilla',grizzly:'share.fact.grizzly',
   lion:'share.fact.lion',moose:'share.fact.moose',piano:'share.fact.piano',camel:'share.fact.camel',polarbear:'share.fact.polarbear',
   cow:'share.fact.cow',helicopter:'share.fact.helicopter',cessna:'share.fact.cessna',curiosity:'share.fact.curiosity',libertybell:'share.fact.libertybell',

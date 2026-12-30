@@ -222,9 +222,6 @@ strings('share',{
   'thing.firetruck': [{one:"{n} ladder truck",other:"{n} ladder trucks"},
       {one:"{n} пожежна автодрабина",few:"{n} пожежні автодрабини",many:"{n} пожежних автодрабин",other:"{n} пожежної автодрабини"}],
   'what.firetruck': ["a US ladder truck, fully equipped","американська, повністю споряджена"],
-  'thing.bigben': [{one:"{n} Big Ben bell",other:"{n} Big Ben bells"},
-      {one:"{n} дзвін Біг-Бен",few:"{n} дзвони Біг-Бен",many:"{n} дзвонів Біг-Бен",other:"{n} дзвона Біг-Бен"}],
-  'what.bigben': ["the Great Bell of London","великий дзвін у Лондоні"],
   'thing.excavator': [{one:"{n} excavator",other:"{n} excavators"},
       {one:"{n} екскаватор",few:"{n} екскаватори",many:"{n} екскаваторів",other:"{n} екскаватора"}],
   'what.excavator': ["a mid-size one, ready to dig","середній, готовий до роботи"],
@@ -306,7 +303,6 @@ strings('share',{
   'fact.trex': ['A T. rex bit with the force of 3.5 tonnes','Сила укусу тиранозавра — 3,5 тонни'], // Bates & Falkingham 2012: 35,000 N
   'fact.orca': ['Orcas swim at up to 56 km/h','Косатки пливуть зі швидкістю до 56 км/год'], // NOAA Fisheries: 34 mph
   'fact.hubble': ['Hubble has made over 1.6 million observations','На рахунку Габбла понад 1,6 мільйона спостережень'], // NASA
-  'fact.bigben': ['Big Ben first rang out over London in 1859','Бій Біг-Бена звучить над Лондоном із 1859 року'], // UK Parliament
   'fact.excavator': ['An excavator weighs more than three African elephants','Екскаватор важчий за трьох африканських слонів'], // S743 ÷ S92: 21,300 ÷ 6,000 = 3.55
   'fact.lorry': ['A loaded lorry weighs as much as 26 cars','Завантажена фура важить як 26 авто'], // S744 ÷ S90: 40,000 ÷ 1,540 = 25.97
   'fact.bus': ['All 16,000 buses of Shenzhen run on electricity','Усі 16 000 автобусів Шеньчженя їздять на електриці'], // The Guardian, 2018
