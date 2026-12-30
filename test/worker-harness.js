@@ -104,7 +104,10 @@ async function boot(opts){
     const init={method,headers:h};
     if(body!==undefined){init.body=typeof body==='string'?body:JSON.stringify(body);
       if(!h['content-type'])h['content-type']='application/json'}
-    const res=await serve.fetch(new Request('https://overhuman.app/api/'+p,init),env,ctx);
+    /* Cloudflare's own reading of the connection (request.cf), which a Request made here has not: headers {cf:{country}} */
+    const cf=h.cf;delete h.cf;
+    const req=new Request('https://overhuman.app/api/'+p,init);if(cf)Object.defineProperty(req,'cf',{value:cf});
+    const res=await serve.fetch(req,env,ctx);
     let data=null;const text=await res.text();try{data=JSON.parse(text)}catch(e){data=text}
     return{status:res.status,data,headers:res.headers};
   }
