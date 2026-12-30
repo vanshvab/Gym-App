@@ -84,6 +84,7 @@ function viewExplored(){
     (rows.length>1&&(exploring()||M.n)?'<div class="k-stack"><h3 class="endname">'+esc(t('explored.parts'))+'</h3>'+rows.filter(u=>u.share>0).map(u=>exBar(u.n,u.share,exPct(u.share))).join('')+
       (rows.some(u=>!(u.share>0))?'<p class="tiny dim ex-note">'+esc(t('explored.partsFog',{n:rows.filter(u=>!(u.share>0)).length}))+'</p>':'')+'</div>':'')+
     (Object.keys(M.K.ids).length?uiList([uiRow({pic:uiPic('plRoad'),raw:true,label:esc(t('myroutes.title')),sub:esc(t('myroutes.entryS',{n:Object.keys(M.K.ids).length})),onclick:"go('myRoutes')",chev:true})]):'')+
+    (exploring()?uiList([uiRow({pic:uiPic('download'),raw:true,label:esc(t('mapreg.title')),sub:esc(t('mapreg.entryS')),onclick:"go('mapRegions')",chev:true})]):'')+
     (exploring()?uiList([uiRow({pic:uiPic('pin'),raw:true,label:esc(t('explored.allPlaces')),sub:esc(t('explored.allPlacesS',{n:M.list.length})),onclick:"go('exploredAll')",chev:true})]):'')+
     (Object.keys(M.K.ids).length?uiList([uiRow({pic:uiPic('trash'),raw:true,label:esc(t('explored.drop')),sub:esc(t('explored.dropS',{n:Object.keys(M.K.ids).length})),onclick:'exDrop()'})]):'')+
     (exploring()?'<div class="ex-sw">'+switchRow(t(city?'explored.sw':'explored.swHills'),true,'exSwitch',{sub:t('explored.swS')})+'</div>':''));

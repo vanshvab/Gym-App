@@ -6875,6 +6875,24 @@ html:has(body>.appbar.hasseg.segonly){scroll-padding-top:calc(var(--segtop) + va
 .rt-off svg{flex:none;margin-top:2px}.rt-off span span{display:block;font-size:var(--fs-md);line-height:1.35}.rt-off b{display:block;font-size:var(--fs-xl);line-height:1.25}
 .rt-off.out{background:#FFB020;color:#0B0B0D}.rt-off.out b{font-size:var(--fs-2xl)}
 .rt-off.gps{background:var(--tile)}
+/* Maps on phone (ui/screen-mapreg.js): the map at the top of the page, scrolling with it. Not sticky: nothing in the
+   page is stuck to the top by the scroll (test/back-steady.test.js, the shaking Back of 28 Dec). Picked in the area's hue
+   with a glow, on the phone a lighter grey, not offered yet dimmer */
+.mr-mapw{height:260px;padding:var(--sp-2);border-radius:var(--r);background:var(--tile)}
+.mr .k-bar>.k-btn{flex:1 1 auto}
+.mr-row .iconbtn{min-width:44px;min-height:44px}
+.mr-map{display:block;width:100%;height:100%;cursor:pointer}
+.mr-map path{fill:var(--fg-3);fill-opacity:.35;stroke:var(--bg);stroke-width:2;vector-effect:non-scaling-stroke;transition:fill .2s,fill-opacity .2s}
+.mr-map path.have{fill:var(--fg-2);fill-opacity:.8}
+.mr-map path.held{fill-opacity:.15}
+.mr-map path.on{fill:var(--acc);fill-opacity:.55}
+.mr-map path.glow{fill:none;stroke:var(--acc);stroke-width:2;pointer-events:none;filter:drop-shadow(0 0 4px var(--acc))}
+.mr-leg{display:flex;gap:var(--sp-4);font-size:13px;color:var(--fg-2)}
+.mr-leg span{display:flex;align-items:center;gap:var(--sp-2)}
+.mr-leg i{width:12px;height:12px;border-radius:3px;background:var(--fg-2)}
+.mr-leg i.on{background:var(--acc)}
+.mr-held .k-label{color:var(--fg-2)}
+@media (prefers-reduced-motion:reduce){.mr-map path{transition:none}}
 /* My routes (ui/screen-myroutes.js): the line in the area's hue, the rest monochrome */
 .myr-th{width:40px;height:40px;border-radius:10px;background:var(--tile);display:block}
 .myr-th path,.myr-on path{fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -9771,6 +9789,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/location.js"></script>
 <script src="js/data/strings/look.js"></script>
 <script src="js/data/strings/map.js"></script>
+<script src="js/data/strings/mapreg.js"></script>
 <script src="js/data/strings/mealtimes.js"></script>
 <script src="js/data/strings/mini.js"></script>
 <script src="js/data/strings/morefriends.js"></script>
@@ -10057,6 +10076,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/hevy.js"></script>
 <script src="js/data/photos.js"></script>
 <script src="js/data/map-store.js"></script>
+<script src="js/data/map-regions.js"></script>
 <script src="js/data/place-source.js"></script>
 <script src="js/data/trainer.js"></script>
 <script src="js/data/gps.js"></script>
@@ -10183,6 +10203,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-routes.js"></script>
 <script src="js/ui/screen-explored.js"></script>
 <script src="js/ui/screen-myroutes.js"></script>
+<script src="js/ui/screen-mapreg.js"></script>
 <script src="js/ui/screen-doctor.js"></script>
 <script src="js/ui/screen-garmin.js"></script>
 <script src="js/ui/screen-links.js"></script>
