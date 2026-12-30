@@ -156,6 +156,11 @@ async function prepare(P){
   /* The exercise photos (free-exercise-db on jsDelivr): 300 ms late, as on a phone. */
   await pg.route(/cdn\.jsdelivr\.net/,r=>setTimeout(()=>r.fulfill({status:200,contentType:'image/jpeg',body:pic}).catch(()=>{}),300));
   await pg.addScriptTag({content:'('+STAB.toString()+')()'});
+  /* The longer list of foods is asked for once, when Food first opens. On a loaded machine it arrived in the middle of a later
+     search, and the row it added was read as a jump from the typing (CI, 30 Dec: foodBasics, #sstat, 95.5 px). It is in before
+     anything is measured, as it is for a person who has opened Food. */
+  await pg.evaluate(()=>foodMoreLoad());
+  if(!await pg.evaluate(()=>FOOD_MORE.length))throw new Error('ASSUMPTION BROKEN: the longer list of foods did not load');
   await pg.addScriptTag({content:'window.__OFF='+fs.readFileSync(path.join(__dirname,'fixtures','real','off-products.json'),'utf8')});
   /* iOS Safari has no scroll anchoring; Chrome does, and would hide a page that grew above the reader. */
   await pg.addStyleTag({content:'*{overflow-anchor:none!important}'});

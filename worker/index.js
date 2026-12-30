@@ -960,7 +960,8 @@ async function aiAskImage(env, me, kind, name, prompt, dataUrl, opt) {
     if (hit && hit.text) return { text: hit.text, cached: true, provider: name, model: env[AI_UP[name].model] };
   }
   const maxOut = opt.maxTokens || L.maxTokens;
-  const model = env[AI_UP[name].model];
+  /* opt.model: a route with a fixed model of its own (worker/meal.js); the ledger, the ceilings and the backup follow it */
+  const model = opt.model || env[AI_UP[name].model];
   const inTok = AI_IMG_TOKENS + aiTextTokens(prompt) + (minor ? aiTextTokens(MINOR_SYSTEM) : 0);
   const est = aiCost(model, inTok, maxOut);
   const seat = await aiReserve(env, me, kind, est, model);
