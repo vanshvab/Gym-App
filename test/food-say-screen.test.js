@@ -96,7 +96,7 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
   await t('the page is reloaded in the middle: the words and the changed amount are still here',async()=>{
     await p.reload({waitUntil:'load'});await z(700);
     const at=await run(()=>NAV.length&&NAV[NAV.length-1].screen);
-    if(at!=='say'){await run(()=>{if(SHEET)closeSheet()});await S.search();await S.mic();await z(150)}
+    if(at!=='say'){await run(()=>{if(SHEET)closeSheet()});await S.search();await p.tap('.fsayt');await z(150)}
     is((await S.lines())[1],['Хліб білий','2']);is(await p.inputValue('#sy_t'),SAID);
     is(await S.log(),[],'it talked over the sentence that was left');
   });

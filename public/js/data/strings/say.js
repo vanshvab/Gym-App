@@ -18,6 +18,7 @@ strings('say',{
   notePh:     ['Fried in oil, half eaten…', 'Смажене на олії, половина…'],
   noteMic:    ['Say the note', 'Сказати примітку'],
   again:      ['Take another photo', 'Зробити інше фото'],
+  recount:    ['Count again', 'Порахувати знову'],
   find2:      ['Find the foods', 'Знайти продукти'],
   yourPhoto:  ['Your photo of the meal', 'Твоє фото страви'],
   errPhoto:   ['This picture could not be opened. Try another one.', 'Це фото не відкрилося. Спробуй інше.'],
