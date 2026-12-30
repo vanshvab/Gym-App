@@ -59,8 +59,8 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await ev(id=>document.getElementById(id).dispatchEvent(new FocusEvent('focusout',{bubbles:true})),id);await wait();return[bad,clean(await ev(()=>($('#island')||{}).textContent||'')),await ev(id=>document.getElementById(id).value,id)]};
     await t('a number that is not taken says why: watts, cadence, time and too many repeats',async()=>{
       await open('bike',TEN);await step(1);await ev(()=>sbMeasure(safeId(sbCur().id),'power'));await wait();
-      /* 20 % and 300 % of 250 W */
-      let r=await typed('sb_a','999');is([r[0],r[2]],['true','200']);must(/From 50 to 750 W/.test(r[1]),r[1]);
+      /* 20 % and 1000 % of 250 W */
+      let r=await typed('sb_a','9999');is([r[0],r[2]],['true','200']);must(/From 50 to 2,?500 W/.test(r[1]),r[1]);
       r=await typed('sb_d','0');is(r[0],'true');must(/5:00/.test(r[1]),r[1]);
       await ev(()=>sbCadOn(safeId(sbCur().id)));await wait();r=await typed('sb_c','300');is(r[0],'true');must(/From 20 to 250 rpm/.test(r[1]),r[1]);
       await open('bike','()=>stwIds([stwR(3,[stwR(5,[stwS("work",.2,"power",90),stwS("rest",.2,"power",50)])])])');   // 99 × 5 × 2 = 990 steps, 500 is the limit

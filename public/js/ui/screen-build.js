@@ -485,7 +485,7 @@ function sbCadIn(sid,el){
 }
 /* ---------- what is typed ---------- */
 const sbBad=(el,bad)=>{if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')};
-const sbReadDur=(s,v)=>s.dur.t==='time'?stwClock(v):stwMetres(v,SB.sport);
+const sbReadDur=(s,v)=>s.dur.t==='time'?stwLong(v):stwMetres(v,SB.sport);
 function sbDurIn(sid){
   sbFrom($('#sb_d'));
   const id=sbId(sid), s=stwFind(SB.steps,id), el=$('#sb_d'), v=sbReadDur(s,el.value), ok=v>0&&v<=(s.dur.t==='time'?STW_MAX.sec:SB_LIM.dist[1])&&sbType(stwChange(SB.steps,id,x=>[Object.assign({},x,{dur:{t:s.dur.t,v:v}})]));
@@ -496,7 +496,7 @@ function sbReadEdge(m,el,was){
   const v=el.value.trim(); if(v==='')return null;
   if(v===el.getAttribute('data-t')&&was!=null)return was;           // not touched: the percent it had, to the last decimal
   const n=sbPace(m)?stwClock(v):/^\d+$/.test(v)?+v:null, thr=sbThr(m); if(!(n>0))return undefined;
-  const p=stwPct(sbPace(m)?sbM()/n:n,thr);return p>=STW_PCT[0]&&p<=STW_PCT[1]?p:undefined;
+  const p=stwPct(sbPace(m)?sbM()/n:n,thr);return p>=STW_PCT[0]&&p<=stwTop(m)?p:undefined;
 }
 /* Both numbers typed upside down are turned the right way round; one typed past the other takes it along. */
 function sbAimIn(sid,el){
@@ -537,9 +537,9 @@ function sbWhy(el){
     return;
   }
   const m=sbMode(s), thr=sbThr(m), at=p=>sbNum(m,m==='power'||m==='hr'?(p===STW_PCT[0]?Math.ceil:Math.floor)(thr*p/100):thr*p/100); if(!(thr>0))return;
-  sbPace(m)?of(at(STW_PCT[1]),sbUnit(m,at(STW_PCT[0]))):of(at(STW_PCT[0]),sbUnit(m,at(STW_PCT[1])));
+  sbPace(m)?of(at(stwTop(m)),sbUnit(m,at(STW_PCT[0]))):of(at(STW_PCT[0]),sbUnit(m,at(stwTop(m))));
 }
-/* A field that is left says its number the way the app does: 320 becomes 3:20, an upside-down range the right way up, and what
+/* A field that is left says its number the way the app does: 45 becomes 45:00, an upside-down range the right way up, and what
    was no number goes back to the last one that was. */
 function sbLeave(el,to){
   if(!SB||!el||!document.contains(el))return;

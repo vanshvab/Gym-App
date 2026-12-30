@@ -35,11 +35,11 @@ const WANT={
   'sweetspot bike':['rec 600 s power 138-163',[[3,'work 720 s power 220-233','rec 300 s power 125-138']],'rec 600 s power 125-138'],
   'threshold bike':['rec 600 s power 138-163',[[2,'work 1200 s power 238-250','rec 300 s power 125-138']],'rec 600 s power 125-138'],
   'vo2 bike':['rec 720 s power 138-175',[[5,'work 180 s power 265-300','rec 180 s power 113-150']],'rec 480 s power 125-150'],
-  'endurance run':['rec 600 s speed 2-2.4',[[1,'work 2400 s speed 2.6-3']],'rec 300 s speed 2-2.2'],
-  'recovery run':[null,[[1,'work 1800 s speed 1.8-2.2']],null],
+  'endurance run':['rec 600 s speed 2.8-3.08',[[1,'work 2400 s speed 3.12-3.48']],'rec 300 s speed 2.6-3.08'],
+  'recovery run':[null,[[1,'work 1800 s speed 2.6-3.08']],null],
   'threshold run':['rec 600 s speed 2.8-3.2',[[3,'work 600 s speed 3.88-4','rec 120 s speed 2.4-2.8']],'rec 300 s speed 2.6-3'],
-  'vo2 run':['rec 720 s speed 2.2-2.8',[[5,'work 180 s speed 4.2-4.4','rec 180 s speed 1.8-2.4']],'rec 480 s speed 2-2.4'],
-  'endurance swim':['rec 600 s speed 0.6-0.72',[[1,'work 2400 s speed 0.78-0.9']],'rec 300 s speed 0.6-0.66'],
+  'vo2 run':['rec 720 s speed 2.8-3.2',[[5,'work 180 s speed 4.2-4.4','rec 180 s speed 2.4-2.8']],'rec 480 s speed 2.6-3'],
+  'endurance swim':['rec 600 s speed 0.9-1.02',[[1,'work 2400 s speed 0.96-1.056']],'rec 300 s speed 0.84-0.96'],
   'threshold swim':['rec 480 s speed 0.9-1.02',[[5,'work 300 s speed 1.176-1.224','rec 60 s']],'rec 300 s speed 0.84-0.96']};
 /* What a watch does of it, repeats counted: the same number by hand. */
 const COUNT={'endurance bike':3,'recovery bike':1,'sweetspot bike':8,'threshold bike':6,'vo2 bike':12,'endurance run':3,'recovery run':1,'threshold run':8,'vo2 run':12,'endurance swim':3,'threshold swim':12};

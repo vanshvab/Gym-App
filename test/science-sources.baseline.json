@@ -180,6 +180,5 @@
  "domain/weekly.js WEEKLY_DEFAULT",
  "domain/weekly.js WEEKLY_KCAL_STEP",
  "domain/weekly.js WEEKLY_MAX_DEC",
- "domain/workout-build.js STW_MAX",
- "domain/workout-build.js STW_TPL"
+ "domain/workout-build.js STW_MAX"
 ]

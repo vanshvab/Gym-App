@@ -23,9 +23,9 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const type=async(id,s)=>{await p.tap('#'+id);await wait(260);await keys(s)}, val=id=>ev(i=>$('#'+i).value,id), leaf=i=>ev(i=>JSON.parse(JSON.stringify(stwFlat(SB.steps)[i],(k,v)=>k==='id'?undefined:v)),i), seg=async w=>{await wait(650);await ev(w=>{const b=[...document.querySelectorAll('.sb button')].find(b=>b.textContent.trim()===w);b.click()},w);await wait()};
   try{
     /* ---------- typing ---------- */
-    await t('3 0 0 typed as a length is three minutes: kept at once, written as 3:00 on leaving the field',async()=>{
-      await open('run',R);await step(1);await type('sb_d','300');is((await leaf(1)).dur,{t:'time',v:180});is(await val('sb_d'),'300','what is typed stays as typed');await key('next');is(await val('sb_d'),'3:00');
-      await type('sb_d','90');await key('hide');is([await val('sb_d'),(await leaf(1)).dur.v],['1:30',90]);await type('sb_d',['1','2',':','3','0']);await key('hide');is((await leaf(1)).dur.v,750);
+    await t('9 0 typed as a length is 90 minutes: kept at once, written as 1:30:00 on leaving the field; 3:00 is three minutes',async()=>{
+      await open('run',R);await step(1);await type('sb_d','90');is((await leaf(1)).dur,{t:'time',v:5400});is(await val('sb_d'),'90','what is typed stays as typed');await key('next');is(await val('sb_d'),'1:30:00');
+      await type('sb_d',['3',':','0','0']);await key('hide');is([await val('sb_d'),(await leaf(1)).dur.v],['3:00',180]);await type('sb_d',['1','2',':','3','0']);await key('hide');is((await leaf(1)).dur.v,750);
       await ev(()=>{const c=sbCur();if(c)sbStep(safeId(c.id))});await wait();must(/12 min 30 s/.test(await text('.sb-st')),await text('.sb-st'));
     });
     await t('a pace typed as 4 1 0 is read back as 4:10, here, in the list and after opening the step again',async()=>{
@@ -59,7 +59,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await wait(200);await type('sb_b','510');await key('hide');await type('sb_a','510');await key('hide');await wait(600);must(/2 · Endurance/.test(await text('#sb_stv')),await text('#sb_stv'));
     });
     await t('a length typed with three digits is one change back, by a tap on the arrow',async()=>{
-      await open('run',R);await step(1);await type('sb_d','450');await key('hide');is((await leaf(1)).dur.v,290);await wait(700);await ev(()=>scrollTo(0,0));await wait();await p.tap('#sb_undo');await wait();is((await leaf(1)).dur.v,180);is(await ev(()=>!!sbCur()),true,'the step folded');
+      await open('run',R);await step(1);await type('sb_d','120');await key('hide');is((await leaf(1)).dur.v,7200);await wait(700);await ev(()=>scrollTo(0,0));await wait();await p.tap('#sb_undo');await wait();is((await leaf(1)).dur.v,180);is(await ev(()=>!!sbCur()),true,'the step folded');
     });
     /* ---------- one logic for every sport ---------- */
     for(const [sp,first,typed,back,list] of [['run','Pace','355','3:55','3:55'],['bike','Power','260','260','260'],['swim','Pace','130','1:30','1:30'],['other','Heart rate','150','150','150']])await t(sp+': the same screen, its own measure and heart rate, typed and read back; a zone shows its real numbers',async()=>{

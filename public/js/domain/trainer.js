@@ -7,7 +7,7 @@
      trnGot     the trainer's answer to it; trnTold what it says by itself
      trnRec*    one sample a second of the ride, and what they add to the record that is saved
 
-   Safety. The watts asked for never leave the trainer's own range or the builder's limit (S351), and grow by RISE a second
+   Safety. The watts asked for never leave the trainer's own range or three times the threshold (S351), and grow by RISE a second
    at most, downwards at once. With nobody pedalling nothing is held: the pedals are free until they turn again. A pause,
    the end, a step without watts and "off" all free them. A trainer that refuses, or does not answer, is left alone after
    that: `ctl` says so, the screen says so, and the ride goes on with its numbers.
