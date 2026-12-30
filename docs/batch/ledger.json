@@ -106,8 +106,20 @@
    "batch_id": "msgbatch_013UHP2ezaBwj6jL4BoaT8fk",
    "stage": 1,
    "model": "claude-opus-5-5",
-   "status": "submitted",
-   "estimate_usd": 1.73
+   "status": "ended",
+   "estimate_usd": 1.73,
+   "tokens": {
+    "claude-opus-5-5": {
+     "input": 84803,
+     "output": 30821,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.4778,
+   "ended": "2026-12-30T12:41:15.140Z",
+   "failed": 0
   }
  ]
 }
