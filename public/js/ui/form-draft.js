@@ -42,6 +42,8 @@ let FORMT=null;                  // the debounce timer
    to a person, and the page being hidden flushes it at once. */
 const FORM_WAIT=250;
 
+/* quiet: the draft waits in its own place and is not asked about at the start (food said or typed; Ivan, 30 Dec: «Мені не
+   потрібно запитувати про це знову») */
 function uiFormDef(id,o){FORM_DEFS[id]=o||{}}
 /* A form that exists once per thing it edits names its draft 'ms:2026-12-07',
    so two days of measurements never fill each other in. The part before the
@@ -175,7 +177,7 @@ function uiFormResumeAsk(){
      A form in a sheet is not reopened, so its draft is still offered. */
   const onScreen=function(d){return typeof RESUMED!=='undefined'&&RESUMED&&
     Object.keys(d.f||{}).some(function(k){return /^[\w-]+$/.test(k)&&!!document.getElementById(k)})};
-  const list=formDraftList().filter(function(d){return uiFormDefOf(d.id)&&!(formsAll()[d.id]||{}).asked&&!onScreen(d)});
+  const list=formDraftList().filter(function(d){const f=uiFormDefOf(d.id);return f&&!f.quiet&&!(formsAll()[d.id]||{}).asked&&!onScreen(d)});
   if(!list.length)return false;
   const d=list[0], def=uiFormDefOf(d.id);
   /* Something is already open — an onboarding step, an import being checked.
