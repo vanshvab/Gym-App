@@ -125,19 +125,20 @@ function mspSizes(q){
     const more={}, down={}, part=(l,dd)=>{const k0=mspSizeOf(q.dist,size,l.sport), k=STP_SIZES[Math.max(0,STP_SIZES.indexOf(k0)-(down[l.sport]||0))], S=of(l.sport,dd[l.sport],mspLongOn(dd)[l.sport]);return{sport:l.sport,size:k,days:dd[l.sport],r:S.stop?null:S.list.find(x=>x.size===k)||null}};
     let dd=mspDays(legs,q.dist,size,q.days), parts=legs.map(l=>part(l,dd));
     for(let i=0;i<9;i++){
-      const x=parts.find(y=>y.r&&y.r.shut&&y.r.shut.code==='days'); if(!x)break;
+      const x=parts.find(y=>y.r&&y.r.warn&&y.r.warn.code==='days'); if(!x)break;
       /* a swim is a step smaller rather than one more short swim; a ride or a run takes one day more while there is one */
       if(x.sport==='swim'&&x.size!=='easy')down.swim=(down.swim||0)+1;
       else if(x.days.length<Math.min(q.days.length,x.sport==='swim'?MSP_FREE.SWIMS+1:9))more[x.sport]=(more[x.sport]||0)+1;else break;
       dd=mspDays(legs,q.dist,size,q.days,more);parts=legs.map(l=>part(l,dd));
     }
-    const shut=parts.find(x=>!x.r||x.r.shut), n=Math.max(0,...parts.map(x=>x.r&&x.r.b?x.r.b.weeks.length:0));
+    const shut=parts.find(x=>!x.r||x.r.shut), odd=parts.find(x=>x.r&&x.r.warn), n=Math.max(0,...parts.map(x=>x.r&&x.r.b?x.r.b.weeks.length:0));
     const weekMin=Array.from({length:n},(_,i)=>parts.reduce((a,x)=>a+(x.r&&x.r.b?mspMin(x.r.b.weeks)[i]||0:0),0));
     const peak=Math.round(Math.max(0,...weekMin)/6)/10;
-    return{size:size,legs:parts,more:more,peak:peak,shut:shut?{code:'leg',sport:shut.sport,why:shut.r?shut.r.shut:null}:null,
+    return{size:size,legs:parts,more:more,peak:peak,shut:shut?{code:'leg',sport:shut.sport,why:shut.r?shut.r.shut:null}:null,warn:odd?{sport:odd.sport,why:odd.r.warn}:null,
       risk:shut?null:Math.max(...parts.map(x=>x.r&&x.r.risk!=null?x.r.risk:0))};
   });
-  const open=list.filter(r=>!r.shut);
+  /* legs whose own goal is not advised yet: said on top, the race is planned all the same */
+  const warn=L.filter(l=>l.S.warn).map(l=>({sport:l.sport,warn:l.S.warn})), open=warn.length?[]:list.filter(stpFit);
   /* the one suggested: what each leg's own count suggests, the smallest of them; */
   /* a leg with no suggestion of its own (a swim that does not fit two days) does not lift the cap the others set; with pain
      every leg's own plan suggests the easiest, and so does this */
@@ -145,12 +146,12 @@ function mspSizes(q){
   /* three sports grow at once, so of those up to that, the largest that is no bigger a step than the smallest one open */
   const low=open.length?Math.min(...open.map(r=>r.risk||0)):0, ok=open.filter(r=>(!want||rank(r.size)<=rank(want))&&(r.risk||0)<=low);
   const pick=ok.length?ok[ok.length-1].size:open.length?open[0].size:null;
-  return{legs:L.map(l=>({sport:l.sport,km:l.km,S:l.S})),list:list,pick:pick,stop:stops.length?stops:null,nearer:open.length?null:mspNearer(q)};
+  return{legs:L.map(l=>({sport:l.sport,km:l.km,S:l.S})),list:list,pick:pick,stop:stops.length?stops:null,warn:warn.length?warn:null,nearer:open.length?null:mspNearer(q)};
 }
 /* A shorter race of the same kind that fits by the same date, the longest of them. */
 function mspNearer(q){
   const l=MSP_ORDER.slice(0,MSP_ORDER.indexOf(q.dist)).reverse().filter(d=>mspRace(q.kind,d));
-  return l.find(d=>{const S=mspSizes(Object.assign({},q,{dist:d}));return S&&!S.stop&&S.list.some(r=>!r.shut)})||null;
+  return l.find(d=>{const S=mspSizes(Object.assign({},q,{dist:d}));return S&&!S.stop&&!S.warn&&S.list.some(stpFit)})||null;
 }
 
 /* ---------- the plans ---------- */

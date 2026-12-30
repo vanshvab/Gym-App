@@ -157,12 +157,11 @@ function viewMultiSet(q){
     h=t('msp.qSize');
     const S=mspSizes(mspQ(D));
     if(!S)return viewMulti();
-    if(S.stop||!S.list.some(r=>!r.shut))h=t('msp.qNeed');
+    if(S.stop)h=t('msp.qNeed');
     if(S.stop)body=S.stop.map(x=>mspStopCard(x.sport,x.stop,D)).join('')+mspNearerCard(S,D);
-    else if(!S.list.some(r=>!r.shut))body=S.list.map(r=>mspSizeCard(r,'',S.pick)).join('')+mspNearerCard(S,D);
     else{
       const cur=S.list.some(r=>r.size===D.size&&!r.shut)?D.size:S.pick||S.list.find(r=>!r.shut).size, H=MSP_HOURS[D.dist];
-      body='<div class="spl-sizes" role="radiogroup" aria-label="'+esc(h)+'">'+S.list.map(r=>mspSizeCard(r,cur,S.pick)).join('')+'</div>'+
+      body=mspWarnCard(S,D)+'<div class="spl-sizes" role="radiogroup" aria-label="'+esc(h)+'">'+S.list.map(r=>mspSizeCard(r,cur,S.pick)).join('')+'</div>'+
         (D.kind==='tri'?'<p class="spl-p">'+esc(t('msp.hoursP',{a:H[0],b:H[1]}))+'</p>':'')+(S.legs.some(l=>stpOn(l.sport))?'<p class="spl-p">'+esc(t('msp.replaces'))+'</p>':'');
       bar=uiBtn(t('msp.make'),"mspMakeDo('"+cur+"')",'primary grow');
     }
@@ -179,28 +178,25 @@ function mspDayTap(d){
 }
 function mspPain(v){mspPut({pain:v});haptic('tap');mspStep('size')}
 function mspSize(size){mspPut({size});haptic('tap');render()}
-/* A leg's reason, in the words of its own plan. */
-function mspWhyLeg(s){
-  if(!s)return t('splan.sTimeNo');
-  return s.code==='level'?t('splan.sLevel'):s.code==='half'?t('splan.sHalf',{a:splN(s.week),b:splN(s.hasW)}):s.code==='young'?t('splan.sYoung'):s.code==='days'?t('splan.sDays',{n:s.n}):s.date?t('splan.sTime',{date:splDay(s.date)}):t('splan.sTimeNo');
+/* What is short for the race, a line a sport, over the sizes that are all open; the ways to it are a choice beside them. */
+function mspWarnCard(S,D){
+  if(!S.warn)return S.nearer?mspNearerCard(S,D):'';
+  const l=S.warn.map(x=>'<h4>'+esc(mspSp(x.sport))+'</h4>'+splWarnRows(x.sport,x.warn)).join(''), near=S.warn.filter(x=>x.warn.code==='near').map(x=>x.warn.date).sort().pop();
+  const from0=S.warn.filter(x=>x.warn.code==='few'&&x.sport!=='bike').map(x=>uiBtn(t(x.sport==='swim'?'msp.goSwim0':'msp.goRun0'),"mspFrom0('"+x.sport+"')")).join('');
+  const b=(near?uiBtn(t('msp.takeDate',{date:splDay(near)}),"mspTakeDate('"+near+"')"):'')+(S.nearer?uiBtn(t('msp.takeDist',{what:mspDistTx(S.nearer)}),"mspPick('"+D.kind+"','"+S.nearer+"')"):'')+from0;
+  return'<div class="card spl-ask"><h3>'+esc(t('splan.warnT'))+'</h3>'+l+'<p>'+esc(t('splan.wGo'))+'</p>'+(b?'<div class="k-stack">'+b+'</div>':'')+'</div>';
 }
 function mspSizeCard(r,cur,pick){
   const s=r.shut, top=sp=>{const x=r.legs.find(l=>l.sport===sp);return x&&x.r&&x.r.b?splKm(x.r.b.top.week):''}, has=sp=>r.legs.some(l=>l.sport===sp);
   const legs=has('swim')&&has('bike')?t('msp.sizeLegs',{s:top('swim'),b:top('bike'),r:top('run')}):has('bike')?t('msp.sizeLegs2',{b:top('bike'),r:top('run')}):t('msp.sizeLegsA',{s:top('swim'),r:top('run')});
-  const why=s?s.code==='leg'?t('msp.shutBy',{sport:mspSp(s.sport).toLowerCase(),why:mspWhyLeg(s.why)}):'':'';
+  const why=s?s.code==='leg'?t('msp.shutBy',{sport:mspSp(s.sport).toLowerCase(),why:t('splan.sYoung')}):'':'';
   const in2='<span class="t"><b>'+esc(t(SPL_SIZE[r.size]))+'</b>'+(r.size===pick?'<em>'+esc(t('splan.sugg'))+'</em>':'')+(!s&&r.size===cur?icon('check',18):'')+'</span>'+
-    (s?'<small>'+esc(why)+'</small>':'<small>'+esc(t('msp.sizeH',{h:fmtNum(r.peak)}))+'</small><small>'+esc(legs)+'</small><small>'+esc(t(SPL_RISK[r.risk||0]))+'</small>');
+    (s?'<small>'+esc(why)+'</small>':'<small>'+esc(t('msp.sizeH',{h:fmtNum(r.peak)}))+'</small><small>'+esc(legs)+'</small><small>'+esc(r.warn?t('msp.warnBy',{sport:mspSp(r.warn.sport),why:splSizeWarn(r.legs.find(l=>l.sport===r.warn.sport).r,0)}):t(SPL_RISK[r.risk||0]))+'</small>');
   return s?'<div class="card spl-size shut" aria-disabled="true" role="radio" aria-checked="false">'+in2+'</div>':'<button type="button" class="card spl-size" role="radio" aria-checked="'+(r.size===cur)+'" onclick="mspSize(\''+r.size+'\')">'+in2+'</button>';
 }
 /* What a leg needs first, with the way to it. */
 function mspStopCard(sp,s,D){
   const T=t('msp.stopT',{sport:mspSp(sp).toLowerCase()});
-  if(s.code==='few'){
-    const k=sp==='swim'?'msp.fewSwim':sp==='run'?'msp.fewRun':'msp.fewBike', go=sp==='bike'?'':uiBtn(t(sp==='swim'?'msp.goSwim0':'msp.goRun0'),"mspFrom0('"+sp+"')",'primary');
-    const w=sp==='swim'?{w:STF_SWIM0.WEEKS.length,d:STF_SWIM0.DAYS}:{w:STF_C25K.WEEKS.length,d:STF_C25K.DAYS};
-    return splCard(T,t(k,Object.assign({n:s.n,need:s.need},w)),go?uiStack(go):'');
-  }
-  if(s.code==='least')return splCard(T,t('msp.least',{hw:splKm(s.hasW),hl:splKm(s.hasL),w:splKm(s.week),l:splKm(s.long)}));
   if(s.code==='near')return splCard(T,t('msp.near',{date:splDay(s.date)}),uiStack(uiBtn(t('msp.takeDate',{date:splDay(s.date)}),"mspTakeDate('"+s.date+"')",'primary')));
   if(s.code==='early')return splCard(T,t('msp.early',{date:splDay(s.date)}));
   if(s.code==='minor')return splCard(T,t('msp.minor'));

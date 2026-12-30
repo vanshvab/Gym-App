@@ -34,10 +34,11 @@ const splProgTabs=()=>uiSeg({key:'splan.prog',id:'splprog',label:t('spown.tabs')
 const SPL_WKS=[8,10,12,16,20,24,30];
 const splProg=(sc,km)=>stMemo('splProg:'+sc+km,[today()],function(){
   const o=stpAll({sport:sc,km:km,date:addDays(today(),1),days:splUsual(sc),pain:false}), G=stpGoal(sc,km), B=o.base;
+  /* what is short to be advised; a tap makes the plan all the same */
   if(B.week<G.week)return{need:'week',has:B.week,of:G.week}; if(B.long<G.long)return{need:'long',has:B.long,of:G.long};
   for(const size of ['mid','easy'])for(const n of SPL_WKS){
-    const q=Object.assign({},o,{date:addDays(o.from,7*n-1-wdOf(o.from))}); if(stpShut(q))continue;
-    const r=stpSize(q,size); if(!r.shut)return{n:r.b.weeks.length,days:o.days.length,l:r.b.weeks.map(stpKm),from:B.week,top:r.b.top.week};
+    const q=Object.assign({},o,{date:addDays(o.from,7*n-1-wdOf(o.from))}); if(!stpClear(q))continue;
+    const r=stpSize(q,size); if(stpFit(r))return{n:r.b.weeks.length,days:o.days.length,l:r.b.weeks.map(stpKm),from:B.week,top:r.b.top.week};
   }
   return null;
 });
@@ -46,7 +47,7 @@ function splProgs(sc,D){
   const lead=!best?'':'<button type="button" class="card spw-top" onclick="'+uiAttr(go(best.km))+'"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async"><span class="spw-tag">'+esc(t('spown.fits'))+'</span><h3>'+esc(splWhat(best.km))+'</h3><p>'+esc(t('spown.weeksN',{n:best.r.n})+', '+t('spown.daysWk',{n:best.r.days}))+'<br>'+esc(t('spown.fromTo',{a:splN(best.r.from),b:splN(best.r.top)}))+'</p>'+splRoute(best.r.l,{w:200,h:54,id:'top'})+'</button>';
   const tile=x=>{const r=x.r, no=r&&r.need;
     return'<button type="button" class="spw-p" onclick="'+uiAttr(go(x.km))+'"><b>'+esc(splWhat(x.km))+'</b><small>'+esc(t('splan.needOk',{w:splN(x.g.week)}))+'</small>'+
-      '<span class="spw-tag">'+esc(!no?t('spown.ready'):no==='week'?t('spown.moreWeek',{v:splN(Math.ceil((r.of-r.has)*10)/10)}):t('spown.moreLong',{v:splN(r.of)}))+'</span>'+
+      '<span class="spw-tag">'+esc(!no?t('spown.ready'):no==='week'?t('spown.moreWeek',{v:splN(r.has)}):t('spown.moreLong',{v:splN(r.has)}))+'</span>'+
       (r&&r.l?splRoute(r.l,{w:150,h:46}):no?'<span class="spw-m"><i style="width:'+Math.round(r.has/r.of*100)+'%"></i></span>':'')+'</button>'};
   return lead+'<div class="spw-g2">'+l.filter(x=>x!==best).map(tile).join('')+
     splTrailTile(sc)+'<button type="button" class="spw-p" onclick="splOwnGo()"><b>'+esc(t('spown.own'))+'</b><small>'+esc(t('spown.ownSub'))+'</small><span class="add">'+icon('plus',24)+'</span></button></div>';
@@ -140,7 +141,7 @@ function viewSplanTune(q){
     '<p class="spl-p">'+esc(t('splan.tuneP'))+'</p></div>',
     bar:uiBtn(t('splan.save'),"splTuneSave('"+sc+"')",'primary grow k-idle',' data-save id="st_go"')});
 }
-const splShutWhy=s=>s.code==='level'?t('splan.sLevel'):s.code==='half'?t('splan.sHalf',{a:splN(s.week),b:splN(s.hasW)}):s.code==='young'?t('splan.sYoung'):s.code==='pain'?t('spown.sPain'):t('splan.againNone');
+const splShutWhy=s=>s.code==='young'?t('splan.sYoung'):s.code==='pain'?t('spown.sPain'):t('splan.againNone');
 /* How hard stays what it was when only the kilometres change. */
 function splSizePut(sc,v){
   const p=stpOn(sc); if(!p)return; const c=splTuneNow(p).c, no=v===p.size?null:stpSizeShut({sport:sc,km:p.goal.km,base:stpBase(sc)},v);

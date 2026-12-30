@@ -53,10 +53,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await open('bike');await tap('#st_bike_wsweetspot');is(await ev(()=>[NAV.map(x=>x.screen),NAV[1].params.sport,!!document.querySelector('#scrim.on,#scrim .sheet')]),[['store','calAdd'],'bike',true]);
     await ev(()=>{closeSheet();NAV=[];render()});await wait();
   });
-  await t('a 20 km week: every race but the marathon is within reach, the marathon says how much more a week',async()=>{
+  await t('a 20 km week: every race but the marathon is within reach, the marathon says what the week is now',async()=>{
     await open('run');
     const tags=await ev(()=>['5','10','21_1','42_2'].map(k=>{const e=document.getElementById('st_run_'+k);return e&&(e.querySelector('.st-tag')||{}).innerText}));
-    is(tags.slice(0,3),['Ready','Ready','Ready']);ok(/^\d+(\.\d)? km a week more$/.test(tags[3]||''),'marathon: '+tags[3]);
+    is(tags.slice(0,3),['Ready','Ready','Ready']);ok(/^Now \d+(\.\d)? km$/.test(tags[3]||''),'marathon: '+tags[3]);
     is(await ev(()=>document.querySelectorAll('#st_run_42_2 .spw-rt').length),0,'a route drawn for a plan not within reach');
   });
   await t('nothing done in four weeks: no programme is called yours',async()=>{

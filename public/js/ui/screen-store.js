@@ -49,14 +49,14 @@ function storeEndur(sc){
   const L=[], wk=(n,d)=>t('spown.weeksN',{n})+' · '+t('spown.daysWk',{n:d}), sw=sc==='swim', bk=sc==='bike';
   stpGoals(sc).forEach(row=>{const km=row[0], g=stpGoal(sc,km), r=splProg(sc,km), no=r&&r.need;
     L.push({id:sc+':'+km,sc,goal:'race',name:splWhat(km),what:t('splan.needOk',{w:splN(g.week)}),meta:r&&r.n?wk(r.n,r.days):'',per:r&&r.days,wks:r&&r.n,
-      tag:!r||no&&!(r.has>0)?'':!no?t('spown.ready'):no==='week'?t('spown.moreWeek',{v:splN(Math.ceil((r.of-r.has)*10)/10)}):t('spown.moreLong',{v:splN(r.of)}),
+      tag:!r||no&&!(r.has>0)?'':!no?t('spown.ready'):no==='week'?t('spown.moreWeek',{v:splN(r.has)}):t('spown.moreLong',{v:splN(r.has)}),
       route:r&&r.l,go:()=>splDist(sc,km),km});
   });
   if(sc==='run')L.push({id:'run:trail',sc,goal:'race',name:t('sfree.trail'),what:t('sfree.trailSub'),meta:'',go:()=>stfGo('run','trail')});
   if(!bk)L.push({id:sc+':c25k',sc,goal:'fit',name:t(sw?'sfree.swim0':'sfree.c25k'),what:t(sw?'sfree.swim0Sub2':'sfree.c25kSub2'),meta:t(sw?'sfree.swim0Sub':'sfree.c25kSub'),
-    tag:stpBase(sc).level==='new'||stpStop(sc)?t(sw?'sfree.swim0Tag':'sfree.c25kTag'):'',per:sw?STF_SWIM0.DAYS:STF_C25K.DAYS,wks:(sw?STF_SWIM0:STF_C25K).WEEKS.length,go:()=>stfGo(sc,'c25k')});
+    tag:stpBase(sc).level==='new'||stpFew(sc)?t(sw?'sfree.swim0Tag':'sfree.c25kTag'):'',per:sw?STF_SWIM0.DAYS:STF_C25K.DAYS,wks:(sw?STF_SWIM0:STF_C25K).WEEKS.length,go:()=>stfGo(sc,'c25k')});
   L.push({id:sc+':base',sc,goal:'fit',name:t(splS(sc,'sfree.base','sfree.base_bike','sfree.base_swim')),what:t('sfree.baseSub'),meta:'',
-    tag:sc==='run'&&stpStop(sc)?t('sfree.baseFew'):'',go:()=>stfGo(sc,'base')});
+    tag:sc==='run'&&stpFew(sc)?t('sfree.baseFew'):'',go:()=>stfGo(sc,'base')});
   STF_SOLO[sc].forEach(km=>{const n=stfWks(km,sc);
     L.push({id:sc+':solo'+km,sc,goal:'fit',name:t(splS(sc,'sfree.solo','sfree.solo_bike','sfree.solo_swim'),{what:splWhat(km).replace(' ','\u00a0')}),what:t(splS(sc,'store.soloIn','store.soloIn_bike','store.soloIn_swim')),
       meta:t('sfree.soloSub',{n}),wks:n,go:()=>stfSolo(sc,km)})});

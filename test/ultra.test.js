@@ -62,7 +62,8 @@ t('a runner of 64 km a week whose longest of the year is 20 km may start a 50 km
   X.fresh(T);past(RUN64,14);
   const g=X.ultraGate('run',X.ultraOf({sport:'run',km:50,kmh:10}),X.stpBase('run'));
   is([g.code,g.stone,g.need.long,g.has.long],['ultra',42.2,30,20]);
-  is(X.stpSizes({sport:'run',km:50,date:day(140),days:[0,1,3,5,6]}).stop.code,'ultra');
+  is(X.stpSizes({sport:'run',km:50,date:day(140),days:[0,1,3,5,6]}).warn.code,'ultra');
+  ok(X.stpMake({sport:'run',km:50,date:day(140),days:[0,1,3,5,6],size:'easy'}),'refused: a warning, not a lock (Ivan, 30 Dec)');
   is(X.stpSizes({sport:'run',km:50,date:day(140),days:[0,1,3,5,6]}).nearer,42.2);
 });
 t('with a 35 km run four months ago, 50 km opens; 100 km stays shut (needs 50 km or 6 h) and offers 50 km',()=>{
@@ -80,7 +81,7 @@ t('the usual week is the median of the last eight: one 120 km week among 64s doe
 });
 t('an ultra needs its weeks: 100 km twelve weeks out is too near (sixteen are needed)',()=>{
   X.fresh(T);past(RUN64,14);one(-60,52);
-  const S=X.stpSizes({sport:'run',km:100,date:day(7*12+6),days:[0,1,3,5,6]});is(S.stop&&S.stop.code,'near');ok(S.stop.ultra,'not the ultra rule');
+  const S=X.stpSizes({sport:'run',km:100,date:day(7*12+6),days:[0,1,3,5,6]});is(S.warn&&S.warn.code,'near');ok(S.warn.ultra,'not the ultra rule');
 });
 
 /* ---------- the plan ---------- */

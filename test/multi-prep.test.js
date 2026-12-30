@@ -70,10 +70,10 @@ t('a recount of the run plan keeps its bricks',()=>{
   X.fresh(T);history();const run=oly().find(p=>p.sports[0]==='run'), a=X.stpAgain(run,{});
   ok(a,'no recount');ok(a.patch.weeks.filter(w=>(w.slots||[]).some(s=>s.brick)).length>=6,'bricks lost on a recount');
 });
-t('with no swims the preparation stops on the swim, and says how many there are and how many it needs',()=>{
+t('with no swims the preparation is made all the same, and says how many there are and how many it would like',()=>{
   X.fresh(T);history('swim');const S=X.mspSizes({kind:'tri',dist:'sprint',date:RACE,days:DAYS,pain:false});
-  is(S.stop.map(x=>x.sport+':'+x.stop.code),['swim:few']);is(S.stop[0].stop.n,0);ok(!X.mspMake({kind:'tri',dist:'sprint',date:RACE,days:DAYS,size:'easy',pain:false,name:''}),'made anyway');
-  is(X.prepList().length,0,'nothing left behind');
+  is([S.stop,S.pick],[null,null]);is(S.warn.map(x=>x.sport+':'+x.warn.code),['swim:few']);is(S.warn[0].warn.n,0);ok(X.mspMake({kind:'tri',dist:'sprint',date:RACE,days:DAYS,size:'easy',pain:false,name:''}),'refused');
+  is(live().length,3,'three plans');
 });
 t('the hours of a week are the minutes of every leg\'s week added up',()=>{
   X.fresh(T);history();const l=oly(), min=l.reduce((a,p)=>a+p.weeks[3].slots.reduce((b,s)=>b+s.min,0),0);
@@ -109,8 +109,8 @@ t('stopping it stops all three plans and takes its three starts off the calendar
 });
 t('a preparation that cannot be made leaves the plan in force as it was, and no start behind',()=>{
   X.fresh(T);history();const run=X.stpMake({sport:'run',km:10,date:RACE,days:[2,4,6],size:'easy',pain:false});ok(run,'no run plan');
-  /* a full distance by a date this near does not fit: nothing may change */
-  const near=day(40), n0=starts().length;ok(!X.mspMake({kind:'tri',dist:'full',date:near,days:DAYS,size:'hard',pain:false,name:''}),'made');
+  /* a day past the longest plan: nothing may change */
+  const near=day(400), n0=starts().length;ok(!X.mspMake({kind:'tri',dist:'full',date:near,days:DAYS,size:'hard',pain:false,name:''}),'made');
   is(live().map(p=>p.id),[run.id],'the run plan in force was stopped');is(starts().length,n0,'a start left behind');
 });
 t('a recount on the way never writes a brick into a day gone by, nor moves a run already behind',()=>{

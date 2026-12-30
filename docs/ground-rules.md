@@ -44,6 +44,10 @@ free Cloudflare plan is redesigned. Read the current limits in Cloudflare's docu
    "When to see a doctor". The safety screen comes before the first workout, and its version and date are recorded.
 5. Calories: the floor and the limits on the pace of loss are never weakened. No deficit under 18.
 6. Too little data is silence. Advice shows the numbers it comes from.
+7. A plan never refuses a grown-up because they train little or the start is near (Ivan, 30 Dec: «Може не рекомендувати, але
+   точно не обмежувати»). It says what is short, with the numbers, and is made: from what the person does now, within the same
+   limits on how fast a week and the longest workout may grow. What still stops a plan: a marked place, an illness, pregnancy, age,
+   a start more than 30 weeks away (it says from when) or longer than the plans go.
 
 **Words the app, the store pages and the AI do not use about a person:** treats, cures, rehabilitation, safe for you, healed,
 cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «лікує», «реабілітація», «безпечно»,

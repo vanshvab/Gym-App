@@ -158,8 +158,8 @@ const stfCut=b=>b&&Object.assign({},b,{weeks:b.weeks.slice(0,STF_BASE.WEEKS),top
 /* As stpSizes, with eight weeks in each size. A size is never closed for want of time: there is no start to be ready for. */
 function stfBaseSizes(q){
   const S=stpSizes(stfBaseQ(q));
-  S.list.forEach(function(r){if(r.b){r.b=stfCut(r.b);if(r.shut&&r.shut.code==='time')delete r.shut}});
-  if(!S.pick){const r=S.list.find(x=>!x.shut);S.pick=r?r.size:null}
+  S.list.forEach(function(r){if(r.b){r.b=stfCut(r.b);if(r.warn&&r.warn.code==='time')delete r.warn}});S.warn=S.warn&&S.warn.code==='few'?S.warn:null;S.nearer=null;
+  if(!S.pick){const r=S.list.find(stpFit)||S.list.find(x=>!x.shut);S.pick=r?r.size:null}
   return S;
 }
 function stfBaseMake(q){

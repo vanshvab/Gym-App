@@ -31,7 +31,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap('.k-bar .k-btn');await tap('.k-row[onclick*="\'no\'"]');is(await nav(),['splan','splanSet:dist','splanSet:date','splanSet:days','splanSet:pain','splanSet:size']);
     await tap('.k-back');await tap('.k-back');await tap('.k-back');is(await ev(()=>[document.getElementById('sp_date').value,document.getElementById('sp_name').value]),['2027-03-28','Oslo']);
     await tap('.k-bar .k-btn');await tap('.k-bar .k-btn');await tap('.k-row[onclick*="\'no\'"]');
-    ok(/Calm Suggested/.test(await text('.spl-size')),await text('.spl-size'));ok(/Needs about 30 km a week now; yours is 20.3/.test(await text('.spl-size.shut')),await text('.spl-size.shut'));
+    ok(/Calm Suggested/.test(await text('.spl-size')),await text('.spl-size'));/* the demanding one says what it asks for and is open all the same (Ivan, 30 Dec) */
+    ok(/Needs about 30 km a week now; yours is 20.3/.test(await text('button.spl-size[onclick*="hard"]')),await text('button.spl-size[onclick*="hard"]'));is(await ev(()=>document.querySelectorAll('.spl-size.shut').length),0);
   });
   await t('a wrong goal time is refused and nothing is made; every answer is in the draft (the reload is in test/state-persists.test.js)',async()=>{
     await tap('.spl-size[onclick*="mid"]');await ev(()=>{const e=document.getElementById('sp_goal');e.value='155';e.dispatchEvent(new Event('input',{bubbles:true}))});
@@ -62,7 +63,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   await t('the list of programs says what each distance asks for beside what the person has',async()=>{
     await show('splanSet dist');/* the usual week is 20.25 km, the marathon asks for 22 */
     const said=await ev(()=>[...document.querySelectorAll('#view [onclick*="splDist("]')].map(e=>e.innerText.replace(/\s+/g,' ')));is(said.length,7,said.join('|'));
-    ok(/^Fits you now Half marathon/.test(said[0]),said[0]);ok(/^5 km From 6 km a week Ready/.test(said[1]),said[1]);ok(/^10 km From 8 km a week Ready/.test(said[2]),said[2]);ok(/^Marathon From 22 km a week 1.8 km a week more/.test(said[3]),said[3]);ok(/^50 km From 30 km a week 9.8 km a week more/.test(said[4]),said[4]);ok(/^161 km From 55 km a week/.test(said[6]),said[6]);
+    ok(/^Fits you now Half marathon/.test(said[0]),said[0]);ok(/^5 km From 6 km a week Ready/.test(said[1]),said[1]);ok(/^10 km From 8 km a week Ready/.test(said[2]),said[2]);ok(/^Marathon From 22 km a week Now 20.3 km/.test(said[3]),said[3]);ok(/^50 km From 30 km a week Now 20.3 km/.test(said[4]),said[4]);ok(/^161 km From 55 km a week/.test(said[6]),said[6]);
     await tap('#seg-splprog button:nth-of-type(2)');is(await ev(()=>document.querySelectorAll('#view [onclick*="splDist("]').length),0);await ev(()=>viewSet('splan.prog','race'));
   });
   await t('set up: a choice is a draft, Save shows the weeks first, and only its button changes the plan',async()=>{
@@ -110,8 +111,8 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   await t('stopping asks first; then the workouts ahead are gone and the start stays',async()=>{
     await show('splan');await run("splStop('run')");ok(await ev(()=>!!stpOn('run')));await tap('.sheet .btn.danger');is(await ev(()=>[!!stpOn('run'),calList().filter(x=>x.prep).length,calList().filter(x=>x.kind==='race').length]),[false,0,1]);
   });
-  await t('too little data, a sore knee, pain now: a plain reason, no button that makes a plan',async()=>{
-    await show('splan few');ok(/there are 0, and it takes 6/.test(await text('.spl-ask')),await text('.spl-ask'));is(await text('.k-bar'),null);
+  await t('no workouts: it says so and the plan can still be made; a sore knee, pain now: a plain reason, no button that makes a plan',async()=>{
+    await show('splan few');ok(/few workouts to count from/.test(await text('#view')),await text('#view'));ok(/Make a plan/.test(await text('.k-bar')),'no way on (Ivan, 30 Dec)');
     await run(S.FILL+';'+S.ZERO+"ST.profile.inj=[{area:'knee',at:1}];NAV=[{screen:'splan',params:{sc:'run'}}]");ok(/Knee/i.test(await text('.spl-ask')),await text('.spl-ask'));is(await text('.k-bar'),null);
     await run("ST.profile.inj=[]");await show('splanSet pain');is(await text('.k-bar'),null);ok(/no plan yet/.test(await text('.spl-ask')));
     await run(S.SPS_UNDO);
