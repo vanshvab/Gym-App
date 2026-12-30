@@ -61,12 +61,12 @@ function splMine(sc){
 }
 function splRepeat(id){
   const p=prepGet(id); if(!p)return; const sc=p.sports[0];
-  if(p.free==='c25k'||p.free==='base'){stfGo(sc,p.free);return}
-  splPut(sc,{km:p.goal.km,days:p.days.join(','),race:'',date:'',size:'',free:p.free==='solo'?'solo':'',up:p.goal.up||''});haptic('tap');splStep(sc,'date');
+  if(p.free==='c25k'||p.free==='base'){stfGo(sc,stmMode(p)||p.free);return}
+  splPut(sc,{km:p.goal.km,days:p.days.join(','),race:'',date:'',size:'',free:p.free==='solo'?'solo':'',up:p.goal.up||'',ground:p.ground||''});haptic('tap');splStep(sc,'date');
 }
 
 /* ---------- names of the other kinds of fast work ---------- */
-const SPL_FNAME={hill:'spown.nHill_run',fart:'spown.nFart_run',pace:'spown.nPace_run',walk:'sfree.walkRun'}, splFName=f=>t(SPL_FNAME[f]);
+const SPL_FNAME={hill:'spown.nHill_run',fart:'spown.nFart_run',pace:'spown.nPace_run',walk:'sfree.walkRun',down:'smore.down'}, splFName=f=>t(SPL_FNAME[f]);
 /* The long one with a firm part, said in one line. */
 function splFirmSub(p,s,date){
   const by=(p.by||{})[s.sp], x=s.st[1], n=Array.isArray(x[1])?x[0]:1, w=n>1?x[1][0]:x, len=splLen(w), aim=w[2]==null?'':splAim(by,[w[2],w[3]],s.sp,date,1);
@@ -78,14 +78,14 @@ function splFirmSub(p,s,date){
    Save shows the coming weeks first. */
 const splTuneId=p=>'splanTune:'+p.sports[0]+':'+p.id+'-'+p.rev;
 const splOwnTx=o=>JSON.stringify(stpOwn({own:o}));
-const splTuneWas=p=>({st_days:p.days.join(','),st_long:p.longOn==null?'auto':String(p.longOn),st_fast:p.fast==null?'auto':String(p.fast),st_size:p.size,st_date:p.to,st_goal:p.goal.sec?splClock(p.goal.sec):'',st_own:splOwnTx(p.own)});
+const splTuneWas=p=>({st_days:p.days.join(','),st_long:p.longOn==null?'auto':String(p.longOn),st_fast:p.fast==null?'auto':String(p.fast),st_size:p.size,st_date:p.to,st_goal:p.goal.sec?splClock(p.goal.sec):'',st_own:splOwnTx(p.own),st_amt:p.amt||'',st_ground:p.ground||''});
 function splTuneNow(p){
   const w=splTuneWas(p), d=(formDraftOf(splTuneId(p))||{}).f, f=d?Object.assign({},w,{st_goal:''},d):w, days=String(f.st_days).split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
   const longOn=/^[0-6]$/.test(f.st_long)&&days.indexOf(+f.st_long)>=0?+f.st_long:null, fast=/^[0-2]$/.test(f.st_fast)?+f.st_fast:null, size=STP_SIZES.indexOf(f.st_size)>=0?f.st_size:p.size;
   let own={};try{own=JSON.parse(f.st_own)}catch(e){own=p.own}
   own=stpOwn({own:own});if(own.fastOn!=null&&days.indexOf(own.fastOn)<0)own.fastOn=null;
   const sec=p.sports[0]==='run'?splGoalSec(f.st_goal):0;
-  return{days,goal:f.st_goal,date:calDay(f.st_date)?f.st_date:'',c:{days,longOn,fast,size,own,goal:Object.assign({},p.goal,{sec:sec>0?sec:null})},moved:Object.keys(w).some(k=>String(f[k]||'')!==w[k])};
+  return{days,goal:f.st_goal,date:calDay(f.st_date)?f.st_date:'',c:{days,longOn,fast,size,own,amt:f.st_amt||undefined,ground:f.st_ground||undefined,goal:Object.assign({},p.goal,{sec:sec>0?sec:null})},moved:Object.keys(w).some(k=>String(f[k]||'')!==w[k])};
 }
 /* A choice goes into the draft with whatever is typed beside it; back to what the plan has, there is nothing to keep. */
 function splTunePut(sc,o,still){
@@ -121,12 +121,12 @@ function viewSplanTune(q){
   const hid=(k,v)=>uiHidden(k,W[k]).replace(' value="'+esc(W[k])+'"',' value="'+esc(v)+'"'), row=(ic,h,s,go)=>uiRow({raw:true,cls:'wk-wrap',pic:uiPic(ic),label:esc(h),sub:s?esc(s):'',chev:true,onclick:go});
   const field=(h,i)=>'<label class="k-field spl-line"><span class="k-flabel">'+esc(t(h))+'</span>'+i+'</label>', ratio=Math.max(...l)/p.base.week.v, v=ratio<=STP_SAY.LOW?[t('spown.usual'),'ok']:ratio<=STP_SAY.HIGH?[t('spown.big'),'warn']:[t('spown.vbig'),'warn'];
   const fig=(n,k)=>'<div><b>'+esc(n)+'</b><small>'+esc(t(k))+'</small></div>', time=Math.max(...T.weeks.map(w=>(w.slots||[]).reduce((s,y)=>s+y.min,0)));
-  const n=T.a&&T.a.patch.fast!=null?c.fast:splFastOf(T.weeks), max=stpFastMax(p.level,p.pain,c.days), fast=Math.min(n,max), kinds=own.kinds?own.kinds.map(k=>t(SPL_KIND[k][0])).join(', '):t('spown.planTurns');
-  return splWrap(sc,{title:t('splan.tune'),body:'<div id="splform" class="spw">'+hid('st_days',c.days.join(','))+hid('st_long',c.longOn==null?'auto':String(c.longOn))+hid('st_fast',c.fast==null?'auto':String(c.fast))+hid('st_size',c.size)+hid('st_own',splOwnTx(own))+
+  const n=T.a&&T.a.patch.fast!=null?c.fast:splFastOf(T.weeks), max=stmFastMax(stmMode(p),p.level,p.pain,c.days), fast=Math.min(n,max), kinds=own.kinds?own.kinds.map(k=>t(SPL_KIND[k][0])).join(', '):t('spown.planTurns');
+  return splWrap(sc,{title:t('splan.tune'),body:'<div id="splform" class="spw">'+hid('st_days',c.days.join(','))+hid('st_long',c.longOn==null?'auto':String(c.longOn))+hid('st_fast',c.fast==null?'auto':String(c.fast))+hid('st_size',c.size)+hid('st_own',splOwnTx(own))+hid('st_amt',c.amt||'')+hid('st_ground',c.ground||'')+
     splRtCard(T,'<div class="spw-hd"><b>'+esc(t('spown.plan'))+'</b><span class="'+v[1]+'">'+esc(v[0])+'</span></div>',
       '<div class="spw-ax"><span>'+esc(t('spown.wk',{n:1}))+'</span>'+(N.moved&&T.a?'<span>'+esc(t('spown.dashed'))+'</span>':'')+'<span>'+esc(t('spown.wk',{n:T.weeks[T.weeks.length-1].w}))+'</span></div><div class="spw-f">'+fig(splN(Math.max(...l)),'spown.peakKm')+fig(splN(stpFarOf(T.weeks)),'spown.farKm')+fig(splHM(time),'spown.topTime')+'</div>')+
     (N.moved&&!T.a?'<p class="spl-p">'+esc(t('splan.againNone'))+'</p>':T.a&&!T.a.b.ok?'<p class="spl-p">'+esc(t('splan.againNo',{date:splDay(T.a.patch.to)}))+'</p>':'')+
-    splGroup(t(splS(sc,'spown.howMuch','spown.howMuchB','spown.howMuchS')),uiSeg({id:'splsize',label:t('spown.howMuch'),cur:c.size,fit:true,act:"splSizePut('"+sc+"',{v})",items:[['easy',t('spown.less')],['mid',t('spown.middle')],['hard',t('spown.moreV')]]}))+
+    (stmMode(p)?stmTune(sc,p,c):splGroup(t(splS(sc,'spown.howMuch','spown.howMuchB','spown.howMuchS')),uiSeg({id:'splsize',label:t('spown.howMuch'),cur:c.size,fit:true,act:"splSizePut('"+sc+"',{v})",items:[['easy',t('spown.less')],['mid',t('spown.middle')],['hard',t('spown.moreV')]]})))+(p.ground?stmGroundTiles(c.ground,"splTunePut('"+sc+"',{st_ground:{v}})"):'')+
     splGroup(t('spown.howHard'),uiSeg({id:'spldiff',label:t('spown.howHard'),cur:own.diff||c.size,fit:true,act:"splDiffPut('"+sc+"',{v})",items:[['easy',t('spown.soft')],['mid',t('spown.even')],['hard',t('spown.dare')]]}))+
     splGroup(t('spown.yourWeek'),uiList([row('calendar',t(splS(sc,'spown.runsN','spown.ridesN','spown.swimsN'),{n:c.days.length}),t('spown.weekSub',{days:splDaysTx(c.days),day:splWdN(ld)}),"go('splanWeek',{sc:'"+sc+"'})"),
       row(sc,t('splan.fastT'),fast?t('splan.fastN',{n:fast})+'. '+kinds:t('splan.fast0'),"splProGo('"+sc+"','fast')"),
@@ -284,7 +284,7 @@ function splProLen(sc,p,T){
     splGroup(t('spown.lightT'),splTiles3(t('spown.lightT'),[lt(4,[.6,.75,.92,.5,.8,.95,1,.6]),lt(3,[.65,.85,.5,.75,.95,.55,.85,1])],2));
 }
 function splProFast(sc,p,T){
-  const own=T.c.own, by=splAimNow(p,own), max=stpFastMax(p.level,p.pain,T.c.days), cur=T.c.fast==null?'auto':String(Math.min(T.c.fast,max)), pace=stpPacePc(sc,by,T.c.goal), on=own.kinds||[];
+  const own=T.c.own, by=splAimNow(p,own), max=stmFastMax(stmMode(p),p.level,p.pain,T.c.days), cur=T.c.fast==null?'auto':String(Math.min(T.c.fast,max)), pace=stpPacePc(sc,by,T.c.goal), on=own.kinds||[];
   const kinds=Object.keys(SPL_KIND).filter(k=>sc==='run'||k!=='pace'&&k!=='hill').map(k=>{const shut=k==='pace'&&!pace;
     return splTile({on:on.indexOf(k)>=0&&!shut,shut,b:t(SPL_KIND[k][0]),s:t(SPL_KIND[k][1]),pic:SPL_DRAW[k](),go:shut?splSay('spown.paceNo'):"splKindTap('"+sc+"','"+k+"')"})});
   const firm=stpFirmOk({own:{longKind:'finish'},base:{level:p.level},pain:p.pain}), lk=firm?own.longKind:null;
@@ -298,7 +298,7 @@ function splProFast(sc,p,T){
 }
 function splFastPut(sc,v){
   const p=stpOn(sc); if(!p)return; const c=splTuneNow(p).c;
-  if(v==='2'&&stpFastMax(p.level,p.pain,c.days)<2){toast(t(p.level==='new'?'splan.fastNew':p.pain?'splan.fastPain':'splan.fastDays'),{kind:'warn'});return}
+  if(v==='2'&&stmFastMax(stmMode(p),p.level,p.pain,c.days)<2){toast(t(p.level==='new'?'splan.fastNew':p.pain?'splan.fastPain':'splan.fastDays'),{kind:'warn'});return}
   splTunePut(sc,{st_fast:v});
 }
 function splKindTap(sc,k){

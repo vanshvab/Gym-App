@@ -16,6 +16,7 @@ function splPlanName(p){
   if(!p||!p.goal)return'';
   const sp=p.sports[0];
   if(p.free==='c25k')return t(sp==='swim'?'sfree.swim0':'sfree.c25k');
+  if(stmMode(p))return stmName(p.mode);
   if(p.free==='base')return t(splS(sp,'sfree.base','sfree.base_bike','sfree.base_swim'));
   if(p.goal.up>0)return t('sfree.trailN',{km:splKm(p.goal.km)});
   if(p.free==='solo')return t(splS(sp,'sfree.solo','sfree.solo_bike','sfree.solo_swim'),{what:splWhat(p.goal.km)});
@@ -46,7 +47,9 @@ function splFree(sc){
     (few||B.level==='new'?'<span class="spw-tag">'+esc(t(sw?'sfree.swim0Tag':'sfree.c25kTag'))+'</span>':'')+'<h3>'+esc(t(sw?'sfree.swim0':'sfree.c25k'))+'</h3><p>'+esc(t(sw?'sfree.swim0Sub':'sfree.c25kSub'))+'<br>'+esc(t(sw?'sfree.swim0Sub2':'sfree.c25kSub2'))+'</p></button>';
   const tile=(h,s,tag,on,id)=>'<button type="button" class="spw-p"'+(id?' id="'+id+'"':'')+' onclick="'+go(on)+'"><b>'+esc(h)+'</b><small>'+esc(s)+'</small>'+(tag?'<span class="spw-tag">'+esc(tag)+'</span>':'')+'</button>';
   const solo=km=>{const r=splProg(sc,km);return tile(t(splS(sc,'sfree.solo','sfree.solo_bike','sfree.solo_swim'),{what:splWhat(km).replace(' ','\u00a0')}),t('sfree.soloSub',{n:stfWks(km,sc)}),!r||r.need?'':t('spown.ready'),"stfSolo('"+sc+"',"+km+')')};
-  return lead+'<div class="spw-g2">'+STF_SOLO[STF_SOLO[sc]?sc:'run'].map(solo).join('')+tile(t(splS(sc,'sfree.base','sfree.base_bike','sfree.base_swim')),t('sfree.baseSub'),few?t('sfree.baseFew'):'',"stfGo('"+sc+"','base')",'stfbase')+
+  /* someone who already runs is offered to keep the form first (ui/screen-more.js); from nothing stands among the others */
+  const keep=stmLeads(sc,few);
+  return(keep?stmLead(sc):lead)+'<div class="spw-g2">'+stmTiles(sc,few)+(keep?tile(t('sfree.c25k'),t('sfree.c25kSub'),t('sfree.c25kTag'),"stfGo('"+sc+"','c25k')",'stfc25k'):'')+STF_SOLO[STF_SOLO[sc]?sc:'run'].map(solo).join('')+tile(t(splS(sc,'sfree.base','sfree.base_bike','sfree.base_swim')),t('sfree.baseSub'),few?t('sfree.baseFew'):'',"stfGo('"+sc+"','base')",'stfbase')+
     '<button type="button" class="spw-p" onclick="stfOwnGo()"><b>'+esc(t('sfree.own'))+'</b><small>'+esc(t('sfree.ownSub'))+'</small><span class="add">'+icon('plus',24)+'</span></button></div>'+
     '<div class="card spl-own">'+uiField({id:'sp_km',label:t('sfree.ownKm'),mode:'decimal',value:''})+uiBtn(t('splan.next'),"stfOwn('"+sc+"')")+'</div>';
 }
@@ -58,8 +61,9 @@ function stfOwnGo(){const e=document.getElementById('sp_km');if(e){e.scrollIntoV
 /* Each way in clears what another way left in the draft. */
 function stfGo(sc,k){
   haptic('tap');
+  if(STM_MODES.indexOf(k)>=0){splPut(sc,{free:'base',mode:k,fk:'',amt:'',km:'',date:'',race:'',up:'',size:''});splStep(sc,'days');return}
   if(k==='c25k'){splPut(sc,{free:'c25k',km:sc==='swim'?STF_SWIM0.KM:5,date:'',race:'',up:'',size:''});splStep(sc,'days');return}
-  if(k==='base'){splPut(sc,{free:'base',km:'',date:'',race:'',up:'',size:''});splStep(sc,'days');return}
+  if(k==='base'){splPut(sc,{free:'base',mode:'',km:'',date:'',race:'',up:'',size:''});splStep(sc,'days');return}
   if(k==='trail'){splPut(sc,{free:'',race:'',size:''});splStep(sc,'trail')}
 }
 function stfSolo(sc,km){splPut(sc,{free:'solo',km:km,race:'',up:'',date:'',size:''});haptic('tap');splStep(sc,'date')}
@@ -74,14 +78,14 @@ function stfTrailGo(sc){
 /* The trail question: distance and climb, and what they weigh together. */
 function stfTrailBody(D){
   const km=D.km||'', up=D.up||'', eff=km>0&&up>=0?stfEff(+km,+up):0;
-  return'<div class="card spl-form">'+uiField({id:'sp_km',label:t('sfree.trailKm'),mode:'decimal',value:km})+uiField({id:'sp_up',label:t('sfree.trailUp'),mode:'numeric',value:up})+'</div>'+
-    '<div class="card stf-eff" id="stfeff"><b>'+esc(t('sfree.effT',{km:splN(eff||0)}))+'</b><p class="spl-p">'+esc(t('sfree.effP',{a:splN(+km||0),up:fmtNum(+up||0)}))+'</p></div>';
+  return'<div class="card spl-form">'+uiField({id:'sp_km',label:t('sfree.trailKm'),mode:'decimal',value:km})+stmScale('km','sp_km','smore.slideKm',km)+uiField({id:'sp_up',label:t('sfree.trailUp'),mode:'numeric',value:up})+stmScale('up','sp_up','smore.slideUp',up)+'</div>'+
+    '<div class="card stf-eff" id="stfeff">'+stmCourseSvg(+km||0,+up||0)+'<b>'+esc(t('sfree.effT',{km:splN(eff||0)}))+'</b><p class="spl-p">'+esc(t('sfree.effP',{a:splN(+km||0),up:fmtNum(+up||0)}))+'</p><p class="spl-p" id="stmtime">'+esc(stmTimeOf(eff))+'</p></div>'+stmGroundTiles(D.ground,"stmPut('run',{ground:{v}})");
 }
 /* What the two fields weigh, said as they are typed. */
 function stfEffLive(){
   const b=document.getElementById('stfeff'); if(!b)return;
   const km=decNum((document.getElementById('sp_km')||{}).value)||0, up=decNum((document.getElementById('sp_up')||{}).value)||0;
-  b.querySelector('b').textContent=t('sfree.effT',{km:splN(stfEff(km,up))});b.querySelector('p').textContent=t('sfree.effP',{a:splN(km),up:fmtNum(up)});
+  b.querySelector('b').textContent=t('sfree.effT',{km:splN(stfEff(km,up))});b.querySelector('p').textContent=t('sfree.effP',{a:splN(km),up:fmtNum(up)});stmLive(km,up);
 }
 document.addEventListener('input',e=>{if(e.target&&(e.target.id==='sp_up'||e.target.id==='sp_km')&&document.getElementById('stfeff'))stfEffLive()});
 function stfMakeC25k(sc){
@@ -185,7 +189,7 @@ function stfAgainDo(sc){
 function stfMoreDo(sc){
   const p=stpOn(sc), n=p&&stfBaseMore(p);closeSheet();
   if(!n){toast(t('sfree.moreNo'),{kind:'warn'});return}
-  delete splTop().w;haptic('ok');render();toast(t('sfree.moreDone'),{kind:'ok'});
+  delete splTop().w;haptic('ok');render();toast(stmMoreDone(n),{kind:'ok'});
 }
 /* Too few runs for any plan: from nothing is the one that needs none. */
 function stfFew(sc){closeSheet();if(!splRoom(sc)){proOpen('start');return}splPut(sc,{free:'c25k',km:sc==='swim'?STF_SWIM0.KM:5,date:'',race:'',up:'',size:''});go('splanSet',{sc,step:'days'})}

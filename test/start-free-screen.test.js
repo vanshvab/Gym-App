@@ -23,8 +23,9 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   await t('the programs have a tab with no start: from nothing, a run of one\'s own of 5 and 10 km, running regularly, one\'s own goal',async()=>{
     await run(S.FILL+';'+S.ZERO+"viewSet('splan.prog','race');NAV=[];splanOpen('run')");await tap('.k-bar .k-btn');
     await tap('#seg-splprog [data-v="free"]');is(await ev(()=>viewOf('splan.prog')),'free');
-    ok(await pg.$('#stfc25k'),'no From zero to 5 km');ok(await pg.$('#stfbase'),'no Run regularly');
-    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Your own 5 km run','Your own 10 km run','Run regularly','Your own goal']);
+    /* the seed runs 20 km a week, so the program on top is to keep that */
+    is(await text('#stmkeep h3'),'Keep your form');ok(await pg.$('#stfc25k'),'no From zero to 5 km');ok(await pg.$('#stfbase'),'no Run regularly');
+    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Run faster','Stronger hills','From zero to 5 km','Your own 5 km run','Your own 10 km run','Run regularly','Your own goal']);
   });
   await t('from nothing: the three days used so far, then the plan; nine weeks of minutes, eight of running in week 1',async()=>{
     await tap('#stfc25k');is(await nav(),['splan','splanSet:dist','splanSet:days']);
@@ -58,6 +59,29 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     ok(/^Trail 21 km/.test(await text('.spl-hero h2')),await text('.spl-hero h2'));ok(/D\+ 800 m/.test(await text('.spl-hero')),await text('.spl-hero'));
     is(await ev(()=>document.querySelector('.spl-k3 b').textContent),'800 m');
     ok(await ev(()=>stpOn('run').weeks.some(w=>w.slots.some(s=>s.k==='long'&&s.up>0))),'no long run climbs');
+  });
+  /* 21 km with 800 m typed, the scale moved to 30 km: 30 + 8 = 38 km on the flat */
+  await t('the scale under a number moves the number, what it weighs together and the drawing; where the climbs are is kept in the plan',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='splanSet trail').go);const d=await ev(()=>document.querySelector('.stm-c path').getAttribute('d'));
+    await ev(()=>{const r=document.getElementById('sp_km_r');r.value=30;r.dispatchEvent(new Event('input',{bubbles:true}))});await wait();
+    is(await ev(()=>document.getElementById('sp_km').value),'30');await pg.waitForFunction(()=>splDraft('run').km===30,null,{timeout:5000});ok(/About 38 km of flat running/.test(await text('#stfeff')),await text('#stfeff'));
+    ok(await ev(()=>document.querySelector('.stm-c path').getAttribute('d'))!==d,'the drawing stood still');
+    await pg.fill('#sp_km','21');is(await ev(()=>document.getElementById('sp_km_r').value),'21');
+    await ev(()=>stmPut('run',{ground:'flat'}));await wait();is(await ev(()=>splDraft('run').ground),'flat');ok(await ev(()=>/Climbs are on the treadmill/.test(document.body.innerText)),'nothing said about flat land');
+    is(await ev(()=>splQ(splDraft('run')).ground),'flat');
+  });
+  /* 20 km a week, two thirds of it 13.4 → two runs a week on two days */
+  await t('Keep your form: two days, how much and which fast run, then a plan of eight weeks that says its name',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='splanSet keep').go);is(await text('.spw-hd span'),'Easier than now');
+    const need=parseFloat(await text('.spw-f b'));ok(need<=13.6&&need>=12,'two thirds of 20.3 km is 13.6, shown '+need);await tap('#seg-stmamt [data-v="now"]');ok(parseFloat(await text('.spw-f b'))>need,'as now is no more than enough');await tap('#seg-stmamt [data-v="need"]');
+    await tap('.k-bar .k-btn');is(await nav(),['splan']);
+    is(await ev(()=>{const p=stpOn('run');return[p.mode,p.amt,p.weeks.length,p.race,Math.max(...p.weeks.map(w=>w.slots.length)),calList().filter(x=>x.kind==='race').length]}),['keep','need',8,'',2,0]);
+    ok(/Keep your form/.test(await text('.spl-hero h2')),await text('.spl-hero h2'));
+  });
+  await t('a trail near hills: the long run is by effort with its climb, the downhill run has its pieces, the whole plan shows time and climb',async()=>{
+    await run(S.SCREENS.find(x=>x.id==='nd-sport-run-climb').go);ok(/m climb/.test(await text('#spdcard'))&&/even effort, not pace/.test(await text('#spdgoal')),await text('#spdcard'));
+    await run(S.SCREENS.find(x=>x.id==='nd-sport-run-down').go);ok(/\d × 2 min down/.test(await text('#spdgoal')),await text('#spdgoal'));
+    await run(S.SCREENS.find(x=>x.id==='splanWeeks climb').go);is(await ev(()=>document.querySelectorAll('#stmtw .stm-w').length===stpOn('run').weeks.length),true);
   });
   await t('running regularly: eight weeks, no start in the calendar',async()=>{
     await run(S.FILL+';'+S.ZERO+S.BASE+"NAV=[{screen:'splan',params:{sc:'run'}}]");

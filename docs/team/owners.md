@@ -284,6 +284,8 @@ endurance   public/js/domain/start-plan.js
 endurance   public/js/domain/bike-plan.js
 endurance   public/js/ui/bike-plan.js
 endurance   public/js/domain/start-own.js
+endurance   public/js/domain/start-more.js
+endurance   public/js/ui/screen-more.js
 endurance   public/js/domain/start-adapt.js
 endurance   public/js/ui/screen-start.js
 endurance   public/js/ui/screen-start-set.js

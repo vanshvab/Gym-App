@@ -7217,7 +7217,13 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 @media (max-width:359px){.spl-hero{padding-right:140px}.spl-hero img{width:134px}.spl-hero h2{font-size:25px}.spl-r{grid-template-columns:28px 44px minmax(0,1fr) auto;gap:8px}.spl-g{width:44px;height:24px}.spl-k3>div{padding:0 9px}.spl-k3 b{font-size:17px}.spl-k3 small{font-size:13px}.spl-days button{font-size:14px}}
 /* the plan set up (ui/screen-start-set.js): surfaces stay neutral, the sport's hue is on a line, an icon or what is chosen */
 /* with no start, a trail (ui/screen-free.js) */
-.stf-eff b{display:block;font-size:var(--fs-md)}.stf-pic{display:none}
+.stf-eff b{display:block;font-size:var(--fs-md)}
+/* the plans that hold the week, and a trail by time and climb (ui/screen-more.js) */
+.stm-p svg{display:block;width:100%;height:40px;margin-top:auto;color:var(--fg-3)}.stm-c{display:block;width:100%;height:auto;margin-bottom:var(--sp-2)}.stm-g svg{display:block;width:100%;height:40px;color:var(--sport)}
+.stm-k{display:flex;gap:var(--sp-4);margin-bottom:var(--sp-2);font-size:14px;color:var(--fg-2)}.stm-k span{display:flex;align-items:center;gap:6px}.stm-k i{width:16px;height:5px;border-radius:2px;background:var(--sport)}
+.stm-w,.stm-n{display:grid;align-items:center;gap:8px;min-height:30px;font-size:14px;color:var(--fg-2);font-variant-numeric:tabular-nums}.stm-w{grid-template-columns:32px minmax(0,1fr) 40px 62px}.stm-n{grid-template-columns:32px minmax(0,1fr) 104px;min-height:38px}.stm-w b{font-weight:600;color:var(--fg);text-align:right}.stm-w.now>span:first-child{font-weight:700;color:var(--fg)}.stm-w .r,.stm-n .r{text-align:right;white-space:nowrap}
+.stm-w .q{display:flex;flex-direction:column;gap:2px}.stm-w .q i{height:5px;border-radius:2px;background:var(--sport)}.stm-n .b{display:flex;align-items:flex-end;gap:0;height:20px}.stm-n .b i{height:20px;border-radius:3px;background:var(--sport);box-shadow:inset -2px 0 var(--tile)}.stm-n .b i.u{height:9px}
+.stm-k i.u,.stm-w .q i.u,.stm-n .b i.u{background:color-mix(in srgb,var(--fg) 45%,var(--tile))}.stf-pic{display:none}
 .spw{display:flex;flex-direction:column;gap:22px;padding-bottom:var(--sp-5)}.spw>*{min-width:0}.spw .k-segrow>button{min-height:var(--tap)}
 .spl .k-segrow>button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:5px;width:18px;height:3px;margin-left:-9px;border-radius:1px;background:var(--sport)}.spl .k-segrow>button{position:relative}.spl .k-segpill,.spl .k-segstrip:not(.moving) .k-segrow>button[aria-selected="true"]{background:color-mix(in srgb,var(--fg) 15%,var(--tile))}.spl .k-segrow>button[aria-selected="true"]{color:var(--fg)}
 .spw-l{display:flex;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-2);padding:0 2px;font-size:14.5px;line-height:1.35;color:var(--fg-2)}
@@ -9835,6 +9841,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/signin.js"></script>
 <script src="js/data/strings/sleep-fix.js"></script>
 <script src="js/data/strings/smode.js"></script>
+<script src="js/data/strings/smore.js"></script>
 <script src="js/data/strings/splan.js"></script>
 <script src="js/data/strings/sportday.js"></script>
 <script src="js/data/strings/spown.js"></script>
@@ -9972,6 +9979,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/bike-plan.js"></script>
 <script src="js/domain/start-own.js"></script>
 <script src="js/domain/start-free.js"></script>
+<script src="js/domain/start-more.js"></script>
 <script src="js/domain/multi-prep.js"></script>
 <script src="js/domain/race-pace.js"></script>
 <script src="js/domain/race-time.js"></script>
@@ -10246,6 +10254,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-ultra.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-free.js"></script>
+<script src="js/ui/screen-more.js"></script>
 <script src="js/ui/screen-multi.js"></script>
 <script src="js/ui/screen-race-pace.js"></script>
 <script src="js/ui/screen-store.js"></script>

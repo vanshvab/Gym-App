@@ -400,3 +400,17 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   the sport page, `ui/screen-zones.js`), chips sport / distance / pool–open kept by `viewOf`. Test `test/race-time.test.js`.
 - The Vickers & Vertosick coefficients were checked against the paper's Additional file 1 (Europe PMC). OPEN: the start
   plan's own "Now" tile (stpNow) and rpGoal still use Riegel only; switching them to this forecast changes their logic.
+
+## 30 Dec 2026 — running plans that hold the week, and a trail climbed step by step (Ivan, of the picture: «Гарно. Подобається», «Кльово виглядає біг, публікуй»)
+
+- `domain/start-more.js`, `ui/screen-more.js`, `strings/smore.js`, on top of start-free.js; nothing that was there is gone.
+- Programs with no start: Keep your form (8 weeks, 50 / 67 / 100 % of the usual week, one fast run or none), Run faster
+  (8 weeks, the same kilometres, 1–2 fast), Stronger hills (6 weeks). `p.mode`, `p.hold` (the week the share is taken from, so
+  a recount or eight weeks more never shrinks it twice), `p.amt`. Someone who already runs sees Keep your form on top; From
+  zero to 5 km is then a tile. Too few kilometres for a fast run is a warning, never a closed door.
+- Trail: sliders under the two fields, a course drawing, `p.ground` (hills / hill / flat), the climb of a kilometre rising from
+  the person's own (`p.up0`) to the start's, a downhill run a week from week 3. A plan made before has no `ground` and is
+  counted as before. The climb of the hill and downhill runs is not counted in a week's metres, and the screen says so.
+- Sources S1120–S1122 (all level D: the weeks, reps and the ramp's shape are our own). Test `test/start-more.test.js`.
+- Open: sliders not tried on a real iPhone; bike and swim have only what #680 and #689 gave; the live clock does not lead
+  through the steps yet.

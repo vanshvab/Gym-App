@@ -308,7 +308,7 @@ function wkoTotal(ws){
 /* A hard cut and a plan that grows faster than the calm one: the size below, with its weeks. null when that size is
    closed or does not reach the start. */
 function wkoCut(p){
-  const c=wkoHardCut(), i=STP_SIZES.indexOf(p.size); if(!c||i<1||stfIs(p,'c25k'))return null;
+  const c=wkoHardCut(), i=STP_SIZES.indexOf(p.size); if(!c||i<1||stfIs(p,'c25k')||stmMode(p))return null;      // a held week does not grow
   const key='cut:'+p.id+':'+c.id; if(wkoSaid(key))return null;
   const r=stpTune(p,{}).find(x=>x.size===STP_SIZES[i-1]); if(!r||r.shut||!r.a||!r.a.b.ok)return null;
   return{k:'cut',key:key,size:r.size,from:p.size,pct:Math.abs(c.pct||0),deficit:c.deficit,low:c.low||null,a:r.a};

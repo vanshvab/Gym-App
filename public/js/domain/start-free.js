@@ -69,8 +69,8 @@ function stfTrail(weeks,km,up){
 /* A trail plan's fast work is on hills unless the person chose otherwise. */
 const stfTrailOwn=own=>own&&own.kinds&&own.kinds.length?own:Object.assign({},own,{kinds:['hill']});
 /* The top of a build as it is run. */
-function stfTrailTop(b,km,up){
-  const l=stfTrail(b.weeks,km,up);
+function stfTrailTop(b,q){
+  const l=stmTrailOf(b.weeks,q);
   return{week:stpR(Math.max(0,...l.map(stpKm))),long:Math.max(0,...[].concat(...l.map(w=>(w.slots||[]).filter(s=>s.k==='long').map(s=>s.km)))),up:Math.max(0,...[].concat(...l.map(w=>(w.slots||[]).map(s=>s.up||0))))};
 }
 
@@ -171,5 +171,6 @@ function stfBaseMake(q){
 /* Eight weeks more, on the same days and size, from what was really done. */
 function stfBaseMore(p){
   if(!stfIs(p,'base'))return null;
+  if(stmMode(p))return stmMore(p);
   return stfBaseMake({sport:p.sports[0],days:p.days,size:p.size,pain:p.pain});
 }
