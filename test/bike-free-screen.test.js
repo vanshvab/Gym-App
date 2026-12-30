@@ -27,6 +27,11 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')}, is=(a,b,m)=>{if(JSON.str
     await show('splanSet bike time');await slide('bkfh',5);await slide('bkfn',4);is(await ev(()=>[splDraft('bike').days.length,document.querySelectorAll('#bkfweek .bkf-d').length]),[4,4]);
     await tap('.k-bar .k-btn');const p=await ev(()=>{const p=stpOn('bike');return{a:+p.amt,m:p.weeks.filter(w=>!w.light).map(bkfMin)}});is(p.a,5);ok(p.m.every(m=>Math.abs(m-300)<=15),JSON.stringify(p.m));
   });
+  await t('the plan made is the plan shown: its firm rides and the place chosen, and "both" puts a firm ride on the trainer',async()=>{
+    await show('splanSet bike time');await tap('[onclick*="where:\'mix\'"]');await ev(()=>stmPut('bike',{pain:'no'}));await wait();const both=await ev(()=>stmBuild(bkfQ(splDraft('bike'))).b.weeks.map(w=>w.slots.filter(s=>s.hard>0).length));ok(both[0]===2,'ASSUMPTION BROKEN: '+both);
+    await tap('.k-bar .k-btn');is(await ev(()=>{const p=stpOn('bike');return[p.where,p.weeks.map(w=>w.slots.filter(s=>s.hard>0).length)]}),['mix',both]);
+    await ev(j=>{(0,eval)(j);render()},S.BIKEOF('x.prep.f'));await wait();is(await ev(()=>bkfTodayPlace()),'trainer');
+  });
   await t('a mountain start: what it weighs and its time follow the slider under the finger',async()=>{
     await show('splanSet bike mount');is([await text('#bkf_k'),await text('#bkf_m')],['100','≈ 5:20']);ok(/133 km/.test(await text('#splanbody')||await ev(()=>document.body.innerText)),'no 133');
     const id=await ev(()=>[...document.querySelectorAll('input[type=range]')][1].id);await slide(id,2000);is(await ev(()=>+splDraft('bike').up),2000);ok(/144 km/.test(await ev(()=>document.body.innerText)),'no 144');

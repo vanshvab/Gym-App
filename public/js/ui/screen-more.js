@@ -33,7 +33,7 @@ function stmLead(sc){
 }
 
 /* ---------- the last question ---------- */
-const stmQOf=(sc,D)=>({sport:sc,mode:D.mode,amt:D.amt,days:D.days,pain:D.pain==='yes',longOn:D.longOn,fast:D.mode==='keep'?(D.fk==='none'?0:1):D.mode==='fast'?(D.fk==='1'||D.fk==='2'?+D.fk:stpFastMax(stpBase(sc).level,D.pain==='yes',D.days)):1,kinds:D.mode==='keep'&&(D.fk==='tempo'||D.fk==='int')?[D.fk]:null});
+const stmQOf=(sc,D)=>sc==='bike'&&bkfIs(D.mode)?bkfQ(D):({sport:sc,mode:D.mode,amt:D.amt,days:D.days,pain:D.pain==='yes',longOn:D.longOn,fast:D.mode==='keep'?(D.fk==='none'?0:1):D.mode==='fast'?(D.fk==='1'||D.fk==='2'?+D.fk:stpFastMax(stpBase(sc).level,D.pain==='yes',D.days)):1,kinds:D.mode==='keep'&&(D.fk==='tempo'||D.fk==='int')?[D.fk]:null});
 const stmPut=(sc,o)=>{splPut(sc,o);haptic('tap');render()};
 function stmBody(sc,D){
   if(sc==='bike')return bkfBody(D);
