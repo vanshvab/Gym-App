@@ -34,16 +34,52 @@ const RICE={i:null,names:['Rice, brown, cooked'],g:180,sure:.9}, NOTE='смаж�
     for(const w of [NOTE,SAID,'cottage cheese','brown, cooked',IMG.slice(30,80)])ok(!all.includes(w),w);
   });
   await t('the same photo again is asked again: no copy of the answer was kept',async()=>{const n=sent.length;st.say=JSON.stringify({foods:[RICE]});await ask(photo());await ask(photo());is(sent.length,n+2)});
-  await t('a calorie, a name that is not a name, or a strange weight refuses the whole answer',async()=>{
-    for(const f of [{...RICE,kcal:200},{...RICE,names:['<b>rice</b>']},{...RICE,names:['200 kcal rice']},{...RICE,names:[]},{...RICE,g:0},{...RICE,g:9000},{...RICE,g:'100'},{...RICE,sure:2}]){
-      st.say=JSON.stringify({foods:[RICE,f]});is((await ask(photo())).data,{off:true,reason:'shape'},JSON.stringify(f))}
-    for(const s of ['no','{"foods":[],"advice":"eat less"}'] ){st.say=s;is((await ask(photo())).data.reason,'shape',s)}
+  /* Ivan, 30 Dec: «коли я фоткаю якісь роли чи булочку чи biff wok та інше. Воно не знаходить нічого»: one odd entry used to
+     refuse the whole plate. */
+  await t('an entry with no name or a strange weight is left out, and the rest of the plate stays',async()=>{
+    for(const f of [{...RICE,names:['<b>rice</b>']},{...RICE,names:[]},{...RICE,g:0},{...RICE,g:9000},{...RICE,g:'100'},null,7]){
+      st.say=JSON.stringify({foods:[RICE,f]});is((await ask(photo())).data,{foods:[RICE]},JSON.stringify(f))}
+    st.say=JSON.stringify({foods:[RICE,{...RICE,names:['7 Up'],sure:2}]});is((await ask(photo())).data.foods[1],{i:null,names:['7 Up'],g:180,sure:.5});
+    st.say='no';is((await ask(photo())).data.reason,'shape');
+    st.say=JSON.stringify({foods:[{...RICE,g:0}]});is((await ask(photo())).data.reason,'shape','nothing of it can be used');
     for(const i of [1,-1,null,.5]){st.say=JSON.stringify({foods:[{...RICE,i}]});is((await ask(line())).data.reason,'shape','i '+i)}
-    st.say='{"foods":[]}';is((await ask(photo())).data,{foods:[]});
+    st.say='{"foods":[],"advice":"eat less"}';is((await ask(photo())).data,{foods:[]});
+  });
+  const P=(kcal,p,f,c)=>({kcal,p,f,c}), BEEF={name:'яловичина',names:['Beef, fried'],g:100,own:2,per:P(250,26,16,0)}, NOOD={name:'локшина',names:['Noodles, cooked'],g:200,own:0,per:P(138,4.5,2.1,25)};
+  const OIL={q:'На чому смажили?',at:'',on:0,opts:[{t:'Без олії',g:0},{t:'На олії',g:10,name:'олія',names:['Oil, sunflower'],per:P(884,0,100,0)}]};
+  const WOK={i:null,names:['Beef wok with noodles'],g:300,sure:.8,name:'Біф вок',per:P(180,11,7,17),parts:[BEEF,NOOD],ask:[OIL]};
+  await t('a dish comes with its figures, its ingredients and a question',async()=>{st.say=JSON.stringify({foods:[WOK]});is((await ask(photo())).data,{foods:[WOK]})});
+  await t('impossible figures, a broken ingredient or a question that cannot be answered are dropped, the dish is not',async()=>{
+    const one=async f=>{st.say=JSON.stringify({foods:[{...WOK,...f}]});return(await ask(photo())).data.foods[0]};
+    for(const per of [P(950,0,100,0),P(300,60,30,30),{kcal:100},P(-1,0,0,0)])ok(!('per' in await one({per})),JSON.stringify(per));
+    ok(!('parts' in await one({parts:[BEEF,{...NOOD,g:-5}]})),'a dish short of an ingredient would be counted short');
+    for(const q of [{...OIL,on:5},{...OIL,on:1},{...OIL,opts:OIL.opts.slice(0,1)},{...OIL,q:'<b>'},{...OIL,opts:[OIL.opts[0],{t:'На олії',g:10}]}])ok(!('ask' in await one({ask:[q]})),JSON.stringify(q));
+    is((await one({ask:[OIL,OIL,OIL]})).ask.length,2);
+    is((await one({ask:[{...OIL,at:'яловичина',on:1}]})).ask[0].at,'яловичина');
+  });
+  await t('a pack: figures read off it are marked as read, on a photo only',async()=>{
+    const Y={i:null,names:['Yogurt'],g:150,sure:.9,name:'Йогурт',per:P(60,10,.2,4),label:true};st.say=JSON.stringify({foods:[Y]});is((await ask(photo())).data.foods[0].label,true);
+    st.say=JSON.stringify({foods:[{...Y,i:0}]});ok(!('label' in (await ask(line())).data.foods[0]));
+  });
+  /* Ivan, 30 Dec, with two photos of a restaurant's menu: «Чи може воно розбирати і такі фото і страви з інгредієнтами?» */
+  await t('a photo of a menu: its dishes to pick from; markup, nameless lines and more than forty are not passed on',async()=>{
+    st.say=JSON.stringify({foods:[],menu:[{no:'6)',name:'Biff med ris',what:'яловичина, овочі, рис'},{no:'',name:'<i>x</i>',what:''},{name:'Suppe'},null]});
+    is((await ask(photo())).data,{foods:[],menu:[{no:'6)',name:'Biff med ris',what:'яловичина, овочі, рис'},{no:'',name:'Suppe',what:''}]});
+    st.say=JSON.stringify({foods:[],menu:Array(60).fill({no:'1',name:'Suppe',what:''})});is((await ask(photo())).data.menu.length,40);
+    st.say=JSON.stringify({foods:[RICE],menu:[{no:'1',name:'Suppe',what:''}]});is((await ask(photo())).data,{foods:[RICE]});
+  });
+  await t('the cheaper model by default, the stronger one only when asked for, for a photo and for words',async()=>{
+    st.say=JSON.stringify({foods:[RICE]});
+    for(const [b,m] of [[photo(),'claude-haiku-5-5'],[photo({strong:true}),'claude-sonnet-5-5'],[{text:SAID,lang:'uk',strong:true},'claude-sonnet-5-5'],[{text:SAID,lang:'uk'},'claude-haiku-5-5']]){await ask(b);is(sent[sent.length-1].model,m)}
+    st.say='{"hard":true}';is((await ask(photo({quick:true}))).data,{foods:[],hard:true});ok(/"hard":true/.test(JSON.stringify(sent.at(-1)).replace(/\\\\/g,'').replace(/\\"/g,'"')));
+    is((await ask(photo())).data.reason,'shape','the short answer only where it was asked for');
+    st.say=JSON.stringify({foods:[{...RICE,per:[130,2.7,.3,28]}]});is((await ask(photo())).data.foods[0].per,P(130,2.7,.3,28));
+    for(const x of [{quick:1},{quick:true,strong:true}])is((await ask(photo(x))).status,400);
+    is((await ask(photo({strong:'claude-opus-5-6'}))).status,400,'the phone does not choose a model');
   });
   await t('only the two shapes the phone makes are taken',async()=>{
     const n=sent.length;
-    for(const b of [{},photo({image:'data:image/png;base64,AAAA'}),photo({image:'https://x.y/a.jpg'}),photo({note:'x'.repeat(201)}),photo({note:7}),photo({lang:'ru'}),photo({text:'x'}),line({items:[]}),line({items:Array(13).fill('x')}),line({text:'x'.repeat(401)}),line({items:['a\nb']}),line({kcal:1})])
+    for(const b of [{},photo({image:'data:image/png;base64,AAAA'}),photo({image:'https://x.y/a.jpg'}),photo({note:'x'.repeat(401)}),photo({note:7}),photo({lang:'ru'}),photo({text:'x'}),line({items:[]}),line({items:Array(13).fill('x')}),line({text:'x'.repeat(401)}),line({items:['a\nb']}),line({kcal:1})])
       is((await ask(b)).status,400,JSON.stringify(b).slice(0,60));
     is(sent.length,n);
   });
@@ -56,10 +92,10 @@ const RICE={i:null,names:['Rice, brown, cooked'],g:180,sure:.9}, NOTE='смаж�
     is((await ask({text:LONG,lang:'uk'})).data,{foods:[VAR,KOM]});is(sent.length,n+1);
     const q=JSON.stringify(sent[n]);ok(q.includes(LONG.slice(0,40)),'the sentence went whole');ok(/Leave out all other talk/.test(q)&&/misheard/.test(q),'the model is told to drop the talk and read misheard words by sense');
   });
-  await t('whole: an entry without its words, without "said", with a calorie or with a part number refuses the answer',async()=>{
-    for(const f of [{...VAR,w:undefined},{...VAR,w:''},{...VAR,w:'x'.repeat(81)},{...VAR,said:'yes'},{...VAR,said:undefined},{...VAR,kcal:300},{...VAR,i:0}]){
-      st.say=JSON.stringify({foods:[KOM,f]});is((await ask({text:LONG,lang:'uk'})).data,{off:true,reason:'shape'},JSON.stringify(f))}
-    st.say='{"foods":[]}';is((await ask({text:'я був у мами',lang:'uk'})).data,{foods:[]},'nothing eaten, nothing listed');
+  await t('whole: an entry without its words is left out, the others stay; nothing eaten, nothing listed',async()=>{
+    for(const f of [{...VAR,w:undefined},{...VAR,w:''},{...VAR,w:7}]){st.say=JSON.stringify({foods:[KOM,f]});is((await ask({text:LONG,lang:'uk'})).data,{foods:[KOM]},JSON.stringify(f))}
+    st.say=JSON.stringify({foods:[{...VAR,said:undefined}]});is((await ask({text:LONG,lang:'uk'})).data.foods[0].said,false);
+    st.say='{"foods":[]}';is((await ask({text:'я був у мами',lang:'uk'})).data,{foods:[]});
   });
   await t('under 18, AI off for the account, and the yes taken back: refused each',async()=>{
     const n=sent.length,k=W.user('kid','Kid',{born:new Date().getFullYear()-16});await yes(k);is((await ask(photo(),k)).status,403);

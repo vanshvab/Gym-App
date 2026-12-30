@@ -74,7 +74,12 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
 ## 4. AI
 
 1. Rules in code work out every number and verdict. AI puts them into words or suggests. It never decides a load, a dose or a
-   diagnosis.
+   diagnosis. One exception, for food (Ivan, 30 Dec 2026: «шукав приблизну вагу та кбжв і додавав», «Саме для цього і потрібен ai»): for a
+   dish or a product our list does not have, AI's grams and calories per 100 g are used. The list always comes first, for the
+   food and for each ingredient; figures that contradict each other are put right by the app; the person can change all of it
+   (`domain/food-guess.js`).
+   A simple food is read by the cheaper model, a hard one by the stronger, and «Порахувати точніше» asks the stronger by hand
+   (same day: «Давай спершу пробувати дешевшу модель … а для складного сонет»).
 2. Every AI answer is marked as made by AI.
 3. Off until the person agrees. Only what the feature needs is sent: no name, email, notes, medicines, diagnoses or cycle.
 4. Requests go to Anthropic only. Personal data is not used to train models. One exception (Ivan, 28 Dec: «давай підключимо або Azure,

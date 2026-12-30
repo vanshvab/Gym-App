@@ -217,6 +217,7 @@ public/
 | `domain/recipe-rules.js` | A recipe's macros, true labels, level gates and difficulty from FOOD_BASE; the hearts (`ST.food.rfav`); a product of one's own in place of an ingredient (`ST.food.rswap`). `ui/screen-recipes.js` draws the catalogue and a recipe's page |
 | `domain/food-sources.js` | Відповідь Open Food Facts чи USDA → продукт у формі застосунку |
 | `domain/food-say.js` | A said or typed sentence about food read into foods and amounts, in Ukrainian, English and Norwegian: numbers, measures, meal, time; what is unclear stays a question (`ui/screen-say.js` draws it) |
+| `domain/food-guess.js` | A food the AI saw or read, turned into a line of the diary: a near match in the base, else the AI estimate; ingredients shared by weight, its questions and answers, when the stronger model is asked (S1180–S1184) |
 | `domain/voice.js` | A recording of speech as numbers: when the sentence is over, the silence cut off, 16 kHz, a WAV (`ui/voice-mic.js` records it) |
 | `domain/food-kind.js` | Яку картинку отримує продукт — за назвою чотирма мовами |
 | `domain/food-label.js` | Етикетка, прочитана моделлю, перевірена перед тим, як їй повірити |

@@ -187,6 +187,7 @@ strings('food',{
   srcBls:         ['Basic food · BLS 4.0, Max Rubner-Institut, CC BY 4.0', 'Базовий продукт · BLS 4.0, Max Rubner-Institut, CC BY 4.0'],
   srcCiqual:      ['Basic food · Ciqual 2025, Anses, CC BY 4.0', 'Базовий продукт · Ciqual 2025, Anses, CC BY 4.0'],
   srcSwiss:       ['Basic food · Swiss Food Composition Database 7.1, FSVO', 'Базовий продукт · Швейцарська база складу харчових продуктів 7.1, FSVO'],
+  srcAi:          ['AI estimate', 'Оцінка AI'],
   rcSrc:          ['My dish', 'Моя страва'],
   myDishes:       ['My dishes', 'Мої страви'],
   myDishesNew:    ['My dishes, make the first one', 'Мої страви, створити першу'],

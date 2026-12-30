@@ -229,8 +229,8 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     await ask();await z(400);
     ok(await p.$('#sy_vyes'),'no question');is(S.sent.length,0);is(S.bodies.filter(x=>/meal/.test(x[0])),[]);
     await p.tap('#sy_vyes');await S.on('');await z(300);
-    is(S.bodies.filter(x=>/meal/.test(x[0])),[['/api/ai/meal',JSON.stringify({text:'два яйця і хачапурі',lang:'uk'})]],'what left the phone: the sentence, whole');
-    is(S.sent.length,1);ok(!/anna/i.test(JSON.stringify(S.sent[0])),'the person went too');
+    is(S.bodies.filter(x=>/meal/.test(x[0])),[{quick:true,text:'два яйця і хачапурі',lang:'uk'},{strong:true,text:'два яйця і хачапурі',lang:'uk'}].map(b=>['/api/ai/meal',JSON.stringify(b)]),'what left the phone: the sentence, whole, and once more for the stronger model, as the first was not sure');
+    is(S.sent.map(x=>x.model),['claude-haiku-5-5','claude-sonnet-5-5']);ok(!/anna/i.test(JSON.stringify(S.sent[0])),'the person went too');
     is(await run(()=>{const l=sayRows(sayEdit())[1];return[l.state,l.alts.map(o=>o.x.en)]}),['ask',['Cheesecake','Borscht']],'taken without a tap');
     await p.tap('.sych .sypick');await z(200);
     is(await run(()=>{const l=sayRows(sayEdit())[1];return[l.state,sayG(l),l.guess]}),['ok',150,true]);ok(/AI/.test(await p.textContent('#sy_r1 .sysub')),'its grams are not marked');
@@ -251,7 +251,7 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     is(L.map(x=>x[1]),['вареники з картоплею, штук десять','компот'],'the lines');ok(L.every(x=>x[0]==='ok'),JSON.stringify(L));
     is(await run(()=>[...document.querySelectorAll('.syask')].length),0,'a question about the talk');
     is(await run(()=>sayG(sayRows(SAY)[1])),250);
-    const b=JSON.parse(S.bodies.filter(x=>/meal/.test(x[0])).at(-1)[1]);is(Object.keys(b).sort(),['lang','text'],'the sentence went whole, as one');
+    const b=JSON.parse(S.bodies.filter(x=>/meal/.test(x[0])).at(-1)[1]);is(Object.keys(b).sort(),['lang','quick','text'],'the sentence went whole, as one');
   });
   /* «описати страву. AI буде сам робити це все» — typed, and a moment after the typing stops the foods are there; the
      field keeps the finger and the words. */
@@ -279,7 +279,7 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     await p.fill('#sy_n','смажене на олії');await p.tap('#sy_look');await z(400);ok(await p.$('.syas'));is(S.sent.length,n);is(S.bodies.length,b0);
     S.net.say=JSON.stringify({foods:[{i:null,names:['Rice, brown, cooked'],g:180,sure:.9},{i:null,names:['chicken breast, grilled'],g:130,sure:.9},{i:null,names:['olive oil'],g:10,sure:.8}]});
     await p.tap('#sy_vyes');await S.on('');await z(700);
-    const b=JSON.parse(S.bodies.at(-1)[1]), raw=Buffer.from(b.image.split(',')[1],'base64');is([Object.keys(b).sort(),b.note],[['image','lang','note'],'смажене на олії']);
+    const b=JSON.parse(S.bodies.at(-1)[1]), raw=Buffer.from(b.image.split(',')[1],'base64');is([Object.keys(b).sort(),b.note],[['image','lang','note','strong'],'смажене на олії']);
     ok(!/Exif|GPS/.test(raw.toString('latin1')),'the photo went with its EXIF');is(await run(async u=>{const i=new Image();i.src=u;await i.decode();return[i.width,i.height]},b.image),[1024,768]);
     is(await run(()=>sayRows(SAY).map(l=>[l.o.b,sayG(l),l.guess])),[['rice-b-c',180,true],['chk-cook',130,true],['olive-oil',10,true]]);is(await S.diary(),[]);
     is(await run(()=>{sayKeep();return/data:image/.test(JSON.stringify(Object.assign({},localStorage))+JSON.stringify(Object.assign({},sessionStorage))+JSON.stringify(ST))}),false,'the photo was kept');
@@ -335,7 +335,7 @@ const EATEN=[['Яйце, варене',100],['Хліб білий',25],['Мас�
     const jpg=Buffer.from((await run(()=>{const c=document.createElement('canvas');c.width=900;c.height=1200;c.getContext('2d').fillRect(0,0,900,1200);return c.toDataURL('image/jpeg')})).split(',')[1],'base64');
     await p.setInputFiles('.syci input',{name:'a.jpg',mimeType:'image/jpeg',buffer:jpg});await S.on('note');await p.fill('#sy_n','половина порції');
     S.net.say=JSON.stringify({foods:[{i:null,names:['Rice, brown, cooked'],g:90,sure:.9}]});await p.tap('#sy_look');await S.on('scan').catch(()=>{});await S.on('');await z(700);
-    is(S.sent.length,s0+2);ok(JSON.stringify(S.sent.at(-1)).includes('половина порції'));is(await run(()=>sayRows(SAY).map(l=>sayG(l))),[90]);await p.tap('#sy_add');await z(400);is((await S.diary()).map(x=>x[1]),[100,60,90]);
+    is(S.sent.length,s0+2,'a photo with a note goes to the stronger model at once');ok(JSON.stringify(S.sent.at(-1)).includes('половина порції'));is(await run(()=>sayRows(SAY).map(l=>sayG(l))),[90]);await p.tap('#sy_add');await z(400);is((await S.diary()).map(x=>x[1]),[100,60,90]);
   });
   await t('at that same moment another account has no way in, and the server refuses both, whatever it said yes to',async()=>{
     const u=S.W.user('gala','Gala'), h0=S.heard.length, s0=S.sent.length;for(const k of ['ai.voice','ai.meal'])await S.W.call('POST','consents',{kind:k,granted:true,v:'2'},u);

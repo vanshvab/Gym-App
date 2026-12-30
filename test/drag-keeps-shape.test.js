@@ -147,7 +147,10 @@ async function main(part){
     /* the finger stands on the words, not on a button inside */
     b.p=[c.x?b.b.x+b.b.w/2:Math.min(b.b.x+110,b.b.x+b.b.w/2),b.b.y+Math.min(b.b.h/2,26)];return b};
   const film=(a,c,b)=>a.page.evaluate(o=>__film(o),{held:c.held,row:c.row,rest:/#scrim|#bzord/.test(c.row)?REST.split(',').map(x=>'#scrim '+x).join():REST,txt:b.txt});
-  const cut=a=>a.page.evaluate(()=>{window.__ON=0;return window.__F});
+  /* The film ends once the row is down: after a frame that held it, two that do not. The landing runs on the page's own clock, which a
+     loaded machine runs late, and the waits below ended before it («it never landed», CI 30 Dec). A row that stays held is still caught. */
+  const cut=async a=>{await a.page.waitForFunction(()=>{const F=window.__F,i=F.map(f=>!!f.h).lastIndexOf(true);return i>=0&&F.length>i+2},null,{timeout:6000,polling:50}).catch(()=>{});
+    return a.page.evaluate(()=>{window.__ON=0;return window.__F})};
 
   const run=async(a,d,c,tag)=>{
     const W={w:d.w,h:d.h};
