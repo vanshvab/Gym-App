@@ -82,8 +82,20 @@
    "batch_id": "msgbatch_014biR41b4tW5czJH8gBBv3M",
    "stage": 1,
    "model": "claude-haiku-5-5",
-   "status": "submitted",
-   "estimate_usd": 0
+   "status": "ended",
+   "estimate_usd": 0,
+   "tokens": {
+    "claude-haiku-5-5": {
+     "input": 1907,
+     "output": 666,
+     "cacheRead": 0,
+     "cacheWrite": 0,
+     "searches": 0
+    }
+   },
+   "cost_usd": 0.0003,
+   "ended": "2026-12-30T08:40:30.451Z",
+   "failed": 0
   }
  ]
 }
