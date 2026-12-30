@@ -5,7 +5,7 @@
    використатись і правильно розподілитись з реалістичним %».
 
    In: one food as worker/meal.js gives it, {n: its English names, name, g, per, parts:[{name,names,g,own,per}], said}, and
-   pg, the grams the person set part by part. In this order, the surer source first:
+   partG, the grams the person set part by part. In this order, the surer source first:
      1. the food itself in the app's list, where its name and its energy both agree with what AI saw
      2. a dish: its ingredients, each counted from the list where the list has it, else from AI's figures
      3. a plain food the list does not have: AI's figures per 100 g, put right where they contradict each other
@@ -57,14 +57,14 @@ function guessShares(parts,g){
 function guessFood(a){
   const per=guessPer(a.per), name=String(a.name||(a.n||[])[0]||'').trim().slice(0,80); if(!per||!name)return null;
   /* read off the pack: that is the food, and no row of the list is nearer to it */
-  if(a.label&&!a.asked&&!a.pg)return{food:{name:name,en:a.n[0],src:'custom',ai:1,code:null,per:per},g:a.g,parts:[]};
-  const parts=(a.parts||[]).length>1?a.parts:null, listed=!!parts&&(!!a.pg||!!a.asked||parts.some(function(p){return p.own}));
+  if(a.label&&!a.asked&&!a.partG)return{food:{name:name,en:a.n[0],src:'custom',ai:1,code:null,per:per},g:a.g,parts:[]};
+  const parts=(a.parts||[]).length>1?a.parts:null, listed=!!parts&&(!!a.partG||!!a.asked||parts.some(function(p){return p.own}));
   /* It must be that very food: "chicken shawarma wrap" is no chicken salad wrap. Ingredients listed by the person are the
      dish, whatever the list has under its name. */
   const b=listed?null:guessBase(parts?a.n.slice(0,1):a.n,per,1);
   if(b)return{base:b.base};
   if(!parts)return{food:{name:name,en:a.n[0],src:'custom',ai:1,code:null,per:per},g:a.g,parts:[]};
-  const gs=a.pg||guessShares(parts,a.g), rows=[];
+  const gs=a.partG||guessShares(parts,a.g), rows=[];
   parts.forEach(function(p,j){
     const x=guessPer(p.per), b=x&&guessBase(p.names,x,GUESS_WORDS), g=+gs[j]; if(!(g>0)||!x)return;
     rows.push({j:j,own:p.own,name:p.name,g:g,kcal:(b||{per:x}).per.kcal*g/100,item:Object.assign({name:p.name,g:g,per:b?b.per:x},b?{nut:b.nut||{},base:b.base}:{})});

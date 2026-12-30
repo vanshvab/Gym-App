@@ -163,7 +163,7 @@ if(typeof document!=='undefined'&&document.addEventListener)
 /* ---------- the photo ---------- */
 const SAY_PX=1024;
 /* A new photo starts from nothing. */
-function sayFresh(){const s=sayEdit();sayHush();s.err='';s.img='';s.ph=null;s.menu=null;s.note='';s.t='';s.ed={};s.R=null}
+function sayFresh(){const s=sayEdit();s.hand=false;sayHush();s.err='';s.img='';s.ph=null;s.menu=null;s.note='';s.t='';s.ed={};s.R=null}
 function sayCam(){
   const s=sayEdit();
   sayFresh();
@@ -278,6 +278,7 @@ async function sayAiLines(me,force,how){
   await sayShops(r.foods);
   if(me&&SAYR!==me)return r;
   if(sayFlat(s)!==text)return null;                 // typed over while it was away
+  if(document.activeElement!==$('#sy_t'))s.hand=false;   /* never under the finger that is typing it */
   s.ai={t:text,st:st,f:r.foods.filter(function(f){return f&&typeof f.w==='string'})};s.R=null;
   sayKeep();return r;
 }
@@ -338,7 +339,7 @@ function sayGrams(l,g){
 }
 /* A food worked out by domain/food-guess.js, on its line. null: the line stays with what the phone read, or is a choice. */
 function sayGuess(l,a){
-  const listed=!!a.pg||!!a.asked||(a.parts||[]).some(function(p){return p.own}), own=l.state==='ok'&&!l.o.b&&!l.o.d;
+  const listed=!!a.partG||!!a.asked||(a.parts||[]).some(function(p){return p.own}), own=l.state==='ok'&&!l.o.b&&!l.o.d;
   if(!listed&&l.state==='ok'&&(own||guessNear(l.o.x.per,guessPer(a.per))))return null;
   if(!a.parts&&a.s<GUESS_HARD.sure&&a.n.length>1&&sayNames(a.n).length>1)return null;
   const r=guessFood(a); if(!r)return null;
@@ -436,12 +437,13 @@ function sayText(v){
   s.R=null;sayPaint();
 }
 function sayTyped(el){
+  if(!$('#sy_top').classList.contains('short'))sayEdit().hand=true;
   const s=sayEdit(); if(SAYR){sayHush();sayPaint()}
   s.t=el.value.slice(0,400);s.R=null;s.err='';if(!s.t.trim())s.v=false;
   clearTimeout(SAYT);SAYT=setTimeout(function(){sayKeep();if(sayHere())sayPaint()},250);
   sayAiSoon();
 }
-function sayClear(){const s=sayEdit();sayHush();clearTimeout(SAYQ);s.t='';s.ed={};s.w=null;s.v=false;s.ph=null;s.ai=null;s.note='';s.img='';s.on='';s.R=null;s.err='';const f=$('#sy_t');if(f)f.value='';sayKeep();sayPaint();sayField()}
+function sayClear(){const s=sayEdit();s.hand=false;sayHush();clearTimeout(SAYQ);s.t='';s.ed={};s.w=null;s.v=false;s.ph=null;s.ai=null;s.note='';s.img='';s.on='';s.R=null;s.err='';const f=$('#sy_t');if(f)f.value='';sayKeep();sayPaint();sayField()}
 /* The lines as they stand: read from the words, then what the person changed. */
 function sayRows(s){
   if(!s.R){
@@ -452,7 +454,7 @@ function sayRows(s){
   }
   const seen={};
   return s.R.lines.slice(0,SAY_LINES).map(function(l){
-    const n=seen[l.said]=(seen[l.said]||0)+1, k=l.said+(n>1?'#'+n:''), e=s.ed[k], a0=l.photo?sayMeant(l.photo):e&&e.ai||l.whole, a1=a0&&e&&e.qa?guessAnswer(a0,e.qa):a0, a=a1&&e&&e.pg?Object.assign({},a1,{pg:e.pg}):a1;
+    const n=seen[l.said]=(seen[l.said]||0)+1, k=l.said+(n>1?'#'+n:''), e=s.ed[k], a0=l.photo?sayMeant(l.photo):e&&e.ai||l.whole, a1=a0&&e&&e.qa?guessAnswer(a0,e.qa):a0, a=a1&&e&&e.partG?Object.assign({},a1,{partG:e.partG}):a1;
     let o=Object.assign({},l,{k:k});
     if(e&&e.off)return null;
     if(a)o=Object.assign(sayAiOn(o,a),{k:k});
@@ -497,7 +499,7 @@ function sayPartStep(i,j,d){
   const P=sayParts(l), n=l.src.parts.length, gs=Array(n).fill(0); P.forEach(function(p){gs[p.j]=p.g});
   const st=gs[j]<10||d<0&&gs[j]===10?1:gs[j]<50||d<0&&gs[j]===50?5:10, g=Math.max(0,Math.round((gs[j]+d*st)/st)*st);
   if(!g&&P.length<2||g>FOOD_MAX_G)return;
-  gs[j]=g;saySet(l.k,{pg:gs,g:null,w:null});
+  gs[j]=g;saySet(l.k,{partG:gs,g:null,w:null});
 }
 /* A question under a food answered with a tap; the sums change at once, and nothing is asked of AI again. Grams set part by
    part stay, but for the ingredient the answer is about. */
@@ -505,13 +507,13 @@ function sayAnswer(i,q,j){
   const s=sayEdit(), l=sayRows(s)[i]; if(!l||!l.asks)return;
   const qa=Object.assign({},l.qa); qa[q]=j;
   const e=s.ed[l.k]||{}, v={qa:qa};
-  if(e.pg){const was=guessAnswer(l.a0,l.qa).parts||[], now=guessAnswer(l.a0,qa).parts||[];v.pg=now.length?now.map(function(p,n){return was[n]&&was[n].name===p.name&&was[n].g===p.g&&e.pg[n]!=null?e.pg[n]:p.g}):null}
+  if(e.partG){const was=guessAnswer(l.a0,l.qa).parts||[], now=guessAnswer(l.a0,qa).parts||[];v.partG=now.length?now.map(function(p,n){return was[n]&&was[n].name===p.name&&was[n].g===p.g&&e.partG[n]!=null?e.partG[n]:p.g}):null}
   haptic('tap');saySet(l.k,v);
 }
 /* What was eaten the last time under this name, with its grams: one tap and it is that. */
 function sayUsual(i){
   const l=sayRows(sayEdit())[i], x=l&&l.usual; if(!x)return;
-  haptic('tap');saySet(l.k,{f:{x:foodCore(x)},g:+x.g,u:null,ug:1,st:10,w:null,qa:null,pg:null});
+  haptic('tap');saySet(l.k,{f:{x:foodCore(x)},g:+x.g,u:null,ug:1,st:10,w:null,qa:null,partG:null});
 }
 /* What the dish is made of, in the dish's own card (Ivan, 30 Dec, of a sheet that held it: «Не зручно. Треба краще видачу зробити»):
    open when it is the only food of the list, else a tap away; s.open what the person opened or closed, by the line. */
@@ -720,15 +722,17 @@ function sayFoot(){
   const s=sayEdit(), b=$('#sy_bar'), h=$('#sy_tot'); if(b)b.innerHTML=tr(sayBarHtml(s));
   if(h)h.innerHTML=tr(sayTotHtml(saySum(sayRows(s))));
 }
-const sayShort=s=>!s.on&&sayRows(s).length>0;
+/* one line of the sentence over a finished list. A sentence typed by hand from the open field keeps its four lines: the
+   list appears under it as it is typed and must not jump when the field is left (test/layout-stability.test.js) */
+const sayShort=s=>!s.on&&!s.hand&&sayRows(s).length>0;
 const sayTopOn=s=>!s.on&&!s.img&&!s.ph;
 /* Only what is under the field is drawn again: the field itself, and the keyboard with it, never moves. */
 function sayPaint(){
   if(!sayHere()||!$('#sy_list'))return;
   const s=sayEdit(), x=$('#sy_x');
   $('#sy_list').innerHTML=tr(sayListHtml(s));
-  /* once there is a list the sentence takes one line; not under the finger that is typing it */
-  $('#sy_top').classList.toggle('short',sayShort(s)&&document.activeElement!==$('#sy_t'));
+  /* a list the AI or a voice brought: the sentence takes one line */
+  $('#sy_top').classList.toggle('short',sayShort(s));
   $('#sy_top').hidden=!sayTopOn(s);$('.syscr').dataset.on=s.on;
   if(x)x.classList.toggle('off',!s.t);
   sayFoot();micRun();camGuard();
