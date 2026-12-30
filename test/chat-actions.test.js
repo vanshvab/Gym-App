@@ -45,6 +45,14 @@ const WORDS={
   uk:{reply:'Відповісти',copy:'Скопіювати',edit:'Редагувати',del:'Видалити',edited:'змінено',gone:'Повідомлення видалено',editing:'Редагування'}};
 
 async function hold(pg,id){
+  /* The list can still move between the point being read and the finger coming down: on a loaded machine the press then landed on
+     the message above, and its menu has no Delete («no row Видалити», CI 30 Dec; 3 runs in 14 under load). What the finger touched
+     is read off the page itself; the wrong message is let go and aimed at again. A menu that does not open on the right one stays red. */
+  for(let i=0;i<6;i++)if(await press(pg,id))return;
+  throw new Error('ASSUMPTION BROKEN: the finger never landed on '+id);
+}
+async function press(pg,id){
+  await pg.evaluate(()=>{window.__downOn=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('#thread .clb');window.__downOn=b?b.getAttribute('data-mid'):''},{capture:true,once:true})});
   /* Under load the thread can be mid-redraw (a sheet fading out, a list coming back): wait until the message is
      drawn, has a box, and is itself what the finger lands on, and take the point from that same moment. */
   const pt=await (await pg.waitForFunction(id=>{
@@ -59,8 +67,10 @@ async function hold(pg,id){
   await pg.evaluate(()=>{window.__holdAt=null});
   /* The finger stays down until the bar is open: the page opens it on its own timer (CL_HOLD), which a loaded machine fires
      late, and a release by the wall clock came first (CI, 29 Dec: «no row Видалити»). A person keeps holding the same way. */
-  await pg.mouse.move(pt.x,pt.y);await pg.mouse.down();await pg.waitForTimeout(500);
-  await pg.waitForFunction(()=>!!document.getElementById('clrx'),null,{timeout:8000}).catch(()=>{});await pg.mouse.up();await settle(pg);
+  await pg.mouse.move(pt.x,pt.y);await pg.mouse.down();
+  if(await pg.evaluate(()=>window.__downOn)!==id){await pg.mouse.up();await pg.evaluate(()=>clRxClose());await settle(pg);return false}
+  await pg.waitForTimeout(500);
+  await pg.waitForFunction(()=>!!document.getElementById('clrx'),null,{timeout:8000}).catch(()=>{});await pg.mouse.up();await settle(pg);return true;
 }
 /* The layer as drawn: the menu's rows, and whether the bar, the lifted message and the menu are on screen and apart. */
 const layer=pg=>pg.evaluate(()=>{
