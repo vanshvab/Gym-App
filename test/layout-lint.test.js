@@ -475,7 +475,6 @@ const PRO_SCREENS=[
   {id:'pro-why', go:PRO_SIGN('free')+"PROUI.why='stats';"+PRO_AT},
   {id:'pro-conn', go:PRO_SIGN('free')+"CSTAT={url:'https://overhuman.app/mcp',services:['a','b'],grants:[]};CONNS=['a','b'];PROUI.why='integrations';"+PRO_AT},
   {id:'pro-prog', go:PRO_SIGN('free')+"window.__room=window.__room||planRoom;planRoom=function(){return false};setTimeout(function(){planRoom=window.__room},0);PROUI.why='programs';"+PRO_AT},
-  {id:'pro-pop',     go:PRO_SIGN('free')+"NAV=[];TAB='food';render();proOpen('stats')"},
   {id:'pro-stats',   go:PRO_SIGN('free')+"NAV=[{screen:'stats'}]"},
   {id:'pro-weekly',  go:PRO_SIGN('free')+"NAV=[{screen:'weekly'}]"},
   {id:'pro-swap',    go:PRO_SIGN('free')+"NAV=[];ST.draft=null;var m=ST.mesos.find(x=>x.active);beginDay(m,0,mesoWeek(m));NAV=[{screen:'swap',params:{ei:0}}];render();swapWhy('plain')"},
@@ -551,6 +550,7 @@ const CREW_SHEETS=[
   {id:'sheet:safety',go:CN_AT+"(function(){const s=ST.settings,a=s.safety,r=s.sportRun,d=ST.draft,c=CL().consent;s.safety=null;s.sportRun='';ST.draft=null;CL().consent=null;safetyFirst(function(){});s.safety=a;s.sportRun=r;ST.draft=d;CL().consent=c})()"},
   {id:'sheet:shown in a program', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('prog')"},
   {id:'sheet:shown in a workout', go:CREW_SIGN+PROF_ME+"NAV=[{screen:'profVis',params:{}}];render();pvIn('work')"},
+  {id:'sheet:pro pop', go:PRO_SIGN('free')+"NAV=[];TAB='food';render();proOpen('stats')"},
   {id:'sheet:pro cancel', go:PRO_SIGN('fresh')+PRO_AT+"render();proCancelAsk()"},
   {id:'sheet:pro withdraw', go:PRO_SIGN('fresh')+PRO_AT+"render();var __u=uiBusy;uiBusy=async function(){return{confirm:'w1',name:'Oleksandra Bondarenko-Hrytsenko',contract:'OVERHUMAN Pro',ordered:Date.now(),to:'oleksandra.bondarenko@example.com',amount:4900,currency:'NOK'}};proWithdrawAsk();uiBusy=__u"},
   /* the analysis is on Analytics · Gym: chosen here, as with a ride among the workouts the tab opens on all of them */
