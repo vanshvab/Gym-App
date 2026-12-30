@@ -25,6 +25,7 @@ strings('say',{
   byAi:       ['AI estimate', 'оцінка AI'],
   aiNote:     ['The grams are an AI estimate. Tap a number to correct it.', 'Грами приблизні, це оцінка AI. Торкнись числа, щоб виправити.'],
   aiNoteK:    ['Grams and ingredients are an AI estimate. Tap a food to correct it.', 'Грами й склад приблизні, це оцінка AI. Торкнись страви, щоб виправити.'],
+  usualIs:    ['As last time: {name}, {n} g', 'Як минулого разу: {name}, {n} г'],
   eat:        ['How much was eaten', 'Скільки зʼїдено'],
   eatAll:     ['All', 'Усе'],
   strong:     ['Work it out more precisely', 'Порахувати точніше'],

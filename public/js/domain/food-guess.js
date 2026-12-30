@@ -73,6 +73,32 @@ function guessFood(a){
   return{food:Object.assign(f,{en:a.n[0],ai:1}),g:Math.round(rows.reduce(function(s,r){return s+r.g},0)*10)/10,
     parts:rows.map(function(r){return{j:r.j,own:r.own,name:r.name,g:r.g,kcal:r.kcal}})};
 }
+/* The words of a name in any language, by their first four letters, so an ending does not matter; the brand is no word of it. */
+const guessStems=(s,brand)=>{const b=brand?guessStems(brand):[];return[...new Set((String(s||'').toLowerCase().match(/[\p{L}\p{M}]{3,}/gu)||[]).map(function(w){return w.slice(0,4)}))].filter(function(w){return b.indexOf(w)<0})};
+/* How many of the words of the shorter name the other one has, 0 to 1. */
+function guessAlike(a,b){const s=a.length<=b.length?a:b, l=s===a?b:a;return s.length?s.filter(function(w){return l.indexOf(w)>=0}).length/s.length:0}
+/* The product of the shops' list that a food with a brand is, or null: the same brand, the same name, and energy that agrees.
+   Ivan, 30 Dec, of exact figures for brands: «Все впроваджуємо». */
+function guessShop(list,a){
+  const per=guessPer(a.per), B=guessStems(a.brand); if(!per||!B.length)return null;
+  const W=guessStems(a.name,a.brand).concat(guessStems((a.n||[])[0],a.brand)); let best=null, top=0;
+  (list||[]).forEach(function(x){
+    const own=guessStems((x.brand||'')+' '+x.name), n=guessStems(x.name,a.brand);
+    if(!B.every(function(w){return own.indexOf(w)>=0})||!guessNear(x.per,per))return;
+    const k=n.length?n.filter(function(w){return W.indexOf(w)>=0}).length/n.length:0;
+    if(k>top){top=k;best=x}
+  });
+  return top>=GUESS_WORDS?best:null;
+}
+/* A food this person has eaten before that looks like this one, with the amount of the last time, or null: offered beside the
+   estimate, never put in its place without a tap. */
+function guessUsual(a,mine){
+  const per=guessPer(a.per), W=guessStems(a.name); if(!per||!W.length)return null;
+  return(mine||[]).find(function(x){
+    if(!(+x.g>0)||x.base&&!x.code||!guessNear(x.per,per))return false;
+    const w=guessStems(x.name);return guessAlike(W,w)===1&&(Math.min(W.length,w.length)>1||W.length===w.length);
+  })||null;
+}
 /* The questions about a food that are worth a tap: [{i, q, on, opts:[{t, kcal}]}]. */
 function guessAsks(a){
   return(a.ask||[]).map(function(q,i){

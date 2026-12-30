@@ -88,6 +88,14 @@ const HAIKU='claude-haiku-5-5', SONNET='claude-sonnet-5-5';
   await t('the day of the stronger model used up: a dish is still found, by the cheaper one in full',async()=>{
     W.env.AI_STRONG_DAY='1';net.say=(s,b)=>/hard/.test(JSON.stringify(b))?'{"hard":true}':{foods:[WOK]};await shoot();await on('');is(models(),[HAIKU,HAIKU]);is((await lines())[0][2],400);W.env.AI_STRONG_DAY='99';
   });
+  await t('a brand is looked up in the shops: the pack\'s own figures, and only its brand and name are asked for',async()=>{
+    const asked=[];await p.route('**search.openfoodfacts.org/**',r=>{asked.push(new URL(r.request().url()).searchParams.get('q'));return r.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({hits:[{code:'7000000000001',product_name:'Yoghurt vanilje',brands:['xx:zzmeier'],nutriments:{'energy-kcal_100g':92,proteins_100g:3.6,carbohydrates_100g:13,fat_100g:2.9}}]})})});
+    net.say=()=>({foods:[{i:null,name:'Zzmeier yoghurt vanilje',brand:'Zzmeier',names:['zzyog'],g:150,sure:.9,per:per(80,4,2,12),parts:[]}]});await shoot();await on('');
+    is(await run(()=>{const l=sayRows(sayEdit())[0];return[l.o.x.code,l.o.x.per.kcal,sayG(l)]}),['7000000000001',92,150]);is(asked,['Zzmeier yoghurt vanilje']);
+  });
+  await t('eaten before with other grams: offered under the estimate, and one tap takes it',async()=>{
+    net.say=()=>({foods:[WOK]});await shoot();await on('');is((await lines())[0][2],400);await p.tap('.syusual');await z(100);is((await lines())[0],['ok','Біф вок із рисом',390]);ok(!(await p.$('.syusual')));
+  });
   await t('typed in the ordinary search and not found there: one tap, and it is worked out the same way',async()=>{
     net.say=()=>({foods:[{...WOK,i:undefined,w:'біф вок zz',said:false}]});sent.length=0;
     await run(()=>{NAV=[];SAY=null;formDraftDrop('say');render();openSearch('food')});await p.fill('#sq','біф вок zz');await z(900);

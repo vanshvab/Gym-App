@@ -372,4 +372,7 @@ The touch test read a missing drop target before releasing the gesture. Run timi
   the cheaper model is not enough, `guessAhead` when that is known before asking; `sayBest` in `ui/screen-say.js` runs it.
 - Tests: `food-guess`, `food-any-screen`, `worker-meal`, `food-say-screen`. Claude's replies in them are made up in the shape
   the API gives: it has not been measured on real weighed plates yet.
-- Open: brands looked up by name, the person's usual dishes from a photo.
+- A brand AI read or heard is looked up in the shops' list (`guessShop`, 2.5 s at most); a dish eaten before is offered with
+  its last grams (`guessUsual`), never taken without a tap.
+- The start (`viewSay`) and the search keep their look: Ivan refused a gallery tile there, the gallery is in the camera.
+- Open: 20–30 weighed plates from Ivan, to measure the real error.

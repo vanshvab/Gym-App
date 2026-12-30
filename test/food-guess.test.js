@@ -62,6 +62,16 @@ t('coffee with sugar: the list\'s coffee stays, 8 g of sugar are put into it',()
 });
 t('a question that changes next to nothing is not put: a teaspoon of milk, 3 kcal',()=>{is(c.guessAsks({ask:[{q:'Milk?',at:'',on:0,opts:[{t:'no',g:0},{t:'yes',g:5,name:'milk',names:['milk'],per:per(61,3.2,3.3,4.8)}]}]}),[])});
 
+t('a brand: the shop\'s product of that brand and name, not another flavour, brand or one with other calories',()=>{
+  const x=(name,brand,k)=>({name,brand,per:per(k,10,2,12)}), a={name:'Fjordzz proteinbowl kylling',brand:'Fjordzz',n:['chicken protein bowl'],g:350,per:per(110,10,2,12)};
+  const L=[x('Proteinbowl kylling','Annenzz',110),x('Laksemiddag','Fjordzz',110),x('Proteinbowl kylling','Fjordzz',240),x('Fjordzz Proteinbowl kylling','Fjordzz',108)];
+  is(c.guessShop(L,a),L[3]);is(c.guessShop(L.slice(0,3),a),null);is(c.guessShop(L,{...a,brand:''}),null);
+});
+t('eaten before: the dish of the same name with its last grams; another dish, or a list food, is not offered',()=>{
+  const a={name:'Біф вок із рисом',n:['beef wok'],g:400,per:per(150,9,5,17)}, m=(name,g,k,o)=>({name,g,per:per(k,9,5,17),...o});
+  const mine=[m('Рис',150,150),m('Вок з куркою',300,150),m('Біф вок',420,146)];is(c.guessUsual(a,mine).g,420);
+  is(c.guessUsual(a,mine.slice(0,2)),null);is(c.guessUsual(a,[m('Біф вок',420,300)]),null,'twice the calories is not the same dish');is(c.guessUsual(a,[m('Біф вок',420,146,{base:'x'})]),null);
+});
 /* «Пропиши може більше умов коли haiku треба переключити на sonnet» */
 t('when the cheaper model is not enough, each reason; a banana and a menu are not a reason',()=>{
   const B={names:['banana'],g:118,sure:.95,per:per(89,1.1,.3,23)}, h=f=>c.guessHard({foods:Array.isArray(f)?f:[{...B,...f}]});

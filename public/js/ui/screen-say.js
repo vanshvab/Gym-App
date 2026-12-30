@@ -208,6 +208,7 @@ async function sayLook(strong){
   if(SAYUP){await SAYUP;SAYUP=null}
   const more=foodMoreLoad(), x=strong?await sayOnce(body):await sayBest(body,guessAhead(note),function(){return SAYR===me});
   await more;
+  if(SAYR===me&&!x.r.off)await sayShops(x.r.foods);
   if(SAYR!==me)return;
   const r=x.r, st=x.st;
   if(s.was){const was=s.was;s.was=null;if(r.off||!r.foods.length){SAYR=null;s.ph=was;s.on='';s.err=r.off?sayWhy(r):t('say.noFood');haptic('bad');sayPaint();return}}
@@ -274,6 +275,8 @@ async function sayAiLines(me,force,how){
   const body={text:text.slice(0,400),lang:sayLang()}, x=strong?await sayOnce(body):
     how?await sayBest(body,how==='dish'||guessAhead('',text),function(){return!me||SAYR===me}):{r:await sayMeal(body),st:false}, r=x.r, st=x.st;
   if(me&&SAYR!==me||r.off)return r;
+  await sayShops(r.foods);
+  if(me&&SAYR!==me)return r;
   if(sayFlat(s)!==text)return null;                 // typed over while it was away
   s.ai={t:text,st:st,f:r.foods.filter(function(f){return f&&typeof f.w==='string'})};s.R=null;
   sayKeep();return r;
@@ -291,7 +294,7 @@ function sayAiSoon(){
   },SAY_QUIET_MS);
 }
 /* What Claude said of one food, in the shape domain/food-guess.js reads. */
-const sayMeant=f=>({n:f.names,g:f.g,s:f.sure,name:f.name,per:f.per,parts:f.parts,ask:f.ask,label:f.label});
+const sayMeant=f=>({n:f.names,g:f.g,s:f.sure,name:f.name,per:f.per,parts:f.parts,ask:f.ask,label:f.label,brand:f.brand,shop:f.shop});
 /* One food Claude found in the sentence, as a line: the phone's own reading of its words where that is one food, else its
    names looked up in our base. An amount the phone read that is far from the one Claude counted ("вареники, штук десять")
    gives way to Claude's, marked as an estimate. */
@@ -342,8 +345,21 @@ function sayGuess(l,a){
   if(r.base)return Object.assign(sayGrams(sayChoose(l,basicItem('b:'+r.base)),a.g),{ai:true});
   return Object.assign({},l,{state:'ok',o:{k:'f:'+foodKey(r.food),x:r.food,unit:null,ug:1,q0:r.g,step:r.g<100?10:50},q:Math.round(r.g),guess:true,last:false,near:false,alts:[],ai:true,est:true,parts:r.parts,src:a});
 }
+/* Foods with a brand are looked up in the shops' list, before the list is shown and for SAY_SHOP_MS at most; what is found has
+   the figures of the pack. Only the brand and the name go there, as a typed search does. */
+const SAY_SHOP_MS=2500;
+async function sayShops(F){
+  await Promise.all((F||[]).filter(function(f){return f.brand&&f.per&&!f.label&&!f.shop}).slice(0,3).map(function(f){
+    const q=f.name.toLowerCase().indexOf(f.brand.toLowerCase())>=0?f.name:f.brand+' '+f.name;
+    return new Promise(function(z){
+      setTimeout(z,SAY_SHOP_MS);
+      foodOnline(q,function(list){const x=guessShop(list,sayMeant(f));if(x)f.shop=foodCore(x);z()});
+    });
+  }));
+}
 /* What the model said about a line, put on it. Sure of one food: it is that. Not sure: two or three to choose from. */
 function sayAiOn(l,a){
+  if(a.shop&&!a.asked)return Object.assign(sayGrams(sayChoose(l,sayItem(a.shop)),a.g),{ai:true,est:false,shop:true});
   const w=a.per?sayGuess(l,a):null; if(w)return w;
   const c=sayNames(a.n), alts=c.map(function(x){return x.o});
   let o=l;
@@ -440,7 +456,9 @@ function sayRows(s){
     let o=Object.assign({},l,{k:k});
     if(e&&e.off)return null;
     if(a)o=Object.assign(sayAiOn(o,a),{k:k});
-    if(a&&a.per&&o.state==='ok'&&!(e&&e.f)){const q=guessAsks(a0);if(q.length)Object.assign(o,{asks:q,qa:e&&e.qa||{},a0:a0})}
+    if(a&&a.per&&o.state==='ok'&&!(e&&e.f)){const q=o.shop?[]:guessAsks(a0), u=e&&e.g?null:guessUsual(a0,sayMine());
+      if(u&&!(e&&e.qa)&&(+u.g!==sayG(o)||u.per.kcal!==o.o.x.per.kcal))o.usual=u;
+      if(q.length)Object.assign(o,{asks:q,qa:e&&e.qa||{},a0:a0})}
     if(e&&e.f){const it=sayBack(e.f);if(it){o=Object.assign(sayChoose(o,it),{k:k,mine:true,est:false,parts:null});if(a&&o.guess)o=sayGrams(o,a.g)}}
     if(e&&o.state==='ok'&&+e.g>0)Object.assign(o,{o:Object.assign({},o.o,{unit:e.u||null,ug:+e.ug||1,step:+e.st||1}),q:+e.g/(+e.ug||1),guess:false});
     return o;
@@ -490,8 +508,13 @@ function sayAnswer(i,q,j){
   if(e.pg){const was=guessAnswer(l.a0,l.qa).parts||[], now=guessAnswer(l.a0,qa).parts||[];v.pg=now.length?now.map(function(p,n){return was[n]&&was[n].name===p.name&&was[n].g===p.g&&e.pg[n]!=null?e.pg[n]:p.g}):null}
   haptic('tap');saySet(l.k,v);
 }
+/* What was eaten the last time under this name, with its grams: one tap and it is that. */
+function sayUsual(i){
+  const l=sayRows(sayEdit())[i], x=l&&l.usual; if(!x)return;
+  haptic('tap');saySet(l.k,{f:{x:foodCore(x)},g:+x.g,u:null,ug:1,st:10,w:null,qa:null,pg:null});
+}
 function sayAsksHtml(l,i){
-  return(l.asks||[]).map(function(q){
+  return(l.usual?'<div class="syqa"><div class="k-chips"><button type="button" class="k-chip syusual" onclick="sayUsual('+i+')">'+icon('clock',16)+'<span>'+usr(t('say.usualIs',{name:l.usual.name,n:fmtNum(fnum(l.usual.g))}))+'</span></button></div></div>':'')+(l.asks||[]).map(function(q){
     const on=l.qa[q.i]!=null?l.qa[q.i]:q.on;
     return'<div class="syqa" role="group" aria-label="'+usr(q.q)+'"><span>'+usr(q.q)+'</span><div class="k-chips">'+q.opts.map(function(o,j){
       return'<button type="button" class="k-chip'+(j===on?' on':'')+'" aria-pressed="'+(j===on)+'" onclick="sayAnswer('+i+','+q.i+','+j+')">'+usr(o.t)+'</button>'}).join('')+'</div></div>'}).join('');
