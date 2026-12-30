@@ -120,7 +120,7 @@ function viewStore(p){
   const seg=uiSeg({id:'store_sc',pin:true,label:t('store.filters'),cur:sc,act:'storeSportSet({v})',items:STORE_SPORTS.map(k=>[k,t(STORE_SN[k]),STORE_IC[k]||''])});
   const goals=STORE_GOALS.filter(has);
   /* one row that slides sideways, the same switch as the sport above it (Ivan, 29 Dec, of the chips in two rows: «Це слайдером») */
-  const chips=sc==='all'||goals.length<3?'':uiSeg({id:'store_goal',start:1,label:t('store.goal'),cur:g,act:'storeGoalSet({v})',items:goals.map(k=>[k,t(STORE_GN[k])])});
+  const chips=sc==='all'||goals.length<3?'':uiSeg({id:'store_goal',label:t('store.goal'),cur:g,act:'storeGoalSet({v})',items:goals.map(k=>[k,t(STORE_GN[k])])});
   const secs=(sc==='all'?['gym'].concat(STP_SPORTS):[sc]).map(k=>{
     const E=shown.filter(e=>e.sc===k&&(!fit||e!==fit.e)); if(!E.length)return'';
     const few=sc==='all'&&E.length>STORE_FEW;

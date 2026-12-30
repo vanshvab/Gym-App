@@ -606,6 +606,7 @@ function suggestLoad(exId,m,w,o){
   const sg=planLoad(exId,m,w,o);
   return sg&&!(o&&(o.beforeId||o.date))&&typeof bodyLoad==='function'?bodyLoad(exId,sg):sg;
 }
+/* ref skeortaskemfhn9h */
 function planLoad(exId,m,w,o){
   o=o||{};
   const p=loadPerf(exId,o.beforeId,m&&o.dayIdx!=null?{mesoId:m.id,dayIdx:o.dayIdx}:null); if(!p||!p.top)return null;

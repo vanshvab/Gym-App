@@ -278,7 +278,7 @@ function smoSaveRun(){
 }
 function smoKeepWatch(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();navBack()}
 function smoDiscard(){
-  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false)}smoRunClear();if(typeof liveEnd==='function')liveEnd(false);navBack()});
+  confirmSheet(t('smode.discardT'),t('smode.discardB'),t('smode.discardOk'),function(){const r=smoRun();if(r){uiFormDone('srun:'+r.t0);trnRecEnd(r,false);cardioUnplan(r)}smoRunClear();if(typeof liveEnd==='function')liveEnd(false);navBack()});
 }
 
 /* ---------- a past session, by hand ---------- */

@@ -377,7 +377,7 @@ function splWhole(p){
 /* ---------- how it felt ---------- */
 const SPL_FEEL={easy:'spown.fEasy',ok:'spown.fOk',hard:'spown.fHard'};
 /* The fast part in words: 4 × 600 m, 20 min. */
-const splFastPart=s=>{const w=s.st[s.st.length-2], n=Array.isArray(w[1])?w[0]:1, x=Array.isArray(w[1])?w[1][0]:w;return s.f==='fart'?t('spown.fartSub',{n}):n>1?t('splan.lenN',{n,len:splLen(x)}):splLen(x)};
+const splFastPart=s=>{if(bkpIs(s))return bkpLen(s);const w=s.st[s.st.length-2], n=Array.isArray(w[1])?w[0]:1, x=Array.isArray(w[1])?w[1][0]:w;return s.f==='fart'?t('spown.fartSub',{n}):n>1?t('splan.lenN',{n,len:splLen(x)}):splLen(x)};
 function viewSplanFeel(q){
   const x=calGet((q||{}).id), p=x&&stpOn(x.sport); if(!p||!x.prep||x.prep.id!==p.id)return splEmpty(splSc({sc:x&&x.sport}));
   const sc=p.sports[0], o=spdOf(p,x), r=x.feel==='hard'?stpSofter(p):null, R=stpReady(p), pic={easy:'check',ok:'target',hard:'warn'};

@@ -103,7 +103,8 @@ function viewThrEdit(p){
   return uiScreen({title:t(THR_NAME[k]),body:sportIn(p.sc,uiBlocks(body)),bar:uiBtn(t('zones.save'),'thrSave()','primary k-idle grow',' data-save')});
 }
 function thrTyped(f){uiDirty(f);const e=$('#th_err');if(e)e.textContent='';if($('#th_res'))thrTestSay()}
-const thrNum=id=>decNum(($('#'+id)||{}).value), thrTimeOf=id=>{const m=thrNum(id+'m'),s=thrNum(id+'s');return m==null&&s==null?null:s>=60||s<0||m<0?NaN:(m||0)*60+(s||0)};
+const thrNum=id=>decNum(($('#'+id)||{}).value), thrTimeOf=id=>{const c=/^\s*(\d{1,2}):(\d{1,2})\s*$/.exec(($('#'+id+'m')||{}).value||'');   // 5:00 written whole into the first box is five minutes
+  const m=c?+c[1]:thrNum(id+'m'), s=c?+c[2]:thrNum(id+'s');return m==null&&s==null?null:s>=60||s<0||m<0?NaN:(m||0)*60+(s||0)};
 /* {v} in the domain's unit, or {err} in words */
 function thrRead(kind,x){
   const L=THR_LIM[kind], f=thrIsPace(kind)?thrMS:fmtNum; if(x!==x)return{err:t('zones.badSec')};

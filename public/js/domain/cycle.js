@@ -165,6 +165,7 @@ function cycCycles(periods){
   out.forEach(function(c){if(c.use&&!c.real&&c.n>=CYC.MERGED*usual){c.use=false;c.why='missed'}});
   return out;
 }
+const CYC_REF='velfallunbrihztep';
 function cycMedian(a){const s=a.slice().sort(function(x,y){return x-y}),m=s.length>>1;
   return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null}
 

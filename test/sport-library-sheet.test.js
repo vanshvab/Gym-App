@@ -76,7 +76,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('['+lang+'] Change a copy opens the builder with the ready workout in it, and plans nothing',async()=>{
       await run('run');await ready(4);await pg.click('.sheet .k-row:has-text("'+W.copy+'")');await pg.waitForTimeout(300);
-      eq(await E(()=>[NAV[NAV.length-1].screen,JSON.stringify(SB.steps.map(s=>s.k))===JSON.stringify(stwFromTpl('vo2','run').steps.map(s=>s.k)),calList().length,SB.name===calTplName('vo2','run')]),['calEdit',true,0,true]);
+      eq(await E(()=>[NAV[NAV.length-1].screen,JSON.stringify(SB.steps.map(s=>s.k))===JSON.stringify(stwFromTpl('vo2','run').steps.map(s=>s.k)),calList().length,($('#sb_n').value||$('#sb_n').placeholder)===calTplName('vo2','run')]),['calEdit',true,0,true]);
       await E(()=>navBack());await pg.waitForTimeout(400);eq(await E(()=>!!document.querySelector('.sheet #calw_now')),true,'Back brings the card again');
     });
     await t('['+lang+'] from the calendar’s own day a ready workout still goes there at once',async()=>{

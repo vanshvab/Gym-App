@@ -75,7 +75,8 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await t('a swim is built in metres; without a threshold the screen offers to set one and draws no invented pace',async()=>{
       await reset('swim');await tap('.k-row','Build your own');await tap('.sb-st','Work');await tap('.sb button','Distance');await tap('.sb-pm','Longer');is((await steps())[1].dur,{t:'dist',v:225});is(await ev(()=>$('#sb_d').value),'225');
       await tap('.sb button','Pace');must(/Set your threshold/.test(await text('.k-row')),'no offer');must(await ev(()=>!document.querySelector('#sb_a')),'a pace of nothing');await ev(()=>{const c=sbCur();if(c)sbStep(safeId(c.id))});await wait();
-      must(/Set your threshold/.test(await text('.k-row')),'no offer');must(/^Time unknown$/.test(await text('.sb-sum')),'a time out of nothing: '+await text('.sb-sum'));must(/^—/.test(await four()),'behind the dots');
+      must(/Set your threshold/.test(await text('.k-row')),'no offer');/* 10 + 5 minutes are known, the 225 m are not timed: said as "from", never as a whole (30 Dec) */
+      must(/^from 15 min/.test(await text('.sb-sum')),'a time out of nothing: '+await text('.sb-sum'));must(/^from 15 min/.test(await four()),'behind the dots: '+await four());
     });
     await t('any other sport is built by heart rate, and stays that sport',async()=>{
       await reset('other');await tap('.k-row','Build your own');is(await ev(()=>[SB.sport,[...new Set(stwFlat(SB.steps).map(s=>s.tgt.m))]]),['other',['hr']]);await dots();must(!/Template|Power|Pace/.test(await text('.sheet .k-row,.sheet button')),'what this sport has none of');await ev(()=>closeSheet());await tap('.k-bar .k-btn','Add to calendar');is(await ev(()=>calList().map(x=>x.sport)),['other']);

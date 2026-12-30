@@ -67,6 +67,7 @@ function spdOf(p,x,at){
     const a=s.st&&by&&by!=='min'?spdAim(by,[s.st[0][2],s.st[0][3]],sp,x.date,at):'';
     return Object.assign(o,{what:s.k==='long'&&s.st&&s.st.length>1?splSub(p,s,x.date):a||t('splan.feelEasy'),note:a?t('spd.talk'):''});
   }
+  if(bkpIs(s))return Object.assign(o,bkpOf(p,s,x.date));
   if(!q.work)return Object.assign(o,{what:splSub(p,s,x.date),note:t('spd.parts1',{warm:splLen(q.warm),cool:splLen(q.cool)})});
   const len=splLen(q.work), a=q.work[2]==null?'':spdAim(by,[q.work[2],q.work[3]],sp,x.date,at);
   return Object.assign(o,{n:q.n,len:len,what:!a?splSub(p,s,x.date):q.n>1?t('splan.parts',{n:q.n,len:len,aim:a}):t('splan.part',{len:len,aim:a}),

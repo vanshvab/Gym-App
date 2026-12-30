@@ -40,3 +40,13 @@
 
 Усе лежить у `localStorage` цього браузера. Нічого нікуди не надсилається.
 Профіль → Дані → Експорт перед зміною телефона.
+
+## License · Ліцензія
+
+Copyright © 2026 Ivan Shvab (Shvab Systems). All rights reserved. The code is public to read, not open source: copying, changing,
+distributing or selling it needs written permission; without it, copyright law applies: removal, damages and, in serious cases, prosecution. Terms: [LICENSE](LICENSE); other people's material keeps its own
+licences: [LICENSES.md](LICENSES.md). Contact: hello@overhuman.app
+
+© 2026 Ivan Shvab (Shvab Systems). Усі права захищено. Код відкритий для перегляду, але це не open source: копіювати, змінювати,
+поширювати чи продавати його можна лише з письмового дозволу; без нього діє закон про авторське право: видалення копій, відшкодування, а в серйозних випадках кримінальна відповідальність. Умови: [LICENSE](LICENSE); чужі матеріали мають власні
+ліцензії: [LICENSES.md](LICENSES.md). Контакт: hello@overhuman.app
