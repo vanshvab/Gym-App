@@ -8184,6 +8184,69 @@
   "block": "viewOnboard",
   "view": "як є"
  },
+ "fr-from|button|Another app": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|Another watch": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|Garmin": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|Hevy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|I’m new here": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|MacroFactor": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|Strava": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-from|button|Strong": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
  "fr-goal|button|Back": {
   "tab": "train",
   "mode": "gym",
@@ -8283,6 +8346,41 @@
   "view": "як є"
  },
  "fr-import|button|Yes, I have files": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|radio|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|radio|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-main|radio|Run": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewOnboard",
@@ -8430,6 +8528,216 @@
   "view": "як є"
  },
  "fr-place|button|Small gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Badminton": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Basketball": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Canoe": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Climbing": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Cross-country ski": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Football": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Hiking": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Kayak": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Look around": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Martial arts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Meditation": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Next": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Padel": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Pickleball": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Pilates": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Rowing": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Ski & Snowboard": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Squash": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Stand-up paddle": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Table tennis": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Tennis": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Volleyball": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Walking": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|button|Yoga": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|link|Privacy": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewOnboard",
+  "block": "viewOnboard",
+  "view": "як є"
+ },
+ "fr-sports|link|Terms": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewOnboard",
@@ -11656,6 +11964,69 @@
   "block": "log",
   "view": "як є"
  },
+ "map credits|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|ESA WorldCover project #": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|GeoNames": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Kartverket": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|MapLibre, PMTiles": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Natural Earth": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|OpenStreetMap contributors": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Overture Maps Foundation": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
+ "map credits|button|Terrain Tiles": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "mapBy",
+  "block": "mapBy",
+  "view": "як є"
+ },
  "me-pro|button|Bring a friend": {
   "tab": "me",
   "mode": null,
@@ -12753,6 +13124,251 @@
   "mode": null,
   "screen": "viewMe",
   "block": "viewMe",
+  "view": "як є"
+ },
+ "my map all places|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "exploredAll",
+  "block": "exploredAll",
+  "view": "новий"
+ },
+ "my map all places|button|Jotunheimen": {
+  "tab": "train",
+  "mode": null,
+  "screen": "exploredAll",
+  "block": "exploredAll",
+  "view": "новий"
+ },
+ "my map all places|button|Oslo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "exploredAll",
+  "block": "exploredAll",
+  "view": "новий"
+ },
+ "my map city|button|All": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Delete the tracks": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Hike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|How this is counted": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Open the map full screen": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|Start exploring": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map city|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map full|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "exploredMap",
+  "block": "exploredMap",
+  "view": "як є"
+ },
+ "my map full|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "exploredMap",
+  "block": "exploredMap",
+  "view": "як є"
+ },
+ "my map hills|button|All": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Delete the tracks": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Hike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|How this is counted": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Open the map full screen": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|Start exploring": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my map hills|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "explored",
+  "view": "як є"
+ },
+ "my routes all|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutesAll",
+  "block": "myRoutesAll",
+  "view": "як є"
+ },
+ "my routes all|button|Ride · # Dec": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutesAll",
+  "block": "myRoutesAll",
+  "view": "як є"
+ },
+ "my routes all|button|Run · # Dec": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutesAll",
+  "block": "myRoutesAll",
+  "view": "як є"
+ },
+ "my routes|button|All routes": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Biggest climb": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Longest": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Month": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Most new": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my routes|button|Year": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoutes",
+  "block": "myRoutes",
+  "view": "як є"
+ },
+ "my route|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoute",
+  "block": "myRoute",
+  "view": "як є"
+ },
+ "my route|button|More": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "myRoute",
+  "block": "myRoute",
   "view": "як є"
  },
  "myBody|button|All areas": {
@@ -16843,6 +17459,13 @@
   "block": "cready",
   "view": "як є"
  },
+ "nd-cready-kind|button|Show family where I am": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
  "nd-cready-kind|button|Start": {
   "tab": "train",
   "mode": null,
@@ -16879,6 +17502,13 @@
   "view": "як є"
  },
  "nd-cready-plan|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-cready-plan|button|Show family where I am": {
   "tab": "train",
   "mode": null,
   "screen": "cready",
@@ -19286,6 +19916,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-form-home|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-form-home|button|Next week": {
   "tab": "train",
   "mode": "bike",
@@ -19315,6 +19952,20 @@
   "view": "як є"
  },
  "nd-form-home|button|Previous week": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-form-home|button|Program library": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-form-home|button|Race forecast": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -19762,6 +20413,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-gear-in|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-gear-in|button|Next week": {
   "tab": "train",
   "mode": "bike",
@@ -19805,6 +20463,20 @@
   "view": "як є"
  },
  "nd-gear-in|button|Previous week": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-in|button|Program library": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-in|button|Race forecast": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -20413,6 +21085,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-gear-off|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-gear-off|button|Next week": {
   "tab": "train",
   "mode": "bike",
@@ -20456,6 +21135,20 @@
   "view": "як є"
  },
  "nd-gear-off|button|Previous week": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-off|button|Program library": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-gear-off|button|Race forecast": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -22240,6 +22933,13 @@
   "block": "cready",
   "view": "як є"
  },
+ "nd-play-end|button|Show family where I am": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
  "nd-play-end|button|Start": {
   "tab": "train",
   "mode": null,
@@ -22499,6 +23199,13 @@
   "block": "pset",
   "view": "як є"
  },
+ "nd-pset|button|What it says": {
+  "tab": "train",
+  "mode": null,
+  "screen": "pset",
+  "block": "pset",
+  "view": "як є"
+ },
  "nd-pset|radio|Always on": {
   "tab": "train",
   "mode": null,
@@ -22520,13 +23227,6 @@
   "block": "pset",
   "view": "як є"
  },
- "nd-pset|button|What it says": {
-  "tab": "train",
-  "mode": null,
-  "screen": "pset",
-  "block": "pset",
-  "view": "як є"
- },
  "nd-pset|switch|Pause by itself at a stop": {
   "tab": "train",
   "mode": null,
@@ -22534,14 +23234,14 @@
   "block": "pset",
   "view": "як є"
  },
- "nd-pset|switch|Voice coach": {
+ "nd-pset|switch|Phone GPS": {
   "tab": "train",
   "mode": null,
   "screen": "pset",
   "block": "pset",
   "view": "як є"
  },
- "nd-pset|switch|Phone GPS": {
+ "nd-pset|switch|Voice coach": {
   "tab": "train",
   "mode": null,
   "screen": "pset",
@@ -25593,6 +26293,13 @@
   "block": "cready",
   "view": "як є"
  },
+ "nd-snow-off|button|Show family where I am": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
  "nd-snow-off|button|Start": {
   "tab": "train",
   "mode": null,
@@ -26097,6 +26804,20 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike-day|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-day|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike-day|button|Ready workouts": {
   "tab": "train",
   "mode": "gym",
@@ -26196,13 +26917,6 @@
   "view": "як є"
  },
  "nd-sport-bike-day|tab|Swim": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-bike-day|button|Race forecast": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -26342,6 +27056,20 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike-weather|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-weather|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike-weather|button|Ready workouts": {
   "tab": "train",
   "mode": "gym",
@@ -26454,13 +27182,6 @@
   "block": "viewTrain",
   "view": "як є"
  },
- "nd-sport-bike-weather|button|Race forecast": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
  "nd-sport-bike|button|Build a workout": {
   "tab": "train",
   "mode": "bike",
@@ -26531,6 +27252,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-bike|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-bike|button|Next week": {
   "tab": "train",
   "mode": "bike",
@@ -26546,6 +27274,20 @@
   "view": "як є"
  },
  "nd-sport-bike|button|Previous week": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|Program library": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike|button|Race forecast": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -26755,6 +27497,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-edit|button|My map": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-edit|button|Next week": {
   "tab": "train",
   "mode": "bike",
@@ -26770,6 +27519,20 @@
   "view": "як є"
  },
  "nd-sport-edit|button|Previous week": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Program library": {
+  "tab": "train",
+  "mode": "bike",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-edit|button|Race forecast": {
   "tab": "train",
   "mode": "bike",
   "screen": "viewTrain",
@@ -28057,6 +28820,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-other|button|My map": {
+  "tab": "train",
+  "mode": "other",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-other|button|Next week": {
   "tab": "train",
   "mode": "other",
@@ -28072,6 +28842,13 @@
   "view": "як є"
  },
  "nd-sport-other|button|Previous week": {
+  "tab": "train",
+  "mode": "other",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-other|button|Program library": {
   "tab": "train",
   "mode": "other",
   "screen": "viewTrain",
@@ -28596,6 +29373,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-c25k|button|My map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-c25k|button|Next week": {
   "tab": "train",
   "mode": "gym",
@@ -28611,6 +29395,20 @@
   "view": "як є"
  },
  "nd-sport-run-c25k|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-c25k|button|Race forecast": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -28736,6 +29534,272 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-climb|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Form, Steady, # · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Goal: even effort, not pace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Mon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|My map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Run · Race · # Mar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|See the best hours to go out": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Threshold pace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Thursday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Today, # December: Run · Long, Today; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Trail # km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Tuesday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Weather outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Wed": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|button|🏃": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-climb|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-day|button|All history · #": {
   "tab": "train",
   "mode": "run",
@@ -28820,6 +29884,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-day|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-day|button|Next week": {
   "tab": "train",
   "mode": "run",
@@ -28842,6 +29913,20 @@
   "view": "як є"
  },
  "nd-sport-run-day|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Program library": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-day|button|Race forecast": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -29058,6 +30143,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-done|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-done|button|Next week": {
   "tab": "train",
   "mode": "run",
@@ -29073,6 +30165,20 @@
   "view": "як є"
  },
  "nd-sport-run-done|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Program library": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-done|button|Race forecast": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -29212,6 +30318,286 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-down|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Form, Steady, # · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Goal: # × # min down, easy back up": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Mon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|My map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Run · Race · # Mar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|See the best hours to go out": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Threshold pace": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Thursday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Today, # December: Run · Downhill, Today": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Trail # km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Tue": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Tuesday # December: Running, Done; load #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Weather outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Wed": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Week #: # km done": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|button|🏃": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-down|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-off|button|All history · #": {
   "tab": "train",
   "mode": "run",
@@ -29282,6 +30668,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run-off|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run-off|button|Next week": {
   "tab": "train",
   "mode": "run",
@@ -29297,6 +30690,20 @@
   "view": "як є"
  },
  "nd-sport-run-off|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Program library": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run-off|button|Race forecast": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -29499,6 +30906,13 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-run|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-run|button|Next week": {
   "tab": "train",
   "mode": "run",
@@ -29514,6 +30928,20 @@
   "view": "як є"
  },
  "nd-sport-run|button|Previous week": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Program library": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-run|button|Race forecast": {
   "tab": "train",
   "mode": "run",
   "screen": "viewTrain",
@@ -29856,6 +31284,20 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-swim-day|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim-day|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-swim-day|button|Ready workouts": {
   "tab": "train",
   "mode": "gym",
@@ -29968,13 +31410,6 @@
   "block": "viewTrain",
   "view": "як є"
  },
- "nd-sport-swim-day|button|Race forecast": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
  "nd-sport-swim|button|Build a workout": {
   "tab": "train",
   "mode": "swim",
@@ -30059,6 +31494,20 @@
   "block": "viewTrain",
   "view": "як є"
  },
+ "nd-sport-swim|button|Program library": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-swim|button|Race forecast": {
+  "tab": "train",
+  "mode": "swim",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
  "nd-sport-swim|button|Ready workouts": {
   "tab": "train",
   "mode": "swim",
@@ -30130,13 +31579,6 @@
   "view": "як є"
  },
  "nd-sport-swim|tab|Swim": {
-  "tab": "train",
-  "mode": "swim",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-swim|button|Race forecast": {
   "tab": "train",
   "mode": "swim",
   "screen": "viewTrain",
@@ -32251,6 +33693,13 @@
   "view": "як є"
  },
  "nd-tiles-end|button|Screen and tiles": {
+  "tab": "train",
+  "mode": null,
+  "screen": "cready",
+  "block": "cready",
+  "view": "як є"
+ },
+ "nd-tiles-end|button|Show family where I am": {
   "tab": "train",
   "mode": null,
   "screen": "cready",
@@ -42750,6 +44199,13 @@
   "block": "plans",
   "view": "як є"
  },
+ "plans-gym|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
  "plans-gym|button|Search programs": {
   "tab": "train",
   "mode": "gym",
@@ -42807,6 +44263,13 @@
   "view": "як є"
  },
  "plans-none|button|New program, folder and more": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans-none|button|Program library": {
   "tab": "train",
   "mode": "gym",
   "screen": "plans",
@@ -43038,6 +44501,13 @@
   "view": "як є"
  },
  "plans|button|Now": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "plans",
+  "block": "plans",
+  "view": "як є"
+ },
+ "plans|button|Program library": {
   "tab": "train",
   "mode": "gym",
   "screen": "plans",
@@ -45424,6 +46894,83 @@
   "block": "racePace",
   "view": "новий"
  },
+ "racePace none|button|Add course file": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace none|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePaceKm|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePaceKm",
+  "block": "racePaceKm",
+  "view": "новий"
+ },
+ "racePace|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Even effort": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Every km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Faster second half": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Goal time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|How it is counted": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Remove course": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
+ "racePace|button|Replace course file": {
+  "tab": "train",
+  "mode": null,
+  "screen": "racePace",
+  "block": "racePace",
+  "view": "новий"
+ },
  "raceTime bike|button|# km": {
   "tab": "train",
   "mode": null,
@@ -45513,83 +47060,6 @@
   "mode": null,
   "screen": "raceTime",
   "block": "raceTime",
-  "view": "новий"
- },
- "racePace none|button|Add course file": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace none|button|Back": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePaceKm|button|Back": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePaceKm",
-  "block": "racePaceKm",
-  "view": "новий"
- },
- "racePace|button|Back": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace|button|Even effort": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace|button|Every km": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace|button|Faster second half": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace|button|Goal time": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace|button|How it is counted": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace|button|Remove course": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
-  "view": "новий"
- },
- "racePace|button|Replace course file": {
-  "tab": "train",
-  "mode": null,
-  "screen": "racePace",
-  "block": "racePace",
   "view": "новий"
  },
  "recap end|button|All numbers": {
@@ -46724,6 +48194,258 @@
   "mode": null,
   "screen": "recapShare",
   "block": "recapShare",
+  "view": "як є"
+ },
+ "route follow|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route follow|button|Finish": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route follow|button|Safety and emergency numbers": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route follow|button|Show where I am": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route follow|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailGo",
+  "block": "trailGo",
+  "view": "як є"
+ },
+ "route one|button|Add a photo": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Add to favourites": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Download GPX": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|How this is worked out": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Mark as done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Safety and emergency numbers": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Save for offline": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Send to a friend": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|Start": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route one|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "trail",
+  "view": "як є"
+ },
+ "route safety|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailSafe",
+  "block": "trailSafe",
+  "view": "як є"
+ },
+ "route safety|button|I understand, start": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailSafe",
+  "block": "trailSafe",
+  "view": "як є"
+ },
+ "routes mine|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes mine|tab|Done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes mine|tab|Favourites": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes mine|tab|Files": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trailsMine",
+  "block": "trailsMine",
+  "view": "як є"
+ },
+ "routes|button|Add a GPX file": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Back": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Filter": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Gjendesheim – Besseggen – Memurubu": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|How the list is ordered": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Length and climb": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|My map": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Near me": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Open Gjendesheim – Besseggen – Memurubu": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|Search": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|button|© OpenStreetMap contributors, Overture, Kartverk": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|tab|Hike": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|tab|Ride": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
+  "view": "як є"
+ },
+ "routes|tab|Run": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes",
   "view": "як є"
  },
  "say ask|button|Back": {
@@ -51108,6 +52830,34 @@
   "block": "location still here",
   "view": "як є"
  },
+ "sheet:my map counted|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map counted",
+  "view": "як є"
+ },
+ "sheet:my map delete|button|Cancel": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map delete",
+  "view": "як є"
+ },
+ "sheet:my map delete|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map delete",
+  "view": "як є"
+ },
+ "sheet:my map delete|button|Delete": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "explored",
+  "block": "my map delete",
+  "view": "як є"
+ },
  "sheet:new food|button|Close": {
   "tab": "food",
   "mode": "log",
@@ -53803,6 +55553,90 @@
   "block": "recomp tips",
   "view": "як є"
  },
+ "sheet:route safety|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "route safety",
+  "view": "як є"
+ },
+ "sheet:route worked out|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "trail",
+  "block": "route worked out",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|# km+": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|# m+": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|#–# km": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|#–# m": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Any": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Done": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Up to # km": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes filter|button|Up to # m": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes filter",
+  "view": "як є"
+ },
+ "sheet:routes order|button|Close": {
+  "tab": "train",
+  "mode": "run",
+  "screen": "routes",
+  "block": "routes order",
+  "view": "як є"
+ },
  "sheet:safety|button|Close": {
   "tab": "train",
   "mode": "gym",
@@ -55322,6 +57156,76 @@
   "block": "splan",
   "view": "як є"
  },
+ "splan climb|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|Fri": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|Mon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|Season": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|button|Wed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan climb|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
  "splan few|button|Back": {
   "tab": "train",
   "mode": null,
@@ -55330,6 +57234,62 @@
   "view": "як є"
  },
  "splan few|button|Start from zero": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|button|Fri": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|button|Mon": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|button|Wed": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan keep|img|Kilometres a week, # weeks: from # to #, then do": {
   "tab": "train",
   "mode": null,
   "screen": "splan",
@@ -56372,7 +58332,35 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet faster|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet faster|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet faster|tab|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet free|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|button|Fits you now": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -56393,7 +58381,21 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet free|button|Run faster": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet free|button|Run regularly": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet free|button|Stronger hills": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -56436,6 +58438,76 @@
   "view": "як є"
  },
  "splanSet free|textbox|#sp_km": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet hills|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet hills|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|radio|Intervals": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|radio|No fast runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|radio|Tempo": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|tab|As now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|tab|Enough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet keep|tab|The least": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -56736,6 +58808,41 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet trail|radio|Flat land": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|radio|Hills nearby": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|radio|One hill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|range|Climb on the scale": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet trail|range|Distance on the scale": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet trail|textbox|#sp_km": {
   "tab": "train",
   "mode": null,
@@ -56898,6 +59005,230 @@
   "view": "як є"
  },
  "splanTune bike|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|button|# runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|button|Where I usually run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|date|#st_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|radio|Flat land": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|radio|Hills nearby": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|radio|One hill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|tab|Less": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|tab|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|tab|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune climb|textbox|#": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|button|# runs": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|button|Where I usually run": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|tab|As now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|tab|Enough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|tab|The least": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune keep|textbox|#": {
   "tab": "train",
   "mode": null,
   "screen": "splanTune",
@@ -57077,6 +59408,48 @@
   "mode": null,
   "screen": "splanTune",
   "block": "splanTune",
+  "view": "як є"
+ },
+ "splanWeeks climb|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks climb|button|Week #, base": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks climb|button|Week #, build": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks climb|button|Week #, lighter": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks climb|button|Week #, peak": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
+  "view": "як є"
+ },
+ "splanWeeks climb|button|Week #, taper": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
   "view": "як є"
  },
  "splanWeeks|button|Back": {
@@ -57595,6 +59968,342 @@
   "mode": "gym",
   "screen": "stats",
   "block": "stats",
+  "view": "як є"
+ },
+ "store-run|button|# km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Any goal": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Build your own": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Endurance": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|For a race": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|From zero to # km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Get fitter": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Half marathon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Marathon": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Recovery": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Run regularly": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Short hard # × #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Threshold # × #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Trail": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|button|Your own # km run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|range|Days a week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|range|Length": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|All": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Any goal": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Cycling": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|For a race": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Get fitter": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Running": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Swimming": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store-run|tab|Workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|All #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Back": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Focus on one area": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|For you": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|From zero to # km": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Push / pull / legs": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Ride regularly": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Run regularly": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Swim regularly": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Upper / lower": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Your own # km ride": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Your own # km run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|button|Your own # km swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|range|Days a week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|range|Length": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|tab|All": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|tab|Cycling": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|tab|Running": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
+  "view": "як є"
+ },
+ "store|tab|Swimming": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "store",
+  "block": "store",
   "view": "як є"
  },
  "strategyWeek|button|#": {
@@ -61265,1630 +63974,6 @@
   "mode": "strategy",
   "screen": "yearplan",
   "block": "yearplan",
-  "view": "як є"
- },
- "map credits|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|ESA WorldCover project #": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|GeoNames": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|Kartverket": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|MapLibre, PMTiles": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|Natural Earth": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|OpenStreetMap contributors": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|Overture Maps Foundation": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "map credits|button|Terrain Tiles": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "mapBy",
-  "block": "mapBy",
-  "view": "як є"
- },
- "route follow|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailGo",
-  "block": "trailGo",
-  "view": "як є"
- },
- "route follow|button|Finish": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailGo",
-  "block": "trailGo",
-  "view": "як є"
- },
- "route follow|button|Safety and emergency numbers": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailGo",
-  "block": "trailGo",
-  "view": "як є"
- },
- "route follow|button|Show where I am": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailGo",
-  "block": "trailGo",
-  "view": "як є"
- },
- "route follow|button|© OpenStreetMap contributors, Overture, Kartverk": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailGo",
-  "block": "trailGo",
-  "view": "як є"
- },
- "route one|button|Add a photo": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Add to favourites": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Download GPX": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|How this is worked out": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Mark as done": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Safety and emergency numbers": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Save for offline": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Send to a friend": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|Start": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route one|button|© OpenStreetMap contributors, Overture, Kartverk": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "trail",
-  "view": "як є"
- },
- "route safety|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailSafe",
-  "block": "trailSafe",
-  "view": "як є"
- },
- "route safety|button|I understand, start": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailSafe",
-  "block": "trailSafe",
-  "view": "як є"
- },
- "routes mine|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailsMine",
-  "block": "trailsMine",
-  "view": "як є"
- },
- "routes mine|tab|Done": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailsMine",
-  "block": "trailsMine",
-  "view": "як є"
- },
- "routes mine|tab|Favourites": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailsMine",
-  "block": "trailsMine",
-  "view": "як є"
- },
- "routes mine|tab|Files": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trailsMine",
-  "block": "trailsMine",
-  "view": "як є"
- },
- "routes|button|Add a GPX file": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|How the list is ordered": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|Length and climb": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|Near me": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|Search": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|© OpenStreetMap contributors, Overture, Kartverk": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|tab|Hike": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|tab|Ride": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|tab|Run": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "sheet:route worked out|button|Close": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "route worked out",
-  "view": "як є"
- },
- "sheet:routes filter|button|# km+": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|# m+": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|#–# km": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|#–# m": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|Any": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|Close": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|Done": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|Up to # km": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes filter|button|Up to # m": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes filter",
-  "view": "як є"
- },
- "sheet:routes order|button|Close": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes order",
-  "view": "як є"
- },
- "sheet:route safety|button|Close": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "trail",
-  "block": "route safety",
-  "view": "як є"
- },
- "my map city|button|All": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map city|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map city|button|Delete the tracks": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map city|button|Hike": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map city|button|How this is counted": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map city|button|Open the map full screen": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map city|button|Run": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map city|button|© OpenStreetMap contributors, Overture, Kartverk": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map full|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "exploredMap",
-  "block": "exploredMap",
-  "view": "як є"
- },
- "my map full|button|© OpenStreetMap contributors, Overture, Kartverk": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "exploredMap",
-  "block": "exploredMap",
-  "view": "як є"
- },
- "my map hills|button|All": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|Delete the tracks": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|Hike": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|How this is counted": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|Open the map full screen": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|Run": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|© OpenStreetMap contributors, Overture, Kartverk": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "sheet:my map counted|button|Close": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "my map counted",
-  "view": "як є"
- },
- "sheet:my map delete|button|Cancel": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "my map delete",
-  "view": "як є"
- },
- "sheet:my map delete|button|Delete": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "my map delete",
-  "view": "як є"
- },
- "my map all places|button|Back": {
-  "tab": "train",
-  "mode": null,
-  "screen": "exploredAll",
-  "block": "exploredAll",
-  "view": "новий"
- },
- "my map all places|button|Jotunheimen": {
-  "tab": "train",
-  "mode": null,
-  "screen": "exploredAll",
-  "block": "exploredAll",
-  "view": "новий"
- },
- "my map all places|button|Oslo": {
-  "tab": "train",
-  "mode": null,
-  "screen": "exploredAll",
-  "block": "exploredAll",
-  "view": "новий"
- },
- "my map city|button|Start exploring": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "my map hills|button|Start exploring": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "explored",
-  "view": "як є"
- },
- "nd-form-home|button|My map": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-form-home|button|Race forecast": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-gear-in|button|My map": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-gear-in|button|Race forecast": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-gear-off|button|My map": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-gear-off|button|Race forecast": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-bike|button|My map": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-bike|button|Race forecast": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-edit|button|My map": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-edit|button|Race forecast": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-other|button|My map": {
-  "tab": "train",
-  "mode": "other",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-c25k|button|My map": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-c25k|button|Race forecast": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-day|button|My map": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-day|button|Race forecast": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-done|button|My map": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-done|button|Race forecast": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-off|button|My map": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-off|button|Race forecast": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run|button|My map": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run|button|Race forecast": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "routes|button|Filter": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|Gjendesheim – Besseggen – Memurubu": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|My map": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "routes|button|Open Gjendesheim – Besseggen – Memurubu": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "routes",
-  "block": "routes",
-  "view": "як є"
- },
- "sheet:my map delete|button|Close": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "explored",
-  "block": "my map delete",
-  "view": "як є"
- },
- "my routes all|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutesAll",
-  "block": "myRoutesAll",
-  "view": "як є"
- },
- "my routes all|button|Ride · # Dec": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutesAll",
-  "block": "myRoutesAll",
-  "view": "як є"
- },
- "my routes all|button|Run · # Dec": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutesAll",
-  "block": "myRoutesAll",
-  "view": "як є"
- },
- "my routes|button|All routes": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutes",
-  "block": "myRoutes",
-  "view": "як є"
- },
- "my routes|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutes",
-  "block": "myRoutes",
-  "view": "як є"
- },
- "my routes|button|Biggest climb": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutes",
-  "block": "myRoutes",
-  "view": "як є"
- },
- "my routes|button|Longest": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutes",
-  "block": "myRoutes",
-  "view": "як є"
- },
- "my routes|button|Month": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutes",
-  "block": "myRoutes",
-  "view": "як є"
- },
- "my routes|button|Most new": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutes",
-  "block": "myRoutes",
-  "view": "як є"
- },
- "my routes|button|Year": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoutes",
-  "block": "myRoutes",
-  "view": "як є"
- },
- "my route|button|Back": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoute",
-  "block": "myRoute",
-  "view": "як є"
- },
- "my route|button|More": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "myRoute",
-  "block": "myRoute",
-  "view": "як є"
- },
- "nd-play-end|button|Show family where I am": {
-  "tab": "train",
-  "mode": null,
-  "screen": "cready",
-  "block": "cready",
-  "view": "як є"
- },
- "nd-cready-plan|button|Show family where I am": {
-  "tab": "train",
-  "mode": null,
-  "screen": "cready",
-  "block": "cready",
-  "view": "як є"
- },
- "nd-cready-kind|button|Show family where I am": {
-  "tab": "train",
-  "mode": null,
-  "screen": "cready",
-  "block": "cready",
-  "view": "як є"
- },
- "nd-snow-off|button|Show family where I am": {
-  "tab": "train",
-  "mode": null,
-  "screen": "cready",
-  "block": "cready",
-  "view": "як є"
- },
- "nd-tiles-end|button|Show family where I am": {
-  "tab": "train",
-  "mode": null,
-  "screen": "cready",
-  "block": "cready",
-  "view": "як є"
- },
- "fr-sports|button|Ski & Snowboard": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Gym": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Squash": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Table tennis": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Look around": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|Strava": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Meditation": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|link|Privacy": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-main|radio|Run": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-main|radio|Bike": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-main|radio|Gym": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|Another app": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|Hevy": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-main|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Football": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Padel": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Pickleball": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|Strong": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Canoe": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|link|Terms": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Run": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Climbing": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Basketball": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|Garmin": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Pilates": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Volleyball": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Tennis": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Hiking": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|MacroFactor": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Yoga": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Swim": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Bike": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Cross-country ski": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Walking": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Rowing": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Stand-up paddle": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Martial arts": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Badminton": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Next": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-sports|button|Kayak": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|I’m new here": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-from|button|Another watch": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "fr-main|button|Next": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewOnboard",
-  "block": "viewOnboard",
-  "view": "як є"
- },
- "store|button|Ride regularly": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|For you": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Build your own": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|tab|Swimming": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|For a race": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Endurance": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|Swimming": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|From zero to # km": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|Gym": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-run|button|Program library": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store-run|button|# km": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|Get fitter": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|Run regularly": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-run-done|button|Program library": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store-run|button|Any goal": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-swim-day|button|Program library": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store|button|Upper / lower": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|All": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|tab|Gym": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|range|Days a week": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "plans-none|button|Program library": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "plans",
-  "block": "plans",
-  "view": "як є"
- },
- "store|button|Your own # km run": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|Any goal": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Half marathon": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Threshold # × #": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-bike-weather|button|Program library": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-other|button|Program library": {
-  "tab": "train",
-  "mode": "other",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-form-home|button|Program library": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-gear-in|button|Program library": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store-run|button|Get fitter": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-gear-off|button|Program library": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store|tab|All": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|Swim regularly": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Short hard # × #": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|Your own # km swim": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-run-day|button|Program library": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-edit|button|Program library": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store|range|Length": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Run regularly": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|tab|Cycling": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-run-c25k|button|Program library": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store-run|tab|Running": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|Focus on one area": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "plans|button|Program library": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "plans",
-  "block": "plans",
-  "view": "як є"
- },
- "store-run|tab|Workouts": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|All #": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "plans-gym|button|Program library": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "plans",
-  "block": "plans",
-  "view": "як є"
- },
- "store-run|range|Days a week": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|For a race": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-bike|button|Program library": {
-  "tab": "train",
-  "mode": "bike",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store-run|button|Recovery": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Marathon": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|tab|Cycling": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Workouts": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Trail": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|range|Length": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-bike-day|button|Program library": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "nd-sport-run-off|button|Program library": {
-  "tab": "train",
-  "mode": "run",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store|tab|Running": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|Push / pull / legs": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|Back": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "nd-sport-swim|button|Program library": {
-  "tab": "train",
-  "mode": "swim",
-  "screen": "viewTrain",
-  "block": "viewTrain",
-  "view": "як є"
- },
- "store|button|From zero to # km": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store|button|Your own # km ride": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
-  "view": "як є"
- },
- "store-run|button|Your own # km run": {
-  "tab": "train",
-  "mode": "gym",
-  "screen": "store",
-  "block": "store",
   "view": "як є"
  }
 }
