@@ -30,6 +30,8 @@ strings('crew',{
   loading:      ['Loading…', 'Завантажую…'],
   noNet:        ['No connection.', 'Немає звʼязку.'],
   noComments:   ['Nothing written yet. Be the first.', 'Ще нічого не написано. Будь першим.'],
+  noCommentsYet:['Nothing written yet.', 'Ще нічого не написано.'],
+  onlyFriends:  ['Only friends can comment', 'Коментувати можуть лише друзі'],
   delete:       ['Delete', 'Видалити'],
   writeComment: ['Write a comment', 'Написати коментар'],
   send:         ['Send', 'Надіслати'],
