@@ -165,7 +165,7 @@ function feedCard(w){
    таки»), the comment in the field at the bottom. The server
    serves it only to whoever may see the workout (worker/index.js GET workout).
    The comments used to be a popup with a field; typing is a screen's now. */
-let POST=null;                           // {id, data, comms, err, toComms}
+let POST=null;                           // {id, data, comms, shut (only friends comment, and I am not one), err, toComms}
 function postOpen(id,comms){
   POST={id:id,data:undefined,comms:undefined,toComms:!!comms};
   go('post',{id:id});
@@ -175,7 +175,7 @@ async function postLoad(id){
   try{
     const r=await Promise.all([api('workout?id='+encodeURIComponent(id)),api('comments?workout_id='+encodeURIComponent(id))]);
     if(!POST||POST.id!==id)return;
-    POST.data=r[0].workout;POST.comms=r[1].comments||[];POST.err=null;
+    POST.data=r[0].workout;POST.comms=r[1].comments||[];POST.shut=r[1].can_comment===false;POST.err=null;
   }catch(e){if(!POST||POST.id!==id)return;POST.data=null;POST.err=e}
   renderBg();
 }
@@ -263,7 +263,7 @@ function postHeartAt(x,y){
 }
 const POST_POP_MS=700;                    // as long as .pd-pop plays (index.html)
 function postComms(list){
-  if(!list.length)return'<p class="muted sm">'+esc(t('crew.noComments'))+'</p>';
+  if(!list.length)return'<p class="muted sm">'+esc(t(POST&&POST.shut?'crew.noCommentsYet':'crew.noComments'))+'</p>';
   return'<div class="pd-card pdcomms">'+list.map(function(m){
     return'<div class="pd-com">'+avaFor(m.handle,m.name,0)+'<div class="grow"><div class="nm">'+proName(m.handle,'<b>'+usr(clName(m))+'</b>')+'<small>'+esc(commWhen(m.at))+'</small></div>'+
       '<p>'+usr(m.body)+'</p></div>'+
@@ -301,7 +301,7 @@ function viewPost(){
     body:'<div class="pd-sum">'+who+cols+jump+'</div>'+
       ((w.exercises||[]).length?'<div class="k-group"><div class="k-sec">'+esc(t('crew.workout'))+'</div>'+postExs(w.exercises)+'</div>':'')+likes+
       '<div class="k-group" id="pdcomms"><div class="k-sec">'+esc(t('crew.comments'))+(list.length?' · '+list.length:'')+'</div>'+postComms(list)+'</div>',
-    bar:'<div class="pd-in"><input type="text" id="pd_comm" maxlength="500" aria-label="'+esc(t('crew.writeComment'))+'" placeholder="'+esc(t('crew.writeComment'))+'" '+
+    bar:POST.shut?'<p class="pd-shut">'+esc(t('crew.onlyFriends'))+'</p>':'<div class="pd-in"><input type="text" id="pd_comm" maxlength="500" aria-label="'+esc(t('crew.writeComment'))+'" placeholder="'+esc(t('crew.writeComment'))+'" '+
       'onkeydown="if(event.key===\'Enter\')postSend()">'+
       '<button type="button" class="k-btn primary" aria-label="'+esc(t('crew.send'))+'" onclick="postSend(this)">'+icon('send',18)+'</button></div>'
   })+'</div>';
@@ -317,8 +317,8 @@ function postSay(w){
    post opened from the comment icon scrolls to its comments once. */
 function postDraftId(){return'cm:'+postId()}
 function postAfterRender(){
-  if(!postId()||!$('#pd_comm'))return;
-  uiFormDraft(postDraftId(),'.k-bar');
+  if(!postId()||!POST||!POST.data)return;
+  if($('#pd_comm'))uiFormDraft(postDraftId(),'.k-bar');
   const pd=$('.pd'); if(pd&&!pd.__dbl){pd.__dbl=true;pd.addEventListener('pointerdown',postDown);pd.addEventListener('pointerup',postUp)}
   if(POST&&POST.toComms&&POST.data){POST.toComms=false;postToComms(false)}
 }
@@ -356,7 +356,10 @@ async function postSend(el){
     POST.comms=(await api('comments?workout_id='+encodeURIComponent(w.id))).comments||[];
     w.comments=POST.comms.length;commCount(w.id,POST.comms.length);
     renderBg();
-  }catch(e){if(!safModErr(e))toast(e.message)}
+  }catch(e){
+    if(e.code==='comment.friends'){POST.shut=true;toast(t('crew.onlyFriends'));renderBg();return}   // no longer friends since the post was opened
+    if(!safModErr(e))toast(e.message);
+  }
 }
 async function postDelComment(cid){
   const w=POST&&POST.data; if(!w)return;
