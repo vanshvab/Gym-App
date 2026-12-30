@@ -9,7 +9,7 @@
 
      node test/one-week.test.js                                                                                     */
 const boot=require('./start-plan-boot.js');
-const NAMES='blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
+const NAMES='wkoPlan,blank,save,addDays,weekStart,wdOf,today,calList,calPut,calGet,calSet,stpMake,stpOn,stpSizes,stpAsk,stpAgain,stpKm,stpWeek,stpGym,prepRebuild,prepGet,startPhase,curPhase,setPlanDay,newMeso,'+
   'wkoTurns,wkoTurn,wkoFor,wkoUndo,calGymForecast,coach,planToday,wkoRaceNear,wkoDay,weekRecDay,plannedSets,activateMeso,calMove,prepStop,prepBack,prepEntries,stpSwaps,stpStop,illStart,illEnd,illNow,wkoGym,stpLeg,wkoLongAt,wkoPull,weeklyDecisions,dietSetsRule,lm,wkoAhead,wkoEatsLow,expenditure,stpBase,wkoWeek,wkoNow,wkoBusy,wkoCalm,wkoClash,wkoTotal,wkoCut,wkoAsk,wkoApply,wkoUndo,wkoLeave,wkoOut,wkoReady,wkoRows,wkoDayPlan,dayKindOf,fuelDayWhy,dayTargets,dayFloor,loadDays,recoveryRead,dayBudget,mesoWeek,staTired,staSigns,learnRead,weekTrainPlan,FUEL,WKO,STP_LIGHT';
 /* Everything the owner has not looked at yet is switched off in the app (WKO_ON, domain/one-week.js). It is built and
    tested all the same: every box of this file runs with the switches on; the last block holds the off state. */
@@ -329,12 +329,15 @@ t('several readings worse: the card names the sets strength really keeps today, 
   let before=0, after=0;m.days[d].slots.forEach((sl,si)=>{const n=X.plannedSets(m,d,si,w);before+=n;after+=Math.max(1,n-1)});
   const S=X.recoveryRead().sets;ok(S&&S.before===before&&S.after<=before&&S.after>=after,'sets on the card: '+JSON.stringify(S)+', by hand '+after+' to '+before);eq(S,X.wkoDay().sets);
 });
-t('no night for today: yesterday\'s bad reading is no verdict for today, on the card as for strength and the run',()=>{
+/* The card itself still reads a one-day-old reading as it always has (its words are a designed block: changing what it
+   says for yesterday's reading waits for Ivan's yes, test/block-content.test.js). What must hold already: nothing ACTS on
+   yesterday, and the card claims no sets for today from it. */
+t('no night for today: strength and the run do not act on yesterday\'s bad reading, and the card names no sets from it',()=>{
   const {p,now}=morning(X,1,null);X.ST.daily[X.addDays(now,-1)]=BAD;X.save();
   const C=X.recoveryRead(), m=X.ST.mesos[0];
-  eq([C.date,C.stale,X.wkoReady().known],[X.addDays(now,-1),true,false]);ok(X.dayBudget(m,0,X.mesoWeek(m))===null&&X.stpAsk(p)===null,'strength or the run act on yesterday: '+JSON.stringify([X.dayBudget(m,0,X.mesoWeek(m)),X.stpAsk(p)]).slice(0,300));
+  eq([C.date,C.stale,C.sets,X.wkoReady().known],[X.addDays(now,-1),false,null,false]);ok(X.dayBudget(m,0,X.mesoWeek(m))===null&&X.stpAsk(p)===null,'strength or the run act on yesterday: '+JSON.stringify([X.dayBudget(m,0,X.mesoWeek(m)),X.stpAsk(p)]).slice(0,300));
 });
-t('…proved: counted stale only after two days, the card gives yesterday\'s reading as today\'s',()=>broken('stale after two days','activities.js',"stale:age>(on?0:1)","stale:age>1",Y=>{const {now}=morning(Y,1,null);Y.ST.daily[Y.addDays(now,-1)]=BAD;Y.save();ok(Y.recoveryRead().stale===true)}));
+t('…proved: counted old after one day, the card drops what it says for yesterday\'s reading before Ivan has said yes',()=>broken('stale after one day','activities.js',"stale:age>1","stale:age>0",Y=>{const {now}=morning(Y,1,null);Y.ST.daily[Y.addDays(now,-1)]=BAD;Y.save();ok(Y.recoveryRead().stale===false)}));
 t('the long run after a very bad night: a shorter one is offered, six tenths of it; after one worse reading it stays',()=>{
   let {p,x}=morning(X,6,BAD);ok(x&&x.kind==='long','ASSUMPTION BROKEN: Sunday is not the long run');
   const a=X.stpAsk(p), step=.5, exp=Math.max(Math.floor(x.dist*X.STP_LIGHT.LONG/step+1e-6)*step,3);
@@ -356,6 +359,13 @@ t('…proved: without the legs among the signs, yesterday\'s ride changes nothin
 
 
 console.log('three plans beside the gym');
+/* What the person saw (combined PR 818): with a run, a ride and a swim plan, a day of a 46 min ride and a 44 min swim with
+   drills was fed as an ordinary training day. The swim's steps are told by distance, so its minutes read as none. */
+const SWIMX=X=>({id:'sx',src:'stw',sport:'swim',kind:'tempo',date:X.addDays(X.today(),1),dur:44,dist:1.4,off:false,skip:false,prep:null,steps:[{id:'a',k:'warm',dur:{t:'dist',v:500},tgt:null},{id:'b',k:'rep',n:2,steps:[{id:'c',k:'work',dur:{t:'dist',v:50},tgt:null,dr:'side',half:1},{id:'d',k:'rest',dur:{t:'time',v:15},tgt:null}]},{id:'e',k:'rep',n:4,steps:[{id:'f',k:'work',dur:{t:'dist',v:100},tgt:null},{id:'g',k:'rest',dur:{t:'time',v:20},tgt:null}]},{id:'h',k:'cool',dur:{t:'dist',v:400},tgt:null}]});
+t('a workout told by distance alone still has its length in the week: 44 min, from the entry itself',()=>{
+  eq(X.wkoPlan(SWIMX(X),'plan').min,44);
+});
+t('…proved: read from the steps only, such a workout has no minutes',()=>broken('minutes from steps only','one-week.js',"const min=P.min!=null?P.min:x.dur>0?x.dur:null;","const min=P.min;",Y=>eq(Y.wkoPlan(SWIMX(Y),'plan').min,44)));
 t('run, ride and swim plans at once: the week holds all three, the swim start keeps its day and the day before free in the run plan, and a long swim day is fed',()=>{
   const day=person(X,{gym:true,phase:'maintain',swim:true});
   /* two more swims a week, so that there is something to plan from */
@@ -558,6 +568,21 @@ function ahead(Y){
   eq(set({date:D(1),sport:'swim',kind:'long',dur:60,name:''}),[0,''],'a long swim tomorrow:');
 }
 t('leg day goes behind when a long run stands tomorrow or a start within two days, and says why; an easy run, a swim or a start in three days change nothing',()=>ahead(X));
+/* The month's view lays the gym's coming days by the day chosen today. By the rule the legs are kept for tomorrow's long
+   run only: a gym day that falls AFTER that run is laid in the program's order again. Monday 14 December, the person
+   trains on Wednesdays and Fridays (not today, not tomorrow), a long run stands on Tuesday: Wednesday is Lower, the
+   program's first day, as with no run at all. With the long run on Wednesday itself... that is the day card's matter. */
+function aheadCal(Y){
+  const lay=put=>{Y.fresh(T);const S=Y.ST;S.profile.sex='m';S.profile.height=178;S.profile.bw=[{date:Y.addDays(T,-1),kg:80}];
+    const mk=(name,ids)=>({name,slots:ids.map(exId=>({exId,sets:4,repLow:6,repHigh:10}))});
+    const m=Y.newMeso({name:'LU',weeks:5,start:T,goal:'maintain',startRIR:3,endRIR:0,kind:'rp',days:[mk('Lower',['s_back_squat','s_romanian_deadlift','s_standing_calf_raise']),mk('Upper',['s_bench_press','s_barbell_row','s_overhead_press'])]});
+    S.mesos=[m];Y.activateMeso(m);S.profile.day={train:{days:[2,4]},at:1};if(put)ok(Y.calPut(put),'ASSUMPTION BROKEN: the entry was not taken');Y.save();
+    return Y.calGymForecast(m,Y.addDays(T,4)).map(o=>Y.wdOf(o.date)+':'+o.d)};
+  eq(lay(null),['2:0','4:1'],'ASSUMPTION BROKEN: with nothing planned Wednesday is not Lower and Friday Upper:');
+  eq(lay({date:Y.addDays(T,1),sport:'run',kind:'long',dur:100,name:''}),['2:0','4:1'],'a long run on Tuesday, the gym on Wednesday:');
+}
+t('in the calendar a gym day that falls after tomorrow\'s long run keeps the program\'s order',()=>aheadCal(X));
+t('…proved: when the calendar takes today\'s choice whatever the date, Wednesday loses its leg day to a run that is behind by then',()=>broken('the calendar ignores when the gym day falls','calendar.js',"if(f>ah0.date)r0=weekRecDay(m,w,now,{noAhead:true})","",aheadCal));
 t('…proved: when the gym does not look ahead, Lower is offered on the eve of the long run',()=>broken('the gym does not look ahead','week-flow.js',"(tired.length+kept(i).filter(k=>!rec[k]).length)/all.length","tired.length/all.length",ahead));
 
 /* The same Lower / Upper program on Thursday 17 Dec, Upper done on Monday: only Lower is open, and by the rhythm of two
@@ -727,13 +752,13 @@ t('while an illness lasts no coming day is fed as a workout day; after "better" 
 t('…proved: with the illness not read, Tuesday\'s planned run is fed as a workout while ill',()=>broken('food does not read the illness','fuel.js',"if(ill){want='rest';src='ill';min=0;load=0}","",illFood));
 
 console.log('as shipped: what the owner has not seen is off');
-/* The app as it ships, switches untouched. By the rule: every switch is off; the plans still see each other when they
+/* The app as it ships, switches untouched. By the rule: only the gym's look ahead and its reason are on (Ivan's yes of 29 Dec); the plans still see each other when they
    are made (the picture the owner said yes to: no week with both longest on one day) and the gym offers no leg day on
    the day of a start and the day before; none
    of the week's questions is asked and no line about the longest day is given; a coming day is fed as before, by what
    was trained and by habit, never by the plan, and an illness changes no food day. */
 function shipped(Z){
-  eq(Object.keys(Z.WKO_ON).filter(k=>Z.WKO_ON[k]!==false),[],'switches on:');
+  eq(Object.keys(Z.WKO_ON).filter(k=>Z.WKO_ON[k]!==false),['why','ahead','verdict'],'switches on:');
   eq(sunday(Z),[],'both longest on a Sunday:');raceRest(Z);
   const {b}=old(Z);eq([Z.wkoAsk(b,['clash','total','cut','gym','pull','turns']),(Z.stpAsk(b)||{}).k==='clash',Z.wkoLongAt('run',[1,3,6],b.to)],[null,false,null],'asked:');
   person(Z,{phase:'maintain'});ok(RUN(Z,[1,3,6]),'ASSUMPTION BROKEN: no plan');const tue=Z.addDays(T,1);

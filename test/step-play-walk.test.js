@@ -33,7 +33,7 @@ const FIRST={bike:{endurance:600,recovery:1800,sweetspot:600,threshold:600,vo2:7
   });
   for(const sc of ['bike','run','swim'])for(const k of KINDS[sc])for(const [i,tpl] of TPL[sc].entries())await t(sc+' · '+tpl+' · '+k,async()=>{
     await clean(sc);
-    await pg.click('#sportplan .k-row'); await settle(); await pg.click('.cal-tpl:nth-child('+(i+1)+')'); await pg.waitForSelector('#calw_now'); await settle(); await pg.click('#calw_now');
+    await pg.click('#sportplan_all'); await settle(); await pg.click('.cal-tpl:nth-child('+(i+1)+')'); await pg.waitForSelector('#calw_now'); await settle(); await pg.click('#calw_now');   /* the ready ones are behind «All» since #787 */
     if(!await shown('.cd-ready .cal-g')||!await shown('.cd-ready .cal-zc'))throw new Error('before the start the workout is not shown');
     await pg.click('#cd_kind'); await pg.click('.cd-tile[data-k="'+k+'"]'); await pg.click('#cd_start');
     const first=FIRST[sc][tpl], one=tpl==='recovery';

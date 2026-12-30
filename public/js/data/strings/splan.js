@@ -96,6 +96,8 @@ strings('splan',{
   skipped:   ['left out','пропущено'],
   noDays:    ['No workouts this week.','Цього тижня тренувань немає.'],
   legs:      ['{days}: hard work stands beside a leg day. No other day was free.','{days}: важке стоїть поряд із днем ніг. Іншого вільного дня немає.'],
+  legsSwim:  ['{days}: hard work stands beside a heavy upper-body day. No other day was free.','{days}: важке стоїть поряд із важким днем верху. Іншого вільного дня немає.'],
+  legsLongSwim:['{days}: long or hard work stands on a heavy upper-body day or the day after. No better day was free.','{days}: довге або важке стоїть у важкий день верху чи наступного дня. Кращого вільного дня не було.'],
   legsLong:      ['{days}: long or hard work stands on a leg day or the day after. No better day was free.','{days}: довге або важке стоїть у день ніг чи наступного дня. Кращого вільного дня не було.'],
 
   /* the load */
@@ -212,6 +214,7 @@ strings('splan',{
   qDays_bike:['Which days can you ride?','У які дні можеш їздити?'],
   qDays_swim:['Which days can you swim?','У які дні можеш плавати?'],
   daysSub:   ['Choose at least two. The long one goes on a weekend day if there is one.','Обери щонайменше два. Довге стане на вихідний, якщо він є.'],
+  upDays:    ['Heavy upper-body days in your program: {days}. Hard work will stand further from them where it can.','Важкі дні верху у твоїй програмі: {days}. Важке стане далі від них, де це можливо.'],
   legDays:   ['Leg days in your program: {days}. Hard work will stand further from them where it can.','Дні ніг у твоїй програмі: {days}. Важке стане далі від них, де це можливо.'],
   qPain_run: ['Has running hurt in the last year?','Чи боліло щось від бігу за останній рік?'],
   qPain_bike:['Has cycling hurt in the last year?','Чи боліло щось від їзди за останній рік?'],

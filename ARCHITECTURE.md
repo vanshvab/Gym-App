@@ -150,6 +150,7 @@ public/
 | `domain/learn-obs.js` | Докази з блоків і рішення людини (`ST.learn.dec` з `at`) |
 | `domain/learn-cut.js` | Strength on a cut: main lifts falling while the weight drops → the next slower diet pace (`cutStrength`, S146) |
 | `domain/coach.js` | Правила над усім вищим. Жодної поради без даних під нею |
+| `domain/advice.js` | Advice in one place, for the lamp: what bears on today (`adviceNow`), the coach's notes by area (`adviceAreas`), whether the lamp is lit (`adviceLit`). Gathers, writes none of its own; reads only |
 | `domain/explain.js` | Бриф вердикту правила для пояснення ШІ — лише те, що правило порахувало |
 | `domain/weekly.js` | Тижневий звіт за правилами з власних записів |
 | `domain/compare.js` | Одне правило для кожного порівняння (Іван, 15.12): обраний період, середнє кількох завершених тижнів чи місяців, незавершений — лише з тими самими днями, тиша на малих даних, колір лише проти цілі (S23) |
@@ -226,6 +227,7 @@ public/
 | `domain/day-fill.js` | Fill the rest of the day: the meals still ahead from foods the person often logs, at their usual portions, within ±10 % of the calories left and ≥90 % of the protein; the other rows re-fit when one is changed; Finish the pack |
 | `domain/fuel.js` | Вид дня (відпочинок / тренування / важкий / довгий) з навантаження й хвилин витривалості; розподіл вуглеводів тижня 3:5:7:9 з межами й підлогою; паливо до / під час / після довгого тренування (docs/brain-spec.md §4) |
 | `domain/race-fuel.js` | Харчування на старт: дні перед ним (10–12 г/кг), останній прийом, план на кожну годину й пункти, без дефіциту навколо старту, запис у денник дня (S730) |
+| `domain/stage.js` | Підготовка до виступу на сцені: фази від дати виступу (набір, підготовка, останній тиждень, день, повернення), завантаження вуглеводами 3–12 г/кг, без дефіциту в дні завантаження, день виступу й 28 днів після; жодних схем води, солі, сечогінних (S735) |
 | `domain/energy.js` | Доступна енергія: (зʼїдено − тренування понад спокій) / безжирова маса; витрати тренування з годинника, потужності або MET (Compendium 2011, код біля кожного числа); стан тихо / мало даних / мало / триває; виміряні тренування для підлоги калорій (docs/brain-spec.md §5) |
 | `domain/meal-windows.js` | Коли їсти — без міфу про анаболічне вікно |
 | `domain/supplements.js` | Лише добавки з доказами, лише обрані людиною |
@@ -269,6 +271,7 @@ public/
 | `domain/swim-drills.js` | Вправи на техніку в плані плавання (Іван, 29.12): розминка → вправи → ноги або руки → основне → заминка, порядок вправ для новачка, інвентар для басейну (дошка, колобашка, ласти, лопатки) читається з відміток людини, коли крок показано чи надіслано на годинник; екран — `ui/swim-drills.js` |
 | `domain/gps-live.js` | GPS телефона як ще одне джерело показників (Іван, 28.12: телефон замість велокомп'ютера): швидкість, відстань, підйом, нахил, захід сонця; кола кнопкою і за відстанню; пауза, що настає сама на зупинці. Місця не зберігає ніде |
 | `domain/voice-cues.js` | Голосовий тренер на бігу й вело: що сказати й коли (відрізок, крок тренування й наступний, «трохи швидко», старт і пауза). Лише ключі й числа; говорить `ui/voice-say.js` |
+| `domain/voice-cmd.js` | A spoken command read on the phone: a set in the gym («сто на вісім, два в запасі» → 100 × 8, RIR 2) and pause, lap, next, how far, finish while a sport records; the words are `data/voice-words.js`, the screen `ui/voice-cmd.js` |
 | `domain/route-link.js` | Where a shared or pasted link points (Google Maps, Apple Maps, `geo:`), for planning a route: one reader for the paste field today and the store app's "Share → OVERHUMAN" later. Takes the place, never Google's route |
 | `domain/play-fields.js` | Показники на екрані тренування (Іван, 28.12: «не видно ні пульсу, нічого… немає кастомізації»): перелік, значення з живих даних датчиків (зараз, за 3 і 10 с, середнє за крок і за все), порівняння з ціллю кроку, секунди в зонах пульсу, вибір людини для кожного виду спорту (`settings.tiles`). Сам нічого не вимірює й не зберігає |
 | `domain/trainer.js`, `data/trainer.js` | розумний тренажер і датчики Bluetooth: що вони кажуть зараз, їхній стан і запис секунд тренування; зв'язок із ними |
@@ -323,6 +326,7 @@ public/
 | `data/body-things-art.js` | Які предмети картки «цікавий факт» мають свій малюнок у `public/img/things/` і його тип; пише `scripts/things-import.js`, руками не правити |
 | `data/eq-icons.js` | Ілюстрації обладнання |
 | `data/food-say.js` | The words `domain/food-say.js` reads by: numbers, measures, joins, meals and plain food names of the three languages; the examples shown while it listens and the owner's ten sentences |
+| `data/voice-words.js` | The words `domain/voice-cmd.js` reads by: numbers, kilos, reps, reserve, and the commands of a recording, in Ukrainian, English and Norwegian |
 | `data/basic-art.js` | The pictures of the basic foods' groups (Add food), ours in the food pictures' style |
 | `data/food-icons.js` | Ілюстрації продуктів (68 Fluent Emoji, MIT, решта власні; джерело `design/food-icons/`) |
 | `data/body-male.js`, `data/body-female.js` | Векторні мапи м'язів із Figma: на якому боці тіла який м'яз; на екрані їх немає з 22 грудня |

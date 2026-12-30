@@ -52,6 +52,7 @@ const SCREEN_OF={
   'sheet:plan to a start: menu':'splMore','sheet:plan to a start: the long day':'splanWeek','sheet:plan to a start: fast workouts':'splanPro','sheet:plan to a start: its size':'splanTune',   // their choices stand on these screens since 27 Dec
   'sheet:plan to a start: a day of the week':'splWeekTap','sheet:plan to a start: the long one by hand':'splWeekTap','sheet:plan to a start: a free day':'splWeekTap','sheet:plan to a start: how it is counted':'splHow','sheet:plan to a start: counted again':'splAgain',
   'racefuel none':'racefuel','racefuel off':'racefuel','racefuel plan':'racefuel',   // food for a start (Ivan, 29 Dec)
+  'stage none':'stage','stage off':'stage','stage prep':'stage','stage peak':'stage','stage back':'stage',   // preparing for a show (Ivan, 29 Dec)
   'weather ice':'weather','weather day':'weather','weather swim':'weather','weather first':'weather','weather off':'weather','nd-sport-bike-weather':'viewTrain',   // ui/weather.js
   /* today of a plan on Sport › Run (Ivan, 27 Dec; ui/sport-day-card.js) */
   'nd-sport-run-day':'viewTrain','nd-sport-run-off':'viewTrain','nd-sport-run-done':'viewTrain','sheet:plan today: another way':'spdChange','sheet:plan today: swap':'spdSwapSheet','sheet:plan today: where':'spdPlaceSheet',

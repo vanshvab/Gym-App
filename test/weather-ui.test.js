@@ -40,6 +40,15 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')}, is=(a,b,m)=>{if(JSON.str
   await t('the reload keeps the place and the forecast, and asks nothing before it runs out',async()=>{
     await pg.reload();await pg.waitForFunction(()=>typeof render==="function"&&typeof ST==="object"&&typeof signedIn==="function"&&signedIn());await P.settled();await run(HOME);await has('#spdcard .wx-line',/best 18:00–19:00/);is(sent.length,1);
   });
+  /* Ivan, 29 Dec: «я не бачу більше порад щодо погоди… вона зникла». A day with no programme draws its own card
+     (sport-day-card.js sportFree), and that card hid the page's weather line without carrying one. */
+  await t('with no programme the weather still stands on today\'s card outside, and is silent on the trainer',async()=>{
+    const saved=await ev(()=>JSON.stringify({c:ST.cal,p:ST.prep,f:ST.forms}));
+    await run(S.FILL+';'+S.ZERO+HOME);await has('#spdcard',/^Today · no programme/);await has('#spdcard .wx-line',/best/);
+    await run("viewSet('bike.place','trainer')");is(await text('#spdcard .wx-line'),null);
+    await run("viewSet('bike.place','out')");
+    await ev(j=>{const o=JSON.parse(j);ST.cal=o.c;ST.prep=o.p;ST.forms=o.f;normalizePrep();render()},saved);await P.settled();ok(await longOn(),'the plan is back');
+  });
   await t('the long ride on the icy Wednesday: the hint names Tuesday, one tap moves it, Undo brings it back',async()=>{
     await has('.wx-better',/Long ride, Wed.* 30 Dec Better weather: Tue.* 29 Dec 2° · best 13:00–15:00/);is(await longOn(),'2026-12-30');
     await tap('#wx_move');is(await longOn(),'2026-12-29');is(await text('.wx-better'),null);

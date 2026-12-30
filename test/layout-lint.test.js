@@ -77,7 +77,7 @@ const LINT_CLOCK='2026-12-05T14:00:00+01:00';
    fit in a switch scrolls sideways. The exception is this component only; a switch drawn any other way is 'seg'. */
 /* .fs-cards, .fs-quiet: the first run's programs and its three quiet ways out (Ivan, 22 Dec: what runs into
    the edge is better made a slider). .plstrip: the gyms and the folders of My programs (Ivan, 24 Dec). .pro-strip: the cards of the Pro page (Ivan, 25 Dec: «Що доступно повинно бути слайдером»). */
-const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.fsp-strip,.lk-foc,.lk-mus,.lk-time,.frstrip,.pt-strip,.plstrip,.pro-strip,.sb-zs,.pp-sets';
+const HSCROLL='.gy-car,.fselacts,.dashrow,.hstrip,.dots,.weeks,.vcscroll,.chartbox,.exreps,.daystrip,.favrow,.recslides,.k-segstrip,.exchips,.rc-pick,.fs-cards,.fs-quiet,.fsp-strip,.lk-foc,.lk-mus,.lk-time,.frstrip,.pt-strip,.plstrip,.pro-strip,.sb-zs,.pp-sets,.pa-strip';
 /* The layers a screen lives in: nothing inside them may be wider than they are. */
 const LAYERS='#view,main,.scrim,.sheet,.sfscroll,.srch,.srchbody,.chatv,.thread';
 const XCHECKS=['h-scroll','off-x','x-scroll','x-axis','x-wide'];
@@ -275,6 +275,8 @@ const SCREENS=[
   {id:'strategy',  go:WA_UNDO+"NAV=[{screen:'strategy'}]"},
   ...AN_LINT,   // Food › Analytics: the strip, and what each tile opens (Ivan, 22 Dec; ui/screen-food-an.js)
   {id:'weekly',    go:"NAV=[{screen:'weekly'}]"},
+  {id:'advice',    go:"NAV=[{screen:'advice'}]"},
+  {id:'adviceArea',go:"NAV=[{screen:'adviceArea',params:{id:'muscle'}}]"},
   {id:'weeklyArchive',go:"NAV=[{screen:'weeklyArchive'}]"},
   ...require('./vol-seed.js').SCREENS,   // the volume card of Analytics over any period (Ivan, 28 Dec; ui/volchart.js)
   /* the monthly recap (Ivan, 22 Dec): each screen of the story, its numbers, past months, the picture's editor */
@@ -283,6 +285,7 @@ const SCREENS=[
   ...require('./periods-seed.js').SCREENS,   // two periods side by side (Ivan, 25 Dec; ui/screen-periods.js)
   ...require('./start-plan-seed.js').SCREENS,
   ...require('./race-fuel-seed.js').SCREENS,   // food for a start (Ivan, 29 Dec; ui/screen-racefuel.js)   // the plan to a start (Ivan, 25 Dec; ui/screen-start.js)
+  ...require('./stage-seed.js').SCREENS,   // preparing for a show (Ivan, 29 Dec; ui/screen-stage.js)
   ...require('./weather-seed.js').SCREENS,   // the weather for a workout outside (Ivan, 28 Dec; ui/weather.js)
   {id:'mesoEdit',  go:"NAV=[{screen:'mesoEdit',params:{id:ST.mesos.find(m=>m.active).id}}]"},
   {id:'planEdit',  go:"NAV=[{screen:'plans'},{screen:'planView',params:{id:ST.mesos[0].id}},{screen:'planEdit',params:{id:ST.mesos[0].id}}]"},

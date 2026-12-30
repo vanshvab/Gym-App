@@ -43,7 +43,10 @@
      stop     stopping a plan takes the workouts moved by hand off the calendar too, with Undo (test/prep-sync.test.js
               holds the opposite today: a workout changed by hand stays)
    Tests switch all of them on (test/one-week.test.js) and hold the off state in a check of its own. */
-const WKO_ON={ask:false,why:false,ahead:false,verdict:false,food:false,need:false,ill:false,diet:false,stop:false,cal:false};
+/* On since 29 Dec (Ivan's yes to the picture of the gym day card, after the rule was checked against the studies and
+   against coaches' practice, docs/team/specs/load-rules.md): ahead, why. And verdict: one reading of the morning for the recovery
+   card, the gym and the plans (Ivan, 29 Dec, of readiness: «Так, роби… і за згодою»). */
+const WKO_ON={ask:false,why:true,ahead:true,verdict:true,food:false,need:false,ill:false,diet:false,stop:false,cal:false};
 /* The week's Load in all sports over the mean of the four weeks before it, from which leaving out easy work is offered;
    that mean must be at least this much Load; how many days ahead a clash is looked for. @source S600 */
 const WKO={UP:1.3,MEAN:100,WEEKS:4,AHEAD:14,EVE:2,LAST:8,DRY:3};
@@ -91,8 +94,11 @@ function wkoPlan(x,st){
   const gym=x.sport==='gym', P=calPlan(x), l=gym?wkoMeso(x):null, h=gym||x.kind==='race'?'':x.prep?staFast(x)?'hard':x.kind==='long'?'long':'easy':calHard(x);
   /* steps with no target of their own (a plan told by feel) have no Load to read: then the person's usual Load per hour
      of this sport, as calPlan takes it for an entry without steps; est says so */
-  const rate=P.load==null&&P.min>0&&!gym?calRate(x.sport):null, load=P.load!=null?P.load:rate!=null?P.min/60*rate:null;
-  return{date:x.date,sport:x.sport,st:st,kind:gym?'gym':x.kind==='race'?'race':h,min:P.min,km:P.dist,load:load,est:P.load==null&&load!=null,legs:gym&&staLegs(l),
+  /* steps told by distance alone (a swim with drills) give no minutes: then the entry's own length, which is what its
+     plan row says, so that the week and the food do not read such a workout as nothing */
+  const min=P.min!=null?P.min:x.dur>0?x.dur:null;
+  const rate=P.load==null&&min>0&&!gym?calRate(x.sport):null, load=P.load!=null?P.load:rate!=null?min/60*rate:null;
+  return{date:x.date,sport:x.sport,st:st,kind:gym?'gym':x.kind==='race'?'race':h,min:min,km:P.dist,load:load,est:P.load==null&&load!=null,legs:gym&&staLegs(l),
     mus:gym?wkoGymMus(l):cardioMuscles(x.sport),plan:x.prep?x.prep.id:'',id:x.id};
 }
 function wkoRows(from,to){
@@ -211,7 +217,7 @@ const wkoHardCut=()=>{const p=wkoNow().phase, ph=typeof phaseNow==='function'?ph
    weekend day not among the chosen ones when the longest went to a working day. null when nothing was moved. */
 function wkoLongAt(sport,days,date){
   if(!WKO_ON.ask||!days||!days.length||!calDay(date))return null;
-  const legs=stpGym().legs, B=stpBusyDays(wkoBusy(sport,stpFrom(),date)), was=stpLongDay(days,legs,null), on=stpLongDay(days,legs,B);
+  const legs=stpGym(sport).legs, B=stpBusyDays(wkoBusy(sport,stpFrom(),date)), was=stpLongDay(days,legs,null), on=stpLongDay(days,legs,B);
   const hit=B.long.indexOf(was)>=0?'long':B.hard.indexOf(was)>=0?'hard':'';
   if(!hit)return null;
   const held=d=>B.long.indexOf(d)>=0||B.hard.indexOf(d)>=0, add=on>4?null:[5,6].find(d=>days.indexOf(d)<0&&!held(d));
@@ -341,7 +347,7 @@ function wkoGym(p){
   if(!p||!prepLive(p)||stfIs(p,'c25k'))return null;
   /* only a program started or changed after the plan was last decided: the forecast of its days drifting is no news */
   const m=(ST.mesos||[]).find(x=>x&&x.active), mAt=m?Math.max((m.run||{}).at||0,m.at||0):0; if(!m||mAt<=stpDecided(p))return null;
-  const now=stpGym().legs, was=(p.gym||{}).legs||[]; if(!now.length||now.join()===was.join())return null;
+  const now=stpGym(p.sports[0]).legs, was=(p.gym||{}).legs||[]; if(!now.length||now.join()===was.join())return null;
   const key='wko:gym:'+p.id+':'+now.join(''); if(wkoSaid(key))return null;
   const T=today(), to=addDays(T,WKO.AHEAD-1), bad=weeks=>weeks.reduce((n,w)=>n+(w.slots||[]).filter(s=>(s.k!=='easy'||s.hard>0)&&stpLeg(s.d,now)&&addDays(w.from,s.d)>=T&&addDays(w.from,s.d)<=to).length,0);
   const n=bad(p.weeks); if(!n)return null;

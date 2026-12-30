@@ -311,7 +311,7 @@ function recoveryRead(at){
   /* the reading of today's morning is said as the day's one verdict: rest while an illness is marked, and the real
      number of today's strength sets (domain/one-week.js wkoDay) */
   const day=on&&age===0&&typeof wkoDay==='function'?wkoDay():null;
-  return{date:last,age,stale:age>(on?0:1),metrics:M,verdict:day&&day.ill?'ill':verdict,sets:day&&!day.ill&&verdict!=='go'?day.sets:null,shared:!!(one&&one.word)};
+  return{date:last,age,stale:age>1,metrics:M,verdict:day&&day.ill?'ill':verdict,sets:day&&!day.ill&&verdict!=='go'?day.sets:null,shared:!!(one&&one.word)};
 }
 
 /* ============================================================

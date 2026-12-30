@@ -57,6 +57,7 @@ function viewFor(cur,ob){
     if(cur.screen==='cafmore')return viewCafMore();   // every caffeine source (ui/screen-supps.js, Ivan 20 Dec)
     if(cur.screen==='phase')return viewPhase();
     if(cur.screen==='racefuel')return viewRaceFuel();   // food for a start (ui/screen-racefuel.js)
+    if(cur.screen==='stage')return viewStage();   // preparing for a bodybuilding show (ui/screen-stage.js)
     if(cur.screen==='acts')return viewActs();
     if(cur.screen==='learnMuscle')return lrnMuscle(cur.params.k);
     if(cur.screen==='learnJournal')return lrnJournal(cur.params.k);
@@ -88,6 +89,8 @@ function viewFor(cur,ob){
     if(cur.screen==='swap')return viewSwap(cur.params);
     if(cur.screen==='hurt')return viewHurt(cur.params);
     if(cur.screen==='weekly')return viewWeekly(cur.params);
+    if(cur.screen==='advice')return viewAdvice();               // the lamp's page (ui/screen-advice.js)
+    if(cur.screen==='adviceArea')return viewAdviceArea(cur.params);
     if(cur.screen==='cycle')return viewCycle(cur.params);       // the whole cycle (ui/screen-cycle.js)
     if(cur.screen==='weeklyArchive')return viewWeeklyArchive();
     if(cur.screen==='stats')return viewStats(cur.params);
@@ -381,6 +384,10 @@ function render(){
   const onLog=!!(cur&&cur.screen==='log'&&ST.draft), row=$('#barRow');
   if(bar&&bar.classList)bar.classList.toggle('log',onLog);
   if(row)row.innerHTML=tr(onLog?logBarHtml(ST.draft):'');
+  /* a set said aloud: the microphone beside the title, where voice is on (ui/voice-cmd.js) */
+  const act=$('#barAct'), mic=onLog&&typeof vcmdBtn==='function'?vcmdBtn('gym'):'';
+  if(act&&act.innerHTML!==mic)act.innerHTML=mic; if(bar&&bar.classList)bar.classList.toggle('act',!!mic);
+  if(typeof advLampSync==='function')advLampSync(showBar&&!cur);   // the lamp stands in the Sport header only
   /* Sticky bars inside a screen (the logger's totals) sit under the app bar
      by --abh, which index.html works out from the bar's fixed height — never
      measured here, where it went stale between redraws. */

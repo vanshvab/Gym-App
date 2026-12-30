@@ -21,7 +21,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   const S=(k,sec,tgt)=>({k,dur:{t:'time',v:sec},tgt:tgt||null}), W=(lo,hi)=>({m:'power',lo,hi});
 
   await t('the copy he made: the day is asked, not taken; Back from the calendar is the library; the copy runs on the exercise bike',async()=>{
-    await clean('bike'); await tap('#sportplan .k-row'); await tap('.cal-tpl:nth-child(1)'); await tap('.sheet .k-row:has-text("Change a copy")');
+    await clean('bike'); await tap('#sportplan_all'); await tap('.cal-tpl:nth-child(1)'); await tap('.sheet .k-row:has-text("Change a copy")');
     await pg.waitForSelector('#sb_n'); if(/28/.test(await pg.textContent('.k-htitle')))throw new Error('the builder names a day nobody chose');
     await tap('.k-bar .k-btn'); eq(await E(()=>calList().length),0,'planned before the day was chosen'); await tap('#sb_tom');
     eq(await E(()=>[calList().map(x=>x.date),NAV.map(x=>x.screen).join('>')]),[['2026-12-29'],'calAdd>cal']); await E(()=>navBack()); eq([await top(),await E(()=>NAV[0].params.only)],['calAdd','ready']);
@@ -39,7 +39,9 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await E(()=>SB.steps.length),3,'the draft is not back'); await tap('.k-bar .k-btn'); eq(await E(()=>calList().length),0); await tap('#sb_today'); eq(await E(()=>calList().map(x=>x.date)),['2026-12-28']);
   });
   await t('from a plain start: choose a workout, the start takes it, and it can be put down again',async()=>{
-    await clean('bike'); await tap('#cd_entry'); await tap('#cd_pick'); await tap('.cal-tpl:nth-child(4)'); await tap('#calw_now');
+    /* With no plan the page opens on today's ready workout and its own Start (sportFree, #779; Ivan, 29 Dec: «Одразу погоджую»), so the
+       plain start is opened as the page's #cd_entry opens it once something is done today: cardioOpen({mode}) */
+    await clean('bike'); await E(()=>cardioOpen({mode:'bike'})); await tap('#cd_pick'); await tap('.cal-tpl:nth-child(4)'); await tap('#calw_now');
     eq([await top(),await E(()=>!!document.querySelector('.cd-ready .cal-g')),await E(()=>calList().length)],['cready',true,0]);
     await tap('#cd_pick'); await tap('#cd_plain'); eq([await top(),await E(()=>!!document.querySelector('.cd-ready .cal-g'))],['cready',false]);
     await tap('#cd_start'); eq(await E(()=>[!!document.querySelector('.plr-free #plt_hv'),!!document.getElementById('pl_name')]),[true,false],'without a workout it is the plain clock'); await E(()=>smoRunClear());

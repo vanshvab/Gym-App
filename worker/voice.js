@@ -4,7 +4,7 @@
    then «тоді підключаю під цей мікрофон Whisper». His word is for speech alone: every other AI request still goes only
    to Anthropic (test/ai-hosts.test.js).
 
-   POST /api/ai/voice {wav: base64 of a 16 kHz mono PCM16 WAV, lang: 'uk'|'en'|'no'}
+   POST /api/ai/voice {wav: base64 of a 16 kHz mono PCM16 WAV, lang: 'uk'|'en'|'no', kind?: 'food'|'gym'|'sport'}
      → {text}                     what was said; '' when nothing was
      → {off:true, reason, …}      the shape of every AI route
    The owner may add try:true (Admin › Voice check): {text, raw, by, other:{by, text}|null}.
@@ -37,6 +37,23 @@ export const VOICE_WORDS = {
   no: 'Matdagbok: havregrøt med bær, kyllingfilet, cottage cheese, ris, omelett, brødskive med brunost, skyr, gram, et glass, en skive.',
 };
 
+/* A spoken command (domain/voice-cmd.js on the phone reads the words): a set in the gym, a command while a sport records.
+   kind in the request picks the line; food is the default and stays as it was. */
+export const VOICE_CMD_WORDS = {
+  gym: {
+    uk: 'Тренування в залі: сто на вісім, вісімдесят два з половиною кілограми, десять повторів, два в запасі, RIR 2, готово, скасуй, додай підхід.',
+    en: 'Gym workout: a hundred for eight, eighty two and a half kilos, ten reps, two in reserve, RIR 2, done, undo, add a set.',
+    no: 'Styrketrening: hundre på åtte, åttito og en halv kilo, ti repetisjoner, to i reserve, RIR 2, ferdig, angre, legg til sett.',
+  },
+  sport: {
+    uk: 'Запис тренування: пауза, продовжуй, коло, наступний крок, назад, фініш, скільки проїхав.',
+    en: 'Recording a workout: pause, resume, lap, next step, back, finish, how far.',
+    no: 'Opptak av økt: pause, fortsett, runde, neste steg, tilbake, avslutt, hvor langt.',
+  },
+};
+const VOICE_KINDS = ['food', 'gym', 'sport'];
+const hintOf = (lang, kind) => (VOICE_CMD_WORDS[kind] || VOICE_WORDS)[lang];
+
 /* ---------- the recording ---------- */
 /* {sec} of a WAV in base64, or null when it is not the one kind the phone makes. Only the 44 bytes of the header are
    decoded: the length says the rest. */
@@ -66,14 +83,14 @@ const MADE_UP = [
   /amara org/,
 ];
 /* What a model wrote → what was said, '' when it was nothing. */
-export function voiceClean(raw, lang, sec) {
+export function voiceClean(raw, lang, sec, kind) {
   let text = String(raw || '').replace(/\[[^\]]*\]|\([^)]*\)|[♪*_]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 600);
   /* a sentence ends where a space or nothing follows: "1.5 dl" and "Amara.org" are not cut */
   text = text.split(/(?<=[.!?…])\s+/).filter(s => { const f = flat(s); return f && !MADE_UP.some(r => r.test(f)); }).join(' ').trim();
   const w = flat(text).split(' ').filter(Boolean);
   if (!w.length || sec > 0 && w.length > Math.max(4, sec * VOICE.wps)) return '';
   /* our own hint said back: its opening words, or five of its words in a row */
-  const hint = ' ' + flat(VOICE_WORDS[lang]) + ' ';
+  const hint = ' ' + flat(hintOf(lang, kind)) + ' ';
   if (w.length > 1 && hint.startsWith(' ' + w.slice(0, 2).join(' ') + ' ')) return '';
   for (let i = 0; i + 5 <= w.length; i++) if (hint.includes(' ' + w.slice(i, i + 5).join(' ') + ' ')) return '';
   /* a loop: one or two words over and over */
@@ -94,7 +111,7 @@ export const VOICE_BY = {
     ready: env => !!(env.AI && typeof env.AI.run === 'function'),
     usd: sec => sec / 60 * 0.000513,                       // Cloudflare's price; 1 000 neurons are $0.011
     run: async (env, a) => whisperText(await env.AI.run(VOICE_BY.cloudflare.model, {
-      audio: a.wav, task: 'transcribe', language: a.lang, initial_prompt: VOICE_WORDS[a.lang],
+      audio: a.wav, task: 'transcribe', language: a.lang, initial_prompt: hintOf(a.lang, a.kind),
       vad_filter: true, condition_on_previous_text: false, no_speech_threshold: 0.6, hallucination_silence_threshold: 1,
     })),
   },
@@ -110,7 +127,7 @@ export const VOICE_BY = {
       const f = new FormData();
       f.append('audio', new Blob([bytes], { type: 'audio/wav' }), 'a.wav');
       f.append('definition', JSON.stringify({ locales: [LANGS[a.lang]],
-        phraseList: { phrases: VOICE_WORDS[a.lang].split(':')[1].replace('.', '').split(',').map(s => s.trim()) } }));
+        phraseList: { phrases: hintOf(a.lang, a.kind).split(':')[1].replace('.', '').split(',').map(s => s.trim()) } }));
       const r = await fetch('https://' + env.AZURE_SPEECH_REGION + '.api.cognitive.microsoft.com/speechtotext/transcriptions:transcribe?api-version=2025-10-15',
         { method: 'POST', signal: AbortSignal.timeout(VOICE.timeout), headers: { 'Ocp-Apim-Subscription-Key': env.AZURE_SPEECH_KEY }, body: f });
       if (!r.ok) throw { status: r.status };
@@ -161,13 +178,15 @@ export async function voiceRoute(env, me, body, dep) {
   const lang = body.lang, w = voiceWav(body.wav);
   if (!w) return dep.bad('voice.wav');
   if (typeof lang !== 'string' || !Object.prototype.hasOwnProperty.call(LANGS, lang)) return dep.bad('voice.lang');
+  const kind = body.kind == null ? 'food' : body.kind;
+  if (VOICE_KINDS.indexOf(kind) < 0) return dep.bad('voice.kind');
   await dep.aiTables(env);
-  const a = { wav: body.wav, lang, sec: w.sec };
+  const a = { wav: body.wav, lang, sec: w.sec, kind };
   const r = await voiceAsk(env, me, by, a, dep);
-  if (!own || body.try !== true) return dep.json(r.off ? r : { text: voiceClean(r.raw, lang, w.sec) });
+  if (!own || body.try !== true) return dep.json(r.off ? r : { text: voiceClean(r.raw, lang, w.sec, kind) });
   /* the owner's check: the words as they came, and the other provider on the same recording when it is set up */
   const two = Object.values(VOICE_BY).find(x => x !== by && x.ready(env)), o = two ? await voiceAsk(env, me, two, a, dep) : null;
   if (r.off && !(o && !o.off)) return dep.json(r);
-  return dep.json({ text: r.off ? '' : voiceClean(r.raw, lang, w.sec), raw: r.off ? '' : String(r.raw).slice(0, 600), by: by.name,
+  return dep.json({ text: r.off ? '' : voiceClean(r.raw, lang, w.sec, kind), raw: r.off ? '' : String(r.raw).slice(0, 600), by: by.name,
     other: o ? { by: two.name, text: o.off ? '' : String(o.raw).slice(0, 600), off: !!o.off } : null });
 }

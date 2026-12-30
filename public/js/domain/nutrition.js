@@ -1746,9 +1746,12 @@ const DELOAD_CARB=0.92;
 /* A day's targets with a start taken into account (domain/race-fuel.js): no deficit around it, carbohydrate up on
    the days before and on the day. The split of the week (cycle) is the ordinary one. */
 function dayTargets(d,cycle){
-  const g=dayTargetsBase(d,cycle);
-  if(cycle||typeof rfDayKind!=='function'||!rfDayKind(d))return g;
-  return rfTargets(d,g,rfMaint());
+  let g=dayTargetsBase(d,cycle);
+  if(cycle)return g;
+  if(typeof rfDayKind==='function'&&rfDayKind(d))g=rfTargets(d,g,rfMaint());
+  /* a bodybuilding show (domain/stage.js): no deficit on its load days, the day and the way back */
+  if(typeof sgDayKind==='function'&&sgDayKind(d))g=sgTargets(d,g,typeof rfMaint==='function'?rfMaint():null);
+  return g;
 }
 function dayTargetsBase(d,cycle){
   /* On a cut no day is under the energy floor — also when the targets in

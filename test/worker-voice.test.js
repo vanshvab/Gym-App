@@ -60,6 +60,18 @@ async function stand(env,o){
     is(v('Гречка, куряче філе і кефір.','uk',4),'Гречка, куряче філе і кефір.');is(v('Сирники зі сметаною.','uk',3),'Сирники зі сметаною.');
     is(v('Два яйця. Дякую за перегляд!','uk',4),'Два яйця.');is(v('1,5 dl melk og 1.5 brødskive','no',4),'1,5 dl melk og 1.5 brødskive');is(v('Two eggs.','en',1),'Two eggs.');
   });
+  await t('a command in the gym or while recording is listened for with its own words, and only those three kinds exist',async()=>{
+    const a=await S.yes(S.W.user('cmd','Cmd')), n0=S.calls.length;
+    S.st.said='Сто на вісім.';is((await S.say(a,{kind:'gym'})).data,{text:'Сто на вісім.'});
+    ok(/повторів/.test(S.calls.at(-1)[1].initial_prompt)&&!/гречка/.test(S.calls.at(-1)[1].initial_prompt),'gym hint');
+    S.st.said='Пауза.';is((await S.say(a,{kind:'sport'})).data,{text:'Пауза.'});ok(/коло/.test(S.calls.at(-1)[1].initial_prompt),'sport hint');
+    S.st.said='Hei';await S.say(a,{kind:'food',lang:'no'});ok(/Matdagbok/.test(S.calls.at(-1)[1].initial_prompt),'food stays food');
+    for(const k of ['','chat','constructor',['gym'],7])is((await S.say(a,{kind:k})).status,400,String(k));
+    is(S.calls.length,n0+3);
+    const V=await import(path.join(H.ROOT,'worker/voice.js'));
+    is(V.voiceClean(V.VOICE_CMD_WORDS.gym.uk,'uk',6,'gym'),'','the gym hint said back over silence is nothing');
+    is(V.voiceClean('Пауза.','uk',1,'sport'),'Пауза.');
+  });
   await t('twenty in a day, then the ordinary message until midnight UTC; the other person is not touched',async()=>{
     S.st.said='Банан';const b=await S.yes(S.W.user('bo','Bo'));
     S.W.env.AI_BURST_MIN='999';const all=await Promise.all(Array.from({length:26},()=>S.say(b,{wav:wav(1)})));

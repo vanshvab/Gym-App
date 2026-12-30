@@ -47,8 +47,10 @@ function sportBarSub(){
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportList(sc), T=today(), parts=[], day=sportDay(sc), plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc,day);
+  const list=sportList(sc), T=today(), parts=[], pd=sportDay(sc), plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc,pd);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
+  /* no plan in force: today's card is one ready workout (sportFree, ui/sport-day-card.js), unless today is already done or planned */
+  const day=pd||(!td&&!plan.now&&!sportPlanToday(sc)?sportFree(sc):null);
   const hero=!td?'':'<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
     '<h3 class="endname">'+esc(actCalled(td))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
@@ -61,11 +63,14 @@ function viewEndur(sc){
   /* Form and Fitness stand right under what is done today, on every sport the same: under the card of a plan's day, else under Start
      (Ivan, 28 Dec, of the form and fatigue chart: «Воно має бути»; they stood under the history, 1500 px down). */
   const form=sc==='other'?'':formTiles(sc);
-  if(day)parts.push(form,...day.more);
+  /* a day with no programme is laid out as the page without one, its card on top: Start, then the tiles under it (form-up) */
+  if(day&&!day.free)parts.push(form,...day.more);
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),day?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,day),calBlock(sc));
+  parts.push(sportGo(sc,day),day&&!day.free?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,pd),calBlock(sc),
+    /* the programmes of a day with no programme stand under the open week, so building a workout and the week stay in reach (Ivan, 24 Dec) */
+    day&&day.free?sportProgs(sc):'');
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
@@ -80,21 +85,55 @@ function viewEndur(sc){
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
+/* The programmes right on the page while no plan is in force (Ivan, 29 Dec: «Одразу погоджую»): the same tabs and tiles as the
+   programmes screen (ui/screen-start-set.js), so the first step to a plan is in sight, not behind a row. A tap that would begin a plan
+   asks for room first, as splNew does; a tile that wants a typed distance opens the programmes screen, where its field is. */
+function sportProgs(sc){
+  if(STP_SPORTS.indexOf(sc)<0||splShut(sc))return'';
+  const tab=splProgTab(), own="sportProgOwn('"+sc+"')";
+  let h=tab==='free'?splFree(sc):tab==='mine'?splMine(sc):splProgs(sc,splDraft(sc));
+  h=h.replace(/onclick="(?:splOwnGo|stfOwnGo)\(\)"/g,'onclick="'+own+'"').replace(/onclick="([^"]*)"/g,(m,js)=>/^(sportProgOwn|splanOpen)/.test(js)?m:'onclick="sportRoom(\''+sc+'\')&amp;&amp;('+js+')"');
+  return'<div class="k-group" id="sportprogs"><div class="spd-h"><h3>'+esc(t('spd.progs'))+'</h3><button type="button" class="linkbtn" id="sportprogs_all" onclick="splNew(\''+sc+'\')">'+esc(t('spd.progsAll'))+'</button></div>'+
+    '<div class="spl k-stack"'+sportAttr(sc)+'>'+splProgTabs()+h+'</div></div>';
+}
+function sportRoom(sc){if(splRoom(sc))return true;proOpen('start');return false}
+function sportProgOwn(sc){if(!sportRoom(sc))return;splNew(sc);splOwnGo()}
 /* Planning ahead, on every sport, with workouts or without, under what is done now (Ivan, 24 Dec: «Скласти одне тренування вже можна,
-   але воно заховане: зроби видимим і очевидним»). Rows to open, as a workout library is in Garmin Connect or Zwift: what is ready, what the
-   person has saved, building one's own, a plan to a start. day: today's card is up and leads to the plan itself. */
+   але воно заховане: зроби видимим і очевидним»). Vanshvab, 29 Dec: «Plan Ahead… незручний… візуально привабливішим», «може, слайдером
+   якимось плитками»; of the picture variants-bike (plan-ahead-2026-12-29) he chose the slider, with «Скласти своє» in sight: «виглядає
+   окей». The ready workouts stand as cards to swipe, each with its name, its time and its shape, as a workout library is in Runna or
+   TrainerRoad; a tap opens the same choice of day the library gives. The strip opens on «Build your own» (narrower, so the first ready one peeks beside it). Under it, rows: building one's
+   own first, then the saved ones, the calendar, a plan to a start, the trainer. «All» opens the whole library of the sport.
+   day: today's card is up and leads to the plan itself. */
 function sportPlan(sc,day){
-  const mine=stwList().filter(w=>w.sport===sc).length, ready=calTplKeys(sc).length;
+  /* the one today's card already offers when there is no plan (sportFree, ui/sport-day-card.js) goes last, so the strip opens on another */
+  const free=typeof spdFreeKey==='function'?spdFreeKey(sc):'', keys=calTplKeys(sc).sort((a,b)=>(a===free)-(b===free)), mine=stwList().filter(w=>w.sport===sc).length, ready=keys.length;
   const row=(ic,l,sub,go,id)=>uiRow({raw:true,pic:uiPic(ic),label:esc(l),sub:esc(sub),chev:true,onclick:go,attr:id?'id="'+id+'"':''});
-  return'<div class="k-group" id="sportplan"><div class="k-sec">'+esc(t('nd.planT'))+'</div>'+
-    uiList([ready?row('note',t('cal.ready'),t('cal.readySub',{n:ready}),"go('calAdd',{sport:'"+sc+"',only:'ready'})"):'',
+  const all="go('calAdd',{sport:'"+sc+"',only:'ready'})", build="go('calEdit',{sport:'"+sc+"'})";
+  return'<div class="k-group" id="sportplan"><div class="spd-h"><h3>'+esc(t('nd.planT'))+'</h3>'+
+      (ready?'<button type="button" class="linkbtn" id="sportplan_all" aria-label="'+uiAttr(t('cal.ready'))+'" onclick="'+uiAttr(all)+'">'+esc(t('nd.planAll'))+'</button>':'')+'</div>'+
+    (ready?sportPlanStrip(sc,keys,STW_METRICS[sc]?build:''):'')+
+    uiList([STW_METRICS[sc]?row('edit',t('build.own'),t('build.ownSub'),build,'sport_build'):'',
       mine?row('star',t('cal.mine'),t('cal.mineSub',{n:mine}),"go('calAdd',{sport:'"+sc+"',only:'mine'})"):'',
-      STW_METRICS[sc]?row('edit',t('build.title'),t('build.ownSub'),"go('calEdit',{sport:'"+sc+"'})",'sport_build'):'',
       ready?'':row('calendar',t('cal.add'),t(STW_METRICS[sc]?'cal.addSubOwn':'cal.addSub'),"go('calAdd',{sport:'"+sc+"'})"),
       day?'':splanRow(sc),
       storeRow(sc),   /* every ready programme of every sport, on this one first (ui/screen-store.js; Ivan, 29 Dec) */
       sc==='bike'?trnLink()?trnRow():uiRow({pic:uiPic('bike'),label:t('nd.connectTrainer'),sub:t('nd.trainerSoon'),onclick:'void(0)',attr:'disabled'}):''].filter(Boolean))+'</div>';
 }
+/* The ready workouts of the sport, one card each: what it is called, how long it takes, its shape (calGraph, in the sport's own hue). */
+function sportPlanStrip(sc,keys,build){
+  const time=m=>m<60?t('spd.min',{n:m}):t('spd.hours',{v:Math.floor(m/60)+':'+String(m%60).padStart(2,'0')});
+  const cards=keys.map(function(k){
+    const w=calTplOnce(k,sc), name=calTplName(k,sc), x={src:'stw',sport:sc,date:today(),steps:w.steps,name:name}, min=Math.round(calGraphSecs(x).reduce((a,v)=>a+v,0)/60);
+    return'<button type="button" class="pa-c" onclick="'+uiAttr("sportPlanTpl('"+sc+"','"+k+"')")+'" aria-label="'+uiAttr(t('nd.planCard',{name:name,time:min>0?time(min):''}))+'"><b>'+esc(name)+'</b><small>'+esc(min>0?time(min):'')+'</small>'+calGraph(x,28)+'</button>';
+  });
+  /* building one's own stands first in the strip, so it is in sight on every phone with today's card above it (Ivan, 29 Dec:
+     «Слайдер, там нема скласти своє»); the row #sport_build under the strip stays as it was */
+  if(build)cards.unshift('<button type="button" class="pa-c pa-add" onclick="'+uiAttr(build)+'"><i>'+icon('plus',22)+'</i><b>'+esc(t('build.own'))+'</b></button>');
+  return'<div class="pa-strip"'+sportAttr(sc)+'>'+cards.join('')+'</div>';
+}
+/* A ready workout from the page: the library's own choice of day (calTplSheet, ui/screen-cal.js), read for this sport. */
+function sportPlanTpl(sc,k){haptic('tap');calBlockNav().sport=sc;calTplSheet(k)}
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
 function sportGo(sc,day){
