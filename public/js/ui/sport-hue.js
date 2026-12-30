@@ -39,7 +39,12 @@ const sportPic=k=>'<span class="k-ic"'+sportAttr(k)+' aria-hidden="true">'+icon(
 const SPORT_TILED=['swim','hike','climb','snow','kayak','squash','badminton','tabletennis','pickleball','football','basketball'];
 const sportBigSrc=k=>SPORT_IMG.indexOf(k)<0?'':'/img/sport-big/'+k+'.webp';
 /* The same for one activity, over its emoji. A snowboarder is not a skier: that kind keeps its emoji. */
-const actImg=a=>a&&a.mach!=='snowboard'&&cardioDef(a.mach)?cardioImg(a.mach):/snowboard/.test(String(a&&a.type)+' '+String(a&&a.gtype||''))?'':sportImg(sportOfAct(a));
+/* The machine an activity was done on: the one picked in the app, else what the watch or the file calls it, so a stationary bike
+   never wears the outdoor bike's picture (Ivan, 30 Dec: «Тут не правильні фото»). */
+const actMach=a=>{const g=String(a&&a.gtype||'').toLowerCase();
+  return!a?'':cardioDef(a.mach)?a.mach:g==='virtual_ride'?'trainer':a.type==='spin'?'bike':a.type==='treadmill'?'treadmill':
+    /elliptical/.test(g)?'elliptical':/stair_climb|stair_stepper|floor_climb/.test(g)?'stairs':/indoor_rowing/.test(g)?'row':''};
+const actImg=a=>actMach(a)&&actMach(a)!=='snowboard'?cardioImg(actMach(a)):/snowboard/.test(String(a&&a.type)+' '+String(a&&a.gtype||''))?'':sportImg(sportOfAct(a));
 /* The sport of an activity: the treadmill is running, the exercise bike cycling (domain/endur-stats.js), and the rest
    is what its watch word or kind names (smoNamed, domain/sport-modes.js). */
 const sportOfAct=a=>{const c=cardioDef(a&&a.mach);if(c&&c.mode==='other')return c.fam;const s=actSport(a&&a.type);return s==='other'?smoNamed(a)||'other':s};
