@@ -1,4 +1,5 @@
-/* OVERHUMAN — a worker taking over does not start the page again unless it brings another version.
+/* @serial: a new worker has thirty seconds to fetch every script and take over; beside three other browsers it did not (30 Dec)
+   OVERHUMAN — a worker taking over does not start the page again unless it brings another version.
 
    Ivan, 24 Dec, a video from the iPhone (17 s, More): «Все поламано стрибає, миготить». The whole page started again at
    1.65, 4.05 and 16.7 s. The page reloaded on every controllerchange, and a browser may install the same worker again
