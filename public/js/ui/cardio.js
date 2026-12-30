@@ -235,8 +235,9 @@ function cardioBegin(k,over,bare){
   if(safetyFirst(()=>cardioBegin(k,over,bare)))return;       // before anything is written, the calendar's entry included
   if(!over&&!bare&&!smoRun()&&cardioGpsAsk(k))return;     // outdoors with no fix yet: wait for it, or start without it
   const p=Object.assign({},NAV.length?NAV[NAV.length-1].params||{}:{});
-  if(p.put&&!p.plan&&!smoRun())p.plan=calPutNow(p.put)||undefined;   // a workout of the library: on today only now that it starts (ui/screen-cal.js)
-  if(!smoRun()&&!(over?cardioAfter:cardioStart)(k,Object.assign({at:cardioWhere(k,p.mode),plan:p.plan},cardioLink(Object.assign({},p,{k:k})))))return;
+  let own=0;                                            // this start put it on today, so throwing the session away takes it off again
+  if(p.put&&!p.plan&&!smoRun()){const had=calList().length, q=calPutOf(p.put);p.plan=calPutNow(p.put)||undefined;own=p.plan&&q&&(q.kind!=='raw'||q.keep)&&calList().length===had+1?1:0}   // a workout of the library: on today only now that it starts (ui/screen-cal.js)
+  if(!smoRun()&&!(over?cardioAfter:cardioStart)(k,Object.assign({at:cardioWhere(k,p.mode),plan:p.plan,own:own},cardioLink(Object.assign({},p,{k:k})))))return;
   if(p.plan)sndCtx();                                  // inside the tap: iOS lets the steps' beeps begin only here
   haptic('success'); while(NAV.length&&/^c(start|ready)$/.test(NAV[NAV.length-1].screen))NAV.pop();
   if(typeof liveGo==='function')liveGo(k);            // where you are, to the people picked, if switched on (data/live.js)

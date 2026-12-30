@@ -23,7 +23,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   await t('the copy he made: the day is asked, not taken; Back from the calendar is the library; the copy runs on the exercise bike',async()=>{
     await clean('bike'); await tap('#sportplan .k-row'); await tap('.cal-tpl:nth-child(1)'); await tap('.sheet .k-row:has-text("Change a copy")');
     await pg.waitForSelector('#sb_n'); if(/28/.test(await pg.textContent('.k-htitle')))throw new Error('the builder names a day nobody chose');
-    await tap('.k-bar .k-btn'); eq(await E(()=>calList().length),0,'planned before the day was chosen'); await tap('#sb_tom');
+    await tap('.k-bar .k-btn.primary'); eq(await E(()=>calList().length),0,'planned before the day was chosen'); await tap('#sb_tom');
     eq(await E(()=>[calList().map(x=>x.date),NAV.map(x=>x.screen).join('>')]),[['2026-12-29'],'calAdd>cal']); await E(()=>navBack()); eq([await top(),await E(()=>NAV[0].params.only)],['calAdd','ready']);
     await E(()=>{const x=calList()[0];calMove(x.id,today());NAV=[];render();go('calItem',{id:x.id})}); await tap('#calitem_go');
     if(!await pg.$('.cd-ready .cal-g'))throw new Error('the page before the start does not show the copy');
@@ -31,12 +31,12 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await tap('#cd_start'); eq([await E(()=>smoRun().c.k),await text('pl_name')],['bike','Warm-up']); await go(600); eq(await text('pl_name'),'Work');
   });
   await t('another day for the copy, through the list of days',async()=>{
-    await clean('run'); await E(()=>go('calEdit',{sport:'run'})); await tap('.k-bar .k-btn'); await tap('#sb_pick'); await tap('.sheet .k-row:nth-child(4)'); eq(await E(()=>calList().map(x=>x.date)),['2026-12-31']);
+    await clean('run'); await E(()=>go('calEdit',{sport:'run'})); await tap('.k-bar .k-btn.primary'); await tap('#sb_pick'); await tap('.sheet .k-row:nth-child(4)'); eq(await E(()=>calList().map(x=>x.date)),['2026-12-31']);
   });
   await t('a new workout left unfinished and opened again after the app was stopped still asks for its day',async()=>{
     await clean('run'); await E(()=>go('calEdit',{sport:'run'})); await pg.clock.runFor(500); await E(()=>sbSet(stwFromTpl('vo2','run').steps)); await pg.clock.runFor(1500);
     await pg.reload({waitUntil:'load'}); await pg.clock.runFor(1500); await E(()=>{closeSheet();uiFormResume('sb:n:run')}); await pg.clock.runFor(500);
-    eq(await E(()=>SB.steps.length),3,'the draft is not back'); await tap('.k-bar .k-btn'); eq(await E(()=>calList().length),0); await tap('#sb_today'); eq(await E(()=>calList().map(x=>x.date)),['2026-12-28']);
+    eq(await E(()=>SB.steps.length),3,'the draft is not back'); await tap('.k-bar .k-btn.primary'); eq(await E(()=>calList().length),0); await tap('#sb_today'); eq(await E(()=>calList().map(x=>x.date)),['2026-12-28']);
   });
   await t('from a plain start: choose a workout, the start takes it, and it can be put down again',async()=>{
     await clean('bike'); await tap('#cd_entry'); await tap('#cd_pick'); await tap('.cal-tpl:nth-child(4)'); await tap('#calw_now');
