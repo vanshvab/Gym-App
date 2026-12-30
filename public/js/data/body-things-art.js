@@ -35,6 +35,7 @@ const THINGS_ART={
   orca:'webp',
   hubble:'webp',
   bus:'webp',
+  stonehenge:'webp',
   excavator:'webp',
   humpback:'webp',
   lorry:'webp',

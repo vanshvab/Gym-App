@@ -300,8 +300,8 @@ the account holder, and chosen by Ivan. No name, logo or text of a real company 
 The pictures the lifted weight is told with on the workout's share card: one per object of `SHARE_THINGS` and the drawn
 scenes of `SHARE_SCENES` (`domain/share-things.js`), cut out, 800 px at most, vendored, loaded when one is shown. AI
 illustrations made for us in December 2026; the 45 scenes of 22 Dec with Recraft (model `nano_banana_3`) on a paid account,
-whose output belongs to the account holder; then cut out, toned to one grey and one violet. The lorry and the
-excavator were made the same way on 30 Dec 2026. No maker's logo and no real
+whose output belongs to the account holder; then cut out, toned to one grey and one violet. The lorry, the
+excavator and Stonehenge were made the same way on 30 Dec 2026. No maker's logo and no real
 person is in them. Those scenes say what they are in their XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`).
 `test/share-things.test.js` holds the folder.
 

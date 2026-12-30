@@ -56,6 +56,7 @@ const THING_ROLLER=11555;      // @source S440
 const THING_HUBBLE=12200;      // @source S93
 const THING_BUS=14000;         // @source S94
 const THING_TRAM=17000;        // @source S441
+const THING_STONEHENGE=20000;  // @source S742
 const THING_EXCAVATOR=21300;   // @source S743
 const THING_FIRETRUCK=29257;   // @source S442
 const THING_LORRY=40000;       // @source S744
@@ -98,7 +99,7 @@ const SHARE_THINGS=[
   ['trex',THING_TREX,'animal'],['orca',THING_ORCA,'animal'],
   ['roller',THING_ROLLER,'machine'],
   ['hubble',THING_HUBBLE,'space'],['bus',THING_BUS,'machine'],
-  ['tram',THING_TRAM,'machine'],['excavator',THING_EXCAVATOR,'machine'],['firetruck',THING_FIRETRUCK,'machine'],
+  ['tram',THING_TRAM,'machine'],['stonehenge',THING_STONEHENGE,'place'],['excavator',THING_EXCAVATOR,'machine'],['firetruck',THING_FIRETRUCK,'machine'],
   ['humpback',THING_HUMPBACK,'animal'],['lorry',THING_LORRY,'machine'],['b737',THING_B737,'machine'],
   ['locomotive',THING_LOCOMOTIVE,'machine'],['bluewhale',THING_BLUEWHALE,'animal'],
   ['b747',THING_B747,'machine'],['liberty',THING_LIBERTY,'place'],
@@ -181,7 +182,7 @@ function sharePick(total,seed,avoid){
 /* The same total beside several things at once (Ivan, 30 Dec: «Було б гарно мати кілька прикладів … а не один»): the ones
    everybody has stood next to first, then the rest of the list. Here a count may be a crowd — cars by the thousand —
    because the others stand beside it; past SHARE_MANY_MAX it is a figure nobody pictures. @source S745 */
-const SHARE_KNOWN=['car','lorry','elephant','excavator','firetruck','bus','iss','locomotive','b737','piano','cow','gorilla','fridge','barbell'];
+const SHARE_KNOWN=['car','lorry','elephant','stonehenge','excavator','firetruck','bus','iss','locomotive','b737','piano','cow','gorilla','fridge','barbell'];
 const SHARE_MANY_MAX=2000, SHARE_MANY=9, SHARE_TOGETHER=4;   // @source S745
 /* `pick` (sharePick's answer for the same total and seed) is always among them, and among the first `lead`. */
 function shareMany(total,seed,pick,lead){
