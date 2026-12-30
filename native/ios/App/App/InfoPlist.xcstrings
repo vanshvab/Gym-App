@@ -41,13 +41,30 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your location finds your city or marks where your gym is, when you ask for it."
+            "value": "Your location records the speed, distance and way of an outdoor workout, finds your city and the weather, and marks where your gym is."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Геолокація визначає твоє місто або позначає, де твій зал, коли ти про це просиш."
+            "value": "Геолокація записує швидкість, відстань і шлях тренування надворі, знаходить твоє місто й погоду та позначає, де твій зал."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone hears what you say when you add food, log a set or control a workout by voice."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Мікрофон чує, що ти кажеш, коли додаєш їжу, записуєш підхід або керуєш тренуванням голосом."
           }
         }
       }
