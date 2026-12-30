@@ -82,9 +82,9 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   await t('from Run, Bike and Swim the sport is chosen already, each start in its own colour',async()=>{
     await clean(); const seen=[];
     for(const sc of ['run','bike','swim']){
-      await E(s=>{NAV=[];viewSet('sport.scope',s);setTab('train')},sc); const hue=await E(()=>getComputedStyle(document.getElementById('cd_entry')).backgroundColor);
+      await E(s=>{NAV=[];viewSet('sport.scope',s);setTab('train')},sc); const hue=await E(()=>getComputedStyle(document.getElementById('spdstart')).backgroundColor);
       const want=await E(s=>{const e=document.createElement('i');e.style.color=sportHue(s);document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c},sc);
-      eq(hue,want,sc); await tap('#cd_entry'); eq(await top(),'cready',sc+': Start goes straight to the start, as Strava does');
+      eq(hue,want,sc); await tap('#spdstart'); eq(await top(),'cready',sc+': Start goes straight to the start, as Strava does');
       await tap('#cd_kind'); seen.push(await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>x.dataset.k)));
     }
     eq(seen,[['treadmill','run','trail'],['bike','trainer','airbike','ride'],['pool','openwater']]);
@@ -116,7 +116,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await E(()=>document.querySelector('#sportgo #spdplace').textContent.includes(cardioName('airbike'))),true,'a bike of no place says its own name');
   });
   await t('Start a run: one tap to the start, outdoors at first; the kind is changed there and that kind is the one that runs',async()=>{
-    await clean(); await E(()=>{NAV=[];viewSet('sport.scope','run');setTab('train')}); await tap('#cd_entry');
+    await clean(); await E(()=>{NAV=[];viewSet('sport.scope','run');setTab('train')}); await tap('#spdstart');
     eq([await top(),await E(()=>document.querySelector('#cd_kind .k-value, #cd_kind').textContent.indexOf(cardioName('run'))>=0)],['cready',true],'outdoors stands chosen');
     await tap('#cd_kind'); eq([await top(),await E(()=>!!document.querySelector('#scrim #cdkcar'))],['cready',true],'the kinds slide in a popup over the start'); await tap('.cd-tile[data-k="treadmill"]');
     eq([await top(),await E(()=>document.getElementById('cd_kind').textContent.indexOf(cardioName('treadmill'))>=0)],['cready',true],'back on the start with the treadmill');

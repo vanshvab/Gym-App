@@ -2,6 +2,12 @@
 strings('spd',{
   weekOf:    ['Today · week {n} of {all}','Сьогодні · тиждень {n} з {all}'],
   begins:    ['The plan begins on {date}','План починається {date}'],
+  free:      ['Today · no programme','Сьогодні · без програми'],
+  other:     ['Another','Інше'],
+  freeEasy:  ['Easy from start to finish','Легко від початку до кінця'],
+  freeEasy_swim:['Easy, your breathing calm','Легко, дихання спокійне'],
+  progs:     ['Programmes','Програми'],
+  progsAll:  ['All','Усі'],
   out:       ['Outside','Надворі'],
   tread:     ['Treadmill','Доріжка'],
   where:     ['Where you run','Де бігаєш'],

@@ -47,8 +47,10 @@ function sportBarSub(){
 const SPORT_FIRST={bike:'bike',run:'run',swim:'swim',other:'hike'};
 
 function viewEndur(sc){
-  const list=sportList(sc), T=today(), parts=[], day=sportDay(sc), plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc,day);
+  const list=sportList(sc), T=today(), parts=[], pd=sportDay(sc), plan=sc==='other'?{now:'',next:'',facts:[]}:formToday(sc,pd);
   const td=list.find(a=>a.date===T&&plan.facts.indexOf(a.id)<0);
+  /* no plan in force: today's card is one ready workout (sportFree, ui/sport-day-card.js), unless today is already done or planned */
+  const day=pd||(!td&&!plan.now&&!sportPlanToday(sc)?sportFree(sc):null);
   const hero=!td?'':'<div class="hero"><div class="tiny dim">'+esc(t('nd.todayAct'))+'</div>'+
     '<h3 class="endname">'+esc(actCalled(td))+'</h3>'+
     '<div class="tiny muted">'+esc((td.dist?fmtNum(Math.round(td.dist*10)/10)+' '+t('nd.km')+' · ':'')+actTime(td.dur))+'</div>'+
@@ -61,11 +63,14 @@ function viewEndur(sc){
   /* Form and Fitness stand right under what is done today, on every sport the same: under the card of a plan's day, else under Start
      (Ivan, 28 Dec, of the form and fatigue chart: «Воно має бути»; they stood under the history, 1500 px down). */
   const form=sc==='other'?'':formTiles(sc);
-  if(day)parts.push(form,...day.more);
+  /* a day with no programme is laid out as the page without one, its card on top: Start, then the tiles under it (form-up) */
+  if(day&&!day.free)parts.push(form,...day.more);
   /* Ivan, 28 Dec: «Зроби їх такими, якими роблять їх найкращі застосунки». As Strava, Garmin Connect and Runna do: the one thing done now
      comes first (Start, with logging a finished one quiet under it), then planning ahead as rows to open, then the week. One primary button
      on the page; today's card of a plan has its own Start, and then the page's Start stands back. */
-  parts.push(sportGo(sc,day),day?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,day),calBlock(sc));
+  parts.push(sportGo(sc,day),day&&!day.free?'':form,day||plan.now||sc==='other'?'':wxLine(sc,T),plan.next,sportPlan(sc,pd),calBlock(sc),
+    /* the programmes of a day with no programme stand under the open week, so building a workout and the week stay in reach (Ivan, 24 Dec) */
+    day&&day.free?sportProgs(sc):'');
   /* Nothing in this mode yet: say so and how it fills (a watch, or by hand). The action itself is the one row below. */
   if(!td&&!list.length)parts.push('<div class="card ndsoon ndempty"><p class="sm muted">'+esc(sc==='other'?t('nd.logOther'):t(connAny()?'nd.empty':'nd.emptyFile'))+'</p>'+
     (sc==='other'?'':'<div class="k-stack endact">'+connBtn('')+'</div>')+'</div>');
@@ -80,6 +85,19 @@ function viewEndur(sc){
   if(sc!=='other')parts.push(ndSoon(t(GEAR_OPEN?'nd.soonRec':'nd.soonSport')));
   return parts.filter(Boolean);
 }
+/* The programmes right on the page while no plan is in force (Ivan, 29 Dec: «Одразу погоджую»): the same tabs and tiles as the
+   programmes screen (ui/screen-start-set.js), so the first step to a plan is in sight, not behind a row. A tap that would begin a plan
+   asks for room first, as splNew does; a tile that wants a typed distance opens the programmes screen, where its field is. */
+function sportProgs(sc){
+  if(STP_SPORTS.indexOf(sc)<0||splShut(sc))return'';
+  const tab=splProgTab(), own="sportProgOwn('"+sc+"')";
+  let h=tab==='free'?splFree(sc):tab==='mine'?splMine(sc):splProgs(sc,splDraft(sc));
+  h=h.replace(/onclick="(?:splOwnGo|stfOwnGo)\(\)"/g,'onclick="'+own+'"').replace(/onclick="([^"]*)"/g,(m,js)=>/^(sportProgOwn|splanOpen)/.test(js)?m:'onclick="sportRoom(\''+sc+'\')&amp;&amp;('+js+')"');
+  return'<div class="k-group" id="sportprogs"><div class="spd-h"><h3>'+esc(t('spd.progs'))+'</h3><button type="button" class="linkbtn" id="sportprogs_all" onclick="splNew(\''+sc+'\')">'+esc(t('spd.progsAll'))+'</button></div>'+
+    '<div class="spl k-stack"'+sportAttr(sc)+'>'+splProgTabs()+h+'</div></div>';
+}
+function sportRoom(sc){if(splRoom(sc))return true;proOpen('start');return false}
+function sportProgOwn(sc){if(!sportRoom(sc))return;splNew(sc);splOwnGo()}
 /* Planning ahead, on every sport, with workouts or without, under what is done now (Ivan, 24 Dec: «Скласти одне тренування вже можна,
    але воно заховане: зроби видимим і очевидним»). Rows to open, as a workout library is in Garmin Connect or Zwift: what is ready, what the
    person has saved, building one's own, a plan to a start. day: today's card is up and leads to the plan itself. */
