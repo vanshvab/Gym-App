@@ -20,7 +20,7 @@ const NAMES=new Set(['API','App','Store','Play','Anthropic','Apple','Central','C
   /* the gym search on the map (worker/gym-find.js) */
   'OpenStreetMap','Nominatim',
   /* the operator's registered name and address (Brønnøysund register, 20 Dec 2026) */
-  'Shvab','Systems','enkeltpersonforetak','Flatekvålsvegen','Skulestadmo',
+  'Ivan','Shvab','Systems','enkeltpersonforetak','Flatekvålsvegen','Skulestadmo',
   /* the city list behind Location, its address and its licence (CC BY 4.0) */
   'GeoNames','MET','Norway','geonames','org','CC','BY','Matvaretabellen','Mattilsynet',
   /* age 16+ (15 Dec 2026): the Norwegian eating-disorder service and its address, the Norwegian data act's own name */

@@ -87,7 +87,7 @@ export const BILL = {
      rows (project files, group-pro-2026-12-28/prices-by-country.json) come in with the shop in their currencies. */
   prices: { month: 12900, year: 99000, currency: 'NOK', max: { month: 19900, year: 149000 },
     famPro: { half: 199000, year: 249000 }, famMax: { half: 299000, year: 379000 } },
-  terms: '2026-12-28',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
+  terms: '2026-12-30',            // the date on public/terms.html: kept with each order (test/worker-billing.test.js holds the two equal)
   earlyMonths: 3,                 // accounts that existed at launch
   trialDays: 14,                  // accounts made since, no card
   testerSeats: 30,                // the first accounts ever made, the owner's not counted
