@@ -220,6 +220,7 @@ function viewFor(cur,ob){
       if(cur.screen==='gearOld')return viewGearOld();
       if(cur.screen==='gearFile')return viewGearFile();
       if(cur.screen==='gearOut')return viewGearOut();
+      if(cur.screen==='gearWas')return viewGearWas(cur.params);
       if(cur.screen==='gearAll')return viewGearAll(cur.params);
     }
     if(cur.screen==='curve')return viewCurve();
