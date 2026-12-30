@@ -51,7 +51,7 @@ const stfIs=(p,k)=>!!(p&&p.free===k);
 const stfRaced=p=>!!(p&&p.race);
 
 /* ---------- a trail ---------- */
-const stfEff=(km,up)=>stpR(km+(up>0?up/STF_TRAIL.PER:0));
+const stfEff=(km,up,sp)=>stpR(km+(up>0?up/stfPer(sp):0));
 /* Metres climbed in a real kilometre of the start. */
 const stfPerKm=(km,up)=>km>0&&up>0?up/km:0;
 /* A long run of so many flat kilometres becomes a shorter one that climbs as the start does; its time stays, since the
@@ -102,11 +102,12 @@ function stfSwim(r){
   const [n,m,rest]=r, work=['work',m,null,null,'m'];
   return{st:n>1?[[n,[work,['rest',rest]]]]:[work],km:stpR(n*m/1000),top:m};
 }
-const stfWeeksOf=sp=>sp==='swim'?STF_SWIM0.WEEKS:STF_C25K.WEEKS;
+const stfWeeksOf=sp=>sp==='bike'?BKF_ZERO.WEEKS:sp==='swim'?STF_SWIM0.WEEKS:STF_C25K.WEEKS;
 /* The nine weeks from a Monday, on three days. The slot's distance is 0: the plan asks for minutes. A swim's ten weeks ask for
    metres: each session its pieces and their rest. */
 function stfC25k(from,days,first,sp){
   const d=stfThree(days), w0=first||1;
+  if(sp==='bike')return bkf0(from,d,w0);
   if(sp==='swim')return STF_SWIM0.WEEKS.slice(w0-1).map(function(r,k){
     const w=w0+k, x=stfSwim(r);
     return{w:w,from:addDays(from,7*k),phase:w<=4?'base':w<=7?'build':'peak',light:false,slots:d.map((day,i)=>{const y=swdFirst(x,w,i);return{s:day,d:day,sp:'swim',k:'easy',f:'learn',min:0,km:y.km,zone:null,st:y.st,hard:0,top:y.top}})};
@@ -122,11 +123,11 @@ function stfC25k(from,days,first,sp){
 /* The longest stretch of running a week asks for, in minutes. */
 const stfTop=w=>Math.max(0,...(w.slots||[]).map(s=>s.top||0));
 function stfC25kMake(days,sp){
-  sp=sp==='swim'?'swim':'run';
+  sp=sp==='swim'||sp==='bike'?sp:'run';
   const d=stfThree(days); if(d.length<STF_C25K.DAYS)return null;
   const from=stpFrom(), weeks=stfC25k(from,d,1,sp), B=stpBase(sp), old=stpOn(sp);
   if(old)prepStop(old.id);
-  return prepMake({free:'c25k',goal:{km:sp==='swim'?STF_SWIM0.KM:5,sec:null,name:''},race:'',sports:[sp],level:'new',from:from,to:addDays(weeks[weeks.length-1].from,6),by:{[sp]:'min'},
+  return prepMake({free:'c25k',goal:{km:sp==='swim'?STF_SWIM0.KM:sp==='bike'?BKF_ZERO.KM:5,sec:null,name:''},race:'',sports:[sp],level:'new',from:from,to:addDays(weeks[weeks.length-1].from,6),by:{[sp]:'min'},
     base:stpKeep(B),gym:stpGym(),size:'easy',days:d,pain:false,rules:1,weeks:weeks});
 }
 /* The weeks still ahead on other days; this week keeps what is behind it. */

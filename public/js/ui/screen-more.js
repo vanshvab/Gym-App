@@ -20,6 +20,7 @@ const stmRunsOf=weeks=>Math.max(0,...weeks.map(w=>(w.slots||[]).length));
 
 /* ---------- the programs ---------- */
 function stmTiles(sc,few){
+  if(sc==='bike')return bkfTiles();        // the ride's own programs (ui/bike-free.js)
   if(sc!=='run')return'';
   const tile=(m,s,pic)=>'<button type="button" class="spw-p stm-p" id="stm'+m+'" onclick="stfGo(\''+sc+"','"+m+'\')"><b>'+esc(stmName(m))+'</b><small>'+esc(s)+'</small><span class="spw-tag">'+esc(t(few?'sfree.baseFew':'spown.ready'))+'</span>'+pic+'</button>';
   return(stmLeads(sc,few)?'':tile('keep',t('smore.keepSub'),splDraw([[1,.6],[1,.6],[1,.6],[1,.42],[1,.6],[1,.6],[1,.6],[1,.42]])))+tile('fast',t('smore.fastSub'),SPL_DRAW.int())+tile('hills',t('smore.hillsSub'),splDrawP(STM_HILL));
@@ -35,6 +36,7 @@ function stmLead(sc){
 const stmQOf=(sc,D)=>({sport:sc,mode:D.mode,amt:D.amt,days:D.days,pain:D.pain==='yes',longOn:D.longOn,fast:D.mode==='keep'?(D.fk==='none'?0:1):D.mode==='fast'?(D.fk==='1'||D.fk==='2'?+D.fk:stpFastMax(stpBase(sc).level,D.pain==='yes',D.days)):1,kinds:D.mode==='keep'&&(D.fk==='tempo'||D.fk==='int')?[D.fk]:null});
 const stmPut=(sc,o)=>{splPut(sc,o);haptic('tap');render()};
 function stmBody(sc,D){
+  if(sc==='bike')return bkfBody(D);
   const q=stmQOf(sc,D), S=stmBuild(q); if(S.stop)return{body:splStopCard(sc,S.stop),bar:''};
   const W=S.b.weeks, l=W.map(stpKm), was=S.Q.H.week, less=S.b.top.week<was*.95, time=Math.max(...W.map(w=>w.slots.reduce((a,s)=>a+s.min,0))), fig=(v,s)=>'<div><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>', runs=stmRunsOf(W), rec=stpFastMax(S.o.base.level,q.pain,q.days);
   let body='<div class="card"><div class="spw-hd"><b>'+esc(stmName(D.mode))+'</b><span'+(less?' class="ok"':'')+'>'+esc(t(less?'smore.lighter':'smore.same'))+'</span></div>'+splRoute([was].concat(l),{h:104,id:'stm',label:splRtAria(l)})+
@@ -65,6 +67,7 @@ const stmHero=(p,k)=>t('smore.hero',{n:k}).replace(/^\d+\s*/,'');
 const stmMoreT=p=>t(stmMode(p)==='hills'?'smore.more6':'sfree.more'), stmMoreDone=p=>t(stmMode(p)==='hills'?'smore.more6Done':'sfree.moreDone');
 /* How much, on the screen the plan is set up on: a held week has shares of itself, not sizes. */
 function stmTune(sc,p,c){
+  if(sc==='bike')return bkfTune(p,c);
   return stmMode(p)!=='keep'?'':splGroup(t('smore.amount'),uiSeg({id:'stmamt',label:t('smore.amount'),cur:stmAmt(c.amt),fit:true,act:"splTunePut('"+sc+"',{st_amt:{v}})",items:[['min',t('smore.aMin')],['need',t('smore.aNeed')],['now',t('smore.aNow')]]}));
 }
 
@@ -100,7 +103,7 @@ function stmLive(km,up){
 }
 /* The weeks of a trail by what they ask of the legs: how long and how high. */
 function stmTimeUp(p){
-  if(!(p.goal.up>0))return'';
+  if(!(p.goal.up>0)||p.sports[0]==='bike')return'';
   const l=p.weeks.map(w=>({w:w.w,min:(w.slots||[]).reduce((a,s)=>a+s.min,0),up:stmUpOf(w)})), mt=Math.max(1,...l.map(x=>x.min)), mu=Math.max(1,...l.map(x=>x.up)), now=today()>=p.from?splNow(p):-1;
   return'<div class="card" id="stmtw"><div class="spw-hd"><b>'+esc(t('smore.twT'))+'</b></div><div class="stm-k"><span><i></i>'+esc(t('smore.twTime'))+'</span><span><i class="u"></i>'+esc(t('smore.twUp'))+'</span></div>'+
     l.map((x,i)=>'<div class="stm-w'+(i===now?' now':'')+'" role="img" aria-label="'+esc(t('smore.twRow',{w:x.w,time:splHM(x.min),up:fmtNum(x.up)}))+'"><span>'+esc(t('spown.wk',{n:x.w}))+'</span><span class="q"><i style="width:'+Math.round(x.min/mt*100)+'%"></i><i class="u" style="width:'+Math.round(x.up/mu*100)+'%"></i></span><b>'+Math.floor(x.min/60)+':'+String(Math.round(x.min%60)).padStart(2,'0')+'</b><span class="r">'+esc(t('sfree.upM',{n:fmtNum(x.up)}))+'</span></div>').join('')+

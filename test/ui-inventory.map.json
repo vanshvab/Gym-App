@@ -1898,6 +1898,27 @@
   "block": "bfAi",
   "view": "як є"
  },
+ "bikeThr|button|Apply": {
+  "tab": "train",
+  "mode": null,
+  "screen": "bikeThr",
+  "block": "bikeThr",
+  "view": "як є"
+ },
+ "bikeThr|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "bikeThr",
+  "block": "bikeThr",
+  "view": "як є"
+ },
+ "bikeThr|button|Keep #": {
+  "tab": "train",
+  "mode": null,
+  "screen": "bikeThr",
+  "block": "bikeThr",
+  "view": "як є"
+ },
  "body-recomp|button|# NovWaist #›": {
   "tab": "health",
   "mode": null,
@@ -27176,6 +27197,272 @@
   "view": "як є"
  },
  "nd-sport-bike-weather|tab|Swim": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|All history · #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Build a workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Change": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Connect a smart trainer": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Cut to # min": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Edit screen": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Fitness, #, fatigue #": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Form, Fresh, +# · this morning": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Full calendar": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Garmin Connect": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Gear": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Goal: # × # min at #–# W": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Log a finished workout": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|My map": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Next week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Previous week": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Program library": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Race forecast": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Raise your threshold": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Ready workouts": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Sat": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|See the best hours to go out": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Start": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Sun": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Sunday # December: Nothing planned. Build a work": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Threshold heart rate": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Threshold power": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Thu": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Today, # December: Bike · Sweet spot, Today; loa": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Weather outside": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|Week #: # km planned": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|button|🚴": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|tab|Bike": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|tab|Gym": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|tab|Other": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|tab|Run": {
+  "tab": "train",
+  "mode": "gym",
+  "screen": "viewTrain",
+  "block": "viewTrain",
+  "view": "як є"
+ },
+ "nd-sport-bike-why|tab|Swim": {
   "tab": "train",
   "mode": "gym",
   "screen": "viewTrain",
@@ -57044,6 +57331,174 @@
   "block": "splan",
   "view": "як є"
  },
+ "splan bike lift|button|Add": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|button|No thanks": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|button|Sat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike lift|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|Add": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|No thanks": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|Sat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|Season": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|Sun": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike mount|img|Kilometres a week, # weeks: from # to #, then do": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike zero|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike zero|button|More about the plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike zero|button|Sat": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike zero|button|Thu": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
+ "splan bike zero|button|Tue": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splan",
+  "block": "splan",
+  "view": "як є"
+ },
  "splan bike|button|Back": {
   "tab": "train",
   "mode": null,
@@ -57954,6 +58409,27 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet bike free|button|Fits you now": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Keep your form": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Little time": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet bike free|button|Next": {
   "tab": "train",
   "mode": null,
@@ -57962,6 +58438,20 @@
   "view": "як є"
  },
  "splanSet bike free|button|Ride regularly": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Start riding": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike free|button|Stronger uphill": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -58010,6 +58500,314 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet bike lift|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|button|Days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|button|Start the program": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|radio|Both": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|radio|Outside": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|radio|Trainer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|tab|It did": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|tab|It does": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike lift|tab|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|button|Date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|button|Days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|radio|Flat land": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|radio|Mountains nearby": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|radio|One hill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|range|Climb": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|range|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|tab|It did": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|tab|It does": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|tab|Less": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|tab|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|tab|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike mount|tab|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|button|Days": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|radio|Both": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|radio|Outside": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|radio|Trainer": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|range|How many times": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|range|How much time you have": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|tab|It did": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|tab|It does": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike time|tab|No": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Friday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Make this plan": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Monday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Saturday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Sunday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Thursday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Tuesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike zero|button|Wednesday": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet bike|button|# km": {
   "tab": "train",
   "mode": null,
@@ -58031,7 +58829,21 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanSet bike|button|Mountain start": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
  "splanSet bike|button|Next": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanSet",
+  "block": "splanSet",
+  "view": "як є"
+ },
+ "splanSet bike|button|Triathlon, duathlon, aquathlon": {
   "tab": "train",
   "mode": null,
   "screen": "splanSet",
@@ -58857,6 +59669,188 @@
   "block": "splanSet",
   "view": "як є"
  },
+ "splanTune bike mount|button|# rides": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|date|#st_date": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|radio|Flat land": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|radio|Mountains nearby": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|radio|One hill": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|tab|Less": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|tab|Medium": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|tab|More": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike mount|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|button|# rides": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|button|Distance": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|button|Fast workouts": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|button|For the experienced": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|button|Led by": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|range|How much time you have": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|tab|Even": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|tab|Gentle": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
+ "splanTune bike time|tab|Tough": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanTune",
+  "block": "splanTune",
+  "view": "як є"
+ },
  "splanTune bike|button|# rides": {
   "tab": "train",
   "mode": null,
@@ -59408,6 +60402,13 @@
   "mode": null,
   "screen": "splanTune",
   "block": "splanTune",
+  "view": "як є"
+ },
+ "splanWeeks bike|button|Back": {
+  "tab": "train",
+  "mode": null,
+  "screen": "splanWeeks",
+  "block": "splanWeeks",
   "view": "як є"
  },
  "splanWeeks climb|button|Back": {

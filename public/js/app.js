@@ -98,6 +98,7 @@ function viewFor(cur,ob){
     if(cur.screen==='periodArea')return viewPeriodArea(cur.params);
     if(cur.screen==='periodSet')return viewPeriodSet(cur.params);
     if(cur.screen==='splan')return viewSplan(cur.params);              // the plan to a start (ui/screen-start.js)
+    if(cur.screen==='bikeThr')return viewBikeThr();                    // a threshold that has moved (ui/bike-day.js)
     if(cur.screen==='splanSet')return viewSplanSet(cur.params);
     if(cur.screen==='splanDays')return viewSplanDays(cur.params);
     if(cur.screen==='splanTune')return viewSplanTune(cur.params);      // the plan set up (ui/screen-start-set.js)

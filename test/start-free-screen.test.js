@@ -94,8 +94,10 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
   });
   await t('a ride: the programs as tiles with the same three tabs; with no start, a ride of one\'s own of 50 and 100 km, riding regularly',async()=>{
     await run(S.SCREENS.find(x=>x.id==='splanSet bike').go);ok(await pg.$('#seg-splprog'),'no tabs on the ride');ok(await pg.$('.spw-top'),'no lead tile');
-    await tap('#seg-splprog [data-v="free"]');ok(!await pg.$('#stfc25k'),'from nothing to 5 km is a run');
-    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Your own 50 km ride','Your own 100 km ride','Ride regularly','Your own goal']);
+    await tap('#seg-splprog [data-v="free"]');ok(!/5 km/.test(await text('#stfc25k')),'from nothing to 5 km is a run');
+    /* Ivan, 30 Dec, of the picture velo-programy («Так, будуй усі»): the threshold on top, four more programs before the old ones */
+    is(await text('#bkflift h3'),'Raise your threshold');
+    is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Little time','Stronger uphill','Keep your form','Start riding','Your own 50 km ride','Your own 100 km ride','Ride regularly','Your own goal']);
   });
   await t('the ride of the day on Sport > Bike: outside starts a ride, the smart trainer starts the smart trainer and the start screen opens on it; the choice is the ride\'s own',async()=>{
     await run(S.SCREENS.find(x=>x.id==='nd-sport-bike-day').go+"viewSet('run.place','out');viewSet('bike.place','out')");

@@ -64,6 +64,7 @@ function bkpSteps(f,r,A){
 /* c: {phase, light, tap, race, soft, hi: which hard ride of the week, nh: how many, w, left, by, adult}. The first that fits is
    taken. A beginner and a year with pain in it stay under the threshold and do not push a low cadence. */
 function bkpKinds(BK,c){
+  const own=bkfKinds(BK,c); if(own)return own;       // a program of its own (domain/bike-free.js)
   const n=BK.n, turn=(a,b)=>(n[a]||0)<=(n[b]||0)?[a,b]:[b,a], over=turn('vo2','micro'), at=turn('thr','ou');
   if(c.race)return c.soft?['ss']:['open'];
   if(c.tap)return c.soft?['ss']:c.w%2?['thr','ss']:['vo2','micro'];

@@ -283,6 +283,10 @@ endurance   public/js/domain/prep.js
 endurance   public/js/domain/start-plan.js
 endurance   public/js/domain/bike-plan.js
 endurance   public/js/ui/bike-plan.js
+endurance   public/js/domain/bike-free.js
+endurance   public/js/ui/bike-free.js
+endurance   public/js/domain/bike-day.js
+endurance   public/js/ui/bike-day.js
 endurance   public/js/domain/start-own.js
 endurance   public/js/domain/start-more.js
 endurance   public/js/ui/screen-more.js

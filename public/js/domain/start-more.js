@@ -42,13 +42,14 @@ const stmGround=v=>STM_GROUNDS.indexOf(v)>=0?v:'';
 
 /* Fast runs a week a plan may hold. In a plan to run faster two are the person's to choose even where one is advised (Ivan, 30 Dec:
    «Може не рекомендувати, але точно не обмежувати»); after pain it is one everywhere. */
-const stmFastMax=(mode,level,pain,days)=>mode==='fast'&&!pain?2:stpFastMax(level,pain,days);
+const stmFastMax=(mode,level,pain,days)=>mode==='time'?bkfFastMax(level,pain,days):mode==='fast'&&!pain?2:stpFastMax(level,pain,days);
 
 /* ---------- the week held ---------- */
-const stmAmt=v=>STM_MODE.keep.AMT[v]?v:'need';
+const stmAmt=v=>STM_MODE.keep.AMT[v]?v:bkfHr(v)?bkfHr(v):'need';
 /* On few days the longest has to be long enough for the rest to fit beside it (STP_DAY.PART), and never over the person's own.
    A plan to run faster takes no more than that for it: its fast runs need the kilometres. */
 function stmHold(H,mode,amt,n,sp){
+  if(bkfIs(mode))return bkfHold(H,mode,amt,n);         // a ride's programs (domain/bike-free.js)
   const c=mode==='keep'?STM_MODE.keep.AMT[stmAmt(amt)]:1, week=Math.max(H.week*c,Math.min(H.week,n*STP_DAY.MIN[sp]));
   const m=stmRuns(week,n);
   return{week:stpR(week),long:stpR(Math.min(H.long,Math.max(mode==='fast'?0:H.long*c,week/(1+STP_DAY.PART*(m-1))))),runs:m};
@@ -57,7 +58,7 @@ function stmHold(H,mode,amt,n,sp){
 function stmQ(q){
   const B=stpBase(q.sport), H=q.H||{week:B.week,long:B.long}, own={diff:q.mode==='fast'?'hard':null,kinds:q.mode==='hills'?['hill']:q.kinds&&q.kinds.length?q.kinds:null};
   return Object.assign({},q,{km:stpGoals(q.sport)[0][0],date:addDays(stpFrom(),7*STF_BASE.FAR-1),race:'',size:ageClassNow()==='adult'?'mid':'easy',H:H,own:own,
-    hold:stmHold(H,q.mode,q.amt,q.days.length,q.sport),steady:q.mode,fast:q.fast!=null?q.fast:q.mode==='fast'?stpFastMax(B.level,q.pain,q.days):1});
+    hold:stmHold(H,q.mode,q.amt,q.days.length,q.sport),steady:q.mode,fast:q.fast!=null?q.fast:bkfIs(q.mode)?bkfFast(q.mode,B.level,q.pain,q.days):q.mode==='fast'?stpFastMax(B.level,q.pain,q.days):1});
 }
 function stmBuild(q){
   const Q=stmQ(q), stop=stpStop(q.sport); if(stop)return{stop:stop};
@@ -69,12 +70,12 @@ function stmMake(q){
   const S=stmBuild(q); if(S.stop||!S.b.weeks.some(w=>w.slots.length))return null;
   const Q=S.Q, o=S.o, old=stpOn(q.sport), w=S.b.weeks; if(old)prepStop(old.id);
   return prepMake(Object.assign({free:'base',mode:q.mode,hold:Q.H,goal:{km:Q.km,sec:null,name:''},race:'',far:Q.date,sports:[q.sport],level:o.base.level,from:o.from,to:addDays(w[w.length-1].from,6),by:{[q.sport]:o.by},
-    base:stpKeep(o.base),gym:o.gym,size:Q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:w,own:stpOwn({own:Q.own}),fast:Q.fast},q.mode==='keep'?{amt:stmAmt(q.amt)}:{},q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{}));
+    base:stpKeep(o.base),gym:o.gym,size:Q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:w,own:stpOwn({own:Q.own}),fast:Q.fast},q.mode==='keep'||bkfTimed(q.mode)?{amt:stmAmt(q.amt)}:{},q.where?{where:bkfWhere(q.where)}:{},q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{}));
 }
 /* The form is kept against the week it was made from; the others go on from what is run now. */
 function stmMore(p){
   const mode=stmMode(p), own=stpOwn(p); if(!mode)return null;
-  return stmMake({sport:p.sports[0],mode:mode,amt:p.amt,days:p.days,pain:p.pain,longOn:p.longOn,fast:p.fast,kinds:mode==='keep'?own.kinds:null,H:mode==='keep'?p.hold:null});
+  return stmMake({sport:p.sports[0],mode:mode,amt:p.amt,days:p.days,pain:p.pain,longOn:p.longOn,fast:p.fast,kinds:mode==='keep'?own.kinds:null,where:p.where,H:mode==='keep'?p.hold:null});
 }
 
 /* ---------- a trail, step by step ---------- */
@@ -96,7 +97,7 @@ function stmByFeel(s){
 }
 function stmClimb(s,d){
   if(!(d>0))return s;
-  const f=1+d/STF_TRAIL.PER, step=STP_DAY.STEP[s.sp]||.5, real=stpDn(s.km/f,step)||stpR(s.km/f);
+  const f=1+d/stfPer(s.sp), step=STP_DAY.STEP[s.sp]||.5, real=stpDn(s.km/f,step)||stpR(s.km/f);
   return Object.assign({},stmByFeel(s),{km:real,up:Math.round(real*d/10)*10,eff:s.km});
 }
 /* The easy run of the week that becomes the downhill one: not beside the longest or fast work, on a day with no legs if there is one. */
@@ -116,7 +117,7 @@ function stmTrail(weeks,q){
   const n=weeks[weeks.length-1].w, to=stfPerKm(q.km,q.up), from=Math.min(q.up0==null?STM_CLIMB.OWN:q.up0,to), legs=q.legs||[];
   return weeks.map(function(w,i){
     const d=stmDens(w.w,n,q.taper,from,to), all=q.ground==='hills'&&w.w<n, any=q.ground!=='flat', last=addDays(q.date,-STM_DOWN.LAST);
-    const down=any&&!q.pain&&w.w>=STM_DOWN.FROM&&!w.away?stmDownDay(w,weeks[i-1],legs):null;
+    const down=any&&q.sport!=='bike'&&!q.pain&&w.w>=STM_DOWN.FROM&&!w.away?stmDownDay(w,weeks[i-1],legs):null;
     return Object.assign({},w,{slots:(w.slots||[]).map(function(s){
       if(s===down&&addDays(w.from,s.d)<last){const x=stmDownSlot(s,w.w,w.light,stpLeg(s.d,legs));if(x)return x}
       return any&&(s.k==='long'||all&&s.k==='easy'&&!s.f)?stmClimb(s,d):s;
@@ -125,7 +126,7 @@ function stmTrail(weeks,q){
 }
 /* A trail's weeks by whichever rule its plan was made with. */
 const stmTrailOf=(weeks,q)=>stmGround(q.ground)?stmTrail(weeks,q):stfTrail(weeks,q.km,q.up);
-const stmTrailQ=(p,to,ground)=>({km:p.goal.km,up:p.goal.up,ground:ground||p.ground,up0:p.up0,date:to,taper:stpGoal(p.sports[0],stpGk(p)).taper,legs:stpGym().legs,pain:p.pain});
+const stmTrailQ=(p,to,ground)=>({sport:p.sports[0],km:p.goal.km,up:p.goal.up,ground:ground||p.ground,up0:p.up0,date:to,taper:stpGoal(p.sports[0],stpGk(p)).taper,legs:stpGym().legs,pain:p.pain});
 const stmUpOf=w=>stpSum((w.slots||[]).map(s=>s.up||0));
 /* The flat kilometres of a week or a run as the plan counted them. */
 const stmEffOf=s=>s.eff>0?s.eff:s.km||0, stmEffWk=w=>stpSum((w.slots||[]).map(stmEffOf));
@@ -133,7 +134,7 @@ const stmEffOf=s=>s.eff>0?s.eff:s.km||0, stmEffWk=w=>stpSum((w.slots||[]).map(st
    run of that day; a day with neither stays as it is. */
 function stmFlat(p,a){
   if(!stmGround(p.ground))return a.km;
-  if(a.rec&&+a.rec.elev>0)return stfEff(a.km,+a.rec.elev);
+  if(a.rec&&+a.rec.elev>0)return stfEff(a.km,+a.rec.elev,p.sports[0]);
   const w=p.weeks.find(y=>a.date>=y.from&&a.date<=addDays(y.from,6)), s=w&&(w.slots||[]).find(y=>addDays(w.from,y.d)===a.date);
   return s&&s.eff>0&&s.km>0?stpR(a.km*s.eff/s.km):a.km;
 }
