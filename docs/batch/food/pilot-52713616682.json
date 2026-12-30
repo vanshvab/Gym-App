@@ -1,0 +1,18 @@
+{
+ "job": "food",
+ "mode": "pilot",
+ "run_id": "52713616682",
+ "batch_id": "msgbatch_014biR41b4tW5czJH8gBBv3M",
+ "stage2_batch_id": null,
+ "cost": {
+  "claude-haiku-5-5": {
+   "input": 1907,
+   "output": 666,
+   "cacheRead": 0,
+   "cacheWrite": 0,
+   "searches": 0
+  }
+ },
+ "failures": [],
+ "proposals": []
+}
