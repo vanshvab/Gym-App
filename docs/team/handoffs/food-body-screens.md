@@ -362,3 +362,17 @@ The touch test read a missing drop target before releasing the gesture. Run timi
   two is still Ivan's to decide.
 - 768 beside 769 kcal is not a fault: 768 was one hour, 769 the meal with a 1 kcal espresso an hour later.
 - Tests: `water-day-date.test.js`, `food-one-answer.test.js`.
+
+## 30 Dec — AI finds any food (photo, voice, text, search)
+- Ivan: «коли я фоткаю якісь роли чи булочку чи biff wok та інше. Воно не знаходить нічого», «Має розуміти все і меню і
+  продукти», «Можна уточнювати питаннями», «Щоб … мінімізувати помилки та зробити зручний ui шлях», «І швидкий».
+- `worker/meal.js` asks for the name, grams, figures per 100 g, ingredients and at most two questions; one bad entry no longer
+  drops the whole answer. A menu or a receipt comes back as `menu`, and the dish picked goes on as words. A pack's own table is copied.
+- `domain/food-guess.js`: the app's list first, then the dish by its ingredients, then AI's figures. `guessHard` says when
+  the cheaper model is not enough, `guessAhead` when that is known before asking; `sayBest` in `ui/screen-say.js` runs it.
+- Tests: `food-guess`, `food-any-screen`, `worker-meal`, `food-say-screen`. Claude's replies in them are made up in the shape
+  the API gives: it has not been measured on real weighed plates yet.
+- A brand AI read or heard is looked up in the shops' list (`guessShop`, 2.5 s at most); a dish eaten before is offered with
+  its last grams (`guessUsual`), never taken without a tap.
+- The start (`viewSay`) and the search keep their look: Ivan refused a gallery tile there, the gallery is in the camera.
+- Open: 20–30 weighed plates from Ivan, to measure the real error.

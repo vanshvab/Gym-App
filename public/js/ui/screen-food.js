@@ -1983,6 +1983,7 @@ searchDef('food',{
     let lb=nb, lm=Math.max(6,12-nb);
     const base=all.filter(function(x){return x.more?lm-->0:lb-->0});
     FSUG=null;
+    const ask=sayAskRow(q);
     if(!mine.length&&!base.length&&!wet.length&&String(q).trim().length>=3){
       /* Nothing matches as typed: what it most likely meant, instead of an
          empty page (domain/food.js foodSuggest). */
@@ -1990,11 +1991,12 @@ searchDef('food',{
       if(s.foods.length){FSUG=s;
         return'<div class="sublabel">'+esc(t('food.didYouMean'))+'</div>'+
           (s.fix?'<button type="button" class="k-chip fsugq" onclick="foodSugQ()">'+icon('search',14)+'<span>'+esc(s.fix)+'</span></button>':'')+
-          foodRows(s.foods,false);}
+          foodRows(s.foods,false)+ask;}
+      return ask;
     }
     return(wet.length?'<div class="sublabel">'+esc(t('food.secDrinks'))+'</div>'+foodRows(wet.slice(0,12),true):'')+
       (mine.length?'<div class="sublabel">'+esc(t('food.secYours'))+'</div>'+foodRows(mine.slice(0,8),true):'')+
-      (base.length?'<div class="sublabel">'+esc(t('food.secBasic'))+'</div>'+foodRows(base,false):'');
+      (base.length?'<div class="sublabel">'+esc(t('food.secBasic'))+'</div>'+foodRows(base,false):'')+ask;
   },
   /* the tray of picked basics (ui/basic-foods.js) */
   foot:function(){return bzTray()},
@@ -2386,6 +2388,7 @@ function pfUnitPick(i){
 }
 function pfSource(f){
   if(f.mvt)return t('food.srcMvt');
+  if(f.ai&&!f.id)return t('food.srcAi');   // a dish or a food AI worked out (domain/food-guess.js), until the person saves it as their own
   if(FOOD_TAB_SRC[f.tab])return t(FOOD_TAB_SRC[f.tab]);
   if(f.rcp&&dishById(f.id))return t('recipes.srcOwn');
   if(f.rcp){const r=recipeById(f.rcp);return t(r&&r.cook>0?'recipes.srcRaw':'recipes.src')}
@@ -3189,7 +3192,7 @@ function saveNewFood(){
   if(code===null){toast(t('food.nfCodeBad'),{kind:'warn'});return}
   const f=Object.assign(foodCore(NF),{name:n,src:NF.src==='label'?'label':'custom',base:null,code:code||null,units:units,
     per:{kcal:num('nf_k'),p:mac('nf_p'),c:mac('nf_c'),f:mac('nf_f')}});
-  delete f.base;
+  delete f.base; delete f.ai;   // the person's own figures now
   if(!(f.per.kcal>0)){toast('Вкажи калорії');return}
   /* One code, one own food: a code another of them already carries would quietly put this one in its place. */
   const was=NF.was||'', same=x=>!!was&&foodKey(x)===was;
