@@ -134,7 +134,7 @@ function spdWeeks(p){
   const l=p.weeks.slice(a,a+SPD_WEEKS).map((w,k)=>{const i=a+k, end=addDays(w.from,6), past=end<T;return{i:i,w:w.w,past:past,km:sw?bkfMin(w):c?stfTop(w):past?stpDone(sp,w.from,end):splWkKm(p,i)}}), top=Math.max(1,...l.map(r=>r.km));
   return'<div class="k-group" id="spdprog"><div class="spd-h"><h3>'+esc(t(sw?'bkfree.zeroBars':c?'sfree.chart':'spd.prog'))+'</h3><span>'+esc(sw?'':c?t('sfree.chartSub'):t('spd.progSub'))+'</span></div><div class="spd-ws">'+l.map(r=>
     '<button type="button" class="spd-w'+(r.past?' past':'')+'"'+(r.i===now?' aria-current="true"':'')+' aria-label="'+esc(t(r.past?'spd.wkDone':'spd.wkPlan',{n:r.w,km:v(r.km)}))+'" onclick="go(\'splan\',{sc:\''+sp+'\',w:'+r.i+'})"><small>'+esc(t('spd.wk',{n:r.w}))+'</small>'+
-    '<span class="b"><i style="height:'+Math.max(r.km>0?8:0,Math.round(r.km/top*100))+'%"></i></span><b>'+esc(splN(r.km))+'</b></button>').join('')+'</div>'+
+    '<span class="b"><i style="height:'+Math.max(r.km>0?8:0,Math.round(r.km/top*100))+'%"></i></span><b>'+esc(splN(r.km<100?r.km:Math.round(r.km)))+'</b></button>').join('')+'</div>'+
     (!c&&l.some(r=>r.past)?'<p class="spl-note">'+esc(t('spd.key'))+'</p>':'')+
     uiList([uiRow({raw:true,pic:uiPic('target'),label:esc(splPlanName(p)),sub:esc(t('spd.goalSub',{date:splDay(p.to),left:splLeft(p)})),chev:true,onclick:"splanOpen('"+sp+"')"})])+'</div>';
 }
