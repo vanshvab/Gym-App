@@ -12,12 +12,13 @@ let pass=0,fail=0; const only=process.argv[2]||'', SHOTS=process.env.SHOTS||'', 
 async function t(n,f){if(only&&!n.includes(only))return;try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,4).join(' '));fail++}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
 /* The ride from 14:52:52 on, a fix as the file has them; __gps.go(ms of the page's clock when it starts). */
+/* like a phone, any number of watches at once: «Перед стартом» looks for the signal before the recording does */
 const gps=fix=>{
-  const G=window.__gps={on:false,deny:false,fix:fix,at:0,moves:true}; let cb=null, n=0;
-  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){cb=null;G.on=false},
-    watchPosition(ok,no){G.on=true;if(G.deny){setTimeout(()=>no({code:1}),50);return 1}cb=ok;G.at=Date.now();n=0;return 1}}});
-  setInterval(()=>{if(!cb||!G.moves)return;const t=Date.now()-G.at;while(n<fix.length&&fix[n][0]-fix[0][0]<=t){const f=fix[n++];cb({timestamp:G.at+f[0]-fix[0][0],coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:null}})}
-    if(n>=fix.length){const f=fix[n-1];cb({timestamp:Date.now(),coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:0}})}},500);
+  const G=window.__gps={on:false,deny:false,fix:fix,at:0,moves:true}; let cb=null,W={},WI=0, n=0;
+  Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(i){delete W[i];if(!Object.keys(W).length){cb=null;G.on=false}},
+    watchPosition(ok,no){G.on=true;if(G.deny){setTimeout(()=>no({code:1}),50);return 1}W[++WI]=ok;cb=x=>Object.values(W).forEach(f=>f(x));G.at=Date.now();n=0;return WI}}});
+  setInterval(()=>{if(!cb||!G.moves)return;const t=Date.now()-G.at;while(n<fix.length&&fix[n][0]-fix[0][0]<=t){const f=fix[n++];cb&&cb({timestamp:G.at+f[0]-fix[0][0],coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:null}})}
+    if(n>=fix.length){const f=fix[n-1];cb&&cb({timestamp:Date.now(),coords:{latitude:f[1],longitude:f[2],accuracy:5,altitude:f[3],altitudeAccuracy:4,speed:0}})}},500);
 };
 (async()=>{
   const P=await boot({lang:LANG,seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{colorScheme:THEME,viewport:{width:W,height:H},deviceScaleFactor:SHOTS?2:1,isMobile:true,hasTouch:true,serviceWorkers:'block'},
@@ -279,12 +280,31 @@ const gps=fix=>{
   /* Ivan, 29 Dec: «за таким же принципом всі інші екрани … сноуборд … Біг». The same hold-to-edit on a run and on snow, with each
      kind's own ready sets. */
   await t('a run and a day on snow edit their tiles the same way, with their own ready sets',async()=>{
-    for(const [k,first] of [['run','easy'],['snowboard','snow']]){
+    for(const [k,first] of [['run','easy'],['snowboard','snow'],['pool','swimLaps'],['openwater','swimLaps']]){
       await clean(); await start(k); await run(3000);
       const b=await p.locator('#view .plr :is(.plt,.plt-hero)').first().boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await run(700); await p.mouse.up(); await run(300);
       eq(await E(()=>[!!document.querySelector('#view .plt-wig'),document.querySelector('.plt-wsets button').dataset.set,!!document.querySelector('#view #sn_line'),Math.max(0,document.scrollingElement.scrollHeight-innerHeight)]),[true,first,false,0],k);
       await p.click('#plt_wdone',{force:true}); await run(300); eq(await E(()=>!!document.querySelector('#view .plt-wig')),false,k+' done');
     }
+  });
+  /* Ivan, 29 Dec, riding: the set slider «не завжди свайпається», and the screen went dark while he changed the tiles. A redraw
+     mid-ride (auto-pause, the sync) drew the strip anew at its start; the menus over the ride let go of the screen. */
+  await t('mid-ride the sets slider stays where it was swiped through a redraw, and the screen stays on while the tiles are changed',async()=>{
+    await clean();
+    await E(()=>{window.__wl={on:0,off:0};Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:()=>{__wl.on++;return Promise.resolve({released:false,release(){this.released=true;__wl.off++;return Promise.resolve()}})}}})});
+    await start('ride'); await run(2000);
+    eq(await E(()=>[__wl.on,__wl.off]),[1,0],'held on the ride');
+    await E(()=>go('pset',{k:'ride'})); await run(600);
+    eq(await E(()=>[__wl.on,__wl.off]),[1,0],'still held over the menu');
+    const x=await E(()=>{const s=document.getElementById('plt_sets');s.scrollLeft=180;return s.scrollLeft}); if(!(x>100))throw new Error('the strip does not scroll: '+x);
+    await E(()=>renderBg()); await run(400);
+    eq(await E(()=>document.getElementById('plt_sets').scrollLeft),x,'after a redraw');
+    await E(()=>navBack()); await run(600);
+    const b=await p.locator('#view .plr :is(.plt,.plt-hero)').first().boundingBox(); await p.mouse.move(b.x+b.width/2,b.y+b.height/2); await p.mouse.down(); await run(700); await p.mouse.up(); await run(300);
+    const y=await E(()=>{const s=document.getElementById('plt_wsets');s.scrollLeft=120;return s.scrollLeft});
+    await E(()=>renderBg()); await run(400);
+    eq(await E(()=>[document.getElementById('plt_wsets').scrollLeft,__wl.off]),[y,0],'the wiggle\'s strip, the screen held');
+    await p.click('#plt_wdone',{force:true}); await run(300);
   });
   await t('no page error on the way',async()=>eq(errs,[]));
   await P.close?.(); console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);

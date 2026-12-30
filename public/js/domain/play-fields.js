@@ -154,9 +154,12 @@ const PLF_SETS={simple:['spd','dist','tAll'],speed:['spd','spdAvg','spdMax','spd
      бігу»): on the road the way and the speed; on a trainer the watts; running the pace */
   city:['spd','dist','tAll','hr'],train:['spd','hr','w3','rpm','spdAvg','tAll'],
   trainer:['w3','hr','rpm','tAll'],pulse:['hr','hrZone','w3','tAll'],
-  easy:['pace','dist','tAll','hr'],tempo:['pace','paceLap','hr','dist','paceAvg','tAll'],long:['dist','tAll','paceAvg','hr','up','clock']};
+  easy:['pace','dist','tAll','hr'],tempo:['pace','paceLap','hr','dist','paceAvg','tAll'],long:['dist','tAll','paceAvg','hr','up','clock'],
+  /* swimming the same way (Ivan, 29 Dec: «за таким же принципом всі інші екрани плавання…»): the laps tapped and the pace of each 100 m;
+     the step's time left for a set; the whole way and the mean pace for a long swim */
+  swimLaps:['dist','lapN','lapT','pace','tAll'],swimInt:['tStep','tLeft','pace','lapN','hr','tAll'],swimLong:['dist','tAll','paceAvg','hr','pace','clock']};
 /* The ones offered first for a layout's own kind; the rest follow. */
-const PLF_OWN={ride:['city','train','hills'],bike:['trainer','steps','pulse'],run:['easy','tempo','long']};
+const PLF_OWN={ride:['city','train','hills'],bike:['trainer','steps','pulse'],run:['easy','tempo','long'],swim:['swimLaps','swimInt','swimLong']};
 const PLF_MAX=10;      // @source S491
 const plfSport=k=>{const m=cardioDef(k).mode;return PLF_DEF[m]?m:m==='hike'?'walk':'other'};
 /* On the road the speed and the way lead, whatever sensors there are: a free ride outside has no step to average. */

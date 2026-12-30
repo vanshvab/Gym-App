@@ -92,7 +92,7 @@ strings('nd',{
   todayAct:   ['Today · from your log','Сьогодні · з твого журналу'],
   details:    ['Details','Деталі'],
   logAct:     ['Log a finished workout','Записати зроблене тренування'],
-  connectTrainer: ['Connect a smart trainer','Під’єднати велостанок'],
+  connectTrainer: ['Connect a smart trainer','Під’єднати смарт-тренажер'],
   trainerSoon: ['Direct connection coming soon','Пряме підключення — скоро'],
   planT:      ['Plan ahead','Спланувати наперед'],
   planAll:    ['All','Усі'],

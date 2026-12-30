@@ -73,13 +73,14 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
     await tap('#seg-splprog [data-v="free"]');ok(!await pg.$('#stfc25k'),'from nothing to 5 km is a run');
     is(await ev(()=>[...document.querySelectorAll('.spw-g2 .spw-p b')].map(b=>b.textContent.replace(/\u00a0/g,' '))),['Your own 50 km ride','Your own 100 km ride','Ride regularly','Your own goal']);
   });
-  await t('the ride of the day on Sport > Bike: outside starts a ride, the trainer starts the indoor bike; the choice is the ride\'s own',async()=>{
+  await t('the ride of the day on Sport > Bike: outside starts a ride, the smart trainer starts the smart trainer and the start screen opens on it; the choice is the ride\'s own',async()=>{
     await run(S.SCREENS.find(x=>x.id==='nd-sport-bike-day').go+"viewSet('run.place','out');viewSet('bike.place','out')");
     ok(await pg.$('#spdcard #spdstart'),'no Start on the ride');ok(/Outside/.test(await text('#spdplace')),await text('#spdplace'));
     ok(/k:'ride'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'outside is not a ride');
     await tap('#spdplace');ok(/Where you ride/.test(await text('.sheet h3')),await text('.sheet h3'));await tap('.sheet [role="radio"][aria-checked="false"]');
-    is(await ev(()=>[viewOf('bike.place'),viewOf('run.place')]),['trainer','out']);ok(/Indoor trainer/.test(await text('#spdplace')),await text('#spdplace'));
-    ok(/k:'bike'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'the trainer is not the indoor bike');
+    is(await ev(()=>[viewOf('bike.place'),viewOf('run.place')]),['trainer','out']);ok(/Smart trainer/.test(await text('#spdplace')),await text('#spdplace'));
+    ok(/k:'trainer'/.test(await ev(()=>document.getElementById('spdstart').getAttribute('onclick'))),'the trainer is not the smart trainer');
+    is(await ev(()=>cardioPicked('bike').k),'trainer');
     ok(!await pg.$('#cd_entry'),'a second Start on the page');
   });
   /* the swim (Ivan, 28 Dec, of the picture swim-2026-12-28). By hand: a critical swim speed of 1.0 m/s is 1:40 per 100 m; a

@@ -8,7 +8,7 @@ const {boot}=require('./probe.js'), SEED=require('./start-plan-seed.js');
 let pass=0,fail=0; const SHOTS=process.env.SHOTS||'', LANG=process.env.PLT_LANG||'uk', THEME=process.env.PLT_THEME||'dark';
 async function t(n,f){try{await f();console.log('PASS '+n);pass++}catch(e){console.log('FAIL '+n+': '+e.message.split('\n').slice(0,3).join(' '));fail++}}
 function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+', expected '+y)}
-const KINDS={bike:['bike','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']}, LEN={bike:5000,run:1000,swim:200};
+const KINDS={bike:['bike','trainer','airbike','ride'],run:['treadmill','run','trail'],swim:['pool','openwater']}, LEN={bike:5000,run:1000,swim:200};
 (async()=>{
   const P=await boot({lang:LANG,seed:'lifter',clockRun:'2026-12-28T10:22:00',page:{viewport:{width:390,height:844},deviceScaleFactor:SHOTS?2:1,isMobile:true,hasTouch:true,colorScheme:THEME,serviceWorkers:'block'}});
   if(!P){console.log('SKIP: playwright is not installed here');console.log('\n0 passed, 1 failed');process.exit(1)}
@@ -19,7 +19,7 @@ const KINDS={bike:['bike','airbike','ride'],run:['treadmill','run','trail'],swim
     const next=sc==='swim'?'#sw_done':'#pl_go', km=LEN[sc]*2/1000;
     await E(([sc,m])=>{closeSheet();ST.cal={};ST.draft=null;ST.activities=[];ST.settings.sportRun='';const s=(k,t,v)=>({k:k,dur:{t:t,v:v},tgt:null});
       calPut({date:today()},{sport:sc,name:'',steps:stwIds([s('warm','time',300),{k:'rep',n:2,steps:[s('work','dist',m),s('rest','time',60)]},s('cool','lap')])});viewSet('sport.scope',sc);NAV=[];setTab('train');render()},[sc,LEN[sc]]);
-    await p.click('#cd_entry'); await tap('#cd_kind'); await tap('.cd-tile[data-k="'+k+'"]'); await tap('#cd_start');
+    await p.click('#cd_entry'); await tap('#cd_kind'); await p.clock.runFor(600); await p.click('#scrim .cd-tile[data-k="'+k+'"]'); await p.clock.runFor(400);   /* the kinds slide in a popup now (Ivan, 29 Dec) */ await tap('#cd_start');
     eq([await E(()=>smoRun().c.k),await step()],[k,'0'],'it did not start'); await go(290); eq(await step(),'0'); await go(11); eq(await step(),'1','the time step did not move on');
     await go(400); eq(await step(),'1','a distance waits for the tap'); if(SHOTS){await p.waitForTimeout(700);await p.screenshot({path:SHOTS+'/k-'+k+'-'+LANG+'-'+THEME+'-390.png'})}
     await tap(next); eq(await step(),'2','the rest'); await go(61); eq(await step(),'3'); await go(380); await tap(next); await go(61); eq(await step(),'5','until the tap'); await go(120); await tap(next);

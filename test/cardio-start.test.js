@@ -28,7 +28,8 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await pg.textContent('#plt_hv'),'6:00','on pause'); await tap('#cd_pause'); await later(4); await fin();
     await pg.fill('#sr_dist','1.6'); await pg.fill('#sr_hr','140');
     const kcal=await pg.textContent('#cd_kcal'), sp=await pg.textContent('#cd_speed');
-    if(!/9\.6 km\/h/.test(sp))throw new Error('speed: '+sp); if(!/^\d+ kcal$/.test(kcal))throw new Error('kcal: '+kcal);
+    // on foot the pace a runner reads, not the speed (usability check, 29 Dec): 10 min over 1.6 km = 375 s a km
+    if(!/^6:15 \/km$/.test(sp))throw new Error('pace: '+sp); eq(await pg.textContent('#cd_speedr .cd-what>span:first-child'),'Pace'); if(!/^\d+ kcal$/.test(kcal))throw new Error('kcal: '+kcal);
     await tap('#sr_save');
     eq(await top(),'food','back where it was started');
     eq(await E(()=>acts().map(a=>[a.type,a.mach,a.place,Math.round(a.dur),a.dist,a.hr,a.source])),[['treadmill','treadmill','gym',10,1.6,140,'manual']]);
@@ -39,7 +40,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     const seen=async()=>[await pg.isVisible('#sr_min'),await pg.isVisible('#cd_minedit'),await pg.textContent('#cd_speed'),await pg.textContent('#cd_time')], was=await pg.textContent('#cd_kcal');
     eq(await seen(),[false,true,'—','33:00']); if(/33 min/.test(await pg.textContent('.cd-sum')))throw new Error('the time is said twice');
     await tap('#cd_minedit'); eq(await E(()=>document.activeElement.id),'sr_min'); await pg.fill('#sr_min','30'); await pg.fill('#sr_dist','5');
-    eq(await seen(),[true,false,'10 km/h','30:00']); if(await pg.textContent('#cd_kcal')===was)throw new Error('the calories did not follow the time');
+    eq(await seen(),[true,false,'6:00 /km','30:00']); if(await pg.textContent('#cd_kcal')===was)throw new Error('the calories did not follow the time');
     /* the field under the finger stands still while it is typed into, with the figures of a photo above it too */
     await E(()=>{CD_READ={id:smoRun().t0,got:{sec:1930,dist:5.2,hrAvg:142,hrMax:163,steps:4210}};$('#sr_dist').value='';cardioCalc()});
     const y=()=>E(()=>['sr_dist','sr_hr'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().top+scrollY))), y0=await y();
@@ -86,12 +87,38 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       eq(hue,want,sc); await tap('#spdstart'); eq(await top(),'cready',sc+': Start goes straight to the start, as Strava does');
       await tap('#cd_kind'); seen.push(await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>x.dataset.k)));
     }
-    eq(seen,[['treadmill','run','trail'],['bike','airbike','ride'],['pool','openwater']]);
+    eq(seen,[['treadmill','run','trail'],['bike','trainer','airbike','ride'],['pool','openwater']]);
+  });
+  /* Ivan, 29 Dec: «Ride — це що? І що таке exercise bike?… ці тренажери, які підключаються замість заднього колеса… треба його…
+     додати як окремий пункт». Each bike says what it is under its name, and the smart trainer is a choice of its own that starts. */
+  await t('the bikes say what they are, and a smart trainer is its own choice that starts and is saved as indoor cycling',async()=>{
+    await clean(); await E(()=>{NAV=[{screen:'cstart',params:{mode:'bike'}}];render()}); await pg.waitForTimeout(400);
+    const l=await E(()=>[...document.querySelectorAll('.cd-tile')].map(x=>[x.dataset.k,!!(x.querySelector('small')&&x.querySelector('small').textContent.trim())]));
+    eq(l,[['bike',true],['trainer',true],['airbike',true],['ride',true]],'four bikes, each with its line');
+    eq(await E(()=>[t('cardio.n.ride')!==t('cardio.n.bike'),cardioDef('trainer').g,cardioDef('trainer').at]),[true,'indoor_cycling',['home']]);
+    await tap('.cd-tile[data-k="trainer"]'); await pg.waitForTimeout(200); await tap('#cd_next'); await pg.waitForTimeout(400);
+    eq(await E(()=>[NAV[NAV.length-1].screen,document.querySelector('#cd_kind')?document.querySelector('#cd_kind').textContent.includes(cardioName('trainer')):!!document.querySelector('.cd-ready')]),['cready',true]);
+  });
+  await t('the bike page with no plan says what Start rides and changes it in a popup that slides like the gyms: one answer for the card, the start and the place',async()=>{
+    await clean(); await E(()=>{NAV=[];viewSet('sport.scope','bike');viewSet('bike.place','out');viewSet('cardio.pick.bike','ride');setTab('train')}); await pg.waitForTimeout(300);
+    eq(await E(()=>[!!document.querySelector('#sportgo #spdplace'),document.querySelector('#sportgo #spdplace').textContent.includes(t('spd.out'))]),[true,true],'the place over Start');
+    await tap('#sportgo #spdplace'); await pg.waitForTimeout(600);
+    eq(await E(()=>[!!document.querySelector('#scrim #cdkcar'),[...document.querySelectorAll('#cdkcar .cdk-s')].map(x=>x.dataset.k),document.getElementById('cdknow').textContent.includes(cardioName('ride'))]),
+      [true,['bike','trainer','airbike','ride'],true],'the slider opens on the kind picked, every bike a slide');
+    await E(()=>cdkSlide(1)); await pg.waitForTimeout(700);
+    eq(await E(()=>[document.getElementById('cdknow').textContent.includes(cardioName('trainer')),[...document.querySelectorAll('#cdkdots b')].map(b=>b.classList.contains('on'))]),[true,[false,true,false,false]],'a swipe moves the name and the dash');
+    await tap('#cdkgo'); await pg.waitForTimeout(300);
+    eq(await E(()=>[!!document.querySelector('#scrim #cdk'),viewOf('bike.place'),cardioPicked('bike').k,document.querySelector('#sportgo #spdplace').textContent.includes(t('spd.trainer'))]),[false,'trainer','trainer',true],'Choose takes the one in the middle');
+    await tap('#cd_entry'); eq(await E(()=>[NAV[NAV.length-1].screen,NAV[NAV.length-1].params.k||cardioPicked('bike').k]),['cready','trainer'],'Start opens the trainer');
+    await tap('#cd_kind'); await pg.waitForTimeout(600); await tap('.cdk-s[data-k="airbike"]'); await pg.waitForTimeout(300);
+    eq(await E(()=>[NAV[NAV.length-1].screen,document.getElementById('cd_kind').textContent.includes(cardioName('airbike')),viewOf('bike.place')]),['cready',true,'trainer'],'a tap on a picture picks it on the start screen; a bike of no place leaves the place');
+    await E(()=>{NAV=[];render()}); await pg.waitForTimeout(300);
+    eq(await E(()=>document.querySelector('#sportgo #spdplace').textContent.includes(cardioName('airbike'))),true,'a bike of no place says its own name');
   });
   await t('Start a run: one tap to the start, outdoors at first; the kind is changed there and that kind is the one that runs',async()=>{
     await clean(); await E(()=>{NAV=[];viewSet('sport.scope','run');setTab('train')}); await tap('#spdstart');
     eq([await top(),await E(()=>document.querySelector('#cd_kind .k-value, #cd_kind').textContent.indexOf(cardioName('run'))>=0)],['cready',true],'outdoors stands chosen');
-    await tap('#cd_kind'); eq(await top(),'cstart'); await tap('.cd-tile[data-k="treadmill"]');
+    await tap('#cd_kind'); eq([await top(),await E(()=>!!document.querySelector('#scrim #cdkcar'))],['cready',true],'the kinds slide in a popup over the start'); await tap('.cd-tile[data-k="treadmill"]');
     eq([await top(),await E(()=>document.getElementById('cd_kind').textContent.indexOf(cardioName('treadmill'))>=0)],['cready',true],'back on the start with the treadmill');
     await tap('#cd_start'); eq([await top(),await E(()=>smoRun().c.k)],['srun','treadmill']); await E(()=>{smoRunClear();NAV=[];render()});
   });
@@ -106,6 +133,27 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     eq(await E(()=>!!document.getElementById('sr_save')),true,'the gym recording took it');
     await E(()=>{ST.activities[0].type='treadmill';save();render()}); await tap('#sr_done');
     eq(await E(()=>acts().map(a=>a.id)),['w']);
+  });
+  /* Usability check, 29 Dec: a run's clock ran while the header said «Шукаю GPS», and 2 seconds offered 10 kcal to save. Outdoors
+     with no fix the start waits for one and begins by itself, or at once without it; indoors nothing waits; under a minute says so. */
+  await t('outdoors the start waits for the GPS fix and begins by itself, or without it; indoors no wait; under a minute says so and still saves',async()=>{
+    await E(()=>{window.__geo={cb:null,n:0};Object.defineProperty(navigator,'geolocation',{configurable:true,value:{getCurrentPosition(){},clearWatch(){__geo.cb=null},
+      watchPosition(ok){__geo.cb=ok;__geo.n++;return __geo.n}}})});
+    const fix=acc=>E(a=>__geo.cb&&__geo.cb({timestamp:Date.now(),coords:{latitude:59.91,longitude:10.75,accuracy:a,altitude:20,altitudeAccuracy:5,speed:null}}),acc);
+    await clean(); await E(()=>{NAV=[];go('cready',{k:'run',mode:'run'})}); await tap('#cd_start');
+    eq(await E(()=>[!!document.querySelector('#scrim #cdgps'),smoRun()]),[true,null],'waits, nothing recorded yet');
+    await fix(80); eq(await E(()=>[!!document.querySelector('#scrim #cdgps'),smoRun()]),[true,null],'a fix of 80 m is not good enough');
+    await fix(8); await pg.waitForTimeout(300);
+    eq(await E(()=>[!document.querySelector('#scrim #cdgps'),!!smoRun()&&smoRun().c.k,NAV[NAV.length-1].screen]),[true,'run','srun'],'began at the good fix');
+    await E(()=>{ST.settings.sportRun='';save()});
+    await clean(); await E(()=>{NAV=[];go('cready',{k:'ride',mode:'bike'})}); await tap('#cd_start'); await tap('#cdgps_go'); await pg.waitForTimeout(200);
+    eq(await E(()=>[!document.querySelector('#scrim #cdgps'),!!smoRun()&&smoRun().c.k]),[true,'ride'],'started without GPS');
+    await later(0.5); await fin(); eq(await E(()=>!!document.getElementById('cd_short')),true,'30 seconds: says it is under a minute');
+    await tap('#sr_save'); eq(await E(()=>acts().length),1,'and keeps it when asked');
+    await clean(); await E(()=>{NAV=[];go('cready',{k:'treadmill',mode:'run'})}); await tap('#cd_start');
+    eq(await E(()=>[!!document.querySelector('#scrim #cdgps'),!!smoRun()]),[false,true],'indoors no wait');
+    await later(2); await fin(); eq(await E(()=>!!document.getElementById('cd_short')),false,'two minutes are not short');
+    await E(()=>{ST.settings.sportRun='';save()});
   });
   console.log('\n'+pass+' passed, '+fail+' failed'); process.exit(fail?1:0);
 })().catch(e=>{console.log('FAIL '+e.message);console.log('\n'+pass+' passed, '+(fail+1)+' failed');process.exit(1)});

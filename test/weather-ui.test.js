@@ -64,7 +64,7 @@ const ok=(c,m)=>{if(!c)throw new Error(m||'not true')}, is=(a,b,m)=>{if(JSON.str
   await t('ice on the day itself: the same ride goes to the trainer in one tap, and there the weather is silent',async()=>{
     await run("calSet(calList().find(x=>x.kind==='long').id,{date:'2026-12-29'});"+
       "{const m=wxMine();wxKeep(m.lat,m.lon,Object.assign({},m.fc,{rows:m.fc.rows.map(r=>Object.assign({},r,{t:r.t-2*864e5}))}))};go('weather',{sport:'bike',date:today(),id:calList().find(x=>x.sport==='bike'&&x.date===today()).id})");
-    await has('.wx-haz',/Ice or snow likely/);await tap('#wx_in');is(await top(),null);await has('#spdplace',/Indoor trainer/);is(await text('.wx-line'),null);is(await text('.wx-better'),null);
+    await has('.wx-haz',/Ice or snow likely/);await tap('#wx_in');is(await top(),null);await has('#spdplace',/Smart trainer/);is(await text('.wx-line'),null);is(await text('.wx-better'),null);
     await run("viewSet('bike.place','out')");
   });
   await t('the service is down and nothing is kept: a quiet line, no figures, no second request on every draw',async()=>{

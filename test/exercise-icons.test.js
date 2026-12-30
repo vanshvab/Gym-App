@@ -52,10 +52,13 @@ const FIG={s_treadmill:'treadmill',s_stationary_bike:'bike',s_assault_bike:'airb
   s_walk:'walk',s_running:'run',
   /* Ivan, 22 Dec, a session in the Feed with the flame circled among the mannequins */
   s_warm_up:'warmup',s_cool_down:'stretch',s_stretching:'stretch'};
+/* a kind of cardio with no exercise of its own still has its picture in the same folder, held to the same rules: the smart
+   trainer (ui/cardio.js cardioSrc; Ivan, 29 Dec: «Картинка, смарт, смарт тренажер. Окей») */
+const KIND_ONLY=['trainer'];
 
 (async function(){
   await t('the folder holds exactly those pictures, a dark and a light one, each 192 x 192 WebP under 14 KB that says it is an AI illustration',async function(){
-    const have=fs.readdirSync(DIR).sort().join(' '), all=[].concat.apply([],[...new Set(Object.values(FIG))].map(function(k){return[k,k+'-l']})), want=all.map(function(k){return k+'.webp'}).sort().join(' ');
+    const have=fs.readdirSync(DIR).sort().join(' '), all=[].concat.apply([],[...new Set(Object.values(FIG).concat(KIND_ONLY))].map(function(k){return[k,k+'-l']})), want=all.map(function(k){return k+'.webp'}).sort().join(' ');
     if(have!==want)throw new Error(have);
     all.forEach(function(k){const b=fs.readFileSync(path.join(DIR,k+'.webp'));
       if(b.toString('latin1',0,4)!=='RIFF'||b.toString('latin1',8,16)!=='WEBPVP8X')throw new Error(k+' is no extended WebP');

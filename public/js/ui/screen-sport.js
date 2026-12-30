@@ -137,7 +137,8 @@ function sportPlanTpl(sc,k){haptic('tap');calBlockNav().sport=sc;calTplSheet(k)}
 /* What is done now, first on the page: Start with a clock (ui/cardio.js) and, quiet under it, a workout that is already over.
    Today's card of a plan has its own Start; then only the quiet one stays here. */
 function sportGo(sc,day){
-  return'<div class="k-stack" id="sportgo">'+(day&&day.start||sportInCard(sc,day)?'':sportToday(sc)||cardioEntry(sc))+sportLogRow(sc)+'</div>';
+  const own=day&&day.start||sportInCard(sc,day);
+  return'<div class="k-stack" id="sportgo">'+(own?'':cardioGoRow(spdPinFree(sc),sportToday(sc)||cardioEntry(sc)))+sportLogRow(sc)+'</div>';
 }
 /* Today's planned workout has its own card above (formToday, ui/screen-form.js): its Start stands in that card, as TrainerRoad's
    Load Workout and MySwimPro's Start Workout do (store screens, 28 Dec), and the page has no second Start under it. */
