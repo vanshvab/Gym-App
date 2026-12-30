@@ -72,6 +72,18 @@
    "cost_usd": 2.1097,
    "ended": "2026-12-20T18:26:44.675Z",
    "failed": 0
+  },
+  {
+   "job": "food",
+   "mode": "pilot",
+   "run_id": "52713616682",
+   "commit": "7f2c575690f17323f68252db4c3f175e7b8793b1",
+   "date": "2026-12-30T08:39:27.466Z",
+   "batch_id": "msgbatch_014biR41b4tW5czJH8gBBv3M",
+   "stage": 1,
+   "model": "claude-haiku-5-5",
+   "status": "submitted",
+   "estimate_usd": 0
   }
  ]
 }
