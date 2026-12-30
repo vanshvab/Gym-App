@@ -149,7 +149,7 @@ function sbTake(o){['steps','name','keep','later'].forEach(k=>{SB[k]=o[k]});if(o
 function sbOld(){const o=SB.old;SB.old=null;sbTake(o);sbSet(null,null,1)}
 function sbRead(v){try{const o=JSON.parse(v);return o&&sbOk(o.steps)?{steps:o.steps,name:String(o.name||''),keep:!!o.keep,later:!!o.later,date:calDay(o.date)?o.date:'',rep:+o.rep||1,from:o.from,old:o.old?sbRead(JSON.stringify(Object.assign({},o.old,{old:null}))):null}:null}catch(e){return null}}
 const sbLen=s=>s.dur.t==='lap'?t('build.lap'):s.dur.t==='dist'?(s.dur.v%1000?t('build.m',{v:fmtNum(s.dur.v)}):t('cal.km',{v:fmtNum(s.dur.v/1000)})):s.dur.v<60?t('cal.sec',{n:s.dur.v}):s.dur.v%60?t('build.ms',{m:Math.floor(s.dur.v/60),s:s.dur.v%60}):t('cal.min',{n:s.dur.v/60});
-const sbZone=s=>s.tgt?zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))||1:0;
+const sbZone=s=>stwZ(s.tgt,sbDate());
 /* The five shades of the sport's own colour, the harder the stronger; without a target, grey. */
 const SB_MIX=[30,48,66,84,100], SB_H=[34,48,62,78,100];
 const sbHue=z=>z?'color-mix(in srgb,var(--sport,var(--acc)) '+SB_MIX[z-1]+'%,var(--bg))':'var(--ctl)';
@@ -197,13 +197,15 @@ function sbHgt(g,p){                                                 // a percen
   let i=0;while(i<3&&p>b[i+1])i++;
   return Math.max(SB_H[0]-8,SB_H[i]+(SB_H[i+1]-SB_H[i])*(p-b[i])/(b[i+1]-b[i]));
 }
-function sbSlope(g){
-  const e=stwEnds(g), q=e.map(p=>sbHgt(g,p)), over=Math.max(100,q[0],q[1])/100, h=q.map(x=>x/over), top=Math.max(h[0],h[1]), y=h.map(x=>(100-x/top*100).toFixed(1)+'%'), z=e.map(p=>zoneOf(STW_ZKIND[g.m],p/100)||1);
+/* Numbers with no threshold have no zone: grey, and as high as they are beside the hardest one of the workout. */
+const sbTall=p=>SB_H[0]+(100-SB_H[0])*p/100;
+function sbSlope(own){
+  const g=stwDraw(own,SB.steps,sbDate()), un=!stwRel(own,sbDate()), e=stwEnds(g), q=e.map(p=>un?sbTall(p):sbHgt(g,p)), over=Math.max(100,q[0],q[1])/100, h=q.map(x=>x/over), top=Math.max(h[0],h[1]), y=h.map(x=>(100-x/top*100).toFixed(1)+'%'), z=e.map(p=>un?0:zoneOf(STW_ZKIND[g.m],p/100)||1);
   return'height:'+top.toFixed(1)+'%;background:linear-gradient(90deg,'+sbHue(z[0])+','+sbHue(z[1])+');clip-path:polygon(0 '+y[0]+',100% '+y[1]+',100% 100%,0 100%)';
 }
 function sbGraph(date){
   const l=stwFlat(SB.steps).map(s=>({s:s,z:sbZone(s),sec:stwSec(s,SB.sport,date)})), k=l.filter(o=>o.sec>0), avg=k.length?k.reduce((a,o)=>a+o.sec,0)/k.length:1;
-  return'<div class="sb-gr" style="gap:'+(l.length>90?0:l.length>40?1:3)+'px" aria-hidden="true">'+l.map(o=>'<i style="flex:'+Math.round(o.sec||avg)+' 1 0;'+(o.s.tgt&&o.s.tgt.ramp&&o.s.tgt.lo<o.s.tgt.hi?sbSlope(o.s.tgt):'height:'+SB_H[Math.max(1,o.z)-1]+'%;background:'+sbHue(o.z))+'"'+(o.s.dur.t==='lap'?' class="lap"':'')+'></i>').join('')+'</div>';
+  return'<div class="sb-gr" style="gap:'+(l.length>90?0:l.length>40?1:3)+'px" aria-hidden="true">'+l.map(o=>'<i style="flex:'+Math.round(o.sec||avg)+' 1 0;'+(o.s.tgt&&o.s.tgt.ramp&&o.s.tgt.lo<o.s.tgt.hi?sbSlope(o.s.tgt):'height:'+(o.s.tgt&&!o.z?sbTall(stwF(stwDraw(o.s.tgt,SB.steps,date))*100):SB_H[Math.max(1,o.z)-1])+'%;background:'+sbHue(o.z))+'"'+(o.s.dur.t==='lap'?' class="lap"':'')+'></i>').join('')+'</div>';
 }
 const sbHM=sec=>{const m=Math.round(sec/60);return m<60?sec%60&&sec<600?sbLen({dur:{t:'time',v:Math.round(sec)}}):t('cal.min',{n:m}):m%60?t('build.hm',{h:Math.floor(m/60),m:m%60}):t('build.h',{h:m/60})};
 const sbDistS=m=>SB.sport==='swim'||m<1000?t('build.m',{v:fmtNum(Math.round(m))}):t('cal.km',{v:fmtNum(Math.round(m/100)/10)});
@@ -270,7 +272,7 @@ const sbNoThr=m=>uiRow({pic:uiPic(m==='hr'?'heart':SCOPE_ICON[SB.sport]),raw:tru
 /* The rest of the builder behind the dots: its numbers, the day, a template, the measure of all the steps, where it is kept. */
 function sbMore(){
   const p=sbP(), date=sbDate(), w={sport:SB.sport,steps:SB.steps}, T=stwTotals(w,date), n=v=>fmtNum(Math.round(v)), c=(v,k)=>'<div><b>'+esc(v)+'</b><small>'+esc(t(k))+'</small></div>', thr=SB.sport==='bike'?thrAt('power','bike',date):null;
-  const flat=stwFlat(SB.steps), pw=stwRide(SB.steps), over=flat.reduce((a,s)=>{const sec=s.tgt?stwSec(s,SB.sport,date):0;return a+(sec?stwPieces(s,sec).reduce((b,q)=>b+(q.f>1?q.sec:0),0):0)},0), x=p.cal?calGet(p.cal):null, mine=sbMineOf(x), ms=STW_METRICS[SB.sport], tpl=calTplKeys(SB.sport).length;
+  const flat=stwFlat(SB.steps), pw=stwRide(SB.steps,date), over=flat.reduce((a,s)=>{const g=stwRel(s.tgt,date), sec=g?stwSec(s,SB.sport,date):0;return a+(sec?stwPieces(Object.assign({},s,{tgt:g}),sec).reduce((b,q)=>b+(q.f>1?q.sec:0),0):0)},0), x=p.cal?calGet(p.cal):null, mine=sbMineOf(x), ms=STW_METRICS[SB.sport], tpl=calTplKeys(SB.sport).length;
   sheet('<h3>'+esc(SB.name||sbOwn())+'</h3>'+sportIn(SB.sport,uiStack(
     '<div class="card fm-card"><div class="cal-four">'+c(T.unknown?T.sec?t('build.fromV',{v:calHM(T.sec/60)}):'—':calHM(T.sec/60),'build.time')+c(T.load==null||T.open||T.unknown?'—':n(T.load),'build.load')+(thr&&pw.length?c(T.unknown?'—':n(stwWeighted(pw)*thr),'build.np'):'')+c(T.unknown?'—':calHM(over/60),'build.over')+'</div></div>',
     uiList([!p.cal&&!p.id?uiRow({raw:true,pic:uiPic('calendar'),label:esc(t('cal.day')),value:sbNoDay(p)?t('build.noDay'):calDate(date,1),chev:true,onclick:'calDays(null)'}):'',
@@ -304,7 +306,7 @@ function sbTgt(m,z){
 }
 /* Each step remembers the target it had by the other measure: going back brings the exact one, unless it was changed since. */
 function sbAimSet(m){
-  const from=sbAim(), was=SB.steps, mem=SB.mem||{}, next={}, same=(a,b)=>a.m===b.m&&a.lo===b.lo&&a.hi===b.hi&&a.ramp===b.ramp; if(m===from)return;
+  const from=sbAim(), was=SB.steps, mem=SB.mem||{}, next={}, same=(a,b)=>a.m===b.m&&a.lo===b.lo&&a.hi===b.hi&&a.ramp===b.ramp&&a.of===b.of; if(m===from)return;
   if(!stwFlat(was).some(x=>x.tgt)){SB.aim=m;render();return}
   const go=l=>l.map(function(x){
     if(x.k==='rep')return Object.assign({},x,{steps:go(x.steps)}); if(!x.tgt||x.tgt.m===m)return x;
@@ -373,8 +375,8 @@ const sbMult=id=>{let r=1;stwEach(SB.steps,1,(s,n)=>{if(s.id===id)r=n});return r
 /* How it is aimed: the person's choice on this screen, else a zone while the target is exactly one, else its measure. */
 function sbMode(s){
   const m=SB.mode[s.id]; if(m)return m;
+  if(s.tgt&&(s.tgt.of||s.tgt.ramp&&sbThr(s.tgt.m)>0))return s.tgt.m;
   if(!s.tgt||!(sbThr(s.tgt.m)>0))return'zone';
-  if(s.tgt.ramp)return s.tgt.m;
   const z=sbZone(s), g=sbTgt(s.tgt.m,z);return g.lo===s.tgt.lo&&g.hi===s.tgt.hi?'zone':s.tgt.m;
 }
 /* The words under the numbers: too much for this step, or a recovery no easier than its work. Their place is kept. */
@@ -409,7 +411,7 @@ function sbEdit(s){
       '<button type="button" class="sb-pm" data-padkeep aria-label="'+esc(t('build.longer'))+'" onclick="sbLong('+q+',1)">'+icon('plus',20)+'</button></div>')+'</div>',
     '<div class="sb-g">'+seg('sbhow',how,mode,'sbMeasure('+q+',{v})',[['zone',t('build.zone')]].concat(ms.map(k=>[k,t(SB_HOW[k])])))+
       (mode==='zone'?'<div class="sb-zs" id="sb_zs" role="radiogroup" aria-label="'+esc(t(how))+'">'+[1,2,3,4,5,0].map(tile).join('')+'</div>'
-        :(sbThr(mode)>0?'<div class="sb-fl" data-padrow>'+box(0)+'<span class="sb-d" aria-hidden="true">'+(up?'→':'–')+'</span>'+box(1)+'</div>':uiList([sbNoThr(mode)]))+
+        :'<div class="sb-fl" data-padrow>'+box(0)+'<span class="sb-d" aria-hidden="true">'+(up?'→':'–')+'</span>'+box(1)+'</div>'+(sbThr(mode)>0?'':uiList([sbNoThr(mode)]))+
       /* Room for the word about a typed number is kept, so that nothing jumps when it comes; a zone is judged above the steps. */
       '<p class="sb-ds" id="sb_stv" aria-live="polite">'+sbUnderNo(s)+'</p>')+'</div>',
     cad?'<div class="sb-g" id="sb_cad"><span class="sb-cap">'+esc(t('build.cad'))+'</span><div class="sb-fl" data-padrow>'+[0,1].map(k=>sbBox({id:'sb_'+'ce'[k],v:s.cad?String(k?s.cad.hi:s.cad.lo):'',label:t('build.cad')+', '+t(k?'build.to':'build.from')+', '+cu,fn:'sbCadIn('+q+',this)',pad:'set',unit:k?cu:''})).join('<span class="sb-d" aria-hidden="true">–</span>')+
@@ -417,13 +419,13 @@ function sbEdit(s){
     /* what an ordinary step does not need: one tap away */
     '<button type="button" class="sb-more" aria-expanded="'+!!SB.more+'" onclick="sbMoreOn()">'+esc(t('build.moreT'))+'<i class="sb-ch" aria-hidden="true">'+icon('down',18)+'</i></button>',
     SB.more?'<div class="sb-g">'+seg('sbkind','build.kind',s.k,'sbKind('+q+',{v})',STW_KINDS.map(k=>[k,t(SB_K[k])]))+
-      uiList([!lap&&sbThr(zm)>0?sbCk(!!up,'build.ramp','build.rampSub',{},'sbRamp('+q+')'):'',cu&&!cad?uiRow({raw:true,cls:'zn-row',label:esc(t('build.cad')),sub:esc(t('build.cadSub',{v:cu})),end:'<span class="sb-pl">'+icon('plus',20)+'</span>',onclick:'sbCadOn('+q+')'}):'',
+      uiList([!lap&&(sbThr(zm)>0||s.tgt&&s.tgt.of)?sbCk(!!up,'build.ramp','build.rampSub',{},'sbRamp('+q+')'):'',cu&&!cad?uiRow({raw:true,cls:'zn-row',label:esc(t('build.cad')),sub:esc(t('build.cadSub',{v:cu})),end:'<span class="sb-pl">'+icon('plus',20)+'</span>',onclick:'sbCadOn('+q+')'}):'',
         w.at>0?uiRow({raw:true,pic:uiPic('up'),label:esc(t('build.up')),onclick:'sbHopTo('+q+',-1)'}):'',w.at<w.list.length-1?uiRow({raw:true,pic:uiPic('down'),label:esc(t('build.down')),onclick:'sbHopTo('+q+',1)'}):'',
         uiRow({raw:true,pic:uiPic('plus'),label:esc(t('build.after')),onclick:'sbAfter('+q+')'}),uiRow({raw:true,pic:uiPic('copy'),label:esc(t('build.copy')),onclick:'sbCopy('+q+')'}),can?uiRow({raw:true,pic:uiPic('trash'),label:esc(t('build.del')),onclick:'sbDel('+q+')'}):''].filter(Boolean))+'</div>':''];
   return'<div class="sb-ed" data-nosort>'+out.join('')+'</div>';
 }
 /* A target that is one zone to the per cent, by the zone's own edges or by the highest pulse. */
-const sbExact=g=>{if(!g||g.ramp)return false;const z=zoneOf(STW_ZKIND[g.m],stwF(g))||1, x=sbTgt(g.m,z);return stwZoneOf(g)>0||x.lo===g.lo&&x.hi===g.hi};
+const sbExact=g=>{if(!g||g.ramp||g.of)return false;const z=zoneOf(STW_ZKIND[g.m],stwF(g))||1, x=sbTgt(g.m,z);return stwZoneOf(g)>0||x.lo===g.lo&&x.hi===g.hi};
 const SB_HOW={power:'build.mPower',pace:'build.mPace',css:'build.mPace',hr:'build.mHr'};
 /* A change by a tap, drawn at once; VoiceOver stays on the control it was on. */
 function sbPatch(sid,f){
@@ -437,7 +439,8 @@ function sbHard(sid,z){const s=stwFind(SB.steps,sbId(sid)), m=s.tgt?s.tgt.m:sbAi
 function sbMeasure(sid,m){
   const id=sbId(sid), s=stwFind(SB.steps,id), g=s.tgt; SB.mode[id]=m;
   if(m==='zone'||!g||g.m===m||!(sbThr(m)>0)){render();return}
-  const mem=SB.mem||(SB.mem={}), o=mem[id], same=(a,b)=>a.m===b.m&&a.lo===b.lo&&a.hi===b.hi&&a.ramp===b.ramp, to=o&&o.from.m===m&&same(o.now,g)?o.from:stwAs(g,m,sbTgt);
+  const mem=SB.mem||(SB.mem={}), o=mem[id], same=(a,b)=>a.m===b.m&&a.lo===b.lo&&a.hi===b.hi&&a.ramp===b.ramp&&a.of===b.of, to=o&&o.from.m===m&&same(o.now,g)?o.from:stwAs(g,m,sbTgt);
+  if(to.m!==m){render();return}                                       // its zone is not known, so there is nothing to turn it into
   mem[id]={from:g,now:to};sbPatch(sid,x=>Object.assign(x,{tgt:to}));
 }
 const sbHopped=(x,by)=>{const L=SB_LIM[x.dur.t],h=sbHop(x,by),v=x.dur.v;return clamp(by>0?(Math.floor(v/h)+1)*h:(Math.ceil(v/h)-1)*h,Math.min(v,L[0]),Math.max(v,L[1]))};
@@ -453,8 +456,8 @@ function sbBy(sid,k){
     if(x.dur.t===k)return x;
     const mem=SB.len||(SB.len={}), had=mem[x.id]||(mem[x.id]={}), old=x.dur.t==='lap'?had.lap:null; if(x.dur.t!=='lap')had[x.dur.t]=x.dur;if(k==='lap')had.lap={dur:x.dur,tgt:x.tgt};
     x.dur=k==='lap'?{t:'lap',v:0}:had[k]?had[k]:k==='time'?{t:'time',v:300}:{t:'dist',v:SB.sport==='swim'?200:1000};
-    if(x.tgt&&x.tgt.ramp&&k==='lap')x.tgt={m:x.tgt.m,lo:x.tgt.lo,hi:x.tgt.hi};
-    else if(old&&old.tgt&&old.tgt.ramp&&x.tgt&&k!=='lap'&&old.tgt.m===x.tgt.m&&old.tgt.lo===x.tgt.lo&&old.tgt.hi===x.tgt.hi)x.tgt=old.tgt;
+    if(x.tgt&&x.tgt.ramp&&k==='lap')x.tgt=Object.assign({m:x.tgt.m,lo:x.tgt.lo,hi:x.tgt.hi},x.tgt.of?{of:x.tgt.of}:{});
+    else if(old&&old.tgt&&old.tgt.ramp&&x.tgt&&k!=='lap'&&old.tgt.m===x.tgt.m&&old.tgt.lo===x.tgt.lo&&old.tgt.hi===x.tgt.hi&&old.tgt.of===x.tgt.of)x.tgt=old.tgt;
     return x;
   });
 }
@@ -464,9 +467,10 @@ function sbBy(sid,k){
 function sbRamp(sid){
   const id=sbId(sid), s=stwFind(SB.steps,id), m=s.tgt?s.tgt.m:sbAim(), g=s.tgt||sbTgt(m,2); SB.mode[id]=m;SB.edge=null;
   sbPatch(sid,function(x){
-    if(g.ramp){x.tgt={m:m,lo:g.lo,hi:g.hi};return x}
+    const own=g.of?{of:g.of}:{};
+    if(g.ramp){x.tgt=Object.assign({m:m,lo:g.lo,hi:g.hi},own);return x}
     const lo=stwOpenLo(g)?Math.min(50,g.hi):g.lo, hi=stwOpenHi(g)?g.lo+10:g.hi;
-    x.tgt={m:m,lo:lo,hi:hi,ramp:x.k==='cool'?'down':'up'};return x;
+    x.tgt=Object.assign({m:m,lo:lo,hi:hi,ramp:x.k==='cool'?'down':'up'},own);return x;
   });
   const a=$('#sb_a');if(a&&a.getBoundingClientRect().top<0)a.closest('.k-group').scrollIntoView({block:'start'});
 }
@@ -485,44 +489,55 @@ function sbCadIn(sid,el){
 }
 /* ---------- what is typed ---------- */
 const sbBad=(el,bad)=>{if(bad)el.setAttribute('aria-invalid','true');else el.removeAttribute('aria-invalid')};
-const sbReadDur=(s,v)=>s.dur.t==='time'?stwClock(v):stwMetres(v,SB.sport);
+const sbReadDur=(s,v)=>s.dur.t==='time'?stwLong(v):stwMetres(v,SB.sport);
 function sbDurIn(sid){
   sbFrom($('#sb_d'));
   const id=sbId(sid), s=stwFind(SB.steps,id), el=$('#sb_d'), v=sbReadDur(s,el.value), ok=v>0&&v<=(s.dur.t==='time'?STW_MAX.sec:SB_LIM.dist[1])&&sbType(stwChange(SB.steps,id,x=>[Object.assign({},x,{dur:{t:s.dur.t,v:v}})]));
   sbBad(el,!ok);const u=$('#sb_du');if(ok&&u)u.textContent=sbDurUnit(stwFind(SB.steps,id));
+}
+/* What the two boxes start from: percents of the threshold; with none, the numbers themselves, an open side null. */
+function sbEdgeOf(g,m){
+  if(!g||g.m!==m)return null; if(sbThr(m)>0)return stwRel(g,sbDate()); if(!g.of)return null;
+  return{m:m,lo:stwOpenLo(g)?null:g.lo*g.of/100,hi:stwOpenHi(g)?null:g.hi*g.of/100,ramp:g.ramp};
 }
 /* A typed edge as percent: undefined for what is not a value yet, null for an empty box (no limit on that side). */
 function sbReadEdge(m,el,was){
   const v=el.value.trim(); if(v==='')return null;
   if(v===el.getAttribute('data-t')&&was!=null)return was;           // not touched: the percent it had, to the last decimal
   const n=sbPace(m)?stwClock(v):/^\d+$/.test(v)?+v:null, thr=sbThr(m); if(!(n>0))return undefined;
-  const p=stwPct(sbPace(m)?sbM()/n:n,thr);return p>=STW_PCT[0]&&p<=STW_PCT[1]?p:undefined;
+  if(!(thr>0)){const r=sbPace(m)?sbM()/n:n;return r>=STW_RAW[m][0]&&r<=STW_RAW[m][1]?r:undefined}   // no threshold: the number itself
+  const p=stwPct(sbPace(m)?sbM()/n:n,thr);return p>=STW_PCT[0]&&p<=stwTop(m)?p:undefined;
 }
 /* Both numbers typed upside down are turned the right way round; one typed past the other takes it along. */
 function sbAimIn(sid,el){
   const id=sbId(sid), s=stwFind(SB.steps,id), m=SB.mode[id]||sbMode(s), pc=sbPace(m), Z1=stwZoneTgt(m,1).lo, Z5=stwZoneTgt(m,5).hi;
-  if(!SB.edge||SB.edge.id!==id||SB.edge.m!==m)SB.edge={id:id,m:m,g:s.tgt&&s.tgt.m===m?s.tgt:null,hit:{}};
-  const E=SB.edge, g=E.g, up=g&&g.ramp, a=$('#sb_a'), b=$('#sb_b'); SB.mode[id]=m;E.hit[el.id]=1;sbFrom(el);
+  if(!SB.edge||SB.edge.id!==id||SB.edge.m!==m)SB.edge={id:id,m:m,g:sbEdgeOf(s.tgt,m),hit:{}};
+  const E=SB.edge, g=E.g, raw=!(sbThr(m)>0), up=g&&g.ramp, a=$('#sb_a'), b=$('#sb_b'); SB.mode[id]=m;E.hit[el.id]=1;sbFrom(el);
   let x=sbReadEdge(m,a,g?((up?up==='down':pc)?g.hi:g.lo):null), y=sbReadEdge(m,b,g?((up?up==='down':pc)?g.lo:g.hi):null);
   if(up){                                                             // a ramp goes from the first to the second, whichever is harder, and has both
     if(x===null)x=undefined; if(y===null)y=undefined; sbBad(a,x===undefined);sbBad(b,y===undefined);
-    if(x!==undefined&&y!==undefined)sbType(stwChange(SB.steps,id,n=>[Object.assign({},n,{tgt:stwRamp(m,x,y,up)})]));
+    if(x!==undefined&&y!==undefined)sbType(stwChange(SB.steps,id,n=>[Object.assign({},n,{tgt:raw?(r=>stwOwn(m,r.lo,r.hi,r.ramp))(stwRamp(m,x,y,up)):stwRamp(m,x,y,up)})]));
     return;
   }
   sbBad(a,x===undefined);sbBad(b,y===undefined);
   if(x===undefined||y===undefined||(x==null&&y==null))return;
   if(x!=null&&y!=null&&(pc?x<y:x>y)&&!(E.hit.sb_a&&E.hit.sb_b)){if(E.hit.sb_a)y=x;else x=y}
-  let lo=pc?y:x, hi=pc?x:y; if(lo==null)lo=Math.min(Z1,hi); if(hi==null)hi=Math.max(Z5,lo);
+  if(raw){if(x==null&&!E.hit.sb_a)x=y;if(y==null&&!E.hit.sb_b)y=x}     // one number is that number; a box emptied by hand is no limit
+  let lo=pc?y:x, hi=pc?x:y;
+  if(raw){const a=lo!=null&&hi!=null;sbType(stwChange(SB.steps,id,n=>[Object.assign({},n,{tgt:stwOwn(m,a?Math.min(lo,hi):lo,a?Math.max(lo,hi):hi)})]));return}
+  if(lo==null)lo=Math.min(Z1,hi); if(hi==null)hi=Math.max(Z5,lo);
   sbType(stwChange(SB.steps,id,n=>[Object.assign({},n,{tgt:{m:m,lo:Math.min(lo,hi),hi:Math.max(lo,hi)}})]));
 }
 /* The steps as they were before this field was typed into: what ends as no number leaves them so. */
 function sbFrom(el){if(!SB.typing||SB.typing.id!==el.id)SB.typing={id:el.id,steps:SB.steps}}
+/* Where − and + begin in an empty box with no threshold: a plain number to go on from, no advice. */
+const SB_FROM={bike:100,run:360,swim:120};
 /* The pad's − and +: the next number, or null for the pad's own arithmetic. */
 function sbBump(el,by){
   const s=sbCur(); if(!s)return null;
   if(el.id==='sb_d'){const v=sbReadDur(s,el.value)||s.dur.v;return sbDurText({dur:{t:s.dur.t,v:sbHopped({dur:{t:s.dur.t,v:v}},by)}})}
   if(el.id==='sb_c'||el.id==='sb_e')return String(clamp((+el.value||+$(el.id==='sb_c'?'#sb_e':'#sb_c').value||SB_CAD0[SB.sport]-by)+by,STW_CAD.lo,STW_CAD.hi));
-  const m=sbMode(s), pc=sbPace(m), other=$(el.id==='sb_a'?'#sb_b':'#sb_a').value, read=v=>pc?stwClock(v):+v||null, v=read(el.value)||read(other)||(pc?Math.round(sbM()/sbThr(m)):Math.round(sbThr(m))), n=Math.max(1,v+by*SB_TAP[m]);
+  const m=sbMode(s), pc=sbPace(m), other=$(el.id==='sb_a'?'#sb_b':'#sb_a').value, read=v=>pc?stwClock(v):+v||null, v=read(el.value)||read(other)||(sbThr(m)>0?Math.round(pc?sbM()/sbThr(m):sbThr(m)):SB_FROM[SB.sport]-by*SB_TAP[m]), n=Math.max(1,v+by*SB_TAP[m]);
   return pc?stwMS(n):String(n);
 }
 /* Why a number was not taken, with what is: a box that goes back to its last number without a word looks broken. */
@@ -536,10 +551,10 @@ function sbWhy(el){
     if(!(v>0))say(t(s.dur.t==='time'?'build.badTime':'build.badDist'));else if(v>top)say(t('build.most',{v:s.dur.t==='time'?sbHM(top):sbDistS(top)}));else sbNo(stwChange(SB.steps,s.id,x=>[Object.assign({},x,{dur:{t:s.dur.t,v:v}})]));
     return;
   }
-  const m=sbMode(s), thr=sbThr(m), at=p=>sbNum(m,m==='power'||m==='hr'?(p===STW_PCT[0]?Math.ceil:Math.floor)(thr*p/100):thr*p/100); if(!(thr>0))return;
-  sbPace(m)?of(at(STW_PCT[1]),sbUnit(m,at(STW_PCT[0]))):of(at(STW_PCT[0]),sbUnit(m,at(STW_PCT[1])));
+  const m=sbMode(s), thr=sbThr(m), at=p=>sbNum(m,m==='power'||m==='hr'?(p===STW_PCT[0]?Math.ceil:Math.floor)(thr*p/100):thr*p/100); if(!(thr>0)){const R=STW_RAW[m];if(R)sbPace(m)?of(sbNum(m,R[1]),sbUnit(m,sbNum(m,R[0]))):of(R[0],sbUnit(m,R[1]));return}
+  sbPace(m)?of(at(stwTop(m)),sbUnit(m,at(STW_PCT[0]))):of(at(STW_PCT[0]),sbUnit(m,at(stwTop(m))));
 }
-/* A field that is left says its number the way the app does: 320 becomes 3:20, an upside-down range the right way up, and what
+/* A field that is left says its number the way the app does: 45 becomes 45:00, an upside-down range the right way up, and what
    was no number goes back to the last one that was. */
 function sbLeave(el,to){
   if(!SB||!el||!document.contains(el))return;
@@ -552,7 +567,7 @@ function sbLeave(el,to){
   if(el.id==='sb_d'){put(el,sbDurText(s));$('#sb_du').textContent=sbDurUnit(s);return}
   if(el.id==='sb_c'||el.id==='sb_e'){put($('#sb_c'),s.cad?String(s.cad.lo):'');put($('#sb_e'),s.cad?String(s.cad.hi):'');if(!(to&&/^sb_[ce]$/.test(to.id)))SB.edge=null;return}
   const m=sbMode(s), ed=sbEdges(s,m);put($('#sb_a'),ed[0]);put($('#sb_b'),ed[1]);
-  if(SB.edge)SB.edge=to&&/^sb_[ab]$/.test(to.id)&&s.tgt&&s.tgt.m===m?Object.assign(SB.edge,{g:s.tgt}):null;
+  if(SB.edge)SB.edge=to&&/^sb_[ab]$/.test(to.id)&&s.tgt&&s.tgt.m===m?Object.assign(SB.edge,{g:sbEdgeOf(s.tgt,m)}):null;
 }
 if(typeof document!=='undefined'&&document.addEventListener)['focusout','padclose'].forEach(k=>document.addEventListener(k,e=>{if(e.target&&e.target.matches&&e.target.matches('[data-sbleave]'))sbLeave(e.target,e.relatedTarget)},true));
 

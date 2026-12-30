@@ -173,7 +173,7 @@ function calHard(x){
   if(x.src==='meso')return'hard';
   const p=calPlan(x);
   /* a step until Lap leaves no time and no load to read it by, so by what the steps ask for */
-  if(p.min==null&&x.src==='stw'&&stwFlat(x.steps).some(s=>s.dur.t==='lap'))return stwFlat(x.steps).some(s=>s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(s.tgt))>=4)?'hard':p.from>=FUEL.END_HARD?'long':'easy';
+  if(p.min==null&&x.src==='stw'&&stwFlat(x.steps).some(s=>s.dur.t==='lap'))return stwFlat(x.steps).some(s=>stwZ(s.tgt,x.date)>=4)?'hard':p.from>=FUEL.END_HARD?'long':'easy';
   if(p.min!=null&&p.load!=null&&p.load/p.min*60>=FUEL.HARD_PER_H)return'hard';
   return p.min>=FUEL.END_HARD?'long':'easy';
 }

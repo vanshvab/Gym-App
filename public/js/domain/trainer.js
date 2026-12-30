@@ -7,7 +7,7 @@
      trnGot     the trainer's answer to it; trnTold what it says by itself
      trnRec*    one sample a second of the ride, and what they add to the record that is saved
 
-   Safety. The watts asked for never leave the trainer's own range or the builder's limit (S351), and grow by RISE a second
+   Safety. The watts asked for never leave the trainer's own range or three times the threshold (S351), and grow by RISE a second
    at most, downwards at once. With nobody pedalling nothing is held: the pedals are free until they turn again. A pause,
    the end, a step without watts and "off" all free them. A trainer that refuses, or does not answer, is left alone after
    that: `ctl` says so, the screen says so, and the ride goes on with its numbers.
@@ -41,7 +41,7 @@ function trnWatts(o){
   const g=stwOpenHi(s.tgt)?Object.assign({},s.tgt,{hi:s.tgt.lo}):s.tgt;
   const p=bleCtlPlan({steps:[Object.assign({},s,{tgt:plrTgt(g,o.load)})]},o.x.date)[0]; if(p.w==null)return null;
   const w=p.sec>0?bleCtlAt([p],Math.min(o.pos.sec,p.sec-0.001)).w:p.w;
-  return Math.min(w,Math.round(thrAt('power','bike',o.x.date)*STW_PCT[1]/100));
+  const thr=thrAt('power','bike',o.x.date); return thr>0?Math.min(w,Math.round(thr*STW_PCT[1]/100)):w;
 }
 
 /* ---------- the trainer ----------

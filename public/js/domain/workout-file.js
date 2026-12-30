@@ -40,6 +40,9 @@ function wofZwo(w,o){
   const bad=stwCheck(w); if(bad.length)return{err:bad[0]};
   if(w.sport!=='bike')return{err:'power'};
   const un=wofUnfit(w); if(un.length)return{err:'unfit',steps:un};
+  /* the file knows only percents: watts typed as they are need the threshold they are a percent of */
+  let need=false; const rel=l=>l.map(s=>{if(s.k==='rep')return Object.assign({},s,{steps:rel(s.steps)});if(!s.tgt)return s;const g=stwRel(s.tgt,o.date);if(!g)need=true;return Object.assign({},s,{tgt:g})}), steps=rel(w.steps);
+  if(need)return{err:'thr',need:'power'};
   const name=o.name||w.name||'', cad=(a,s)=>s.cad?' '+a+'="'+Math.round(wofMid(s.cad))+'"':'';
   const one=function(s){
     const d=' Duration="'+Math.round(s.dur.v)+'"', c=cad('Cadence',s);
@@ -63,7 +66,7 @@ function wofZwo(w,o){
           '" OnPower="'+wofPct(wofMid(a.tgt))+'" OffPower="'+wofPct(wofMid(b.tgt))+'"'+cad('Cadence',a)+cad('CadenceResting',b)+'/>');
       else for(let r=0;r<x.n;r++)walk(x.steps);
     });
-  })(w.steps);
+  })(steps);
   return{file:wofName(name,'zwo'),text:'<?xml version="1.0" encoding="UTF-8"?>\n<workout_file>\n  <author>OVERHUMAN</author>\n  <name>'+wofXml(name)+
     '</name>\n  <description>'+wofXml(o.note)+'</description>\n  <sportType>bike</sportType>\n  <tags/>\n  <workout>\n    '+
     lines.join('\n    ')+'\n  </workout>\n</workout_file>\n'};

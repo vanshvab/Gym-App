@@ -49,8 +49,9 @@ const verSaid=(m,x)=>m==='pace'?-Math.round(1000/x):m==='css'?-Math.round(100/x)
 /* One step: {k:'hard', id, m, v, best, s, many, tgt} or null. v and best in W, m/s or beats; tgt the range cut at the
    best, or moved down to it when all of it lies above. many: it is repeated, and nobody rides a best again and again. */
 function verStep(s,sport,date,mult){
-  const g=s&&s.tgt, a=g?stwAbs(g,sport,date):null; if(!a)return null;
+  const g=stwRel(s&&s.tgt,date), a=g?stwAbs(g,sport,date):null; if(!a)return null;
   const v=stwOpenHi(g)?a.lo:a.hi, thr=g.m==='hr'?hrOn(date,sport).thr:thrAt(STW_THR[g.m][0],STW_THR[g.m][1],date);
+  if(g!==s.tgt)s=Object.assign({},s,{tgt:g});
   if(g.ramp&&g.lo<g.hi&&g.m!=='hr')return verRamp(s,sport,date,mult,thr,v);
   const sec=s.dur.t==='time'?s.dur.v:STW_ZKIND[g.m]==='pace'?s.dur.v/v:null;
   let best=null;
@@ -129,6 +130,7 @@ function verRest(steps){
   let r=null;
   (function walk(l){l.forEach(x=>{
     if(r||x.k!=='rep')return;
+    x=Object.assign({},x,{steps:x.steps.map(s=>s.tgt&&s.tgt.of?Object.assign({},s,{tgt:stwRel(s.tgt)}):s)});
     const work=x.steps.filter(s=>s.k==='work'&&s.tgt).sort((a,b)=>stwF(a.tgt)-stwF(b.tgt))[0];
     const rest=work&&x.steps.find(s=>s.k==='rest'&&s.tgt&&s.tgt.m===work.tgt.m&&stwF(s.tgt)>=stwF(work.tgt));
     if(rest)r={k:'rest',id:rest.id,work:work.tgt,rest:rest.tgt};else walk(x.steps);
@@ -143,7 +145,7 @@ function verOk(w,date){
   const act=acts.filter(a=>a.dur*60>=T.sec&&loadOfAct(a).load>=T.load).sort((a,b)=>a.date<b.date?1:-1)[0]; if(!act)return null;
   /* the hard steps: as much of it in one workout, and in pieces as long */
   /* a ramp counts as if all of it were at its hard end, which asks for more than it does and never for less */
-  const top=g=>g.ramp?{m:g.m,lo:g.hi,hi:g.hi}:g, hard=stwFlat(w.steps).filter(s=>s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(top(s.tgt)))>=4);
+  const top=g=>g.ramp?{m:g.m,lo:g.hi,hi:g.hi}:g, hard=stwFlat(w.steps).map(s=>Object.assign(s,{tgt:stwRel(s.tgt,date)})).filter(s=>s.tgt&&zoneOf(STW_ZKIND[s.tgt.m],stwF(top(s.tgt)))>=4);
   const ms=hard.map(s=>s.tgt.m).filter((m,i,l)=>l.indexOf(m)===i);
   const held=ms.every(m=>{
     const l=hard.filter(s=>s.tgt.m===m), at=Math.min(...l.map(s=>{const a=stwAbs(top(s.tgt),w.sport,date);return a?a.lo:Infinity})), sec=l.map(s=>stwSec(s,w.sport,date));
