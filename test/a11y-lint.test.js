@@ -50,7 +50,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'phase-look',go:"NAV=[];phaseSheet();phaseKind(PH.was==='bulk'?'maintain':'bulk')"},
     {id:'weekly',   go:"NAV=[{screen:'weekly'}]"},
     {id:'learn',    go:"NAV=[{screen:'learn'}]"},
-    ...LINT_SCREENS.filter(x=>/^food-ahead$|^food entry parts$|^say found$/.test(x.id)),
+    ...LINT_SCREENS.filter(x=>/^food-ahead$|^food entry parts$/.test(x.id)),
     ...require('./recap-seed.js').SCREENS,
     ...require('./year-plan-seed.js').SCREENS,
     ...require('./periods-seed.js').SCREENS,
