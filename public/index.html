@@ -5620,7 +5620,7 @@ html:has(.syscr[data-on="cam"]) nav.tabbar{display:none}.syscr[data-on="cam"] :i
 .synw{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:18px;color:var(--fg);text-align:center}.synw>span:last-child:not(:first-child){font-size:16px;color:var(--fg-2)}
 /* what was found: the sum, then the foods */
 .syfound{display:flex;flex-direction:column;gap:var(--sp-3)}
-.sytot{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-1) 2px}
+.sytot{min-height:54px;display:flex;align-items:flex-end;justify-content:space-between;gap:var(--sp-3);padding:var(--sp-1) 2px}
 .sykc{font-size:17px;color:var(--fg-2);white-space:nowrap}.sykc b{font-size:46px;line-height:1;font-weight:700;letter-spacing:-.04em;color:var(--fg)}
 .symc{display:flex;gap:14px;padding-bottom:3px}.symc span{display:flex;flex-direction:column;align-items:flex-end;font-size:13px;line-height:1.25;color:var(--fg-2)}.symc b{font-size:19px;font-weight:700;color:var(--fg)}
 .sylist{display:flex;flex-direction:column;border-radius:24px;background:var(--tile);overflow:hidden}
@@ -5650,7 +5650,9 @@ html:has(.syscr[data-on="cam"]) nav.tabbar{display:none}.syscr[data-on="cam"] :i
 .syopt button{min-height:44px;padding:4px 6px;border-radius:12px;font-size:14px;line-height:1.2;font-weight:600;color:var(--fg-2);overflow-wrap:anywhere;text-align:center}.syopt [aria-pressed="true"]{background:var(--fg);color:var(--bg)}
 /* over a list the sentence takes one line; tapped, it opens to four over the list, which stays where it is */
 .sybox.short{height:48px}.sybox.short .k-area{position:absolute;inset:0 0 auto;height:48px;min-height:0;padding-block:12px;font-size:17px;overflow:hidden}
-.sybox.short:focus-within .k-area{z-index:2;height:calc(4lh + 24px);overflow-y:auto}.sybox.short .srchclr{top:2px;z-index:3}
+.sybox.short.two,.sybox.short.two .k-area{height:calc(2 * 17px * 1.3 + 24px)}
+.sybox.short.two::after{content:'';position:absolute;inset:auto 2px 1px;height:11px;border-radius:0 0 18px 18px;background:var(--tile-2);pointer-events:none}.sybox.short.two:focus-within::after{display:none}
+.sybox.short:focus-within .k-area,.sybox.short.two:focus-within .k-area{z-index:2;height:calc(4lh + 24px);overflow-y:auto}.sybox.short .srchclr{top:2px;z-index:3}
 .syeat{margin-top:-6px}.syeat .k-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.syeat .k-chip{padding-inline:4px}
 .syusual{display:flex;align-items:center;gap:8px;text-align:left;white-space:normal;max-width:100%}.syusual svg{flex:none}
 .syaskrow{margin-top:var(--sp-3)}

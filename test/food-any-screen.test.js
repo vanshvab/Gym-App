@@ -66,6 +66,11 @@ const HAIKU='claude-haiku-5-5', SONNET='claude-sonnet-5-5';
     ok(/без олії і рису/.test(JSON.stringify(sent[sent.length-1])),'the corrected words were not sent');ok(await p.$('#sy_add'),'no Add after counting');
     /* it fails: the list there was stays */
     await p.fill('#sy_n','щось');net.say=()=>({foods:[]});await p.tap('#sy_look');await z(100);await on('');is((await lines()).length,1);
+    /* and can be added as it stands; one more try is under the note, and goes when the note is what was counted */
+    ok(await p.$('#sy_add'),'counting again failed and the list cannot be added');ok(await p.isVisible('#sy_retry'),'no second try');
+    net.say=()=>({foods:[Object.assign({},WOK,{g:300})]});await p.tap('#sy_retry');await z(100);await on('');is((await lines())[0][2],300);ok(!(await p.$('#sy_retry')));
+    await p.context().setOffline(true);await p.fill('#sy_n','інше');ok(!(await p.$('#sy_add')),'a new note is not counted by Add');await p.tap('#sy_look');await z(200);ok(await p.$('#sy_add'),'no signal: the list cannot be added');
+    await p.fill('#sy_n','ще інше');ok(!(await p.$('#sy_add')));await p.context().setOffline(false);
     await run(()=>{micStart=window.__mic0;voiceSend=window.__vs;SAY=null;formDraftDrop('say')});
   });
   await t('a list read before foods had names is not brought back: no "Not found" rows of an old photo',async()=>{
@@ -136,6 +141,28 @@ const HAIKU='claude-haiku-5-5', SONNET='claude-sonnet-5-5';
   await t('while typing, a hard sentence is read by the cheaper model only: not every pause costs the stronger one',async()=>{
     sent.length=0;net.say=()=>({foods:[{...WOK,i:undefined,w:'рагу qq',said:false}]});await run(()=>{NAV=[{screen:'say'}];SAY=null;formDraftDrop('say');render()});
     await p.fill('#sy_t','рагу qq');await z(2600);is(models(),[HAIKU]);is((await lines())[0][1],'Біф вок із рисом');
+  });
+  await t('a food being looked for as it is typed: "looking" stands over the list, not «0 kcal», and the list does not move when the sum comes',async()=>{
+    let go;const held=new Promise(r=>go=r);net.say=()=>held;await run(()=>{NAV=[{screen:'say'}];SAY=null;formDraftDrop('say');render()});
+    const top=()=>run(()=>document.querySelector('.sylist').getBoundingClientRect().top);
+    await p.fill('#sy_t','qqzz wwxx');await z(700);ok(await p.$('#sy_tot .k-waitin'),'nothing says it is looking');ok(!(await p.$('#sy_tot .sykc')),'0 kcal is shown');const y=await top();
+    go({foods:[{...WOK,i:undefined,w:'qqzz wwxx',said:false}]});await p.waitForSelector('#sy_tot .sykc');await z(700);ok(Math.abs(await top()-y)<1,'the list jumped');
+    net.say=()=>null;await p.fill('#sy_t','qqzz wwxx yy');await z(700);await p.waitForSelector('#sy_tot .sykc');
+  });
+  await t('a long sentence over its list shows whole lines, none cut through',async()=>{
+    net.say=()=>({foods:[{...WOK,i:undefined,w:'біф вок',said:false}]});
+    await run(()=>{NAV=[{screen:'say'}];SAY=null;formDraftDrop('say');render();SAY=sayNow();sayText('Сьогодні на обід тарілка біф вок із рисом, овочами та грибами, а потім ще половина яблука');sayAiNow()});await z(200);await on('');await z(600);
+    const h=await run(()=>{const f=document.querySelector('#sy_t'),c=getComputedStyle(f),b=document.querySelector('#sy_top').getBoundingClientRect(),l=parseFloat(c.lineHeight);return(b.height-2*parseFloat(c.paddingTop))/l});
+    ok(Math.abs(h-2)<.1,'lines shown: '+h);
+    /* come back to, it has that size before the first frame, so the list does not jump */
+    is(await run(async()=>{const b=()=>document.querySelector('#sy_top').offsetHeight, was=b();render();await Promise.resolve();return b()===was}),true,'drawn again, the list starts higher and jumps');
+    /* and one that grows past its line while it is typed on: the list stays where it is, also when the field is left */
+    await run(()=>{sayText('біф вок із рисом');sayAiNow()});await z(200);await on('');await z(600);const top=()=>run(()=>document.querySelector('.sylist').getBoundingClientRect().top), y=await top();
+    await p.tap('#sy_t');await p.type('#sy_t',' та ще трохи овочів і грибів зверху',{delay:0});await z(500);await run(()=>{document.activeElement.blur();sayPaint()});await z(200);is(Math.round(await top()-y),0,'the list moved');
+  });
+  await t('the yes to AI did not reach the account: it is sent again, and the next try works',async()=>{
+    await W.call('POST','consents',{kind:'ai.meal',granted:false,v:'2'},a);net.say=()=>({foods:[WOK]});
+    await shoot();await on('note');await z(500);await p.tap('#sy_look');await z(100);await on('');is((await lines()).length,1);
   });
   await t('nothing broke on the page',async()=>is(P.errors||[],[]));
   console.log('\n'+pass+' passed, '+fail+' failed');await P.close();process.exit(fail?1:0);
