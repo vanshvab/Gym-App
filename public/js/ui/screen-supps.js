@@ -956,6 +956,9 @@ function caffeineCard(){
       '<span class="cafqp">'+icon('plus',18)+'</span></button>'};
   return(ced?cedDimCard:(k,h)=>h)('caf','<div class="card cafcard" id="cafcard">'+
     '<div class="whead"><span class="cafic">'+icon('cafCup',20)+'</span><b class="wttl">'+esc(t('food.cafName'))+'</b>'+
+      /* the day's list. Named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
+      '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span class="cafmr" aria-hidden="true">'+
+        (c.items.length?esc(t(c.items.some(function(x){return x.src==='supp'})?'food.cafSources':'food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
       /* in edit mode the quick add steps aside: the head carries the card's gear and its eye */
       (ced?'':'<button class="k-icon wgear" aria-label="'+esc(t('food.cafMore'))+'" onclick="cafMoreOpen()"'+(ahead?' disabled':'')+'>'+icon('plus',20)+'</button>')+
       /* its settings open from the screen's edit mode (Ivan, 21 Dec: one way in per page, at the page's end) */
@@ -965,9 +968,7 @@ function caffeineCard(){
       '<span class="cafpill '+(late?'warn':'ok')+'" aria-hidden="true">'+icon(late?'warn':'cafMoon',14)+esc(status)+'</span></div>'+
     '<div class="wbar cafbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.round(p*100)+'" aria-label="'+esc(t('food.cafName'))+'" style="--p:'+p.toFixed(4)+'"><i></i></div>'+
     cafTimeline(c,d,bed)+
-    /* named for what it opens, so its name stays the same whatever the day says (the meta is read with the figure) */
-    '<button type="button" class="cafmeta" aria-label="'+esc(t('food.cafTitle'))+'" onclick="caffeineInfo('+dq+')"><span aria-hidden="true">'+esc(meta)+'</span>'+
-      '<span class="cafmr">'+(c.items.length?esc(t(c.items.some(function(x){return x.src==='supp'})?'food.cafSources':'food.cafDrinks',{n:c.items.length})):'')+icon('fwd',14)+'</span></button>'+
+    '<div class="cafsay" aria-hidden="true">'+esc(meta)+'</div>'+
     '<div class="hstrip cafbtns">'+cafQuickList().map(qb).join('')+'</div></div>','food');
 }
 /* The grams of a drink in millilitres, by its own millilitre when it has one. */

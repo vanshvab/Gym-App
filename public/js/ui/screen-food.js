@@ -64,8 +64,7 @@ function viewFood(){
      reference again, and goes back down. */
   const phFresh=curPhase().fresh;
   if(phFresh)h+=phaseCard(ck);
-  h+=waterCard();
-  h+=caffeineCard();   // the day's caffeine from the food log, under the water (Ivan, 15 Dec)
+  h+=drinkCards();   // water and the day's caffeine, side by side in one strip (Ivan, 31 Dec; ui/screen-water.js)
   h+=cardBlock('supp',suppCard(),{tab:'food',set:'suppPick()'});   // hidden or edited in place (ui/card-edit.js)
   if(!phFresh)h+=phaseCard(ck);
   h+=modelNotes(ck);

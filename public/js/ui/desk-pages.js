@@ -41,7 +41,7 @@ DESK_PLANS.food=function(v){
   const root=v.querySelector(':scope>.fselroom')||v;
   if(typeof cedOn==='function'&&cedOn('food')||!root.querySelector(':scope>.dvhead'))return null;
   const title=e=>dkIs(e,'.sectitle'), late=c=>c==='week'||c==='stats'||c==='habits';
-  const r=dkRuns(root,[['side','.dash'],['drink','.wcard,.cafcard'],['diary','.dvhead'],['week','#fd_week'],['foot','.ced-foot'],
+  const r=dkRuns(root,[['side','.dash'],['drink','.wcard,.cafcard,.drinks'],['diary','.dvhead'],['week','#fd_week'],['foot','.ced-foot'],
     ['stats',e=>title(e)&&dkIs(e.nextElementSibling,'#anstrip')],['habits',(e,c)=>title(e)&&(late(c)||c==='diary')],['supp',title],
     ['phase',(e,c)=>e.getAttribute('onclick')==="go('strategy')"&&c!=='side'&&!late(c)],
     ['notes',(e,c)=>c==='phase']]);

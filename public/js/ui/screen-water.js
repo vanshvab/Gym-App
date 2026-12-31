@@ -66,6 +66,15 @@ function waterCard(){
   return ced?cedDimCard('water',h+'</div>','food'):h+'</div>';
 }
 
+/* Water and Caffeine as one strip swiped sideways (Ivan, 31 Dec: «Воду з кофеїном зробити слайдером, щоб менше місця
+   займало»): each card nearly the page wide, the edge of the other one in its own colour beside it. With one of them
+   switched off the other stands alone; in the edit mode both stand one under the other, each with its own eye. */
+function drinkCards(){
+  const w=waterCard(), c=caffeineCard();
+  if(!w||!c||(typeof cedOn==='function'&&cedOn('food')))return w+c;
+  return'<div class="hstrip drinks" id="drinks">'+w+c+'</div>';
+}
+
 /* A tap on an amount: one entry, the capsule grows, and the island offers to take exactly that entry back. */
 function waterTap(ml,d){
   const from=waterShare(d), e=waterAdd(ml,d);
