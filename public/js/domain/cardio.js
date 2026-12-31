@@ -103,7 +103,7 @@ function cardioSlot(r){
 const cardioT0=(r,sec)=>cardioSec(r)?r.c.s0||r.t0:r.t1-sec*1000;
 function cardioRecord(r,f,name){
   const d=cardioDef(r.c.k), sec=f.sec||cardioSec(r), t0=new Date(cardioT0(r,sec)), a={type:d.type,gtype:d.g,mach:d.k,place:r.c.at,date:iso(t0),
-    t:pad2(t0.getHours())+':'+pad2(t0.getMinutes()),dur:Math.max(1,Math.round(sec/6)/10),source:'manual'};
+    t:pad2(t0.getHours())+':'+pad2(t0.getMinutes()),dur:Math.max(.1,Math.round(sec/6)/10),source:'manual'};
   if(d.type==='other'&&name)a.name=name;
   ['dist','hr','elev'].forEach(k=>{if(f[k]>0)a[k]=f[k]});
   if(f.rpe>=1&&f.rpe<=10)a.rpe=f.rpe;

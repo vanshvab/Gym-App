@@ -515,6 +515,7 @@ function recInfo(k,date){const x=REC_INFO[k];if(!x)return;sheet('<h3>'+esc(x[0]?
    (full): "27 min 18 s". */
 function actTime(min,full){
   const sec=Math.round((+min||0)*60), h=Math.floor(sec/3600);
+  if(sec>0&&sec<60)return t('cal.sec',{n:sec});                       // half a minute is not "0 min", nor a whole one
   /* Seconds only where they matter: an activity under an hour, in its own sheet. */
   if(full&&!h&&sec%60)return t('acts.dMS',{m:Math.floor(sec/60),s:sec%60});
   let m=Math.round(sec%3600/60), hh=h; if(m===60){hh++;m=0}
