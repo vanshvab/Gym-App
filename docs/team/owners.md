@@ -289,6 +289,11 @@ endurance   public/js/domain/bike-day.js
 endurance   public/js/ui/bike-day.js
 endurance   public/js/domain/start-own.js
 endurance   public/js/domain/start-more.js
+endurance   public/js/domain/swim-sets.js
+endurance   public/js/domain/swim-free.js
+endurance   public/js/domain/swim-day.js
+endurance   public/js/ui/swim-free.js
+endurance   public/js/ui/swim-day.js
 endurance   public/js/ui/screen-more.js
 endurance   public/js/domain/start-adapt.js
 endurance   public/js/ui/screen-start.js

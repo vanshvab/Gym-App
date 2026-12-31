@@ -33,7 +33,7 @@ const WIPE_LOG={'sessions':'work','activities':'work','meditation':'work','measu
 /* Half-typed forms, by the word before the colon (uiFormDef). */
 const WIPE_FORMS={say:'food',se:'work',slog:'work',srun:'work',cm:'me',checkin:'food',me:'food',fe:'food',fc:'food',rc:'food',nf:'food',cafmore:'food',yearper:'food',yearorder:'food',water:'water',rfkit:'food',
   ms:'body',so:'supps',si:'supps',sr:'supps',gymname:'gyms',gymfee:'gyms',gear:'gyms',gearpart:'gyms',gearswap:'gyms',gearrem:'gyms',
-  pf:'plans',pt:'plans',pl:'plans',sb:'plans',splan:'plans',bikeThr:'plans',splanTune:'plans',splanDays:'plans',splanEvent:'plans',splanSeason:'plans',seaAdd:'plans',msp:'plans',nx:'plans',
+  pf:'plans',pt:'plans',pl:'plans',sb:'plans',splan:'plans',bikeThr:'plans',swimThr:'plans',splanTune:'plans',splanDays:'plans',splanEvent:'plans',splanSeason:'plans',seaAdd:'plans',msp:'plans',nx:'plans',
   thr:'work',thrT:'work',pid:'me',profabout:'me',periods:'me',pset:'me',ownapi:'me',onboard:'me',signin:'me',gift:'me',liveadd:'me'};
 /* Outside the state: localStorage and sessionStorage keys, databases, and the pictures' database by the start of the name.
    'all' goes with "Everything" and with nothing less: the state itself, and a copy of it that could not be read. */

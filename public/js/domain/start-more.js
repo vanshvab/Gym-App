@@ -45,10 +45,11 @@ const stmGround=v=>STM_GROUNDS.indexOf(v)>=0?v:'';
 const stmFastMax=(mode,level,pain,days)=>mode==='time'?bkfFastMax(level,pain,days):mode==='fast'&&!pain?2:stpFastMax(level,pain,days);
 
 /* ---------- the week held ---------- */
-const stmAmt=v=>STM_MODE.keep.AMT[v]?v:bkfHr(v)?bkfHr(v):'need';
+const stmAmt=v=>STM_MODE.keep.AMT[v]?v:bkfHr(v)?bkfHr(v):'need', stmAmtOf=(mode,v)=>swfIs(mode)?swfAmt(mode,v):stmAmt(v), stmHasAmt=m=>m==='keep'||bkfTimed(m)||swfTimed(m)||m==='sopen';
 /* On few days the longest has to be long enough for the rest to fit beside it (STP_DAY.PART), and never over the person's own.
    A plan to run faster takes no more than that for it: its fast runs need the kilometres. */
 function stmHold(H,mode,amt,n,sp){
+  if(swfIs(mode))return swfHold(H,mode,amt,n);         // a swim's programs (domain/swim-free.js)
   if(bkfIs(mode))return bkfHold(H,mode,amt,n);         // a ride's programs (domain/bike-free.js)
   const c=mode==='keep'?STM_MODE.keep.AMT[stmAmt(amt)]:1, week=Math.max(H.week*c,Math.min(H.week,n*STP_DAY.MIN[sp]));
   const m=stmRuns(week,n);
@@ -58,7 +59,7 @@ function stmHold(H,mode,amt,n,sp){
 function stmQ(q){
   const B=stpBase(q.sport), H=q.H||{week:B.week,long:B.long}, own={diff:q.mode==='fast'?'hard':null,kinds:q.mode==='hills'?['hill']:q.kinds&&q.kinds.length?q.kinds:null};
   return Object.assign({},q,{km:stpGoals(q.sport)[0][0],date:addDays(stpFrom(),7*STF_BASE.FAR-1),race:'',size:ageClassNow()==='adult'?'mid':'easy',H:H,own:own,
-    hold:stmHold(H,q.mode,q.amt,q.days.length,q.sport),steady:q.mode,fast:q.fast!=null?q.fast:bkfIs(q.mode)?bkfFast(q.mode,B.level,q.pain,q.days):q.mode==='fast'?stpFastMax(B.level,q.pain,q.days):1});
+    hold:stmHold(H,q.mode,q.amt,q.days.length,q.sport),steady:q.mode,fast:q.fast!=null?q.fast:swfIs(q.mode)?swfFast(q.mode,B.level,q.pain,q.days):bkfIs(q.mode)?bkfFast(q.mode,B.level,q.pain,q.days):q.mode==='fast'?stpFastMax(B.level,q.pain,q.days):1});
 }
 function stmBuild(q){
   const Q=stmQ(q), stop=stpStop(q.sport); if(stop)return{stop:stop};
@@ -70,12 +71,12 @@ function stmMake(q){
   const S=stmBuild(q); if(S.stop||!S.b.weeks.some(w=>w.slots.length))return null;
   const Q=S.Q, o=S.o, old=stpOn(q.sport), w=S.b.weeks; if(old)prepStop(old.id);
   return prepMake(Object.assign({free:'base',mode:q.mode,hold:Q.H,goal:{km:Q.km,sec:null,name:''},race:'',far:Q.date,sports:[q.sport],level:o.base.level,from:o.from,to:addDays(w[w.length-1].from,6),by:{[q.sport]:o.by},
-    base:stpKeep(o.base),gym:o.gym,size:Q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:w,own:stpOwn({own:Q.own}),fast:Q.fast},q.mode==='keep'||bkfTimed(q.mode)?{amt:stmAmt(q.amt)}:{},q.where?{where:bkfWhere(q.where)}:{},q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{}));
+    base:stpKeep(o.base),gym:o.gym,size:Q.size,days:q.days.slice().sort((a,b)=>a-b),pain:!!q.pain,rules:1,weeks:w,own:stpOwn({own:Q.own}),fast:Q.fast},stmHasAmt(q.mode)?{amt:stmAmtOf(q.mode,q.amt)}:{},q.where&&!swfIs(q.mode)?{where:bkfWhere(q.where)}:{},swfKeep(q),q.longOn!=null&&q.days.indexOf(q.longOn)>=0?{longOn:q.longOn}:{}));
 }
 /* The form is kept against the week it was made from; the others go on from what is run now. */
 function stmMore(p){
   const mode=stmMode(p), own=stpOwn(p); if(!mode)return null;
-  return stmMake({sport:p.sports[0],mode:mode,amt:p.amt,days:p.days,pain:p.pain,longOn:p.longOn,fast:p.fast,kinds:mode==='keep'?own.kinds:null,where:p.where,H:mode==='keep'?p.hold:null});
+  return stmMake({sport:p.sports[0],mode:mode,amt:p.amt,days:p.days,pain:p.pain,longOn:p.longOn,fast:p.fast,kinds:mode==='keep'?own.kinds:null,where:p.where,tech:p.tech,sty:p.sty,H:mode==='keep'?p.hold:null});
 }
 
 /* ---------- a trail, step by step ---------- */

@@ -21,6 +21,7 @@ const stmRunsOf=weeks=>Math.max(0,...weeks.map(w=>(w.slots||[]).length));
 /* ---------- the programs ---------- */
 function stmTiles(sc,few){
   if(sc==='bike')return bkfTiles();        // the ride's own programs (ui/bike-free.js)
+  if(sc==='swim')return swfTiles(few);     // the swim's (ui/swim-free.js)
   if(sc!=='run')return'';
   const tile=(m,s,pic)=>'<button type="button" class="spw-p stm-p" id="stm'+m+'" onclick="stfGo(\''+sc+"','"+m+'\')"><b>'+esc(stmName(m))+'</b><small>'+esc(s)+'</small><span class="spw-tag">'+esc(t(few?'sfree.baseFew':'spown.ready'))+'</span>'+pic+'</button>';
   return(stmLeads(sc,few)?'':tile('keep',t('smore.keepSub'),splDraw([[1,.6],[1,.6],[1,.6],[1,.42],[1,.6],[1,.6],[1,.6],[1,.42]])))+tile('fast',t('smore.fastSub'),SPL_DRAW.int())+tile('hills',t('smore.hillsSub'),splDrawP(STM_HILL));
@@ -33,10 +34,11 @@ function stmLead(sc){
 }
 
 /* ---------- the last question ---------- */
-const stmQOf=(sc,D)=>sc==='bike'&&bkfIs(D.mode)?bkfQ(D):({sport:sc,mode:D.mode,amt:D.amt,days:D.days,pain:D.pain==='yes',longOn:D.longOn,fast:D.mode==='keep'?(D.fk==='none'?0:1):D.mode==='fast'?(D.fk==='1'||D.fk==='2'?+D.fk:stpFastMax(stpBase(sc).level,D.pain==='yes',D.days)):1,kinds:D.mode==='keep'&&(D.fk==='tempo'||D.fk==='int')?[D.fk]:null});
+/* A ride's and a swim's programs have questions of their own, where among them (ui/bike-free.js, ui/swim-free.js). */
+const stmQOf=(sc,D)=>sc==='bike'&&bkfIs(D.mode)?bkfQ(D):sc==='swim'&&swfIs(D.mode)?swfQ(D):({sport:sc,mode:D.mode,amt:D.amt,days:D.days,pain:D.pain==='yes',longOn:D.longOn,fast:D.mode==='keep'?(D.fk==='none'?0:1):D.mode==='fast'?(D.fk==='1'||D.fk==='2'?+D.fk:stpFastMax(stpBase(sc).level,D.pain==='yes',D.days)):1,kinds:D.mode==='keep'&&(D.fk==='tempo'||D.fk==='int')?[D.fk]:null});
 const stmPut=(sc,o)=>{splPut(sc,o);haptic('tap');render()};
 function stmBody(sc,D){
-  if(sc==='bike')return bkfBody(D);
+  if(sc==='bike')return bkfBody(D);if(sc==='swim')return swfBody(D);
   const q=stmQOf(sc,D), S=stmBuild(q); if(S.stop)return{body:splStopCard(sc,S.stop),bar:''};
   const W=S.b.weeks, l=W.map(stpKm), was=S.Q.H.week, less=S.b.top.week<was*.95, time=Math.max(...W.map(w=>w.slots.reduce((a,s)=>a+s.min,0))), fig=(v,s)=>'<div><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>', runs=stmRunsOf(W), rec=stpFastMax(S.o.base.level,q.pain,q.days);
   let body='<div class="card"><div class="spw-hd"><b>'+esc(stmName(D.mode))+'</b><span'+(less?' class="ok"':'')+'>'+esc(t(less?'smore.lighter':'smore.same'))+'</span></div>'+splRoute([was].concat(l),{h:104,id:'stm',label:splRtAria(l)})+
@@ -64,10 +66,11 @@ function stmFast(sc,v){
 
 /* ---------- a plan in force ---------- */
 const stmHero=(p,k)=>t('smore.hero',{n:k}).replace(/^\d+\s*/,'');
-const stmMoreT=p=>t(stmMode(p)==='hills'?'smore.more6':'sfree.more'), stmMoreDone=p=>t(stmMode(p)==='hills'?'smore.more6Done':'sfree.moreDone');
+const stmSix=p=>(STM_MODE[stmMode(p)]||{}).WEEKS===6;
+const stmMoreT=p=>t(stmSix(p)?'smore.more6':'sfree.more'), stmMoreDone=p=>t(stmSix(p)?'smore.more6Done':'sfree.moreDone');
 /* How much, on the screen the plan is set up on: a held week has shares of itself, not sizes. */
 function stmTune(sc,p,c){
-  if(sc==='bike')return bkfTune(p,c);
+  if(sc==='bike')return bkfTune(p,c);if(sc==='swim')return swfTune(p,c);
   return stmMode(p)!=='keep'?'':splGroup(t('smore.amount'),uiSeg({id:'stmamt',label:t('smore.amount'),cur:stmAmt(c.amt),fit:true,act:"splTunePut('"+sc+"',{st_amt:{v}})",items:[['min',t('smore.aMin')],['need',t('smore.aNeed')],['now',t('smore.aNow')]]}));
 }
 

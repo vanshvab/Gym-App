@@ -59,6 +59,7 @@ function storeEndur(sc){
     L.push({id:'bike:c25k',sc,goal:'fit',name:t('bkfree.zero'),what:t('bkfree.zeroSub2'),meta:t('bkfree.zeroSub'),tag:t('bkfree.zeroTag'),per:BKF_ZERO.DAYS,wks:BKF_ZERO.WEEKS.length,go:()=>stfGo(sc,'c25k')});
   }else L.push({id:sc+':c25k',sc,goal:'fit',name:t(sw?'sfree.swim0':'sfree.c25k'),what:t(sw?'sfree.swim0Sub2':'sfree.c25kSub2'),meta:t(sw?'sfree.swim0Sub':'sfree.c25kSub'),
     tag:stpBase(sc).level==='new'||stpStop(sc)?t(sw?'sfree.swim0Tag':'sfree.c25kTag'):'',per:sw?STF_SWIM0.DAYS:STF_C25K.DAYS,wks:(sw?STF_SWIM0:STF_C25K).WEEKS.length,go:()=>stfGo(sc,'c25k')});
+  if(sw)SWF_MODES.forEach(m=>L.push({id:'swim:'+m,sc,goal:'fit',name:stmName(m),what:t(SWF_SUB[m]),meta:'',tag:stpStop(sc)?t('sfree.baseFew'):'',wks:SWF[m].WEEKS,go:()=>stfGo(sc,m)}));
   L.push({id:sc+':base',sc,goal:'fit',name:t(splS(sc,'sfree.base','sfree.base_bike','sfree.base_swim')),what:t('sfree.baseSub'),meta:'',
     tag:sc==='run'&&stpStop(sc)?t('sfree.baseFew'):'',go:()=>stfGo(sc,'base')});
   STF_SOLO[sc].forEach(km=>{const n=stfWks(km,sc);

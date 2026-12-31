@@ -7254,6 +7254,9 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .bkf-d{display:grid;grid-template-columns:30px 62px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:54px;border-top:1px solid var(--line);font-size:15px}.spw-hd+.bkf-d{border-top:0}.bkf-d b{font-weight:600;color:var(--fg-2)}.bkf-d span{min-width:0;overflow-wrap:anywhere}.bkf-d small{font-size:14.5px;color:var(--fg-2)}
 .bkf-0{display:flex;align-items:flex-end;gap:6px}.bkf-0 span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}.bkf-0 b{font-size:13px;font-weight:600;color:var(--fg)}.bkf-0 i{width:100%;max-width:26px;border-radius:5px;background:color-mix(in srgb,var(--sport) 55%,var(--tile))}.bkf-0 .now{font-weight:700;color:var(--fg)}.bkf-0 .now i{background:var(--sport)}
 #bkflift.spw-top h3{max-width:62%}.bkd-b{margin-top:var(--sp-3)}.spw-hd .ok{white-space:nowrap}.spw-f.bkd-2{grid-template-columns:1fr 1fr}.bkd-2+.spl-p{margin-top:var(--sp-3)}.bkd-r{display:grid;grid-template-columns:minmax(0,1fr) auto 14px auto;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}.spw-hd+.bkd-r{border-top:0}.bkd-r small{font-size:14px;color:var(--fg-2)}.bkd-r svg{color:var(--fg-2)}.bkd-r b{min-width:92px;font-weight:600;color:var(--sport);text-align:right}.bkd-r+.spl-p{margin-top:var(--sp-2)}
+/* swimming programs, a swim step by step (ui/swim-free.js, ui/swim-day.js) */
+.swf-w{grid-template-columns:36px minmax(0,1fr) auto}.swf-w>b{min-width:52px;white-space:nowrap}.swf-t{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;min-height:58px;padding:8px 0;border-top:1px solid var(--line)}.spw-hd+.swf-t{border-top:0}.swf-t>span{font-size:15px;font-weight:600;color:var(--fg-2);font-variant-numeric:tabular-nums}.swf-t[aria-current]>span{color:var(--sport)}.swf-t b{display:block;font-size:16px;font-weight:600}.swf-t small{display:block;font-size:14px;line-height:1.35;color:var(--fg-2)}
+.swy-s{position:relative;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%;min-height:58px;padding:10px 0 10px 14px;border-top:1px solid var(--line);color:var(--fg);text-align:left}.spw-hd+.swy-s{border-top:0}.swy-s::before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:4px;border-radius:1px;background:color-mix(in srgb,var(--fg) 30%,var(--tile))}.swy-s[data-hot]::before{background:var(--sport)}.swy-s>span{min-width:0}.swy-s b{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}.swy-s small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--fg-2)}.swy-s .v{flex:none;text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:359px){.bkf-d{gap:8px;grid-template-columns:28px 50px minmax(0,1fr) auto}.bkd-r{gap:6px;font-size:14px;padding:6px 0}.bkd-r b{min-width:80px}.bkd-r small{font-size:13px}.bkd-r span{overflow-wrap:anywhere}}
 .spw{display:flex;flex-direction:column;gap:22px;padding-bottom:var(--sp-5)}.spw>*{min-width:0}.spw .k-segrow>button{min-height:var(--tap)}
 .spl .k-segrow>button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:5px;width:18px;height:3px;margin-left:-9px;border-radius:1px;background:var(--sport)}.spl .k-segrow>button{position:relative}.spl .k-segpill,.spl .k-segstrip:not(.moving) .k-segrow>button[aria-selected="true"]{background:color-mix(in srgb,var(--fg) 15%,var(--tile))}.spl .k-segrow>button[aria-selected="true"]{color:var(--fg)}
@@ -9882,7 +9885,9 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/stats.js"></script>
 <script src="js/data/strings/store.js"></script>
 <script src="js/data/strings/supp.js"></script>
+<script src="js/data/strings/swday.js"></script>
 <script src="js/data/strings/swdrill.js"></script>
+<script src="js/data/strings/swfree.js"></script>
 <script src="js/data/strings/swplay.js"></script>
 <script src="js/data/strings/tabsc.js"></script>
 <script src="js/data/strings/time.js"></script>
@@ -9998,6 +10003,7 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/route-link.js"></script>
 <script src="js/domain/swim-play.js"></script>
 <script src="js/domain/swim-drills.js"></script>
+<script src="js/domain/swim-sets.js"></script>
 <script src="js/domain/play-fields.js"></script>
 <script src="js/domain/thresholds.js"></script>
 <script src="js/domain/train-load.js"></script>
@@ -10020,6 +10026,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/race-time.js"></script>
 <script src="js/domain/start-adapt.js"></script>
 <script src="js/domain/bike-day.js"></script>
+<script src="js/domain/swim-free.js"></script>
+<script src="js/domain/swim-day.js"></script>
 <script src="js/domain/one-week.js"></script>
 <script src="js/domain/run-strength.js"></script>
 <script src="js/domain/weather.js"></script>
@@ -10293,6 +10301,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/screen-free.js"></script>
 <script src="js/ui/screen-more.js"></script>
 <script src="js/ui/bike-free.js"></script>
+<script src="js/ui/swim-free.js"></script>
+<script src="js/ui/swim-day.js"></script>
 <script src="js/ui/screen-multi.js"></script>
 <script src="js/ui/screen-race-pace.js"></script>
 <script src="js/ui/screen-store.js"></script>

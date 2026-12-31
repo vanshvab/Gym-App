@@ -417,7 +417,7 @@ function stpBuild(o){
     const sum=stpSum(slots.map(s=>s.km))+(k?0:o.done||0)+(other?other.km:0);
     if(!tap&&!light&&!(k===0&&(T>from||o.lastLong)&&!hasL)){if(!other)full=sum;topW=Math.max(topW,sum);topL=Math.max(topL,L);topE=Math.max(topE,...order.map(d=>kms[d]));big=!cut&&L/v>STP_DAY.SECOND[sp]}
   }
-  if(sp==='swim')swdWeeks(out,{level:B.level});                       // drills, kick and pull (domain/swim-drills.js)
+  if(sp==='swim')swfWeeks(out,{mode:o.steady||'',goal:o.km,level:B.level,pain:o.pain,kinds:Q.kinds,by:o.by,amt:o.amt,tech:o.tech,sty:o.sty,where:o.where});   // the week's set, drills, kick and pull (domain/swim-free.js)
   const ok=topW>=P.week*STP_NEED.FIT&&topL>=P.long*STP_NEED.FIT;
   return{weeks:out,ok:ok,why:ok?null:tight&&topL>=P.long*STP_NEED.FIT?'days':'time',top:{week:stpR(topW),long:stpR(topL)},peak:P,n:n};
 }
@@ -548,7 +548,7 @@ function stpBusySwap(busy,x){
 function stpFullRun(p,i){let n=0;for(let k=i-1;k>=0;k--){const w=p.weeks[k];if(!w||w.light||w.phase==='taper')break;n++}return n}
 function stpAgain(p,change,x){
   if(stfIs(p,'c25k'))return null;
-  const c=Object.assign({date:p.to,days:p.days,size:p.size,longOn:p.longOn==null?null:p.longOn,fast:p.fast==null?null:p.fast,turns:p.turns===true,amt:p.amt,ground:p.ground},change,{own:Object.assign({},p.own,(change||{}).own)}), sp=p.sports[0], T=today(), mon=weekStart(T), begun=T>=p.from; if(c.date<=T)return null;
+  const c=Object.assign({date:p.to,days:p.days,size:p.size,longOn:p.longOn==null?null:p.longOn,fast:p.fast==null?null:p.fast,turns:p.turns===true,amt:p.amt,ground:p.ground,tech:p.tech,sty:p.sty,where:p.where},change,{own:Object.assign({},p.own,(change||{}).own)}), sp=p.sports[0], T=today(), mon=weekStart(T), begun=T>=p.from; if(c.date<=T)return null;
   /* running regularly is counted towards its far date and keeps its own last day */
   const base=stfIs(p,'base'); if(base)c.date=p.far&&p.far>T?p.far:addDays(stpFrom(),7*STF_BASE.FAR-1);
   const from=begun?mon:p.from, ref=begun?addDays(mon,-1):T, B=stpBase(sp,ref), G=stpGoal(sp,stpGk(p));
@@ -567,7 +567,7 @@ function stpAgain(p,change,x){
   const i=begun?stpWeekOf(p,T):0, by=stpBy(sp,T,c.own.aim), race=String(p.race||'').slice(2), done=begun?stpR(stpSum(stpActs(sp,mon,T).map(a=>stmFlat(p,a)))):0;
   const day=begun?(stpActs(sp,T,T).length?addDays(T,1):T):from, last=f=>[].concat(...p.weeks.map(w=>(w.slots||[]).filter(f).map(s=>addDays(w.from,s.d)))).filter(d=>d<day).pop()||'';
   const o={sport:sp,km:stpGk(p),ultra:stpUltra(p),raceId:String(p.race||'').slice(2),date:c.date,size:c.size,days:c.days,longOn:c.longOn,fast:c.fast,lastLong:last(s=>s.k==='long'),lastHard:last(s=>s.k==='tempo'||s.k==='int'||s.hard>0),own:c.own,pace:stpPacePc(sp,by,(change||{}).goal||p.goal),base:B,peak:peak,held:p.weeks.slice(0,i).filter(w=>stpDone(sp,w.from,addDays(w.from,6))>=stpKm(w)*STP_TURN.DONE),from:from,first:p.weeks[i].w,fullRun:stpFullRun(p,i),gym:stpGym(),busy:stpBusySwap(wkoBusy(sp,addDays(from,-1),c.date),x),calm:wkoCalm(p.id),rival:wkoRival(sp,p.id),turns:c.turns,by:by,pain:p.pain,today:day,done:done,races:stpRaces(sp,c.date,race).concat((c.own.add||[]).filter(x=>x.date>=T&&x.date<c.date)).sort((x,y)=>x.date<y.date?-1:1)};
-  const mode=stmMode(p); if(mode){o.hold=stmHold(p.hold,mode,c.amt,c.days.length,sp);o.steady=mode}
+  const mode=stmMode(p); if(mode){o.hold=stmHold(p.hold,mode,c.amt,c.days.length,sp);o.steady=mode;if(swfIs(mode))Object.assign(o,{amt:c.amt,tech:c.tech,sty:c.sty,where:c.where})}
   else if(sp==='bike'&&p.goal.up>0)o.steady=bkfSteady({sport:sp,up:p.goal.up,ground:c.ground});
   const b=stpBuild(o), now=p.weeks[i], past=begun?(now.slots||[]).filter(s=>addDays(now.from,s.d)<o.today):[];
   if(p.goal.up>0)b.weeks=stmTrailOf(b.weeks,stmTrailQ(p,c.date,c.ground));
@@ -577,7 +577,7 @@ function stpAgain(p,change,x){
   /* a day behind keeps its number: where days were changed about, a coming one may have the same */
   const nums=past.map(s=>s.s);b.weeks[0].slots.forEach(s=>{while(nums.indexOf(s.s)>=0)s.s+=7});
   if(past.length)b.weeks[0]=Object.assign({},b.weeks[0],{slots:past.concat(b.weeks[0].slots).sort((x,y)=>x.d-y.d)});
-  return{b:b,patch:Object.assign({to:c.date,days:c.days,size:c.size,longOn:c.longOn,fast:c.fast,turns:c.turns,own:c.own},mode==='keep'||bkfTimed(mode)?{amt:stmAmt(c.amt)}:{},stmGround(c.ground)?{ground:c.ground,up0:p.up0==null?stmUsualUp(sp):p.up0}:{},{by:{[sp]:by},gym:o.gym,weeks:p.weeks.slice(0,i).concat(b.weeks)})};
+  return{b:b,patch:Object.assign({to:c.date,days:c.days,size:c.size,longOn:c.longOn,fast:c.fast,turns:c.turns,own:c.own},stmHasAmt(mode)?{amt:stmAmtOf(mode,c.amt)}:{},swfKeep(Object.assign({},c,{mode:mode})),stmGround(c.ground)?{ground:c.ground,up0:p.up0==null?stmUsualUp(sp):p.up0}:{},{by:{[sp]:by},gym:o.gym,weeks:p.weeks.slice(0,i).concat(b.weeks)})};
 }
 /* The race's pace in percent of the threshold, or null: no goal time, no threshold pace, or a pace that is no fast work. */
 function stpPacePc(sp,by,goal){

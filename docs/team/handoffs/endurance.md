@@ -1,3 +1,15 @@
+# Endurance — handoff (30 Dec 2026, swimming programs)
+Ivan, 30 Dec, of the eight pictures: «Так, будуй усе». Built: `domain/swim-sets.js` (the key swim of a week, the 400 + 200 m test; S1130, S1131),
+`domain/swim-free.js` (five programs with no start: faster, technique, open water, keep the form, little time; S1132–S1134), `domain/swim-day.js`
+(steps, why, the shorter one, the advice after a test); `ui/swim-free.js`, `ui/swim-day.js` (route `swimThr`); strings `swfree`, `swday`.
+- The key swim climbs repeats first, never the pace: 100 m at the critical swim speed, then 200 and 400 m a little slower. The rest is
+  shown as a send-off time, rounded up to 5 s.
+- The advice after a test is applied only on a tap; "keep mine" is kept too. A shorter swim is undone with one tap.
+- Little time and technique keep their own choices in the plan (`amt`, `tech`, `sty`, `where`); a recount reads them back (`stpAgain`).
+- A swim plan made before keeps its swims until it is recounted.
+- Not done: the live clock through the steps of a plan. Not tried on a real iPhone: the sliders.
+- Tests: `swim-sets`, `swim-free`, `swim-free-screen`.
+
 # Endurance — handoff (30 Dec 2026, cycling: what the hard rides are made of)
 Asked by Ivan 30 Dec (voice): cycling programs of professional quality; the numbers by research and coaches' practice, he judges
 the look. Built: `domain/bike-plan.js` (S801–S805), called by `stpBuild` for the bike only; `ui/bike-plan.js`, strings `bkplan`.
