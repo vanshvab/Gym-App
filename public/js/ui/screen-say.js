@@ -472,9 +472,24 @@ function sayRows(s){
       if(u&&!(e&&e.qa)&&(+u.g!==sayG(o)||u.per.kcal!==o.o.x.per.kcal))o.usual=u;
       if(q.length)Object.assign(o,{asks:q,qa:e&&e.qa||{},a0:a0})}
     if(e&&e.f){const it=sayBack(e.f);if(it){o=Object.assign(sayChoose(o,it),{k:k,mine:true,est:false,parts:null});if(a&&o.guess)o=sayGrams(o,a.g)}}
+    o=sayTwin(o,!!(e&&e.f));
     if(e&&o.state==='ok'&&+e.g>0)Object.assign(o,{o:Object.assign({},o.o,{unit:e.u||null,ug:+e.ug||1,step:+e.st||1}),q:+e.g/(+e.ug||1),guess:false});
     return o;
   }).filter(Boolean);
+}
+/* Grams were said of a food that is dry or cooked, raw or ready: as the words say, else as it was logged last; o.tw puts
+   the switch under it. In a photo the food is on the plate, ready. */
+function sayTwin(o,own){
+  const tw=o.state==='ok'&&!o.photo&&!o.est&&!o.guess&&o.need&&/^k?g$/.test(o.need.u||'')?foodTwin(o.o.x):null; if(!tw)return o;
+  const said=own?null:foodTwinSaid(o.said,/[\u0400-\u04ff]/.test(o.said)?'uk':sayLang()), b=own?null:said?tw[said]:foodTwinLast(tw);
+  return Object.assign(b&&b!==o.o.x.base?Object.assign(sayChoose(o,basicItem('b:'+b)),{k:o.k}):o,{tw:tw});
+}
+function sayTwinSet(i,b){const l=sayRows(sayEdit())[i];if(!l||!l.tw||l.o.x.base===b)return;haptic('tap');saySet(l.k,{f:{b:b}})}
+/* The switch of a food weighed dry or cooked, the same on a line here and on the food's own page. fn(base) is the tap. */
+function twinHtml(tw,base,fn){
+  return'<div class="syqa" role="group" aria-label="'+esc(t('food.twinQ'))+'"><span>'+esc(t('food.twinQ'))+'</span><div class="syopt">'+
+    [[tw.cold,tw.kind==='dry'?'food.twinDry':'food.twinRaw'],[tw.ready,tw.kind==='dry'?'food.twinCooked':'food.twinReady']].map(function(x){
+      return'<button type="button" aria-pressed="'+(x[0]===base)+'" onclick="'+fn+"'"+x[0]+"'"+')">'+esc(t(x[1]))+'</button>'}).join('')+'</div></div>';
 }
 /* A chosen food is kept whole, as a dish keeps its parts: it may be a shop's product no list here holds. */
 const sayFood=o=>o.b?{b:o.b}:o.d?{d:o.d}:{x:foodCore(o.x)};
@@ -648,7 +663,7 @@ function sayRowHtml(l,i){
     const nm=bzName(l.o);
     return'<div class="syrow" id="sy_r'+i+'" data-padrow'+d+'><button type="button" class="syn" aria-label="'+esc(t('say.change',{name:nm}))+'" onclick="sayChange('+i+')">'+
         foodPic(l.o.x,48)+'<span class="sytx"><span class="syname">'+fName(l.o.x)+'</span><span class="sysub">'+saySub(l)+'</span></span></button>'+
-      '<label class="syamt num'+(l.guess?' est':'')+'">'+uiPadField({id:'sy_q'+i,value:fmtNum(fnum(l.o.d?sayG(l):l.q,1)),label:t('food.bzQty',{name:nm}),max:5,oninput:'sayPad('+i+',this.value)'})+'<span>'+esc(sayUnitTxt(l))+'</span></label>'+sayAsksHtml(l,i)+sayInHtml(l,i)+'</div>';
+      '<label class="syamt num'+(l.guess?' est':'')+'">'+uiPadField({id:'sy_q'+i,value:fmtNum(fnum(l.o.d?sayG(l):l.q,1)),label:t('food.bzQty',{name:nm}),max:5,oninput:'sayPad('+i+',this.value)'})+'<span>'+esc(sayUnitTxt(l))+'</span></label>'+(l.tw?twinHtml(l.tw,l.o.x.base,'sayTwinSet('+i+','):'')+sayAsksHtml(l,i)+sayInHtml(l,i)+'</div>';
   }
   /* a photo's foods come named in English: read aloud by the name the person sees */
   const x='<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.drop',{name:!l.photo?l.said:l.alts[0]?bzName(l.alts[0]):t('say.byAi')}))+'" onclick="sayOff('+i+')">'+icon('trash',20)+'</button>';

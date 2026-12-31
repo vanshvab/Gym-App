@@ -35,7 +35,7 @@ const {SCREENS:SWEEP_SCREENS,SHEETS:SWEEP_SHEETS,SFC_END}=require('./sweep.js');
 const DFILL=require('./day-fill-seed.js');
 const {AN_LINT}=require('./food-an-seed.js');
 const BASE=path.join(__dirname,'a11y-lint.baseline.json');
-const {RC_UNDO,CK_UNDO,WA_UNDO,CREW_SCREENS,CREW_SHEETS,CREW_OFF}=require('./layout-lint.test.js');
+const {SCREENS:LINT_SCREENS,RC_UNDO,CK_UNDO,WA_UNDO,CREW_SCREENS,CREW_SHEETS,CREW_OFF}=require('./layout-lint.test.js');
 const REPORT=process.argv.includes('--report'),REBASE=process.argv.includes('--rebaseline'),PRUNE=process.argv.includes('--prune');
 /* A fixed afternoon, as in layout-lint: what shows depends on the clock. */
 const CLOCK='2026-12-05T14:00:00+01:00';
@@ -50,6 +50,7 @@ const SCREENS=SWEEP_SCREENS.map(([name,go])=>({id:name,go}))
     {id:'phase-look',go:"NAV=[];phaseSheet();phaseKind(PH.was==='bulk'?'maintain':'bulk')"},
     {id:'weekly',   go:"NAV=[{screen:'weekly'}]"},
     {id:'learn',    go:"NAV=[{screen:'learn'}]"},
+    ...LINT_SCREENS.filter(x=>/^food-ahead$|^food entry parts$|^say found$/.test(x.id)),
     ...require('./recap-seed.js').SCREENS,
     ...require('./year-plan-seed.js').SCREENS,
     ...require('./periods-seed.js').SCREENS,

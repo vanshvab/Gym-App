@@ -122,6 +122,7 @@ async function pushUnsubscribe(){
 const trainRemindOn=()=>ST.settings.trainRemind!==false;
 const waterRemindOn=()=>waterOn()&&waterState().remind!==false;
 const mealRemindOn=()=>ST.settings.mealRemind===true;
+const gapRemindOn=()=>ST.settings.gapRemind!==false;
 function trainPlanItems(){
   const t=today(), days=[];
   for(let i=0;i<7;i++){const d=addDays(t,i);const wp=weekTrainPlan(weekStart(d));if(wp[d]&&!trainedOn(d))days.push(d)}
@@ -152,11 +153,19 @@ function mealPlanItems(){
     ms.forEach((m,k)=>out.push({date:d,time:dayHHMM(m),done:dayMealLogged(d,k),p:{n:k+1,of:ms.length}}))}
   return out;
 }
+/* One reminder an evening of the main meals nobody wrote down (mealsUnlogged, domain/food.js). A day not come yet is sent
+   as all of them missing: if the app is not opened that day, that is so. */
+function gapPlanItems(){
+  if(!diaryKept())return[];
+  const t=today(), out=[];
+  for(let i=0;i<7;i++){const d=addDays(t,i), l=mealsUnlogged(d);out.push({date:d,time:dayHHMM(gapTime(d)),done:!l.length,p:{miss:l}})}
+  return out;
+}
 const PLANSENT={};
 function planSync(force){
   if(!signedIn())return;
   const tz=(Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC');
-  [['train',trainRemindOn,trainPlanItems],['water',waterRemindOn,waterPlanItems],['meal',mealRemindOn,mealPlanItems]].forEach(function(k){
+  [['train',trainRemindOn,trainPlanItems],['water',waterRemindOn,waterPlanItems],['meal',mealRemindOn,mealPlanItems],['gap',gapRemindOn,gapPlanItems]].forEach(function(k){
     let items=[];const on=pushLive()&&(k[0]==='meal'||notifOn(k[0]))&&k[1]();
     try{if(on)items=k[2]()}catch(e){return}
     const sig=on+'|'+JSON.stringify(items);

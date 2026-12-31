@@ -296,7 +296,7 @@ function sayFind(words,V,memo){
     const seen={}, list=last.concat(items,eaten.slice(0,2),near).filter(function(o){return o&&!seen[o.k]&&(seen[o.k]=1)});
     if(names.length)r={list:list,sure:!!last.length||keys.length===1};
   }else if(q.length>=3){
-    const base=foodMatches(q,FOOD_ALL).slice(0,60).filter(function(x){return sayFits(x,ws,V,joined)});
+    const base=foodLead(q,foodMatches(q,FOOD_ALL)).slice(0,60).filter(function(x){return sayFits(x,ws,V,joined)});
     const ready=base.filter(function(x){return!SAY_RAW.test(x.en||'')}), cold=base.filter(function(x){return SAY_RAW.test(x.en||'')});
     const list=mine.slice(0,3).concat(ready,cold).map(sayItem).filter(Boolean), seen={};
     const uniq=list.filter(function(o){return!seen[o.k]&&(seen[o.k]=1)});

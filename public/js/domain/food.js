@@ -20,6 +20,63 @@ const dayTotals=d=>{const t=sumFood(dayFood(d));
   const s=typeof suppIntakeDay==='function'?suppIntakeDay(d):null;
   if(s&&s.items.length){t.kcal+=s.kcal;t.p+=s.p;t.c+=s.c;t.f+=s.f}
   return t};
+/* Food put down for later is a plan, not yet eaten (Ivan, 31 Dec 2026, of a dinner written at 13:20 for 20:00 that was
+   counted as eaten at once): the entries of a day still to come, and today's more than FOOD_AHEAD minutes from now. A
+   dinner written down a little before its usual hour has been eaten. dayTotals holds both: what is left is left after the
+   plan too. */
+const FOOD_AHEAD=60;                           // @source S1186
+const foodIsAhead=e=>!!e&&(e.date>today()||e.date===today()&&typeof e.t==='number'&&e.t>minsNow()+FOOD_AHEAD);
+/* {n, kcal, p, c, f} of the day's plan; dayEaten is the day without it. */
+function dayAhead(d){const l=d<today()?[]:dayFood(d).filter(foodIsAhead);return Object.assign({n:l.length},sumFood(l))}
+function dayEaten(d){const t=dayTotals(d), a=dayAhead(d);if(a.n)['kcal','p','c','f'].forEach(function(k){t[k]=Math.max(0,t[k]-a[k])});return t}
+/* Eaten already: the entries take the present time and stay in their meal. -> what was, for restoreMoved. */
+function foodAteNow(ids){
+  const es=ids.map(foodEntry).filter(foodIsAhead).filter(function(e){return e.date===today()}); if(!es.length)return null;
+  const ms=foodMeals(today()), at=stampAt(), was=es.map(function(e){return{id:e.id,t:e.t,mid:e.mid==null?null:e.mid,o:e.o==null?null:e.o}});
+  es.forEach(function(e){const m=mealOfEntry(e,ms);e.t=minsNow();e.mid=m;e.at=at});
+  save();
+  return was;
+}
+/* ---------- the same as last time ----------
+   An empty meal and what was in it the last time, yesterday first, a week back at most: {date, items, tot} or null. Rows
+   of an import that name no food are not repeated. */
+const REPEAT_BACK=7;                           // @source S1188
+function mealLast(d,mid){
+  for(let i=1;i<=REPEAT_BACK;i++){
+    const day=addDays(d,-i), g=dayMeals(day).find(function(x){return x.id===mid}), l=g?g.items.filter(function(e){return!foodNameless(e)&&foodAmountOk(e.g)}):[];
+    if(l.length)return{date:day,items:l,tot:sumFood(l)};
+  }
+  return null;
+}
+/* The empty meals of a day that can be filled so. Today only those whose time has come (FOOD_AHEAD before it); an older
+   day than yesterday is left alone. */
+function mealsToRepeat(d){
+  if(d<addDays(today(),-1))return[];
+  const now=minsNow();
+  return dayMeals(d).filter(function(g){return!g.none&&!g.items.length&&!(d===today()&&g.t>now+FOOD_AHEAD)}).map(function(g){
+    const l=mealLast(d,g.id);return l?{meal:g,last:l}:null}).filter(Boolean);
+}
+/* The meal again: new entries, each at its own time of that day, or now when that is still to come today. */
+function mealRepeat(d,mid){
+  const l=mealLast(d,mid); if(!l)return[];
+  return l.items.map(function(e){
+    const t=typeof e.t==='number'?e.t:null, g=dayMeals(d).find(function(x){return x.id===mid});
+    const at=t!=null?t:g.t;
+    return copyFood(e.id,{g:e.g,qty:e.qty,unit:e.unit,date:d,t:d===today()?Math.min(at,minsNow()):at,mid:mid})}).filter(Boolean);
+}
+/* ---------- a meal nobody wrote down ----------
+   The main meals of a day (breakfast, lunch, dinner) with nothing in them: ['b','l','d']. None once the day holds most of
+   its calories, or food with no hour: then nothing says a meal is missing. */
+function mealsUnlogged(d){
+  const g=dayMeals(d), goal=+dayTargets(d).kcal||0;
+  if(g.some(function(m){return m.none})||goal>0&&dayTotals(d).kcal>=DAY_ONE*goal)return[];
+  return g.filter(function(m){return/^[bld]$/.test(m.id)&&!m.items.length}).map(function(m){return m.id});
+}
+/* The person keeps the diary: food on this many of the 7 days before today. Nobody else is reminded of it. */
+const GAP_DAYS=3, GAP_AFTER=60, GAP_FROM=19*60, GAP_TO=21*60+30;  // @source S1187
+const diaryKept=()=>{let n=0;for(let i=1;i<=7;i++)if(dayFood(addDays(today(),-i)).length)n++;return n>=GAP_DAYS};
+/* When the evening's reminder comes: an hour after the day's last meal, between 19:00 and 21:30. */
+function gapTime(d){const m=foodMeals(d);return clamp((m.length?m[m.length-1].t:GAP_FROM)+GAP_AFTER,GAP_FROM,GAP_TO)}
 /* ---------- a barcode, looked up at home first ----------
    A code is compared by its digits with leading zeros dropped: a scanner may
    read a 13-digit EAN as the 12-digit UPC-A it extends ("0" in front), and
@@ -113,6 +170,7 @@ function addFood(o){
   if(o.dk)e.dk=o.dk;   // the kind of drink its packet's categories say (drinkOfTags, domain/food-kind.js)
   if(o.rcp)e.rcp=o.rcp;   // the catalogue's recipe it came from (rcpDish, ui/screen-recipes.js)
   if(o.mid)e.mid=String(o.mid).slice(0,40);
+  if(o.ai&&Array.isArray(o.parts)&&o.parts.length>1)e.parts=o.parts;   // a dish AI took apart: what is in it can be put right later
   ST.food.log.push(e);
   /* The portion goes with it, so the + beside a recent food logs what was
      eaten last time rather than an abstract 100 g. */
@@ -142,10 +200,29 @@ function foodPatch(o){
   if(o.mid!==undefined)p.mid=o.mid?String(o.mid).slice(0,40):null;
   return p;
 }
+/* What a dish AI took apart is made of, at the entry's weight; an entry from before it kept its parts finds them on the
+   food in the recents. null: nothing to take apart. */
+function entryParts(e){
+  if(!e)return null;
+  const l=e.parts||((ST.food.recent||[]).find(function(x){return x.ai&&Array.isArray(x.parts)&&foodKey(x)===foodKey(e)})||{}).parts;
+  return Array.isArray(l)&&l.length>1?partsAt(l,e.g):null;
+}
+/* The parts brought to a total of g grams, in the same proportion. */
+function partsAt(l,g){
+  const w=l.reduce(function(a,p){return a+ +p.g},0), k=w>0&&g>0?g/w:1;
+  return l.map(function(p){return Object.assign({},p,{g:Math.round(p.g*k*10)/10})});
+}
+/* The entry's figures counted again from its parts; the food in the recents follows, so the next time it is right. */
+function entryRecount(e,parts){
+  const f=recipeFood({name:e.name,items:partsAt(parts,e.g)}); if(!f)return;
+  ['per','nut','nutGap','parts'].forEach(function(k){e[k]=f[k]});
+  (ST.food.recent||[]).forEach(function(x){if(x.ai&&foodKey(x)===foodKey(e))['per','nut','nutGap','parts','units'].forEach(function(k){x[k]=f[k]})});
+}
 function editFood(id,o){
   const e=foodEntry(id), p=foodPatch(o);
   if(!e||!p)return null;
   Object.assign(e,p,{at:stampAt()});
+  if(o.parts)entryRecount(e,o.parts);
   save();
   return e;
 }
@@ -155,6 +232,7 @@ function copyFood(id,o){
   const e=foodEntry(id), p=foodPatch(o);
   if(!e||!p)return null;
   const c=Object.assign({},e,p,{id:uid(),at:stampAt()});
+  if(o.parts)entryRecount(c,o.parts);
   ST.food.log.push(c);
   save();
   return c;

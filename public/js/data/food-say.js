@@ -15,6 +15,7 @@
      wday   the days of the week from Monday       mon   the months, in the form said after a number
      wpre   may stand before a day; wnext, wlast: the one to come, the one that has been
      rel    "in two days", "a week ago": in, lead (opens a phrase that ends with ago), ago, days, week · th after a number of the month
+     state  how a food was when it was weighed: cold (dry or raw), ready (cooked in any way)
      plain  a word said alone and the food meant: one key is the food, several are a real question (сир: hard or cottage)
    A key is b:<base id> (data/foods.js) or d:<drink id> (CAF_DRINKS, domain/nutrients.js). */
 const FOOD_SAY={
@@ -44,6 +45,7 @@ const FOOD_SAY={
       'планую','запланувати','заплануй','сплануй','буду','будемо','їсти','зʼїм','зʼїмо','випʼю','поїм','внеси','занеси','постав','збережи','щоденник','щоденника','щоденнику','раціон','меню','має','треба','прийом','їжі','їжа','їжу',
       'зʼїсти','випити','поїсти','поїв','поїла','перекусив','перекусила','поснідав','поснідала','пообідав','пообідала','повечеряв','повечеряла'],
     hard:['цільнозерн'],
+    state:{cold:['суха','сухе','сухи','сухі','сухо','сирий','сире','сира','сирі','сирих','сирого','сирої','сирою','крупа','крупи'],ready:['варен','зварен','відвар','готов','смажен','запеч','печен','гриль','тушк','тушен']},
     soft:['домашн','свіж','смачн','велик','маленьк','невелик','гаряч','холодн','тепл','середн','звичайн','міцн','один','ціл','готов','стигл','вчорашн','улюблен'],
     not:['не'],
     meal:{b:['на сніданок','сніданок','за сніданком','снідання','до сніданку','для сніданку','у сніданок','в сніданок'],l:['на обід','в обід','у обід','на ланч','ланч','обід','за обідом','в обідню перерву','в обідню пору','в обідній час','в пообідній час','по обіді','після обіду','до обіду','для обіду','за обід'],d:['на вечерю','вечеря','вечерю','за вечерею','до вечері','для вечері','у вечерю','в вечерю'],s:['на перекус','перекус','полуденок','на полуденок','до перекусу','полудник','на полудник','перекусив','перекусила','на другий сніданок','другий сніданок','на підвечірок','підвечірок']},
@@ -78,6 +80,7 @@ const FOOD_SAY={
       ['piece','piece pieces pcs pc'],['handful','handful handfuls'],['portion','portion portions serving servings plate plates bowl bowls scoop scoops'],['can','can cans tin tins pack packet packs'],['bottle','bottle bottles']],
     join:['and','plus','then','also','&'], with:['with','on','in'], less:['without','no'],
     skip:['i','we','my','me','ate','eaten','had','have','having','drank','drunk','drink','add','log','please','of','the','some','just','about','around','roughly','maybe','um','uh','so','like','it','was','were','today','to','for','this','that','little','few','got','is','ive','id','really','well','put','plan','planned','will','going','eat','eating','ill','write','down','save','record','diary','want','meal','later','plus'],
+    state:{cold:['raw','dry','uncooked'],ready:['cooked','boiled','ready','fried','baked','grilled','roast','steamed','stewed']},
     soft:['fresh','homemade','home','made','big','large','small','medium','hot','cold','warm','nice','plain','regular','strong','whole','ripe','tasty','more'],
     not:['not','didnt','dont','never'],
     meal:{b:['for breakfast','breakfast','at breakfast'],l:['for lunch','lunch','at lunch','lunchtime','at lunchtime','for lunchtime','after lunch'],d:['for dinner','dinner','at dinner','for supper','supper','for tea'],s:['for a snack','as a snack','snack','for snack']},
@@ -107,6 +110,7 @@ const FOOD_SAY={
       ['slice','skive skiver bit biter stykke stykker rute ruter'],['piece','stk stykk'],['handful','neve never håndfull'],['portion','porsjon porsjoner tallerken tallerkener bolle skål skåler'],['can','boks bokser pakke pakker beger begre'],['bottle','flaske flasker']],
     join:['og','pluss','så','deretter','samt'], with:['med','på','i','til'], less:['uten'],
     skip:['jeg','vi','har','hadde','spist','spiste','drakk','drukket','legg','noter','litt','av','cirka','ca','omtrent','kanskje','det','var','bare','også','den','de','min','mitt','mine','noen','eh','øh','dag','nå','takk','ring','skriv','opp','planlegg','skal','vil','spise','drikke','sett','inn','dagbok','dagboka','måltid'],
+    state:{cold:['ra','torr','ukokt'],ready:['kokt','stekt','grillet','bakt','ferdig','dampet']},
     soft:['fersk','hjemmelaget','hjemmelagd','stor','liten','lite','små','store','varm','kald','vanlig','sterk','svart','hel','helt','fin','fint','god','moden'],
     not:['ikke'],
     meal:{b:['til frokost','frokost'],l:['til lunsj','lunsj'],d:['til middag','middag','til kvelds','kvelds'],s:['til mellommåltid','mellommåltid','som snack','snack']},

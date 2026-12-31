@@ -53,7 +53,8 @@ function healthCells(){
   }
   /* food: what is left of the day's goal, or what is eaten when there is no goal; an action, the same flow as "+ Add food" */
   const g=dayTargets(T), tt=dayTotals(T), eaten=Math.round(tt.kcal||0);
-  let fs=eaten>0?t('nd.htEaten',{n:fmtNum(eaten)}):t('nd.htNothing');
+  const had=Math.round(dayEaten(T).kcal||0);   // without what is only planned for later today (domain/food.js)
+  let fs=had>0?t('nd.htEaten',{n:fmtNum(had)}):t('nd.htNothing');
   if(g&&g.kcal>0){const left=Math.round(g.kcal-eaten);fs=t(left<0?'nd.htOver':'nd.htLeft',{n:fmtNum(Math.abs(left))})}
   cells.push({k:'meals',pic:'food',lb:t('nd.htFood'),sub:fs,onclick:'addAt(null)'});
   /* weight: logged today, the change since the weigh-in before and its day, with a tick (audit TRK-9: the

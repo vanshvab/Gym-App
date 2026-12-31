@@ -975,7 +975,7 @@ function mealCard(g){
     '<div class="fmlist">'+g.items.map(function(i){
       return entryRow(i);
     }).join('')+'</div>'+
-    (g.none?'':'<button class="tlmore" type="button" onclick="addToMeal(\''+esc(g.id)+'\')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>')+
+    (g.none?'':'<div class="tlacts"><button class="tlmore" type="button" onclick="addToMeal(\''+esc(g.id)+'\')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>'+foodAteBtn(g.items)+planTag(g.items)+'</div>')+
     '</section>';
 }
 /* One row of add-buttons, one per meal given (its name and time), then a new meal.
@@ -1258,6 +1258,9 @@ function nowPos(from,hours,n){
 const nowMark=pc=>'<div class="nowt num" style="--at:'+pc+'%" aria-hidden="true">'+esc(hmOf(minsNow()))+'</div><i class="nowl" style="--at:'+pc+'%"></i>';
 /* Each minute, and on coming back to the app: the line steps on in the drawing that is there. */
 function nowPaint(){
+  /* the hour of a planned meal has come: it is eaten now, and the day's figures say so */
+  const hero=document.querySelector('.dhero[data-ahead]');
+  if(hero&&+hero.dataset.ahead!==dayAhead(foodDay()).n)renderBg();
   const tl=document.querySelector('.tl[data-day]'); if(!tl)return;
   const old=[...tl.querySelectorAll('.nowt,.nowl')], off=function(){old.forEach(function(e){e.remove()})};
   tl.querySelectorAll('.tlr.now').forEach(function(e){e.classList.remove('now')});
@@ -1279,6 +1282,18 @@ if(typeof document!=='undefined'){
   setTimeout(tick,60000-Date.now()%60000+50);
   document.addEventListener('visibilitychange',function(){if(!document.hidden)nowPaint()});
 }
+/* Food written down for later today: said on its card, with one tap for when it has been eaten earlier. */
+function foodAteBtn(items){
+  const l=items.filter(foodIsAhead).filter(function(e){return e.date===today()}); if(!l.length)return'';
+  return'<button class="tlmore tlate" type="button" onclick="foodAte(\''+l.map(function(e){return safeId(e.id)}).join(',')+'\')">'+icon('check',14)+' '+esc(t('food.ateNow'))+'</button>';
+}
+function foodAte(ids){
+  const was=foodAteNow(ids.split(',')); if(!was)return;
+  haptic('tap');litTouch(was[0].id);render();
+  toast(t('food.ateNowDone'),{kind:'ok',action:{label:t('train.undo'),fn:function(){restoreMoved(was);render()}}});
+}
+/* Today only: on a day to come all of it is planned. */
+const planTag=items=>items.some(function(e){return e.date===today()&&foodIsAhead(e)})?'<span class="tlplan">'+icon('clock',12)+esc(t('food.plannedTag'))+'</span>':'';
 /* One hour on the day's timeline. The time is plain text in a column of its
    own; the meal-window colour is a stretch of the rail beside it, so a run
    of "around training" hours reads as one band instead of a stack of bars;
@@ -1297,11 +1312,12 @@ function hourRow(label,items,hour,win,now,meal,mid){
   }
   /* The meal this hour begins, named once over its first card: the hours of
      one meal read as a group. */
-  h+=(meal?'<div class="tlmeal"><b>'+esc(meal.name)+'</b><span class="num">'+esc(meal.tot)+'</span></div>':'')+'<div class="tlcard">';
+  h+=(meal?'<div class="tlmeal"><b>'+esc(meal.name)+'</b>'+planTag(items)+'<span class="num">'+esc(meal.tot)+'</span></div>':'')+'<div class="tlcard">';
   items.forEach(function(i){h+=entryRow(i)});
 
+  const ate=foodAteBtn(items);
   const at=hour==null?'':hour+(mid!=null?',\''+esc(mid)+'\'':'');
-  if(hour!=null)h+='<div class="tlacts"><button class="tlmore" type="button" onclick="addAt('+at+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>'+
+  if(hour!=null)h+='<div class="tlacts">'+ate+'<button class="tlmore" type="button" onclick="addAt('+at+')">'+icon('plus',14)+' '+esc(t('food.addMore'))+'</button>'+
     '<button class="tlmore" type="button" onclick="fSelHour('+at+')">'+icon('copy',14)+' '+esc(t('food.pickHour'))+'</button>'+
     (items.length>1?'<button class="tlmore" type="button" onclick="dishFromHour(\''+esc(foodDay())+'\','+at+')">'+icon('food',14)+' '+esc(t('food.saveAsDish'))+'</button>':'')+'</div>';
   return h+'</div></div>'+mark+'</div>';
@@ -1366,6 +1382,22 @@ function hourLabel(i){
    as cards. A choice, kept as a value. */
 const foodView=()=>ST.food.view==='meals'?'meals':'hours';
 function setFoodView(v){ST.food.view=v==='meals'?'meals':'hours';save();render()}
+/* An empty meal and the same one of yesterday (or of the last day that had it): one tap and it is written down again. */
+const AGAIN_MAX=3;
+function againRows(d){
+  const l=mealsToRepeat(d).slice(-AGAIN_MAX); if(!l.length)return'';
+  return'<div class="fagain">'+l.map(function(x){
+    const m=mealName(x.meal), foods=x.last.items.map(function(e){return e.name}).join(', ');
+    const nm=x.last.date===addDays(d,-1)&&d===today()?t('food.againYesterday',{meal:m}):t('food.againDay',{meal:m,day:fmtDate(x.last.date,{day:'numeric',month:'long'})});
+    return'<div class="fagr"><span class="fagp" aria-hidden="true">'+x.last.items.slice(0,3).map(function(e){return foodPic(e,28)}).join('')+'</span>'+
+      '<span class="grow"><b>'+esc(nm)+'</b><span class="tiny dim"><span class="num">'+esc(t('food.kcalN',{n:fmtNum(x.last.tot.kcal)}))+'</span> · '+usr(foods)+'</span></span>'+
+      '<button type="button" class="addic" aria-label="'+esc(t('food.againAdd',{meal:m,foods:foods}))+'" onclick="againAdd(\''+esc(x.meal.id)+'\')">'+icon('plus',18,0,true)+'</button></div>'}).join('')+'</div>';
+}
+function againAdd(mid){
+  const d=foodDay(), g=dayMeals(d).find(function(x){return x.id===mid}), made=g?mealRepeat(d,mid):[]; if(!made.length)return;
+  haptic('light');litTouch(made[0].id);render();
+  toast(t('food.againDone',{meal:mealName(g)}),{sub:made.map(function(e){return e.name}).join(', '),kind:'ok',action:{label:t('train.undo'),fn:function(){bzUndo(made.map(function(e){return e.id}))}}});
+}
 function dayItems(d){
   const tot=dayTotals(d), view=foodView(), f=hourBlocks(d);
   litDraw(d,f);
@@ -1384,6 +1416,7 @@ function dayItems(d){
       '<span class="tiny">'+esc(t('food.mwHintBody'))+'</span>'+
       '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm primary" onclick="mealTimesOpen()">'+esc(t('food.setUp'))+'</button>'+
       '<button class="btn sm ghost" onclick="mwEdit().later=true;save();render()">'+esc(t('food.notNow'))+'</button></div></div></div>';
+  h+=againRows(d);
   if(view==='meals'){
     /* The meals with food in them are cards; the empty ones are one row of
        buttons under them. */
@@ -1456,7 +1489,7 @@ function dashDot(el){
 /* An arc open at the bottom, 281 degrees of it, with the three figures the
    reference puts around it: what is left, what has gone in, what the target
    is. A full circle would have nowhere to put them. */
-function dashRing(val,goal,grade){
+function dashRing(val,goal,grade,plan){
   /* An explicit arc rather than a dashed circle. A dash pattern depends on
      where the circle's path happens to start and which way it is wound, which
      is a thing to guess at; two endpoints worked out from the angles are not.
@@ -1470,10 +1503,11 @@ function dashRing(val,goal,grade){
     const d='M'+pt(A0)+' A'+R+' '+R+' 0 '+(deg>180?1:0)+' 1 '+pt(A0+Math.min(deg,359.9));
     return'<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="9" stroke-linecap="round"'+(extra||'')+'/>';
   };
-  const pct=goal>0?Math.min(1,val/goal):0, over=goal>0&&val>goal;
+  const pct=goal>0?Math.min(1,val/goal):0, over=goal>0&&val>goal, all=goal>0&&plan>0?Math.min(1,(val+plan)/goal):0;
   return'<svg class="dring" viewBox="0 0 150 150" role="img" aria-label="'+
     esc(tr('Спожито'))+' '+val+' / '+goal+'">'+
     arc(SWEEP,'var(--ctl)')+
+    arc(SWEEP*all,'var(--hi)',' opacity=".3"')+
     arc(SWEEP*pct,over&&grade===2?'var(--warn)':over&&grade===1?'var(--fg-2)':'var(--hi)')+'</svg>';
 }
 /* The day, read in one glance: what is left as the headline — that is what
@@ -1483,37 +1517,40 @@ function dashRing(val,goal,grade){
 /* The headline of a day with no target. Its own function: dashDay's `t` is
    the day's totals, not the text function. */
 const fdLen=n=>{const d=String(Math.round(Math.abs(+n||0))).length;return d>=7?' l7':d>=5?' l5':''};
-function dashEaten(kcal){
+const dashPlan=n=>n?'<span class="dplan"><i></i>'+esc(t('food.plannedN',{n:fmtNum(n)}))+'</span>':'';
+function dashEaten(kcal,plan){
   return'<b class="num dbig'+fdLen(kcal)+'" id="day_eaten">'+kcal.toLocaleString(LOC())+'</b>'+
     '<span class="dlab">'+esc(t('food.kcalEaten'))+'</span>'+
-    '<div class="dsub"><span>'+esc(t('food.noTargetYet'))+'</span></div>';
+    '<div class="dsub"><span>'+esc(t('food.noTargetYet'))+'</span>'+dashPlan(plan)+'</div>';
 }
 function dashDay(t,g,d){
   g={kcal:fnum(g.kcal),p:fnum(g.p),c:fnum(g.c),f:fnum(g.f)};
   const has=g.kcal>0, left=g.kcal-t.kcal, over=has&&left<0;
   /* How far off, graded the same in both modes (dayEval); never red. */
   const ev=has&&d&&d<=today()&&dayFood(d).length?dayEval(d):null, open=d===today(), kc=devCls(ev&&ev.kcal,open);
-  const pct=has?Math.round(t.kcal/g.kcal*100):0;
+  /* what is written down for later is a plan: shown beside what is eaten, and what is left is left after both */
+  const A=dayAhead(d), E=A.n?dayEaten(d):t;
+  const pct=has?Math.round(E.kcal/g.kcal*100):0;
   let h='<div class="dashttl">День</div>'+
     /* Variant 3 (Ivan, 15 Dec: «Однакова висота для всіх карток, але конкретно
        цю треба покращити»): a larger ring, eaten and the target on lines of
        their own, and taller macro tiles that take the rest of the card. */
-    '<div class="dhero dv3"><div class="grow">'+
+    '<div class="dhero dv3" data-ahead="'+A.n+'"><div class="grow">'+
       /* With no target yet, what was eaten is the headline: it is the one
          number there is, and a bare dash above it hid a logged day. */
       (has?'<b class="num dbig'+kc+fdLen(Math.abs(left))+'">'+fmtNum(fnum(Math.abs(left))).toLocaleString(LOC())+'</b>'+
         '<span class="dlab">'+esc(tr(over?'ккал понад ціль':open||!ev?'ккал лишилось':'ккал до цілі'))+'</span>'+
-        '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+t.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+
+        '<div class="dsub num"><span><i style="background:var(--hi)"></i>'+E.kcal.toLocaleString(LOC())+' '+esc(tr('спожито'))+'</span>'+dashPlan(A.kcal)+
           '<span>'+esc(tr('ціль'))+' '+g.kcal.toLocaleString(LOC())+'</span></div>'
-      :dashEaten(t.kcal))+'</div>'+
-      '<div class="dringbox">'+dashRing(t.kcal,g.kcal,ev&&!(open&&ev.kcal.diff<0)?ev.kcal.grade:0)+'<b class="num'+kc+'">'+(has?pct+'%':'')+'</b></div></div>';
+      :dashEaten(E.kcal,A.kcal))+'</div>'+
+      '<div class="dringbox">'+dashRing(E.kcal,g.kcal,ev&&!(open&&ev.kcal.diff<0)?ev.kcal.grade:0,A.kcal)+'<b class="num'+kc+'">'+(has?pct+'%':'')+'</b></div></div>';
   h+='<div class="mtiles">';
   [['Білок','p',g.p,'var(--macro-protein)'],['Жири','f',g.f,'var(--macro-fat)'],['Вуглеводи','c',g.c,'var(--macro-carbs)']]
     .forEach(function(r){
-      const v=t[r[1]], goal=r[2], p=goal>0?Math.min(100,v/goal*100):0, rest=goal-v;
+      const v=E[r[1]], pl=A[r[1]], goal=r[2], p=goal>0?Math.min(100,v/goal*100):0, rest=goal-t[r[1]], pp=goal>0?Math.min(100-p,pl/goal*100):0;
       h+='<div class="mtile"><span class="mt-n"><i style="background:'+r[3]+'"></i>'+esc(tr(r[0]))+'</span>'+
         '<b class="num">'+v+'<small>'+(goal>0?' / '+goal:'')+' '+esc(tr('г'))+'</small></b>'+
-        '<span class="mtrack"><span class="mfill" style="width:'+p+'%;background:'+r[3]+'"></span></span>'+
+        '<span class="mtrack'+(pp?' two':'')+'"><span class="mfill" style="width:'+p+'%;background:'+r[3]+'"></span>'+(pp?'<span class="mfill mplan" style="width:'+pp+'%;background:'+r[3]+'"></span>':'')+'</span>'+
         '<span class="mt-l num'+devCls(ev&&ev[r[1]],open)+'">'+(goal>0?(rest>=0?rest+' г '+esc(tr(open||!ev?'лишилось':'до цілі')):'+'+(-rest)+' г '+esc(tr('понад'))):'')+'</span></div>';
     });
   h+='</div>';
@@ -1572,7 +1609,7 @@ function wkDays(){
   const ws=weekStart(today()), t0=today(), open=foodDay(), out=[];
   for(let i=0;i<7;i++){
     const d=addDays(ws,i);
-    out.push({d,t:dayTotals(d),g:dayTargets(d),today:d===t0,ahead:d>t0,open:d===open,shut:d>dayMax(),
+    out.push({d,t:d===t0&&WGMODE()!=='left'?dayEaten(d):dayTotals(d),g:dayTargets(d),today:d===t0,ahead:d>t0,open:d===open,shut:d>dayMax(),
       wd:new Date(d+'T00:00:00').toLocaleDateString(LOC(),{weekday:'short'}).replace(/\.$/,'')});
   }
   return out;
@@ -1592,7 +1629,7 @@ function wkParts(t){
 function dashWeek(){
   const left=WGMODE()==='left', ds=wkDays();
   const max=Math.max.apply(null,ds.map(x=>Math.max(+x.t.kcal||0,(+x.g.kcal||0)*1.3)))||1;
-  const od=foodDay(), ot=dayTotals(od), og=dayTargets(od);
+  const od=foodDay(), ot=od===today()&&!left?dayEaten(od):dayTotals(od), og=dayTargets(od);
   let h='<div class="wkhead"><div class="dashttl">'+esc(t('food.wkTitle'))+'</div>'+
     (og.kcal>0?'<span class="wktgt num"><i aria-hidden="true"></i>'+esc(t('food.wkTarget',{day:fdWeekday(od),n:fmtNum(fnum(og.kcal))}))+'</span>':'')+'</div>'+
     '<div class="dwbody"><div class="dwgrid">';
@@ -1985,6 +2022,10 @@ searchDef('food',{
     FSUG=null;
     const ask=sayAskRow(q);
     if(!mine.length&&!base.length&&!wet.length&&String(q).trim().length>=3){
+      /* two foods in one name: each of them, to be added one by one, and the whole dish by AI */
+      const parts=foodApart(q,3);
+      if(parts){const pk={};
+        return ask+'<div class="sublabel">'+esc(t('food.secApart'))+'</div>'+foodRows([].concat.apply([],parts.map(function(p){return p.l})).filter(function(x){const k=foodKey(x);return!pk[k]&&(pk[k]=1)}),false)}
       /* Nothing matches as typed: what it most likely meant, instead of an
          empty page (domain/food.js foodSuggest). */
       const s=foodSuggest(q,favList().concat(ST.food.recent||[],ST.food.custom||[],FOOD_ALL));
@@ -2313,7 +2354,7 @@ function viewPortion(){
   const body='<div class="pfx">'+
     '<div class="phead">'+foodThumb(f,52)+'<div class="grow"><h2 class="pfname">'+fName(f)+'</h2>'+
       '<div class="tiny dim">'+esc(pfSource(f))+'</div></div></div>'+
-    (picking?'':pfGroup())+
+    (picking?'':pfGroup())+pfTwinHtml(f)+
     '<div id="pf_body">'+pfBody(g)+'</div>'+
     '<details class="pfnut"'+(PFST&&PFST.nutShut?'':' open')+' ontoggle="pfNutToggle(this)"><summary>'+esc(t('food.fullComp'))+
       uiInfo({label:t('food.driInfo'),onclick:'event.stopPropagation();event.preventDefault();pfDriInfo()'})+'<span class="pfchev">'+icon('down',18)+'</span></summary><div id="pf_more">'+pfMore(g)+'</div></details>'+
@@ -2344,6 +2385,17 @@ function pfAddBtns(picking){
   if(BZSEL.length)return uiBtn(t('food.plateToBtn'),'pfToPlate()','primary',' id="pf_plate"');
   return'<button type="button" class="iconbtn pfplate" id="pf_plate" aria-label="'+esc(t('food.plateToBtn'))+'" onclick="pfToPlate()">'+icon('bowl',24)+'</button>'+
     uiBtn(t('food.addMore'),'savePortion()','primary',' id="pf_add"');
+}
+/* Dry or cooked, raw or ready (domain/food-state.js): the other row of the list in the same amount, meal and time. */
+function pfTwinHtml(f){const tw=foodTwin(f);return tw?twinHtml(tw,f.base,'pfTwinSet('):''}
+function pfTwinSet(b){
+  const x=baseById(b); if(!PF||!PFST||!x||PF.base===b)return;
+  const was=PFU[Math.min(PFST.u,PFU.length-1)], us=foodUnits(x), i=us.findIndex(function(u){return u.n===was.n}), st=PFST;
+  if(i<0)st.q=fnum((decNum(st.q)||0)*was.g,1);
+  st.u=i<0?0:i;PF=x;PFU=us;PFST=st;
+  const top=NAV[NAV.length-1];if(top&&top.screen==='portion'&&top.params){top.params.f=x;top.params.st=st}
+  haptic('tap');render();
+  if(baseNeedsProfile(x))pfDetails(x);
 }
 /* The food, in the amount on the page, onto the plate; back to the search for the next one. */
 function pfToPlate(){
@@ -2730,7 +2782,7 @@ let FEU=[];
 function editEntry(id){
   if(!foodEntry(id))return;
   go('foodedit',{id:id});
-  uiFormDraft('fe:'+id,'.k-screen');
+  feBack(id);
 }
 function viewFoodEdit(p){
   if(p&&p.fix)return viewFoodFix(p);
@@ -2739,6 +2791,7 @@ function viewFoodEdit(p){
   const units=FEU=entryUnits(e);
   const ui=Math.max(0,units.findIndex(function(x){return x.n===e.unit}));
   const qty=e.unit&&+e.qty>0?e.qty:e.g/units[ui].g;
+  const parts=entryParts(e);
   const dk=delKey('','',function(){const back=rmFood(safeId(e.id));goBackFromEntry();return back},t('food.entryRemoved'));
   const body=uiStack(
     '<div class="phead">'+foodPic(e,52)+'<div class="grow"><h3 style="margin:0">'+usr(e.name)+'</h3></div></div>',
@@ -2746,12 +2799,65 @@ function viewFoodEdit(p){
     '<input type="hidden" id="fe_u" value="'+ui+'">'+
     (units.length>1?unitChips(units,ui,'fePickUnit'):''),
     '<div class="num fetot" id="fe_tot" role="status"></div>',
+    parts?'<input type="text" hidden id="fe_parts" tabindex="-1" aria-hidden="true" value="'+esc(JSON.stringify(parts))+'"><div id="fe_in">'+fePartsHtml(parts)+'</div>':'',
     uiField({id:'fe_d',type:'date',label:t('food.entryDay'),value:e.date,oninput:'uiDirty(this)'}),
     uiField({id:'fe_t',type:'time',label:t('food.entryTime'),value:hmOf(e.t),oninput:'uiDirty(this)'}),
     /* Which meal it is in — the drag, said with buttons. */
     feMeals(e));
   const bar=uiBtn(t('food.entryCopy'),'feCopy()','')+uiBtn(t('food.entrySave'),'feSave()','primary k-idle',' data-save');
   return uiScreen({title:t('food.entryEdit'),body:body,bar:bar,right:'<button class="iconbtn del" aria-label="'+esc(tr('Видалити'))+'" onclick="askDel(\''+dk+'\')">'+icon('trash',18)+'</button>'});
+}
+/* ---------- what a dish AI took apart is made of, put right after it was added ----------
+   (Ivan, 31 Dec 2026.) #fe_parts holds the parts as they stand, so the form's draft keeps them too; the whole weight in
+   the field above scales them, and a part changed changes the whole. Nothing is written before Save. */
+const feParts=()=>{const h=$('#fe_parts');if(!h)return null;try{return JSON.parse(h.value)}catch(e){return null}};
+/* As the entry had them, untouched: saving a new day or time then counts nothing again. */
+const fePartsMoved=()=>{const h=$('#fe_parts');return!!h&&h.value!==h.defaultValue};
+function fePartsHtml(l){
+  const w=l.reduce(function(a,p){return a+ +p.g},0)||1, b=function(p,j,d,k,ic){return'<button type="button" aria-label="'+esc(t(k,{name:p.name}))+'" onclick="fePartStep('+j+','+d+')">'+icon(ic,18)+'</button>'};
+  return'<div class="k-field"><span class="k-flabel">'+esc(t('food.partsT'))+'</span><div class="feparts"><ul class="syparts">'+l.map(function(p,j){
+    return'<li><span class="sytx"><span class="sypn">'+usr(p.name)+'</span><span class="sysub num">'+esc(t('say.part',{pct:Math.round(p.g/w*100),kcal:t('food.kcalN',{n:fmtNum(Math.round(macroOr0(p.per.kcal)*p.g/100))})}))+'</span></span>'+
+      b(p,j,-1,'say.partLess','minus')+'<output class="num">'+esc(fmtNum(fnum(p.g))+' '+t('food.wrG'))+'</output>'+b(p,j,1,'say.partMore','plus')+'</li>'}).join('')+'</ul>'+
+    '<button type="button" class="tlmore fepadd" onclick="fePartAdd()">'+icon('plus',16)+' '+esc(t('food.partsAdd'))+'</button></div></div>';
+}
+/* The parts at the weight the field says. */
+function fePartsNow(){const r=feRead(), l=feParts();return r&&l?partsAt(l,r.g>0?r.g:r.e.g):l}
+function fePartsPut(l){
+  const h=$('#fe_parts'), q=$('#fe_q'), u=$('#fe_u'); if(!h||!q)return;
+  h.value=JSON.stringify(l);
+  const i=Math.max(0,FEU.findIndex(function(x){return x.g===1}));u.value=i;unitChipsMark(i);
+  q.value=fnum(l.reduce(function(a,p){return a+ +p.g},0),1);
+  $('#fe_in').innerHTML=tr(fePartsHtml(l));feCalc();uiDirty(q);uiFormKeep();
+}
+function fePartStep(j,d){
+  const l=fePartsNow(), p=l&&l[j]; if(!p)return;
+  const st=p.g<10||d<0&&p.g===10?1:p.g<50||d<0&&p.g===50?5:10, g=Math.max(0,Math.round((p.g+d*st)/st)*st);
+  if(!g&&l.length<2||g>FOOD_MAX_G)return;
+  if(g)p.g=g;else l.splice(j,1);
+  haptic('tap');fePartsPut(l);
+}
+/* Another ingredient, from the search as it is: the form waits in its draft under it. */
+function fePartAdd(){
+  const r=feRead(), l=fePartsNow(); if(!r||!l)return;
+  fePartsPut(l);SEARCHQ.food='';FRECO=null;openSearch('food',{fe:r.e.id});
+}
+function fePicking(){const n=NAV.length, a=NAV[n-1], b=NAV[n-2];return!!(a&&b&&a.screen==='search'&&a.params&&a.params.fe!=null&&b.screen==='foodedit')}
+/* A new ingredient with no usual amount starts here and is stepped from there; an oil or a butter from less. */
+const fePartG=x=>+x.g>0?+x.g:x.per&&x.per.kcal>600?10:50;
+function fePicked(f){
+  const id=NAV[NAV.length-1].params.fe;
+  if(SHEET)closeSheet();
+  NAV.pop();render();feBack(id);
+  const l=feParts(), x=foodCore(fixApply(f)); if(!l||!x.per)return;
+  l.push({name:typeof baseName==='function'?baseName(f):f.name,g:fePartG(f),per:x.per,nut:x.nut,base:x.base});
+  fePartsPut(l);
+}
+/* The form drawn again takes what waits in its draft, the parts' rows too. */
+function feBack(id){
+  uiFormDraft('fe:'+id,'.k-screen');
+  const l=feParts(), h=$('#fe_u'); if(h)unitChipsMark(+h.value||0);
+  if(l)$('#fe_in').innerHTML=tr(fePartsHtml(fePartsNow()));
+  feCalc();
 }
 function feMeals(e){
   const ms=foodMeals(e.date), cur=mealOfEntry(e,ms);
@@ -2774,7 +2880,8 @@ function feRead(){
 }
 function feCalc(){
   const r=feRead(), el=$('#fe_tot'); if(!r||!el)return;
-  el.textContent=foodAmountOk(r.g)?t('food.entryTotal',{g:fmtNum(fnum(r.g)),kcal:fmtNum(fnum(r.e.per.kcal*r.g/100))}):'';
+  const l=fePartsMoved()&&r.g>0?partsAt(feParts(),r.g):null;
+  el.textContent=foodAmountOk(r.g)?t('food.entryTotal',{g:fmtNum(fnum(r.g)),kcal:fmtNum(fnum(l?l.reduce(function(a,p){return a+macroOr0(p.per.kcal)*p.g/100},0):r.e.per.kcal*r.g/100))}):'';
 }
 function fePickUnit(i){
   const h=$('#fe_u'), q=$('#fe_q'); if(!h||!FEU[i]||!q)return;
@@ -2789,6 +2896,7 @@ function feGo(fn){
   if(!foodAmountOk(r.g)){toast(r.g>0?pfOverText(FEU,+(($('#fe_u')||{}).value)||0):t('food.entryAmount'));return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')||r.date>dayMax()){toast(t('food.entryDay'));return}
   const o={g:r.g,qty:r.qty,unit:r.unit,date:r.date,t:r.t,mid:r.mid};
+  if(fePartsMoved())o.parts=feParts();
   const e=fn(r.e.id,o); if(!e)return;
   uiFormDone('fe:'+r.e.id);
   FDAY=r.date===today()?null:r.date;

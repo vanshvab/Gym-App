@@ -523,7 +523,7 @@ async function planTables(env) {
   ]);
   });
 }
-const PLAN_KINDS = ['train', 'water', 'meal'];
+const PLAN_KINDS = ['train', 'water', 'meal', 'gap'];
 export async function savePlan(env, userId, b) {
   if (!PLAN_KINDS.includes(b.kind)) return false;
   await planTables(env);
@@ -535,6 +535,8 @@ export async function savePlan(env, userId, b) {
       p: { day: String((x.p && x.p.day) || '').slice(0, 40), week: Math.max(0, Math.min(20, Math.round(+(x.p && x.p.week) || 0))),
         deload: !!(x.p && x.p.deload), first: !!(x.p && x.p.first),
         n: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.n) || 0))), of: Math.max(0, Math.min(8, Math.round(+(x.p && x.p.of) || 0))),
+        /* the main meals nobody wrote down that day: b, l, d */
+        miss: ['b', 'l', 'd'].filter(m => Array.isArray(x.p && x.p.miss) && x.p.miss.includes(m)),
         /* the day before a record test: the lifts' names (training zone, peak for a record) */
         peak: nameIn(x.p && x.p.peak, 80) } }));
   await env.DB.prepare(`INSERT INTO plans (user_id,kind,on_,tz,items,sent) VALUES (?1,?2,?3,?4,?5,'{}')
@@ -548,6 +550,11 @@ function planMsg(kind, x) {
     return { kind: 'meal', title: L('Час поїсти', 'Time to eat'),
       body: p.n && p.of ? L('Прийом ' + p.n + ' з ' + p.of, 'Meal ' + p.n + ' of ' + p.of) : L('Прийом їжі за твоїм розпорядком', 'A meal on your routine'),
       tag: 'meal-' + x.date + '-' + p.n, url: '/?open=food' };
+  }
+  if (kind === 'gap') {
+    const N = { b: ['сніданок', 'breakfast'], l: ['обід', 'lunch'], d: ['вечеря', 'dinner'] }, m = ((x.p && x.p.miss) || []).filter(k => N[k]);
+    return { kind: 'gap', title: L('Не записано: ' + m.map(k => N[k][0]).join(', '), 'Not logged: ' + m.map(k => N[k][1]).join(', ')),
+      body: L('Додати зараз?', 'Add it now?'), tag: 'gap-' + x.date, url: '/?open=food' };
   }
   if (kind === 'water') return { kind: 'water', title: L('Вода', 'Water'),
     body: L('Час для склянки води', 'Time for a glass of water'), tag: 'water-' + x.date, url: '/?open=water' };

@@ -119,6 +119,27 @@ strings('food',{
   plateClearP:    ['Everything on it goes. Nothing is added to the diary.', 'Усе з неї прибереться. У щоденник нічого не додасться.'],
   plateClearYes:  ['Clear', 'Очистити'],
   plateKcal:      ['kcal', 'ккал'],
+  /* Food written down for later (domain/food.js dayAhead) */
+  plannedN:       ['{n} planned', '{n} заплановано'],
+  plannedTag:     ['Planned', 'Заплановано'],
+  ateNow:         ['Eaten already', 'Вже зʼїдено'],
+  ateNowDone:     ['Counted as eaten', 'Зараховано як зʼїдене'],
+  /* The same meal again (domain/food.js mealLast) */
+  againYesterday: ['{meal}, same as yesterday', '{meal}, як учора'],
+  againDay:       ['{meal}, same as {day}', '{meal}, як {day}'],
+  againAdd:       ['Add {meal}: {foods}', 'Додати {meal}: {foods}'],
+  againDone:      ['{meal} added', '{meal}: додано'],
+  /* What a dish AI took apart is made of, on its entry */
+  partsT:         ["What's inside", 'Що всередині'],
+  partsAdd:       ['Add an ingredient', 'Додати інгредієнт'],
+  /* A food weighed dry or cooked, raw or ready (domain/food-state.js) */
+  twinQ:          ['How was it weighed?', 'Як зважено?'],
+  twinDry:        ['Dry', 'Сухим'],
+  twinCooked:     ['Cooked', 'Вареним'],
+  twinRaw:        ['Raw', 'Сирим'],
+  twinReady:      ['Cooked', 'Готовим'],
+  /* A query of two foods that is no dish of the list (domain/food-base.js foodApart) */
+  secApart:       ['By its parts', 'По частинах'],
   secBasic:       ['Basic foods', 'Базові продукти'],
   secRecent:      ['Recent', 'Нещодавні'],
   secOwnFoods:    ['Your foods', 'Свої продукти'],

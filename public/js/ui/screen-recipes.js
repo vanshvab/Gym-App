@@ -189,13 +189,14 @@ function rcpPickAt(){
    it goes the way of every dish (rcPut). */
 function rcpPicking(){
   if(typeof sayPicking==='function'&&sayPicking())return{k:-2,say:true};   // a food for a line that was said (ui/screen-say.js)
+  if(typeof fePicking==='function'&&fePicking())return{k:-3,fe:true};   // an ingredient for an entry of the diary (ui/screen-food.js)
   const a=rcpPickAt(), k=a?a.o.pick:null, up=a&&NAV[a.i+1];
   if(k==null||k===-1)return null;
   return(up?up.screen==='search'&&up.params&&up.params.swap:SHEET)?{k:k}:null;
 }
 /* The scanner opened by anything else than the sheet is for the diary. */
 function rcpPickOver(){const a=rcpPickAt();if(a&&!NAV[a.i+1]&&a.o.pick!=null&&!SHEET)a.o.pick=null}
-function rcpPicked(f){const w=rcpPicking(), k=w.k;if(w.say){sayPicked(f);return}(typeof k==='number'?rcpOwnPut:rcpPut)(k,f)}
+function rcpPicked(f){const w=rcpPicking(), k=w.k;if(w.say){sayPicked(f);return}if(w.fe){fePicked(f);return}(typeof k==='number'?rcpOwnPut:rcpPut)(k,f)}
 function rcpPut(base,f){
   while(NAV.length&&NAV[NAV.length-1].screen!=='rcp')NAV.pop();
   const p=rcpTop(); if(!p)return;

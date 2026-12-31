@@ -143,6 +143,7 @@ foodui      public/js/ui/screen-food.js
 foodui      public/js/ui/screen-say.js
 foodui      public/js/data/food-say.js
 foodui      public/js/domain/food-say.js
+foodui      public/js/domain/food-state.js
 foodui      public/js/domain/voice.js
 foodui      public/js/ui/voice-mic.js
 foodui      public/js/ui/screen-voice.js
