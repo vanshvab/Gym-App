@@ -90,8 +90,8 @@ const swfHd=(a,b)=>'<div class="spw-hd"><b>'+esc(a)+'</b>'+(b?'<span>'+esc(b)+'<
 const swfT=(on,b,s,pic,go)=>splTile({radio:1,on,b:t(b),s,pic,go});
 /* Where: a pool of 25 or 50 m, or open water. put: what a choice calls, {v} for the place. */
 function swfPlace(cur,put){
-  const n=swimPool(), at=cur==='open'?'open':n===50?'p50':n===25?'p25':'', go=v=>"swfPool('"+v+"');"+put.replace('{v}',v==='open'?"'open'":"'pool'");
-  return splGroup(t('swfree.where'),splTiles3(t('swfree.where'),[swfT(at==='p25','swfree.p25',t('swfree.pSub',{n:40}),splDraw([[1,.5],[1,.5],[1,.5],[1,.5]]),go('25')),swfT(at==='p50','swfree.p50',t('swfree.pSub',{n:20}),splDraw([[1,.5],[1,.5]]),go('50')),swfT(at==='open','swfree.lake',t('swfree.lakeSub'),splDrawP(SWF_WAVE),go('open'))]));
+  const n=swimPool(), at=cur==='open'?'open':n===50?'p50':n===25?'p25':'', tap=v=>"swfPool('"+v+"');"+put.replace('{v}',v==='open'?"'open'":"'pool'");
+  return splGroup(t('swfree.where'),splTiles3(t('swfree.where'),[swfT(at==='p25','swfree.p25',t('swfree.pSub',{n:40}),splDraw([[1,.5],[1,.5],[1,.5],[1,.5]]),tap('25')),swfT(at==='p50','swfree.p50',t('swfree.pSub',{n:20}),splDraw([[1,.5],[1,.5]]),tap('50')),swfT(at==='open','swfree.lake',t('swfree.lakeSub'),splDrawP(SWF_WAVE),tap('open'))]));
 }
 const swfPool=v=>{if(v!=='open')viewSet('swim.pool',+v)};
 const swfWater=(cur,put)=>splGroup(t('swfree.water'),splTiles3(t('swfree.water'),[['now','swfree.wNow','swfree.wNowS',splDrawP(SWF_WAVE)],['summer','swfree.wSummer','swfree.wSummerS',splDraw([[1,.5],[1,.5],[1,.5]])],['race','swfree.wRace','swfree.wRaceS',SPL_DRAW.hill()]].map(([v,k,s,pic])=>swfT(cur===v,k,t(s),pic,put.replace('{v}',"'"+v+"'")))));
