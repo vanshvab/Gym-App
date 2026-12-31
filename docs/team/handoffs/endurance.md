@@ -429,7 +429,7 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Ready swims by metres: `STW_TPL.css` (8 × 100), `STW_TPL.easy50` (10 × 50), S474.
 - A draft says it is one (`SB.back`), with "Start a new one"; undo brings the draft back.
 - Test `test/build-look.test.js`. Not tried on a real iPhone. Open from the list of 37: 16, 21 (PR #828 touches it), 27, 29, 30,
-  33, 35, 36, 37.
+  33, 35, 37 (36, a ride under a minute counted as a whole one, is fixed).
 
 ## 30 Dec 2026 — cycling programs with no start, a mountain start, a ride explained and cut, a threshold moved (Ivan, of the picture velo-programy: «Так, будуй усі»)
 

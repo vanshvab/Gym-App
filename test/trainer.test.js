@@ -170,6 +170,8 @@ t('a pulse typed by the person stays, and zones that were not of it do not',()=>
 t('the trainer was away for 5 minutes: a hole, not zeros; a strap there half the time is no average for the field',()=>{
   const r=ride(1200,i=>i<300||i>=600?{w:200,hr:i<500?140:null}:{}), a=A.cardioRecord(r,{},''); is(a.pw,200); is(A.trnMeans(r).hr,0);
 });
+t('a ride of 24 seconds was kept, and its energy counted, as a whole minute',()=>{
+  is(A.cardioRecord(ride(24,()=>({w:150})),{},'').dur,.4); is(A.cardioRecord(ride(90,()=>({w:150})),{},'').dur,1.5)});
 t('coasting is a zero, not a hole',()=>{is(A.cardioRecord(ride(1200,i=>({w:i%2?200:0,rpm:i%2?90:0})),{},'').pw,100)});
 t('nothing connected: the record is the one it always was',()=>{A.REC=null;A.ST=A.blank();const a=A.cardioRecord(run(1200),{hr:140},'');is([a.source,a.ext,a.pw,a.hr],['manual',undefined,undefined,140])});
 t('the page was thrown away in the middle: what was kept and what came after are one ride',()=>{
