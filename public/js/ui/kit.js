@@ -396,13 +396,15 @@ function backDock(){
   const pin=[].find.call(v.querySelectorAll('.k-pin'),function(p){return!p.closest('.dkld-l.own')})||v.querySelector('.dkld-l.own .k-pin.dkld-pin'), b=pin&&pin.firstElementChild;
   if(BACKRO&&BACKPIN!==pin){BACKRO.disconnect();if(pin)BACKRO.observe(pin)}
   BACKPIN=pin;
+  const old=h.querySelector('.k-pinbar'), bar=pin&&v.querySelector('.k-pinbar'); if(old)old.remove();
   if(!pin){if(h.firstChild)h.textContent='';h.classList.remove('solid');return}
   if(b){
     const html=b.outerHTML;
     if(h.firstElementChild&&html===BACKHTML)b.remove();else{h.textContent='';h.appendChild(b);BACKHTML=html}
   }
+  if(bar)h.appendChild(bar);                  // after Back, under it: Back is always the host's first
   h.classList.toggle('solid',!!v.querySelector('.phs'));
-  backPlace();
+  backPlace();pinBarNow();
 }
 /* offset*, not a measured box: whole pixels, and the same while the page slides or stands behind a sheet. */
 function backPlace(){
@@ -412,9 +414,25 @@ function backPlace(){
   if(!e)x-=v.offsetLeft;                      // a full-screen layer of its own (the sign-in) counts from the window
   const put=function(el,k,n){if(el.style[k]!==n+'px')el.style[k]=n+'px'};
   put(h,'left',v.offsetLeft);put(h,'width',v.offsetWidth);put(b,'left',x);
+  const bar=h.querySelector('.k-pinbar'); if(bar){put(bar,'paddingLeft',x);put(bar,'paddingRight',x)}
+}
+/* The header that stays (uiPinBar): on a long screen what scrolls away under Back stands in a strip of glass beside
+   the page, as Back does. It comes with the first pixel scrolled and carries the header's title and its button; once the
+   name at the top of the page has gone under it, that name and the line below it (name, sub: selectors on the page). */
+function uiPinBar(o){
+  return'<div class="k-pinbar k-glass" data-title="'+esc(o.title)+'" data-name="'+esc(o.name)+'" data-sub="'+esc(o.sub)+'">'+uiBackRoom()+'<div><b></b><small></small></div>'+(o.right||'')+'</div>';
+}
+function pinBarNow(){
+  const h=document.getElementById('pinhost'), bar=h&&h.querySelector('.k-pinbar'), v=document.getElementById('view'), head=bar&&v.querySelector('.k-head'); if(!head)return;
+  const back=h.firstElementChild.getBoundingClientRect(), n=v.querySelector(bar.dataset.name), on=head.getBoundingClientRect().top<back.top-.5, past=on&&!!n&&n.getBoundingClientRect().bottom<back.bottom;
+  bar.classList.toggle('on',on); if(!on)return;
+  const put=function(el,s){if(el.textContent!==s)el.textContent=s};
+  put(bar.querySelector('b'),past?n.value||n.placeholder:bar.dataset.title);
+  put(bar.querySelector('small'),past?[].map.call(v.querySelectorAll(bar.dataset.sub),function(x){return x.textContent}).join(' · '):'');
 }
 if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('resize',backPlace);
+  window.addEventListener('scroll',pinBarNow,{passive:true});
   if(typeof ResizeObserver==='function')BACKRO=new ResizeObserver(backPlace);
 }
 function uiBackRoom(){return'<span class="k-backsp" aria-hidden="true"></span>'}

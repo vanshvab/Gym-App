@@ -59,17 +59,17 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
   await t('a kilometre waits for the tap on its own row; Next is never beside Pause, and nothing moves from step to step',async()=>{
     await clean('run'); await start('run',[{k:'work',dur:{t:'dist',v:1000},tgt:{m:'pace',lo:101,hi:104}},S('rest',120),S('cool',300)],'treadmill');
     const tops=()=>E(()=>['pl_name','pl_big','pl_aim','pl_feel','pl_go','pl_past','cd_pause'].map(i=>Math.round(document.getElementById(i).getBoundingClientRect().top))), y=await tops();
-    await go(900); eq([await text('pl_name'),await text('pl_nl')],['Work · 1 km','Tap here after 1 km']); if(secs(await text('pl_big'))<900)throw new Error('the time of an open step does not run up');
+    await go(900); eq([await text('pl_name'),await text('pl_nl')],['Fast · 1 km','Tap here after 1 km']); if(secs(await text('pl_big'))<900)throw new Error('the time of an open step does not run up');
     eq(await E(()=>[...document.querySelectorAll('#view .k-bar button')].map(b=>b.id)),['cd_pause']);
-    await tap('#pl_go'); eq([await text('pl_name'),await text('pl_nl')],['Easy','Next']); eq(await tops(),y,'jumped');
+    await tap('#pl_go'); eq([await text('pl_name'),await text('pl_nl')],['Recovery','Next']); eq(await tops(),y,'jumped');
     await go(120); eq(await text('pl_name'),'Cool-down'); eq(await tops(),y,'jumped');
-    await tap('#pl_prev'); eq(await text('pl_name'),'Easy'); await E(()=>smoRunClear());
+    await tap('#pl_prev'); eq(await text('pl_name'),'Recovery'); await E(()=>smoRunClear());
   });
   await t('three beeps and the change; silent for whoever silenced the rest, and for a change slept through',async()=>{
     await clean('bike'); await E(()=>{window.__b=[];window.sndTone=()=>__b.push('beep');window.sndPlay=()=>__b.push('change')});
     await start('bike',[S('warm',60),S('work',60),S('rest',60),S('cool',60)],'bike'); await E(()=>{window.sndCtx=()=>({state:'running',currentTime:0})});
     await pg.clock.runFor(62000); eq(await E(()=>__b),['beep','beep','beep','change']); eq(await text('pl_name'),'Work');
-    await E(()=>{__b=[]}); await pg.clock.fastForward(60000); await pg.clock.runFor(600); eq([await text('pl_name'),await E(()=>__b)],['Easy',[]]);
+    await E(()=>{__b=[]}); await pg.clock.fastForward(60000); await pg.clock.runFor(600); eq([await text('pl_name'),await E(()=>__b)],['Recovery',[]]);
     await E(()=>{ST.settings.sounds={rest:'none'};save();__b=[]}); await pg.clock.runFor(60000); eq([await text('pl_name'),await E(()=>__b)],['Cool-down',[]]);
     await E(()=>{ST.settings.sounds={};smoRunClear()});
   });

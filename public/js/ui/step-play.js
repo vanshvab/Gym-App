@@ -39,7 +39,7 @@ const PLR_E=[,'play.e1','play.e2','play.e3','play.e4','play.e5'], PLR_T=[,'play.
   PLR_S=[,'play.s1','play.s2','play.s3','play.s4','play.s5'];
 const plrLen=s=>s.dur.t==='lap'?t('build.lap'):s.dur.t==='dist'?(s.dur.v%1000?t('build.m',{v:fmtNum(s.dur.v)}):t('cal.km',{v:fmtNum(s.dur.v/1000)})):
   s.dur.v<60?t('cal.sec',{n:s.dur.v}):s.dur.v%60?fmtClock(s.dur.v):t('cal.min',{n:s.dur.v/60});
-const plrName=(x,s)=>x.src==='free'?t(CAL_KIND[x.kind]||CAL_KIND.easy):t(CAL_STEP[s.k]||CAL_STEP.work);
+const plrName=(x,s)=>x.src==='free'?t(CAL_KIND[x.kind]||CAL_KIND.easy):t(sbWord(x.sport,s));
 /* {v: the figure, p: how it feels}. With a threshold the figure leads; without one the effort does, and the per cent stands
    under it. No target: by feel, and an easy step says that it is easy. */
 function plrAim(o,s){

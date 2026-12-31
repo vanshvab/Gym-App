@@ -5,8 +5,8 @@
        four ready workouts of STW_TPL that name running (endurance, recovery, threshold, vo2): thirteen;
      cycling the programmes it had, fifteen, and the six of 30 Dec (Ivan: «Так, будуй усі»): a mountain start, raise the threshold,
        stronger uphill, little time, keep the form, start riding: twenty-one;
-     swimming four distances, from zero, swim regularly, two of one's own and two workouts (endurance, threshold), and the five of 30 Dec (Ivan:
-       «Так, будуй усе»): swim faster, technique, open water, keep the form, little time: fifteen.
+     swimming four distances, from zero, swim regularly, two of one's own and four ready workouts (two of them new with the builder, 30 Dec), and the five of 30 Dec (Ivan:
+       «Так, будуй усе»): swim faster, technique, open water, keep the form, little time: seventeen.
    At most three days a week leaves the gym's three-day weeks: full body, bars full body, bodyweight.
    The runner of test/start-plan-seed.js runs 5 + 6 + 9 = 20 km a week: the marathon asks 22 (STP_RUN), the rest at most 14.
    A lifter with twelve sessions in the last four weeks trains 12 / 4 = 3 days a week: the three-day full body is for them.
@@ -30,7 +30,7 @@ function is(a,b,m){if(JSON.stringify(a)!==JSON.stringify(b))throw new Error((m?m
 
   await t('each sport lists all of its programmes, counted from the programmes themselves',async()=>{
     await run(FILL);
-    for(const [sc,n] of [['gym',9],['run',16],['bike',21],['swim',15]]){await open(sc);const l=await all();is(l.length,n,sc);is(new Set(l).size,n,sc+' twice')}
+    for(const [sc,n] of [['gym',9],['run',16],['bike',21],['swim',17]]){await open(sc);const l=await all();is(l.length,n,sc);is(new Set(l).size,n,sc+' twice')}
   });
   await t('under All each sport shows three, and its "All n" opens that sport',async()=>{
     await open();const l=await cards();

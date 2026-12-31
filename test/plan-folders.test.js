@@ -141,7 +141,9 @@ async function twoDevices(A,base,a,b,read){
     const NEW=await a.value("ST.mesos.find(m=>m.tpl==='bro5').id");
 
     /* 4. Move, from the programme's own sheet. The open folder stands over the page (Vanshvab, 27 Dec): its ✕ shuts it first. */
-    await tap('#plfo .plfo-x',360);
+    await tap('#plfo .plfo-x',0);
+    /* until the card has flown back into its tile, however long a busy machine takes: 360 ms was not enough on PR 842 */
+    await p.waitForFunction(()=>!document.getElementById('plfo'),null,{timeout:5000}).catch(()=>{});
     is(await a.value("[!!document.getElementById('plfo'),plansOpenId()]"),[false,''],lang+': the folder\'s ✕ shuts it');
     await tap('.plrow[data-plan="'+UL+'"]');await tap('#plvmore');
     is(await a.value("[...document.querySelectorAll('#scrim [data-act]')].map(b=>b.dataset.act)"),['repeat','meso','edit','sliders','send','copy','folder','note','archive','delete'],
@@ -246,7 +248,7 @@ async function twoDevices(A,base,a,b,read){
     is(await a.value("(function(){const was=ST.profile.goal,out=['cut','bulk'].map(k=>{ST.profile.goal=k;const d=document.createElement('div');d.innerHTML=viewPlanLook({id:'"+UL+"'});return d.querySelector('#pl_goalhint').textContent.includes(DIET_KIND_N[k])});ST.profile.goal=was;return out})()"),[true,true],lang+': beside the field stands the food goal of now');
 
     /* 6. Folded, sorted by name, and all of it after a reload. */
-    await tap('#plfo .plfo-x',360);await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
+    await tap('#plfo .plfo-x',0);await p.waitForFunction(()=>!document.getElementById('plfo'),null,{timeout:5000}).catch(()=>{});await tap('#plsort',350);await tap('#plsorts [data-sort-by="name"]',260);
     await a.value("(closeSheet(),1)");await openF(F);
     const names=await a.value("[...document.querySelectorAll('.plfolder[data-folder=\""+F+"\"] .plrow[data-plan] .k-label')].map(e=>e.textContent)");
     is(names,names.slice().sort((x,y)=>x.localeCompare(y)),lang+': sorted by name, the folder\'s programmes stand in alphabetical order');

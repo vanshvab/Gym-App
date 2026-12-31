@@ -39,10 +39,12 @@ const WANT={
   'recovery run':[null,[[1,'work 1800 s speed 2.6-3.08']],null],
   'threshold run':['rec 600 s speed 2.8-3.2',[[3,'work 600 s speed 3.88-4','rec 120 s speed 2.4-2.8']],'rec 300 s speed 2.6-3'],
   'vo2 run':['rec 720 s speed 2.8-3.2',[[5,'work 180 s speed 4.2-4.4','rec 180 s speed 2.4-2.8']],'rec 480 s speed 2.6-3'],
+  'css swim':['rec 200 m speed 0.9-1.02',[[8,'work 100 m speed 1.14-1.2','rec 20 s']],'rec 200 m speed 0.84-0.96'],
+  'easy50 swim':['rec 300 m speed 0.9-1.02',[[10,'work 50 m speed 0.96-1.056','rec 20 s']],'rec 300 m speed 0.84-0.96'],
   'endurance swim':['rec 600 s speed 0.9-1.02',[[1,'work 2400 s speed 0.96-1.056']],'rec 300 s speed 0.84-0.96'],
   'threshold swim':['rec 480 s speed 0.9-1.02',[[5,'work 300 s speed 1.176-1.224','rec 60 s']],'rec 300 s speed 0.84-0.96']};
 /* What a watch does of it, repeats counted: the same number by hand. */
-const COUNT={'endurance bike':3,'recovery bike':1,'sweetspot bike':8,'threshold bike':6,'vo2 bike':12,'endurance run':3,'recovery run':1,'threshold run':8,'vo2 run':12,'endurance swim':3,'threshold swim':12};
+const COUNT={'endurance bike':3,'recovery bike':1,'sweetspot bike':8,'threshold bike':6,'vo2 bike':12,'endurance run':3,'recovery run':1,'threshold run':8,'vo2 run':12,'endurance swim':3,'threshold swim':12,'css swim':18,'easy50 swim':22};
 const all=[];Object.keys(A.STW_TPL).forEach(k=>A.STW_TPL[k].sports.forEach(sp=>all.push(k+' '+sp)));
 all.forEach(key=>t('the watch gets "'+key+'" as written by hand',()=>{
   const [k,sp]=key.split(' '), r=A.wtwPlan(X(sp,A.stwFromTpl(k,sp).steps)); if(!WANT[key])throw new Error('a new template: work its steps out by hand and add them here');

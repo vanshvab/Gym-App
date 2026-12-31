@@ -429,6 +429,20 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Open: sliders not tried on a real iPhone; bike and swim have only what #680 and #689 gave; the live clock does not lead
   through the steps yet.
 
+## 30 Dec 2026 — the builder says what it holds (Ivan, of the before-and-after picture: «Так, роби й публікуй»)
+
+- The header stays on a long workout: `uiPinBar` (kit.js), a strip of glass in `#pinhost` under Back, never in the page, so it
+  cannot shake. First pixels scrolled: the header's title; the name gone under it: the name and the length. Another long screen
+  can take it with one call; `backDock()` moves it, `pinBarNow()` fills it.
+- Several steps are named by the main one with no minutes ("Endurance"); `sbAuto(…, 1)` and `(…, 2)` are the names made up
+  before, so an old one is still not taken for a typed one.
+- No threshold: a zone's name and the talk test (`SB_TALK`) in the builder and on the plan's card, never per cent.
+- `sbWord(sport, step)` is the one list of words for a step: builder, card, player, laps.
+- Ready swims by metres: `STW_TPL.css` (8 × 100), `STW_TPL.easy50` (10 × 50), S474.
+- A draft says it is one (`SB.back`), with "Start a new one"; undo brings the draft back.
+- Test `test/build-look.test.js`. Not tried on a real iPhone. Open from the list of 37: 16, 21 (PR #828 touches it), 27, 29, 30,
+  33, 35, 36, 37.
+
 ## 30 Dec 2026 — cycling programs with no start, a mountain start, a ride explained and cut, a threshold moved (Ivan, of the picture velo-programy: «Так, будуй усі»)
 
 - `domain/bike-free.js`, `domain/bike-day.js`, `ui/bike-free.js`, `ui/bike-day.js`, strings `bkfree`, `bkday`, on top of
