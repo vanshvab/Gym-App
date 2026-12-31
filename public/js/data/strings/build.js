@@ -114,8 +114,8 @@ strings('build',{
   rpm:      ['{v} rpm','{v} об/хв'],
   spm:      ['{v} steps/min','{v} кроків/хв'],
   strokes:  ['{v} strokes/min','{v} гребків/хв'],
-  byLap:    ['Until Lap','До кнопки'],
-  lap:      ['until Lap','до кнопки'],
+  byLap:    ['Until Lap','Вручну'],
+  lap:      ['until Lap','вручну'],
   lapSub:   ['Lasts until you press Lap on your watch or bike computer','Триває, доки не натиснеш кнопку кола на годиннику чи велокомп’ютері'],
   /* one step */
   howFast:  ['How fast','Як швидко'],

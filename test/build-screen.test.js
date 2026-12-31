@@ -24,7 +24,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     });
     await t('one step opens where it stands: kind, length, zone with its watts, exact numbers; folding keeps it all',async()=>{
       await reset();await tap('.k-row','Build your own');await tap('.sb-st','30 min');is(await where(),'calEdit','a screen of its own again');is(await ev(()=>[...document.querySelectorAll('.sb-st')].map(e=>e.getAttribute('aria-expanded'))),['false','true','false']);await tap('.sb button','Zone');must(/228–263 W/.test(await text('.sb-zs')),await text('.sb-zs'));
-      await tap('.sb-zs button','4 · Threshold');await tap('.sb-pm','Shorter');await tap('.sb-more','More');await tap('.k-seg button','Warm-up');is((await steps())[1],{k:'warm',dur:{t:'time',v:1740},tgt:{m:'power',lo:91,hi:105}});
+      await tap('.sb-zs button','4 · Threshold');await tap('.sb-pm','Shorter');await tap('.sb-more','More');await tap('#seg-sb_kind button','Warm-up');is((await steps())[1],{k:'warm',dur:{t:'time',v:1740},tgt:{m:'power',lo:91,hi:105}});
       await tap('.sb button','Power');is(await ev(()=>['sb_a','sb_b'].map(i=>$('#'+i).value)),['228','263']);await tap('.sb-st','Warm-up228');await wait();is(await where(),'calEdit');must(/Warm-up228–263 W29 min/.test(await text('.sb-st')),await text('.sb-st'));
     });
     await t('a removed step comes back with Undo, in its place',async()=>{

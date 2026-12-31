@@ -65,6 +65,25 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
         const d=document.createElement('div');d.innerHTML=calSteps(x);return w.map(y=>[sbCall(y),plrName(x,y)]).concat([[...d.querySelectorAll('.cal-ind .k-label')].map(e=>e.textContent.split(' · ')[0])])});
       is(r,[['Fast','Fast'],['Recovery','Recovery'],['Fast','Recovery']]);
     });
+    await t('a long name was cut: it goes on to the next line, Enter ends it, and it stays one line of text',async()=>{
+      await open('run');const h=()=>ev(()=>{const n=$('#sb_n');return[n.offsetHeight,n.scrollHeight<=n.offsetHeight+1]}), one=await h();
+      await p.fill('#sb_n','A long run over the hills by the lake with my friends');const two=await h();must(two[0]>one[0]+15&&two[1],JSON.stringify([one,two]));
+      await p.press('#sb_n','Enter');is(await ev(()=>[document.activeElement===$('#sb_n'),/\n/.test(SB.name)]),[false,false]);
+      await ev(()=>render());is(await h(),two,'after a redraw');
+    });
+    await t('in the library the sliders of days and weeks stand over programmes, never over single workouts, where they did nothing',async()=>{
+      await fresh();await ev(()=>{go('store');storeSportSet('run');storeGoalSet('all')});await wait();is(await ev(()=>!!$('#st_sl')),true);
+      await ev(()=>storeGoalSet('work'));await wait();is(await ev(()=>[!!$('#st_sl'),document.querySelectorAll('.st-card').length>3]),[false,true]);
+    });
+    await t('Start vanished without a word while another session was open: it is said, and the row leads to that session',async()=>{
+      await fresh();await ev(()=>{window.safetyFirst=()=>false;window.cardioGpsAsk=()=>false;cardioOpen({mode:'bike'})});await wait();await p.tap('#cd_start');await wait();
+      await ev(()=>{NAV=[];render();go('cal');go('calAdd',{sport:'bike'});calTplSheet('vo2')});await wait(700);
+      is(await ev(()=>[!!$('#calw_now'),!!document.querySelector('.sheet #cal_busy')]),[false,true]);await p.tap('#cal_busy');await wait(700);
+      is(await ev(()=>[!!SHEET,!!document.querySelector('#cd_pause,#cd_stop,.plr')||!!smoRun()]),[false,true]);
+      const id=await ev(()=>{const e=calPut({date:today()},stwFromTpl('vo2','bike'));NAV=[];render();go('cal');go('calItem',{id:e.id});return e.id});await wait();
+      is(await ev(()=>[!!$('#calitem_go'),!!$('#cal_busy')]),[false,true],'the plan\'s own page');
+      await ev(()=>{smoRunClear();render()});await wait();is(await ev(()=>[!!$('#calitem_go'),!!$('#cal_busy')]),[true,false]);
+    });
   }finally{await P.close?.()}
   if(P.errors&&P.errors.length){fail++;console.log('FAIL page errors '+P.errors.join('; '))}
   console.log('\n'+pass+' passed, '+fail+' failed');process.exit(fail?1:0);

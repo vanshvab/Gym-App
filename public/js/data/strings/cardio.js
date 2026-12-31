@@ -5,7 +5,7 @@ strings('cardio',{
   startSub:       ['Treadmill, bike, outdoors','Доріжка, вело, надворі'],
   running:        ['Cardio is running','Кардіо триває'],
   startRun:       ['Start a run','Почати біг'],
-  startBike:      ['Start a ride','Почати вело'],
+  startBike:      ['Start a ride','Почати поїздку'],
   startSwim:      ['Start a swim','Почати плавання'],
   startOther:     ['Start a workout','Почати тренування'],
   gym:            ['Gym','Зал'],

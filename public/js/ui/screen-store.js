@@ -134,8 +134,9 @@ function viewStore(p){
       '<div class="lk-progs">'+(few?E.slice(0,STORE_FEW):E).map(e=>storeCard(e)).join('')+'</div>'+(sc==='all'?'':storeOwn(k))+'</section>';
   }).join('');
   return lkPage('st',lkHead('navBack()')+'<h1 class="fs-h1">'+esc(t('store.title'))+'</h1><p class="fs-sub">'+esc(t('store.sub'))+'</p>'+
-    seg+'<div class="st-sl" id="st_sl"'+(sc==='all'?'':sportAttr(sc))+'>'+splSlider({id:'st_days',label:t('store.days'),lo:STORE_DAYS.LO,hi:STORE_DAYS.HI,step:1,v:D,fmt:'storeDaysTx',sub:'',put:"storeSlide('days',+this.value)"})+
-      splSlider({id:'st_wks',label:t('store.wks'),lo:STORE_WKS.LO,hi:STORE_WKS.HI,step:STORE_WKS.STEP,v:W,fmt:'storeWksTx',sub:'',put:"storeSlide('weeks',+this.value)"})+'</div>'+(chips?'<div class="st-filt" id="st_filt">'+chips+'</div>':'')+
+    /* days a week and weeks are a programme's; a list of single workouts has neither */
+    seg+(g==='work'?'':'<div class="st-sl" id="st_sl"'+(sc==='all'?'':sportAttr(sc))+'>'+splSlider({id:'st_days',label:t('store.days'),lo:STORE_DAYS.LO,hi:STORE_DAYS.HI,step:1,v:D,fmt:'storeDaysTx',sub:'',put:"storeSlide('days',+this.value)"})+
+      splSlider({id:'st_wks',label:t('store.wks'),lo:STORE_WKS.LO,hi:STORE_WKS.HI,step:STORE_WKS.STEP,v:W,fmt:'storeWksTx',sub:'',put:"storeSlide('weeks',+this.value)"})+'</div>')+(chips?'<div class="st-filt" id="st_filt">'+chips+'</div>':'')+
     (fit?'<section class="k-group" id="st_fit">'+storeCard(fit.e,fit.why)+'</section>':'')+
     (secs||'<div class="card"><p class="spl-p">'+esc(t('store.none'))+'</p></div>'));
 }

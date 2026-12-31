@@ -440,8 +440,7 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - `sbWord(sport, step)` is the one list of words for a step: builder, card, player, laps.
 - Ready swims by metres: `STW_TPL.css` (8 × 100), `STW_TPL.easy50` (10 × 50), S474.
 - A draft says it is one (`SB.back`), with "Start a new one"; undo brings the draft back.
-- Test `test/build-look.test.js`. Not tried on a real iPhone. Open from the list of 37: 16, 21 (PR #828 touches it), 27, 29, 30,
-  33, 35, 37 (36, a ride under a minute counted as a whole one, is fixed).
+- Test `test/build-look.test.js`. Not tried on a real iPhone. Open from the list of 37: 21 (PR #828 touches it).
 
 ## 30 Dec 2026 — cycling programs with no start, a mountain start, a ride explained and cut, a threshold moved (Ivan, of the picture velo-programy: «Так, будуй усі»)
 
@@ -455,3 +454,11 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
   a better 20 minutes, the threshold is offered (`bikeThr`): Apply or Keep; the plan's targets are percents and follow.
 - A bike plan's weeks show in hours. Sources S806–S809. Tests `test/bike-free.test.js`, `test/bike-free-screen.test.js`.
 - Open: sliders not tried on a real iPhone; more ready bike workouts; the same ride read back from Zwift.
+
+## 31 Dec 2026 — the rest of the builder walk (Ivan, of the picture dribnytsi-bulo-stane: «Так, роби й публікуй»)
+
+- A tap on a workout in Plan a workout always looks at it first (`calWSheet`); a day already chosen is its first button, `#calw_day`.
+- Another session open: `calBusy` says so where Start would be, in the sheet and on the plan's own page, and leads to it.
+- The library's sliders of days and weeks are not drawn over single workouts. The kinds of a step stand two by two (`uiSeg({wrap:true})`).
+- The builder's name is a textarea of one line of text that wraps (`sbNameFit`). A typed-over number is marked in the sport's hue.
+- Ukrainian: «Вручну» for a step until Lap, «Почати поїздку». Not tried on a real iPhone.
