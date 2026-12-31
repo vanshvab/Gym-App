@@ -755,14 +755,15 @@ function sayPaint(){
   const s=sayEdit(), x=$('#sy_x');
   $('#sy_list').innerHTML=tr(sayListHtml(s));
   /* a list the AI or a voice brought: the sentence takes one line */
-  $('#sy_top').classList.toggle('short',sayShort(s));
-  $('#sy_top').hidden=!sayTopOn(s);saySize();$('.syscr').dataset.on=s.on;
+  const top=$('#sy_top'), was=top.classList.contains('short');top.classList.toggle('short',sayShort(s));
+  $('#sy_top').hidden=!sayTopOn(s);if(was!==sayShort(s))saySize();$('.syscr').dataset.on=s.on;
   if(x)x.classList.toggle('off',!s.t);
   sayFoot();micRun();camGuard();
 }
-/* A sentence longer than the line shows two whole lines, never a line cut through the middle. Not while
-   it is being typed in: the open field lies over the list, which stays where it is. */
-function saySize(){const b=$('#sy_top'), f=$('#sy_t');if(!b||!f||document.activeElement===f)return;b.classList.remove('two');if(b.classList.contains('short'))b.classList.toggle('two',f.scrollHeight>60)}
+/* A sentence longer than the line shows two whole lines, never a line cut through the middle. Settled
+   when the list comes and not after: words typed later do not move the list under the finger. */
+function saySize(){const b=$('#sy_top'), f=$('#sy_t');if(!b||!f)return;
+  f.style.height='0';b.classList.toggle('two',b.classList.contains('short')&&f.scrollHeight>60);f.style.height=''}
 function viewSay(){
   const s=sayNow(), l=sayLang();
   foodMoreLoad();setTimeout(function(){saySize();micRun()},0);

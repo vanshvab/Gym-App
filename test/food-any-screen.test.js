@@ -154,6 +154,9 @@ const HAIKU='claude-haiku-5-5', SONNET='claude-sonnet-5-5';
     await run(()=>{NAV=[{screen:'say'}];SAY=null;formDraftDrop('say');render();SAY=sayNow();sayText('Сьогодні на обід тарілка біф вок із рисом, овочами та грибами, а потім ще половина яблука');sayAiNow()});await z(200);await on('');await z(600);
     const h=await run(()=>{const f=document.querySelector('#sy_t'),c=getComputedStyle(f),b=document.querySelector('#sy_top').getBoundingClientRect(),l=parseFloat(c.lineHeight);return(b.height-2*parseFloat(c.paddingTop))/l});
     ok(Math.abs(h-2)<.1,'lines shown: '+h);
+    /* and one that grows past its line while it is typed on: the list stays where it is, also when the field is left */
+    await run(()=>{sayText('біф вок із рисом');sayAiNow()});await z(200);await on('');await z(600);const top=()=>run(()=>document.querySelector('.sylist').getBoundingClientRect().top), y=await top();
+    await p.tap('#sy_t');await p.type('#sy_t',' та ще трохи овочів і грибів зверху',{delay:0});await z(500);await run(()=>{document.activeElement.blur();sayPaint()});await z(200);is(Math.round(await top()-y),0,'the list moved');
   });
   await t('the yes to AI did not reach the account: it is sent again, and the next try works',async()=>{
     await W.call('POST','consents',{kind:'ai.meal',granted:false,v:'2'},a);net.say=()=>({foods:[WOK]});
