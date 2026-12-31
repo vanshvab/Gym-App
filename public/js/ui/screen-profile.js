@@ -267,7 +267,7 @@ function viewSetNotif(){
   g.push(stGroup(t('set.nRemind'),[
     hasSupp?stSwitch(t('set.nSupp'),!!sp.remind,'notifSetSupp','pill'):stRow({ic:'pill',label:t('set.nSupp'),value:t('set.nSuppAdd'),onclick:"openTarget('supps')"}),
     hasSupp&&sp.remind?stSwitch(t('supp.names'),suppNamesOn(),'notifSetNames','lock'):'',
-    stSwitch(t('set.nMeasure'),msSet().on,'notifSetMeasure','ruler'),stSwitch(t('day.mealsRemind'),mealRemindOn(),'notifSetMeals','food'),
+    stSwitch(t('set.nMeasure'),msSet().on,'notifSetMeasure','ruler'),stSwitch(t('day.mealsRemind'),mealRemindOn(),'notifSetMeals','food'),stSwitch(t('day.gapRemind'),gapRemindOn(),'notifSetGap','note'),
     waterOn()?stSwitch(t('set.nWater'),waterRemindOn(),'notifSetWater','drop'):stRow({ic:'drop',label:t('set.nWater'),value:t('set.nWaterOff'),onclick:"go('setFood')"})],(hasSupp&&sp.remind?t('supp.namesSub')+' ':'')+t('set.nRemindF')));
   g.push(stGroup('',[stRow({ic:'sleep',label:t('set.nQuiet'),value:q.on?String(q.from).padStart(2,'0')+':00–'+String(q.to).padStart(2,'0')+':00':t('set.off'),onclick:"go('setQuiet')",attr:'id="p_quiet"'})]));
   return scr(g);
@@ -285,6 +285,7 @@ function hourStep(label,fn,v){
 }
 function notifSetTrain(v){ST.settings.trainRemind=v==='1';save();planSync();notifSheet()}
 function notifSetMeals(v){ST.settings.mealRemind=v==='1';save();planSync();notifSheet()}
+function notifSetGap(v){ST.settings.gapRemind=v==='1';save();planSync();notifSheet()}
 function notifSetInvSoon(v){notifFlip('invsoon',v)}
 function notifSetWater(v){waterState().remind=v==='1';save();planSync();notifSheet()}
 function quietStep(label,k,v){

@@ -593,6 +593,10 @@ const FOOD_SEARCH={
     'сирий сира сире сирі сыро raw rå',
     'заморож frozen fryst frosne',
     'консерв canned hermetisk'],
-  own:['вареник','varenyk','varenik','холодець','сирник','syrnyk','сырник'],
+  own:['вареник','varenyk','varenik','холодець','сирник','syrnyk','сырник','сирок','сирк','сырок','сырк'],
+  /* One word that is the everyday name of these foods, first for that word alone: «паста» is pasta before a cod roe
+     paste, «бургер» a burger before its bun. [the word's beginnings, foods in order]; at most three letters more. */
+  lead:[['паст past','pasta-c pasta-r pastaww-c pastaww-r'],['бургер burger','n03.308 n03.309 n03.312'],['суші суши sushi','n04.334 n04.337 n04.336 n04.339 n04.368'],
+    ['шаурм шаверм shawarm shaurm','n03.508 n03.510'],['сирок сирк сырок сырк','kvarg cottage']],
   apart:['cottage hytteost творог','chocolate sjokolad шоколад']
 };

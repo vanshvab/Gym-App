@@ -83,6 +83,10 @@ cleared to return, deficiency, prevents a disease, diagnosis. In Ukrainian: «л
    The microphone button always listens at once and the camera button always opens the camera, on an empty plate; nothing left from
    before is shown or asked about (same day: «якщо я натискаю на камеру, мені потрібна камера»). Under the photo a note is typed or
    said and can be corrected, before the foods are found and after.
+   What is in a dish AI took apart can be corrected after it was added too (31 Dec: «Все крім 6», to a list of six changes that also
+   holds: dry or cooked is asked where it changes the figures and opens as chosen last; food written down for later is a plan, not
+   eaten, until its hour; an empty meal can be filled as the last time in one tap; one evening reminder of main meals not written
+   down, with a switch). The diary keeps its place on the page until its own redesign.
 2. Every AI answer is marked as made by AI.
 3. Off until the person agrees. Only what the feature needs is sent: no name, email, notes, medicines, diagnoses or cycle.
 4. Requests go to Anthropic only. Personal data is not used to train models. One exception (Ivan, 28 Dec: «давай підключимо або Azure,

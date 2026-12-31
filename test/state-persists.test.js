@@ -545,8 +545,8 @@ const CONTROLS=[
    also:x=>is(JSON.stringify(x),JSON.stringify({dow:2,hour:20}),'the report day and hour')},
 
   {name:'the reminders and what is counted',
-   do:"ST.settings.trainRemind=true;ST.settings.trainHour=18;ST.settings.countWarm=true;save()",
-   read:"({r:ST.settings.trainRemind,h:ST.settings.trainHour,w:ST.settings.countWarm})"},
+   do:"ST.settings.trainRemind=true;ST.settings.trainHour=18;ST.settings.countWarm=true;notifSetGap('0');save()",
+   read:"({r:ST.settings.trainRemind,h:ST.settings.trainHour,w:ST.settings.countWarm,g:gapRemindOn()})"},
 
   {name:'the Statistics choices: period, step, muscles',
    /* The screen's own chips, as a tap calls them. */

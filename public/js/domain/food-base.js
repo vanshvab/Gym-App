@@ -71,7 +71,7 @@ const foodFamily=x=>String(x.en||x.name).toLowerCase().split(/,| with | in | and
 function baseFind(q){
   /* A shop's name in the query ("tine yoghurt naturell") is left out where the basics alone would leave it out, though
      some food of the longer list holds one of its words. */
-  const found=foodMatches(q,FOOD_ALL);
+  const found=foodLead(q,foodMatches(q,FOOD_ALL));
   if(/\S\s+\S/.test(String(q)))return found.length||!FOOD_MORE.length?found:foodMatches(q,FOOD_BASE);
   const n={}, first=[], rest=[];
   found.forEach(function(x){
@@ -80,6 +80,23 @@ function baseFind(q){
   });
   return first.concat(rest);
 }
+/* The everyday meaning of one word before the foods that only hold it in their name (data/foods.js FOOD_SEARCH.lead). */
+function foodLead(q,found){
+  const w=foodFold(q); if(w.length<4||w.indexOf(' ')>=0)return found;
+  const l=(FOOD_SEARCH.lead||[]).find(function(g){return g[0].split(' ').some(function(s){const f=foodFold(s);return w.indexOf(f)===0&&w.length<=f.length+3})});
+  if(!l)return found;
+  const first=l[1].split(' ').map(baseById).filter(Boolean);
+  return first.concat(found.filter(function(x){return first.indexOf(x)<0}));
+}
+/* "Buckwheat with milk" where the list has no such dish: the foods it is said to be made of, [{q, l: up to n foods}].
+   null when the query is not two foods joined, or one of them is not known. */
+function foodApart(q,n){
+  const p=String(q||'').split(FOOD_JOIN).map(function(s){return s.trim()}).filter(Boolean);
+  if(p.length<2||p.length>4)return null;
+  const out=p.map(function(s){return{q:s,l:baseFind(s).slice(0,n||3)}});
+  return out.every(function(x){return x.l.length})?out:null;
+}
+const FOOD_JOIN=/\s+(?:with|and|med|og|із|з|зі|та|і|й|с|и)\s+|\s*[,+]\s*/i;   // cyr-ok the words "with" and "and" in a query, read, never shown
 /* What foodMatches() searches for a base food: every name it has. */
 const baseHay=x=>[x.name,x.en,x.no,x.k].join(' ');
 /* The display name in the reader's language. */

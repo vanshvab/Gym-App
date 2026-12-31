@@ -177,6 +177,10 @@ const SCREENS=[
   {id:'food-caffeine', root:'.cafcard', go:"NAV=[];TAB='food';(function(){var e={id:'caf-lint',date:today(),t:970,name:LANGUAGE()==='en'?'Espresso':'Еспресо',g:30,per:{kcal:1,p:0.1,c:0,f:0}},r0=render;ST.food.log.push(e);render=function(){render=r0;r0.apply(this,arguments);ST.food.log=ST.food.log.filter(function(x){return x!==e})}})()"},
   /* Fill the rest of the day (Ivan, 21 Dec, v3; ui/day-fill.js): three weeks of the base foods are in the state for
      one drawing only (test/day-fill-seed.js), and only the card is measured — the card, its wheel open, Finish the pack */
+  /* food for later on its cards and the day's ring, and yesterday's breakfast offered again (31 Dec 2026) */
+  {id:'food-ahead', root:'.fagr', go:"NAV=[];TAB='food';(function(){var was=ST.food.log,r0=render,x=function(b,d,t,g,m){var f=baseById(b);return Object.assign(foodCore(f),{id:'ah-'+b+d,name:baseName(f),date:addDays(today(),d),t:t,g:g,mid:m})};ST.food.log=[x('oats-r',-1,0,80,'b'),x('banana',-1,0,118,'b'),x('coffee',-1,0,240,'b'),x('chk-cook',0,1439,200,'d'),x('rice-w-c',0,1439,250,'d')];render=function(){render=r0;r0.apply(this,arguments);ST.food.log=was}})()"},
+  /* the entry is found by its id, on every redraw, and is never in the diary the other screens draw */
+  {id:'food entry parts', root:'.feparts', go:"NAV=[];TAB='food';(function(){var m=function(n,g,k){return{name:n,g:g,per:{kcal:k,p:5,c:5,f:5}}},e=Object.assign(recipeFood({name:'Wok',items:[m(LANGUAGE()==='en'?'Rice noodles with sesame and soy sauce':'Рисова локшина із соєвим соусом і кунжутом',180,130),m(LANGUAGE()==='en'?'Beef':'Яловичина',120,165),m(LANGUAGE()==='en'?'Oil':'Олія',10,884)]}),{id:'parts-lint',ai:1,date:today(),t:780,g:310}),L=ST.food.log;Object.defineProperty(L,'find',{configurable:true,value:function(f){return Array.prototype.find.call(L,f)||(f(e)?e:undefined)}});NAV=[{screen:'foodedit',params:{id:e.id}}]})()"},
   {id:'food-fill', root:'#dfcard', go:DFILL.dfillOnce()},
   {id:'food-diary-full', root:'#daystrip', go:DFILL.dfillDiary()},
   {id:'food-fill-wheel', root:'#dfcard', go:DFILL.dfillOnce("dfillWheel(dfillPlan(today()).rows[0].k)")},

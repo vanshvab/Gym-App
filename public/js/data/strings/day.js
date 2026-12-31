@@ -25,4 +25,5 @@ strings('day',{
   open:         ['Change in My day', 'Змінити в «Мій день»'],
   morning:      ['An hour after you get up', 'Через годину після підйому'],
   mealsRemind:  ['Meals', 'Прийоми їжі'],
+  gapRemind:    ['Meals not logged, in the evening', 'Незаписана їжа, увечері'],
 });
