@@ -36,10 +36,12 @@ function sbNo(l){let n=0;stwEach(l,1,(s,mult)=>{n+=mult});toast(n>STW_MAX.steps?
 function sbAuto(sport,steps,old){
   const out=steps.find(x=>x.k==='rep'), set=out&&out.steps.find(x=>x.k==='rep'), rep=set||out, l=stwFlat(rep?rep.steps:steps), sec=x=>stwSec(x,sport,today())||0, far=x=>!rep&&x.k==='work'&&x.dur.t==='dist'&&!sec(x),
     s=l.find(x=>rep&&x.k==='work')||l.find(far)||l.slice().sort((a,b)=>sec(b)-sec(a))[0], z=s?sbZone(s):0;
-  return s?(rep&&!old?t('build.ints'):t(z?SB_ZN[z-1]:SB_K[s.k]))+' '+(set?t('build.times',{n:out.n})+' ':'')+(rep?t('build.times',{n:rep.n})+' ':'')+sbLen(s):t('build.auto');
+  /* several steps are named by the main one alone: its minutes beside the whole length read as two answers */
+  if(s&&!rep&&!old&&steps.length>1&&s.k==='work'){const T=stwTotals({sport:sport,steps:steps},today());if(!T.unknown)return t(z?SB_ZN[z-1]:sbWord(sport,s))}
+  return s?(rep&&old!==1?t('build.ints'):t(z?SB_ZN[z-1]:SB_K[s.k]))+' '+(set?t('build.times',{n:out.n})+' ':'')+(rep?t('build.times',{n:rep.n})+' ':'')+sbLen(s):t('build.auto');
 }
 /* The name a person gave; one the app made up, now or before 24 Dec, follows the steps, so it is not a name to keep. */
-const sbTyped=x=>x.name&&x.name!==sbAuto(x.sport,x.steps)&&x.name!==sbAuto(x.sport,x.steps,1)?x.name:'';
+const sbTyped=x=>x.name&&x.name!==sbAuto(x.sport,x.steps)&&x.name!==sbAuto(x.sport,x.steps,1)&&x.name!==sbAuto(x.sport,x.steps,2)?x.name:'';
 /* A ready workout keeps its own name ("Sweet spot 3 × 12") for as long as its main part is still the one it is named by. */
 const sbTplOf=x=>{const k=calTpl(x);return x.prep?'':!x.name&&CAL_TPL_NAME[k]?k:calTplKeys(x.sport).find(k=>x.name===calTplName(k,x.sport))||''};
 const sbOwn=()=>{const a=sbAuto(SB.sport,SB.steps), k=SB.tpl;return k&&STW_TPL[k]&&a===sbAuto(SB.sport,calTplOnce(k,SB.sport).steps)?calTplName(k,SB.sport):a};
@@ -64,6 +66,7 @@ function sbBackOne(){
   const h=SB.hist||[]; let l=h.pop(); while(l&&sbSame(l))l=h.pop(); if(!l)return;
   const c=sbCur();SB.typing=null;SB.edge=null;SB.steps=l;sbToastOff();if(c)sbP().open=sbPath(c.id);sbSet();
 }
+function sbAnew(){SB.back=0;sbReset()}
 function sbReset(){
   const b=sbBase(sbP()), was=SB.steps, name=SB.name; if(!b)return;
   SB.name=b.name;SB.typing=null;SB.edge=null;sbSet(b.steps);
@@ -141,7 +144,7 @@ function sbFromDraft(p){
   if(SB.read)return;
   const d=formDraftOf(sbDraft(p)), o=d&&sbRead(d.f.sb_w); SB.read=1; if(!o)return;
   if(o.from!==SB.from){SB.old=o;return}
-  sbTake(o);
+  sbTake(o);SB.back=1;                                                // said above the steps, with a way to a new one
   /* opened from Sport no day was asked for, so the one the draft was meant for is still the day */
   if(!p.cal&&!p.id&&!p.date&&o.date>=today()){SB.date=p.date=o.date;if(o.rep>1)SB.rep=p.rep=o.rep}   // with the weeks it was meant for
 }
@@ -155,6 +158,8 @@ const SB_MIX=[30,48,66,84,100], SB_H=[34,48,62,78,100];
 const sbHue=z=>z?'color-mix(in srgb,var(--sport,var(--acc)) '+SB_MIX[z-1]+'%,var(--bg))':'var(--ctl)';
 const sbZc=z=>'<i class="sb-zc" style="background:'+sbHue(z)+'"></i>';
 /* ---------- a target the way it is said: 4:20–4:30 /km · 210–230 W · 150 bpm ---------- */
+/* How a zone feels, for someone with no threshold yet: the talk test. */
+const SB_TALK=[,'build.talk1','build.talk2','build.talk3','build.talk4','build.talk5'];
 const sbM=()=>SB.sport==='swim'?100:1000, sbPace=m=>m==='pace'||m==='css';
 const sbNum=(m,x)=>sbPace(m)?stwMS(sbM()/x):String(Math.round(x));
 const sbUnit=(m,v)=>t(m==='power'?'cal.watts':m==='hr'?'cal.bpm':m==='css'?'build.per100':'build.perKm',{v:v});
@@ -165,6 +170,7 @@ function sbSaid(g,easy){
   const lo=stwOpenLo(g), hi=stwOpenHi(g), a=stwAbs(g,SB.sport,sbDate()), m=g.m, u=v=>sbUnit(m,v);
   if(g.ramp){const e=a?[sbNum(m,a.lo),sbNum(m,a.hi)]:[g.lo,g.hi].map(x=>fmtNum(Math.round(x))), v=(g.ramp==='up'?e:e.reverse()).join(' → ');return a?u(v):t('cal.ofThr',{v:v})}
   if(lo&&easy&&sbPace(m))return t(SB.sport==='run'?'build.easyRun':'build.easy');
+  if(!a&&!g.of&&stwZ(g))return t(SB_ZN[stwZ(g)-1]);   // no threshold: a zone by name, not per cent of a number nobody has
   if(!a){const r=x=>fmtNum(Math.round(x));return t('cal.ofThr',{v:r(g.lo)===r(g.hi)?r(g.lo):r(g.lo)+'–'+r(g.hi)})}
   const L=sbNum(m,a.lo), H=sbNum(m,a.hi);
   if(lo)return t(sbPace(m)?'build.slower':'build.upTo',{v:u(H)});
@@ -177,7 +183,9 @@ const sbCadSaid=x=>x.cad&&SB_CAD[SB.sport]?t(SB_CAD[SB.sport],{v:x.cad.lo===x.ca
 /* A repeat with a repeat inside is a number of sets. */
 const sbIsSet=x=>x.k==='rep'&&x.steps.some(y=>y.k==='rep');
 /* What a row is called: hard work by its feel, the rest by what it is. */
-const sbCall=x=>t(x.k==='work'&&sbZone(x)>=4?(SB.sport==='run'||SB.sport==='swim'?'build.fast':'build.strong'):SB_K[x.k]||SB_K.work);
+/* The one list of words for a step: the builder, the plan's card, the player and the laps read it. */
+const sbWord=(sp,x)=>x.k==='work'&&stwZ(x.tgt)>=4?(sp==='run'||sp==='swim'?'build.fast':'build.strong'):SB_K[x.k]||SB_K.work;
+const sbCall=x=>t(sbWord(SB.sport,x));
 const sbUnder=x=>[sbSaid(x.tgt,1),sbCadSaid(x)].filter(Boolean).join(' · ');
 function sbList(l,rep){
   return'<div class="sb-list'+(rep?' in':'')+'" data-sort="sbMoved" data-sortarg="'+safeId(rep)+'">'+l.map(function(x){
@@ -245,6 +253,7 @@ function sbOpen(e){
   }
   return SB;
 }
+const sbDots=()=>'<button type="button" class="iconbtn plain" aria-label="'+esc(t('build.moreT'))+'" onclick="sbMore()">'+icon('more',22)+'</button>';
 const sbHid=()=>'<input type="hidden" id="sb_w" value="'+esc(SB.was)+'" data-was="'+esc(SB.was)+'">';
 function viewCalEdit(p){
   p=p||{}; const e=NAV[NAV.length-1], gone=k=>uiScreen({title:t('build.titleE'),body:'<div class="card"><p class="sm muted">'+esc(t(k))+'</p></div>'});
@@ -253,6 +262,7 @@ function viewCalEdit(p){
   if(x&&sbOver(x))return gone('build.over2');
   sbArrive(p);
   const date=sbDate(), m=sbAim(), out=[];
+  if(SB.back&&!p.cal&&!p.id)out.push('<div class="sb-dr"><span><b>'+esc(t('build.draft'))+'</b></span>'+uiBtn(t('build.draftNew'),'sbAnew()','sm')+'</div>');
   if(SB.old)out.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('undo'),label:esc(t('build.old')),sub:esc(t('build.oldSub')),onclick:'sbOld()'})]));
   out.push('<div class="sb-head"><input type="text" id="sb_n" class="sb-name" maxlength="60" autocomplete="off" value="'+esc(SB.name)+'" placeholder="'+esc(sbOwn())+'" aria-label="'+esc(t('build.name'))+'" oninput="sbName(this)"><div class="sb-tl"><div id="sb_top">'+sbTop(date)+'</div><div class="sb-tools">'+sbTools()+'</div></div>'+sbHid()+
     '<div id="sb_ver" aria-live="polite" style="min-height:'+(SB.vh||0)+'px">'+sbVerdict(date)+'</div></div>');
@@ -261,7 +271,7 @@ function viewCalEdit(p){
   out.push('<div class="sb-steps">'+sbList(SB.steps,'')+'<div class="sb-add"><button type="button" onclick="sbAddStep()">'+icon('plus',20)+esc(t('build.addStep'))+'</button><button type="button" onclick="sbAddRest()">'+icon('pause',20)+esc(t('build.rest'))+'</button><button type="button" onclick="sbAddRep()">'+icon('repeat',20)+esc(t('build.addRep'))+'</button></div></div>');
   const more=[]; if(!(sbThr(m)>0))more.push(sbNoThr(m)); if(later)more.push(sbCk(SB.later,'build.later','build.laterSub',{n:later},'SB.later=!SB.later;sbSet()'));
   if(more.length)out.push(uiList(more));
-  return uiScreen({title:sbTitle(p,date),compact:true,right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('build.moreT'))+'" onclick="sbMore()">'+icon('more',22)+'</button>',body:sportIn(SB.sport,'<div class="sb">'+uiBlocks(out)+'<div id="sb_end" style="height:'+(SB.eh||0)+'px"></div></div>'),
+  return uiScreen({title:sbTitle(p,date),compact:true,right:sbDots(),body:uiPinBar({title:sbTitle(p,date),name:'#sb_n',sub:'#sb_top .sb-sum span',right:sbDots()})+sportIn(SB.sport,'<div class="sb">'+uiBlocks(out)+'<div id="sb_end" style="height:'+(SB.eh||0)+'px"></div></div>'),
     bar:p.pick?uiBtn(t('build.use'),'sbStart()','primary grow cd-go',sportAttr(SB.sport)+' id="sb_use"'):isNew?(sbCanGo(p)?uiBtn(t('cal.startNow'),'sbStart()','grow',' id="sb_go"'):'')+uiBtn(rep>1&&!sbNoDay(p)?t('build.saveN',{n:rep,date:calDate(date,1)}):t('build.toCal'),'sbSave()','primary grow'):uiBtn(t('build.save'),'sbSave()','primary k-idle grow',' data-save')});
 }
 /* A template is one tap and stands above the steps of a new workout; the one the steps still are is marked. */
@@ -402,7 +412,7 @@ function sbEdges(s,m){
 function sbEdit(s){
   const q="'"+safeId(s.id)+"'", w=stwWhere(SB.steps,s.id), z=sbZone(s), mode=sbMode(s), ms=STW_METRICS[SB.sport], zm=s.tgt?s.tgt.m:sbAim(), can=sbLeaves().length>1, up=s.tgt&&s.tgt.ramp||'', lap=s.dur.t==='lap', cu=SB_CAD[SB.sport]?t(SB_CAD[SB.sport],{v:''}).trim():'', cad=cu&&(s.cad||(SB.cad||{})[s.id]);
   const seg=(id,l,cur,act,items)=>uiSeg({id:id,label:t(l),cur:cur,act:act,items:items}), pace=SB.sport==='run'||SB.sport==='swim', how=pace?'build.howFast':'build.hard';
-  const tile=k=>'<button type="button" role="radio" aria-checked="'+(z===k&&!up&&(!k||sbExact(s.tgt)))+'" onclick="sbHard('+q+','+k+')">'+sbZc(k)+'<b>'+(k?k+' · '+esc(t(SB_ZN[k-1])):esc(t('build.free')))+'</b>'+(k?'<small>'+esc(sbSaid(sbTgt(zm,k)))+'</small>':'')+'</button>';
+  const tile=k=>'<button type="button" role="radio" aria-checked="'+(z===k&&!up&&(!k||sbExact(s.tgt)))+'" onclick="sbHard('+q+','+k+')">'+sbZc(k)+'<b>'+(k?k+' · '+esc(t(SB_ZN[k-1])):esc(t('build.free')))+'</b>'+(k?'<small>'+esc(sbThr(zm)>0?sbSaid(sbTgt(zm,k)):t(SB_TALK[k]))+'</small>':'')+'</button>';
   const ed=mode==='zone'?null:sbEdges(s,mode), unit=mode==='zone'?'':sbUnit(mode,'').trim(), side=k=>t(up?k?'build.rampTo':'build.rampFrom':k?'build.to':'build.from')+', '+unit;
   const box=k=>sbBox({id:'sb_'+'ab'[k],v:ed[k],label:side(k),fn:'sbAimIn('+q+',this)',pad:sbPace(mode)?'clock':'set',unit:k?unit:''});
   const out=[
@@ -410,7 +420,7 @@ function sbEdit(s){
       (lap?'<p class="sb-lap">'+esc(t('build.lapSub'))+'</p>':'<div class="sb-fl"><button type="button" class="sb-pm" data-padkeep aria-label="'+esc(t('build.shorter'))+'" onclick="sbLong('+q+',-1)">'+icon('minus',20)+'</button>'+sbBox({id:'sb_d',v:sbDurText(s),label:t(s.dur.t==='time'?'build.byTime':'build.byDist')+', '+sbDurUnit(s),fn:'sbDurIn('+q+')',pad:s.dur.t==='time'?'clock':'set',unit:sbDurUnit(s)})+
       '<button type="button" class="sb-pm" data-padkeep aria-label="'+esc(t('build.longer'))+'" onclick="sbLong('+q+',1)">'+icon('plus',20)+'</button></div>')+'</div>',
     '<div class="sb-g">'+seg('sbhow',how,mode,'sbMeasure('+q+',{v})',[['zone',t('build.zone')]].concat(ms.map(k=>[k,t(SB_HOW[k])])))+
-      (mode==='zone'?'<div class="sb-zs" id="sb_zs" role="radiogroup" aria-label="'+esc(t(how))+'">'+[1,2,3,4,5,0].map(tile).join('')+'</div>'
+      (mode==='zone'?'<div class="sb-zs" id="sb_zs" role="radiogroup" aria-label="'+esc(t(how))+'">'+(sbThr(zm)>0?[1,2,3,4,5,0]:[0,1,2,3,4,5]).map(tile).join('')+'</div>'
         :'<div class="sb-fl" data-padrow>'+box(0)+'<span class="sb-d" aria-hidden="true">'+(up?'→':'–')+'</span>'+box(1)+'</div>'+(sbThr(mode)>0?'':uiList([sbNoThr(mode)]))+
       /* Room for the word about a typed number is kept, so that nothing jumps when it comes; a zone is judged above the steps. */
       '<p class="sb-ds" id="sb_stv" aria-live="polite">'+sbUnderNo(s)+'</p>')+'</div>',

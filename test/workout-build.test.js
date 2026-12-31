@@ -177,7 +177,7 @@ t('very long repeats and too deep nesting are refused',()=>{
 
 /* ---------- templates ---------- */
 t('every template is a valid workout for each sport it offers',()=>{
-  fresh();
+  fresh(); A.thrSet('css','swim',1.25,'2026-01-01');               // a swim by metres lasts as long as it is swum
   const keys=Object.keys(A.STW_TPL); ok(keys.length>=5,'five templates at least');
   keys.forEach(function(k){
     A.STW_TPL[k].sports.forEach(function(sp){
