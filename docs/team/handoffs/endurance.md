@@ -447,6 +447,6 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 
 - A tap on a workout in Plan a workout always looks at it first (`calWSheet`); a day already chosen is its first button, `#calw_day`.
 - Another session open: `calBusy` says so where Start would be, in the sheet and on the plan's own page, and leads to it.
-- The library's sliders of days and weeks are not drawn over single workouts. The kinds of a step stand two by two (`.sb-kd`).
+- The library's sliders of days and weeks are not drawn over single workouts. The kinds of a step stand two by two (`uiSeg({wrap:true})`).
 - The builder's name is a textarea of one line of text that wraps (`sbNameFit`). A typed-over number is marked in the sport's hue.
 - Ukrainian: «Вручну» for a step until Lap, «Почати поїздку». Not tried on a real iPhone.

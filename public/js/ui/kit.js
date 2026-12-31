@@ -500,15 +500,16 @@ function segTwo(n){
   if(String(n).length>9)for(let i=1;i<w.length;i++){const l=Math.max(w.slice(0,i).join(' ').length,w.slice(i).join(' ').length);if(l<best){best=l;at=i}}
   return at?'<span class="k-slb two">'+esc(w.slice(0,at).join(' '))+' <br>'+esc(w.slice(at).join(' '))+'</span>':'<span class="k-slb">'+esc(n)+'</span>';
 }
+/* o.wrap: the names stand two by two, all in sight, with nothing to slide (Ivan, 31 Dec, the kinds of a step). */
 function uiSeg(o){
   const items=o.items||[], ci=items.findIndex(function(it){return it[0]===o.cur});
   const sid='seg-'+String(o.id||o.key||'x').replace(/[^\w-]/g,'_');
   const tap=function(v){return o.act?String(o.act).replace(/\{v\}/g,"'"+v+"'"):"scopeSet('"+o.key+"','"+v+"','"+o.cur+"')"};
-  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+(o.start?' k-segstart':'')+'" id="'+sid+'">'+
+  return'<div class="k-seg'+(o.pin?' k-segbar k-glass':'')+'"><div class="k-segstrip'+(o.fit?' k-segfit':'')+(o.start?' k-segstart':'')+(o.wrap?' k-segwrap':'')+'" id="'+sid+'">'+
     '<div class="k-segrow" role="tablist" aria-label="'+esc(o.label||'')+'" data-cur="'+uiAttr(o.cur==null?'':o.cur)+'">'+
-    (ci>=0?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
+    (ci>=0&&!o.wrap?'<span class="k-segpill" style="grid-column:'+(ci+1)+'" aria-hidden="true"></span>':'')+
     items.map(function(it,i){const on=i===ci;
-      return'<button type="button" role="tab" data-i="'+i+'" data-v="'+uiAttr(it[0])+'" style="grid-column:'+(i+1)+'" aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
+      return'<button type="button" role="tab" data-i="'+i+'" data-v="'+uiAttr(it[0])+'"'+(o.wrap?'':' style="grid-column:'+(i+1)+'"')+' aria-selected="'+on+'" onclick="'+uiAttr(tap(it[0]))+'">'+
         (it[2]?'<span class="k-sic" aria-hidden="true">'+icon(it[2],18,0,on)+'</span>':'')+(o.fit?segTwo(it[1]):'<span class="k-slb">'+esc(it[1])+'</span>')+'</button>'}).join('')+
     '</div></div></div>';
 }

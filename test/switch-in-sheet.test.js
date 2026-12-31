@@ -26,13 +26,13 @@ const tap=(p,name)=>p.evaluate(n=>[...document.querySelectorAll('#seg-caladdrep 
     await p.evaluate(()=>{TAB='train';NAV=[];render();go('calEdit',{sport:'run'})});
     await p.waitForFunction(()=>SB&&SB.steps&&SB.steps.length>2);
     await p.evaluate(()=>{sbStep(safeId(SB.steps[SB.steps.length-1].id));sbMoreOn()});
-    await p.waitForSelector('.sb-kd');await p.waitForTimeout(600);
-    const kd=()=>p.evaluate(()=>{const v=document.querySelector('.sb-kd').getBoundingClientRect(),B=[...document.querySelectorAll('.sb-kd button')];
+    await p.waitForSelector('#seg-sb_kind');await p.waitForTimeout(600);
+    const kd=()=>p.evaluate(()=>{const v=document.querySelector('#seg-sb_kind').getBoundingClientRect(),B=[...document.querySelectorAll('#seg-sb_kind button')];
       return{names:B.map(b=>b.textContent),on:B.filter(b=>b.getAttribute('aria-selected')==='true').map(b=>b.textContent).join(),
         air:Math.min(...B.map(b=>{const r=document.createRange();r.selectNodeContents(b);const c=r.getBoundingClientRect(),a=b.getBoundingClientRect();return Math.min(c.left-a.left,a.right-c.right,a.left-v.left+12,v.right-a.right+12)}))}});
     let o=await kd();
     ok(o.names.join()==='Warm-up,Work,Recovery,Cool-down'&&o.on==='Cool-down'&&o.air>=12,width+': all four kinds are whole, the step\'s own is marked',o);
-    await p.evaluate(()=>document.querySelector('.sb-kd button').click());await p.waitForTimeout(200);o=await kd();
+    await p.evaluate(()=>document.querySelector('#seg-sb_kind button').click());await p.waitForTimeout(200);o=await kd();
     ok(o.on==='Warm-up',width+': a tap chooses another kind',o);
     await p.evaluate(()=>{NAV=[];render();go('calAdd',{sport:'run',rep:12})});await p.waitForTimeout(700);
     o=await look(p);

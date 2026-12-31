@@ -431,7 +431,7 @@ function sbEdit(s){
       '<button type="button" class="sb-pm" aria-label="'+esc(t('build.cadOff'))+'" onclick="sbCadOff('+q+')">'+icon('trash',20)+'</button></div></div>':'',
     /* what an ordinary step does not need: one tap away */
     '<button type="button" class="sb-more" aria-expanded="'+!!SB.more+'" onclick="sbMoreOn()">'+esc(t('build.moreT'))+'<i class="sb-ch" aria-hidden="true">'+icon('down',18)+'</i></button>',
-    SB.more?'<div class="sb-g">'+'<div class="sb-kd" role="tablist" aria-label="'+esc(t('build.kind'))+'">'+STW_KINDS.map(k=>'<button type="button" role="tab" aria-selected="'+(k===s.k)+'" onclick="sbKind('+q+',\''+k+'\')">'+esc(t(SB_K[k]))+'</button>').join('')+'</div>'+
+    SB.more?'<div class="sb-g">'+uiSeg({id:'sb_kind',wrap:true,label:t('build.kind'),cur:s.k,items:STW_KINDS.map(k=>[k,t(SB_K[k])]),act:'sbKind('+q+',{v})'})+
       uiList([!lap&&(sbThr(zm)>0||s.tgt&&s.tgt.of)?sbCk(!!up,'build.ramp','build.rampSub',{},'sbRamp('+q+')'):'',cu&&!cad?uiRow({raw:true,cls:'zn-row',label:esc(t('build.cad')),sub:esc(t('build.cadSub',{v:cu})),end:'<span class="sb-pl">'+icon('plus',20)+'</span>',onclick:'sbCadOn('+q+')'}):'',
         w.at>0?uiRow({raw:true,pic:uiPic('up'),label:esc(t('build.up')),onclick:'sbHopTo('+q+',-1)'}):'',w.at<w.list.length-1?uiRow({raw:true,pic:uiPic('down'),label:esc(t('build.down')),onclick:'sbHopTo('+q+',1)'}):'',
         uiRow({raw:true,pic:uiPic('plus'),label:esc(t('build.after')),onclick:'sbAfter('+q+')'}),uiRow({raw:true,pic:uiPic('copy'),label:esc(t('build.copy')),onclick:'sbCopy('+q+')'}),can?uiRow({raw:true,pic:uiPic('trash'),label:esc(t('build.del')),onclick:'sbDel('+q+')'}):''].filter(Boolean))+'</div>':''];
