@@ -36,7 +36,7 @@ export function moneyText(minor, currency) {
 const per = {
   en: { month: 'a month', year: 'a year' }, uk: { month: 'на місяць', year: 'на рік' }, no: { month: 'per måned', year: 'per år' },
 };
-const seller = (v, words) => ['Shvab Systems', words.org + ' 931 868 535', v.address, 'hello@overhuman.app', v.phone && words.tel + ' ' + v.phone].filter(Boolean).join(', ') + '.';
+const seller = (v, words) => ['Ivan Shvab (Shvab Systems)', words.org + ' 931 868 535', v.address, 'hello@overhuman.app', v.phone && words.tel + ' ' + v.phone].filter(Boolean).join(', ') + '.';
 
 const TEXT = {
   en: {

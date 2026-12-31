@@ -7,7 +7,7 @@
 
    What it never does: open by itself, remind, count down, or show a button that leads nowhere. With payments not
    connected there is no price; a person under 18 sees none either. Cancelling is two taps: the button, then yes. */
-const PRO_SELLER={name:'Shvab Systems',org:'931 868 535',mail:'hello@overhuman.app'};
+const PRO_SELLER={name:'Ivan Shvab (Shvab Systems)',org:'931 868 535',mail:'hello@overhuman.app'};
 /* ok: the request to start at once, ticked by the person each time — never remembered, never ticked for them.
    back: '' | 'checking' | 'done' | 'none', the return from the payment page; 'left' after a withdrawal, `at` its moment. */
 let PROUI={ok:false,need:false,back:'',run:0,why:''};   // why: a key of PRO_DOORS, 'stats' or 'integrations': what was tapped to come here

@@ -286,7 +286,7 @@ async function stand(env, o) {
     is(m.prices, { month: 12900, year: null, currency: 'NOK', max: { month: 19900, year: null }, famPro: { half: 199000, year: 249000 }, famMax: { half: 299000, year: 379000 } });
     const l = W.log.mail[0];
     is([l.to, l.subject, l.reply_to], [['anna@example.no'], 'Bekreftelse på OVERHUMAN Pro', 'hello@overhuman.app']);
-    ok(/89 kr per måned/.test(l.html) && /Angrerett/.test(l.html) && /931 868 535/.test(l.html) && /lang="no"/.test(l.html), 'the letter lacks the agreement');
+    ok(/89 kr per måned/.test(l.html) && /Angrerett/.test(l.html) && /Ivan Shvab \(Shvab Systems\), org\.nr\. 931 868 535/.test(l.html) && /lang="no"/.test(l.html), 'the letter lacks the agreement');
     ok(!/tlf\./.test(l.html), 'an empty phone shows');
     is(W.rows('SELECT terms, lang FROM billing_subs'), [{ terms: B.BILL.terms, lang: 'no' }]);
     is((await W.call('POST', 'billing/checkout', { plan: 'month', now: true }, a)).data.error, 'billing.already');

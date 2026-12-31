@@ -32,7 +32,7 @@ Made from `texts.js` by `node docs/site/texts-md.js`; edit there. A proposal, wa
 | legalT | Documents | Документи |
 | menu | Menu | Меню |
 | skip | Skip to the text | До змісту |
-| who | Shvab Systems, a sole proprietorship (enkeltpersonforetak) registered in Norway, org. no. 931 868 535 | Shvab Systems, індивідуальне підприємство (enkeltpersonforetak), зареєстроване в Норвегії, № 931 868 535 |
+| who | Ivan Shvab (Shvab Systems), a sole proprietorship (enkeltpersonforetak) registered in Norway, org. no. 931 868 535 | Ivan Shvab (Shvab Systems), індивідуальне підприємство (enkeltpersonforetak), зареєстроване в Норвегії, № 931 868 535 |
 | names | Names of other products belong to their owners. OVERHUMAN is not made or endorsed by them. | Назви інших продуктів належать їхнім власникам. OVERHUMAN створено без їхньої участі чи схвалення. |
 | faqT | Questions and answers | Питання й відповіді |
 
