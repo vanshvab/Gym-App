@@ -123,6 +123,7 @@ async function saySend(me,rec){
   if(SAYUP){await SAYUP;SAYUP=null}
   const r=await voiceSend(rec,me.lang);
   if(SAYR!==me)return;
+  sayTold(r,'voice');
   if(r.off){sayEnd(voiceWhy(r));return}
   if(!r.text){sayEnd(t('say.errQuiet'));return}
   const said=r.text.replace(/[.\s]+$/,'');
@@ -159,7 +160,7 @@ function sayEnd(err){
   sayKeep();sayPaint();
 }
 /* Nothing is waited for any more: the microphone and the camera off, an answer on its way not taken. */
-function sayHush(){SAYR=null;micStop();sayTipStop();if(CAM.owner==='meal')camClose();if(SAY&&SAY.was){SAY.ph=SAY.was;SAY.was=null}if(SAY)SAY.on=SAY.img&&!SAY.ph?'note':''}
+function sayHush(){SAYR=null;SAYQON=false;micStop();sayTipStop();if(CAM.owner==='meal')camClose();if(SAY&&SAY.was){SAY.ph=SAY.was;SAY.was=null;SAY.miss=SAY.note.trim()}if(SAY)SAY.on=SAY.img&&!SAY.ph?'note':''}
 function sayStop(){if(MIC&&SAYR&&sayEdit().on==='hear')micEnd();else{sayHush();sayPaint()}}
 /* The phone locked: the microphone goes off, words already on their way still arrive. */
 if(typeof document!=='undefined'&&document.addEventListener)
@@ -198,13 +199,13 @@ function sayFile(input){
   i.src=url;
 }
 function sayTaken(img){const s=sayEdit();s.img=img;s.ph=null;s.st=false;s.on='note';sayPaint()}
-function sayNoted(el){const s=sayEdit(), was=sayNewNote(s);s.note=el.value.slice(0,200);if(sayNewNote(s)!==was)sayFoot()}
+function sayNoted(el){const s=sayEdit(), was=sayNewNote(s);s.note=el.value.slice(0,200);const again=$('#sy_retry');if(again)again.hidden=!sayMissed(s);if(sayNewNote(s)!==was)sayFoot()}
 function sayAgain(){const s=sayEdit(),n=s.note;sayCam();s.note=n}
 async function sayLook(strong){
   const s=sayEdit(); if(!s.img)return;
   const f=$('#sy_n'); if(f)f.blur();
   s.err='';
-  const no=sayStop1(); if(no){s.err=no;sayPaint();return}
+  const no=sayStop1(); if(no){s.err=no;s.miss=s.note.trim();sayPaint();return}
   if(proShut('meal')){proOpen('meal');return}
   if(!aiFeatOn('meal')){sayAsk('meal',function(){sayLook()});return}
   const me=SAYR={}, note=s.note.trim(), body=Object.assign({image:s.img,lang:sayLang()},note?{note:note}:{});
@@ -216,7 +217,7 @@ async function sayLook(strong){
   if(SAYR===me&&!x.r.off)await sayShops(x.r.foods);
   if(SAYR!==me)return;
   const r=x.r, st=x.st;
-  if(s.was){const was=s.was;s.was=null;if(r.off||!r.foods.length){SAYR=null;s.ph=was;s.on='';s.err=r.off?sayWhy(r):t('say.noFood');haptic('bad');sayPaint();return}}
+  if(s.was){const was=s.was;s.was=null;if(r.off||!r.foods.length){SAYR=null;s.ph=was;s.miss=note;s.on='';s.err=r.off?sayWhy(r):t('say.noFood');haptic('bad');sayPaint();return}}
   if(!r.off&&(r.menu||[]).length){SAYR=null;s.menu=r.menu;s.on='menu';haptic('ok');sayPaint();scrollTo(0,0);return}
   if(r.off||!r.foods.length){SAYR=null;s.on='note';s.err=r.off?sayWhy(r):t('say.noFood');haptic('bad');sayPaint();return}
   const box=$('.syph'), from=box&&!sayCalm()?box.getBoundingClientRect():null;
@@ -241,8 +242,10 @@ function sayPhotoFly(from,img){
 }
 
 /* ---------- Claude, for a photo and for what the phone cannot settle ---------- */
+/* The yes given here never reached the account (no signal at that moment): it is sent now, so the next try goes through. */
+function sayTold(r,k){if(r&&r.off&&r.reason==='consent'&&!aiAllOff()&&aiFeatOn(k))SAYUP=aiFeatPush(k)}
 async function sayMeal(body){
-  try{const r=await api('ai/meal',{method:'POST',body:body});return r&&(r.off||Array.isArray(r.foods))?r:{off:true,reason:'down'}}
+  try{const r=await api('ai/meal',{method:'POST',body:body});sayTold(r,'meal');return r&&(r.off||Array.isArray(r.foods))?r:{off:true,reason:'down'}}
   catch(e){return{off:true,reason:/^(offline|unreachable|timeout)$/.test(e&&e.code)?'net':'down'}}
 }
 /* The best answer in the least time: a simple food from the cheaper model at once; anything hard from the stronger one, asked
@@ -289,14 +292,16 @@ async function sayAiLines(me,force,how){
 }
 /* Typed: a moment after the typing stops, the same reading, with nothing on the screen changing until it arrives, and the
    field and its keyboard never touched: a dish described in words is split into its foods (Ivan, 29 Dec, by voice). */
-let SAYQ=0;
+let SAYQ=0, SAYQON=false;
+/* From the last letter until AI has answered: "looking" stands where the sum will, not "0 kcal". */
+const sayWaits=()=>SAYQON&&sayAiMay()&&aiFeatOn('meal')&&!sayEdit().ph&&sayLoose().length>0;
 function sayAiSoon(){
-  clearTimeout(SAYQ);
+  clearTimeout(SAYQ);SAYQON=true;
   SAYQ=setTimeout(async function(){
-    const s=sayEdit(); if(!sayHere()||s.on||SAYR||s.ph||s.img)return;
+    const s=sayEdit(); if(!sayHere()||s.on||SAYR||s.ph||s.img){SAYQON=false;return}
     const me=SAYR={quiet:1}, r=await sayAiLines(me);
-    if(SAYR!==me)return; SAYR=null;
-    if(r&&!r.off&&sayHere()){s.fresh=true;sayPaint()}
+    if(SAYR!==me)return; SAYR=null;SAYQON=false;
+    if(r&&!r.off&&sayHere()){s.fresh=true;sayPaint()}else if(sayHere())sayFoot()
   },SAY_QUIET_MS);
 }
 /* What Claude said of one food, in the shape domain/food-guess.js reads. */
@@ -679,7 +684,11 @@ function sayNoteHtml(s){
     (micCan()?'<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.noteMic'))+'" onclick="sayListen()">'+icon('mic',22)+'</button>':'')+'</div>';
 }
 /* The note says something the list has not been counted with yet: the one button counts again instead of adding. */
-const sayNewNote=s=>!!(s.ph&&s.img&&s.note.trim()!==(s.seen||''));
+const sayUncounted=s=>!!(s.ph&&s.img&&s.note.trim()!==(s.seen||''));
+/* Counting again did not come through (no signal, no answer, stopped): the list there is can be added as it stands, and one more try is a
+   button under the note. s.miss: the note that was not counted. */
+const sayMissed=s=>sayUncounted(s)&&s.miss===s.note.trim();
+const sayNewNote=s=>sayUncounted(s)&&!sayMissed(s);
 function sayListHtml(s){
   const err=s.err?'<p class="synote" role="status">'+esc(s.err)+'</p>':'';
   if(s.on==='cam')return'<div class="sycam"><div class="syct">'+esc(t('say.camTip'))+'</div><div class="sycv"><video id="sy_vid" playsinline muted autoplay></video><span>'+icon('camera',40)+esc(t('say.noCam'))+'</span></div>'+
@@ -701,7 +710,7 @@ function sayListHtml(s){
     '<div class="sytwo">'+[['mic','say.speak','sayListen()'],['camera','say.photo','sayCam()']].filter(function(x){return x[0]!=='mic'||micCan()}).map(function(x){return'<button type="button" onclick="'+x[2]+'">'+icon(x[0],34)+'<span>'+esc(t(x[1]))+'</span></button>'}).join('')+'</div>';
   const sum=saySum(L), fresh=s.fresh&&!sayCalm();s.fresh=false;
   const tip=sayHint(s,L), ai=L.some(function(l){return l.ai&&l.state==='ok'&&l.guess});
-  return err+(s.ph&&s.img?sayPh(s,'','')+sayNoteHtml(s):'')+
+  return err+(s.ph&&s.img?sayPh(s,'','')+sayNoteHtml(s)+(sayMissed(s)?uiBtn(t('say.recount'),'sayLook()','ghost',' id="sy_retry"'):''):'')+
     '<div class="syfound'+(fresh?' in':'')+'">'+
     '<div class="sytot" id="sy_tot" role="status">'+sayTotHtml(sum)+'</div>'+
     sayGroups(s,L).map(function(g,i,G){const w=G.length>1?sayWhere(s,g.w):null;
@@ -714,6 +723,7 @@ function saySum(L){
   return{n:ok.length,kcal:g('kcal'),p:g('p'),f:g('f'),c:g('c')};
 }
 function sayTotHtml(m){
+  if(!m.n&&sayWaits())return uiWaitIn(t('say.picking'));
   return'<span class="sykc num"><b>'+esc(m.kcal)+'</b> '+esc(t('say.kcal'))+'</span><span class="symc num">'+[['p','say.macP'],['f','say.macF'],['c','say.macC']].map(function(k){return'<span><b>'+esc(m[k[0]])+'</b>'+esc(t(k[1]))+'</span>'}).join('')+'</span>';
 }
 function sayBarHtml(s){
@@ -746,13 +756,16 @@ function sayPaint(){
   $('#sy_list').innerHTML=tr(sayListHtml(s));
   /* a list the AI or a voice brought: the sentence takes one line */
   $('#sy_top').classList.toggle('short',sayShort(s));
-  $('#sy_top').hidden=!sayTopOn(s);$('.syscr').dataset.on=s.on;
+  $('#sy_top').hidden=!sayTopOn(s);saySize();$('.syscr').dataset.on=s.on;
   if(x)x.classList.toggle('off',!s.t);
   sayFoot();micRun();camGuard();
 }
+/* A sentence longer than the line shows two whole lines, never a line cut through the middle. Not while
+   it is being typed in: the open field lies over the list, which stays where it is. */
+function saySize(){const b=$('#sy_top'), f=$('#sy_t');if(!b||!f||document.activeElement===f)return;b.classList.remove('two');if(b.classList.contains('short'))b.classList.toggle('two',f.scrollHeight>60)}
 function viewSay(){
   const s=sayNow(), l=sayLang();
-  foodMoreLoad();setTimeout(micRun,0);
+  foodMoreLoad();setTimeout(function(){saySize();micRun()},0);
   return'<div class="syscr" data-on="'+s.on+'">'+uiScreen({title:t('say.title'),compact:true,
     right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.howT'))+'" onclick="sayHowSheet()">'+uiInfoGlyph()+'</button><button type="button" class="sylang" aria-label="'+esc(t('say.lang',{lang:SAY_NAME[l]}))+'" onclick="sayLangSheet()"><span lang="'+l+'" translate="no">'+l.toUpperCase()+'</span>'+icon('down',14)+'</button>',
     body:'<div class="sybox'+(sayShort(s)?' short':'')+'" id="sy_top"'+(sayTopOn(s)?'':' hidden')+'>'+uiField({id:'sy_t',rows:2,aria:t('say.field'),place:t('say.fieldPh'),value:s.t,oninput:'sayTyped(this)'})+
