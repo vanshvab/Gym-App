@@ -20,7 +20,10 @@ const CARDIO_SUB={ride:'cardio.sub.ride',bike:'cardio.sub.bike',trainer:'cardio.
 const cardioSub=k=>CARDIO_SUB[k]?t(CARDIO_SUB[k]):'';
 /* The figure on the machine; outdoors the sport's own figure, drawn in its colour already. */
 const CARDIO_SPORT_PIC={run:'run',trail:'run',ride:'bike',walk:'walk',hike:'hike',pool:'swim',openwater:'swim',snowboard:'snow',ski:'snow'};
-const cardioSrc=k=>{const s=CARDIO_SPORT_PIC[k];return s?['/img/sport/'+s,'/img/sport/light/'+s]:['/img/eq/cardio/'+k,'/img/eq/cardio/'+k+'-l']};
+/* Machines cut out small in their sport's own colour (img/eq/cardio-s, 240 px; <k> on the dark ground of the sports' pictures, <k>-l cut out for the light tile): the violet picture turned by
+   a filter took its tile with it, greenish under a bike (30 Dec). */
+const CARDIO_OWN=['bike','airbike','trainer','treadmill'];
+const cardioSrc=k=>{const s=CARDIO_SPORT_PIC[k];if(CARDIO_OWN.indexOf(k)>=0)return['/img/eq/cardio-s/'+k,'/img/eq/cardio-s/'+k+'-l'];return s?['/img/sport/'+s,'/img/sport/light/'+s]:['/img/eq/cardio/'+k,'/img/eq/cardio/'+k+'-l']};
 /* Kinds whose own picture is still being drawn: a plain icon stands in, never another thing's picture (Ivan, 29 Dec: the outdoor
    bike shown for the smart trainer «не відповідає дійсності»). Its file goes to img/eq/cardio/<k>.webp and the line goes. */
 const CARDIO_NOPIC={};
@@ -28,7 +31,7 @@ function cardioImg(k,cls){
   if(k==='snowboard')return'<span class="cd-emo" aria-hidden="true">🏂</span>';      // the figure of snow is a skier
   if(CARDIO_NOPIC[k])return'<span class="cd-emo cd-ic" aria-hidden="true">'+icon(CARDIO_NOPIC[k],40)+'</span>';
   const s=CARDIO_SPORT_PIC[k], src=cardioSrc(k);
-  return['dk','lt'].map((x,i)=>'<img class="'+(cls||'sp-img')+' pic-'+x+(s?'':' cd-hue')+'" src="'+src[i]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()">').join('');
+  return['dk','lt'].map((x,i)=>'<img class="'+(cls||'sp-img')+' pic-'+x+(s||CARDIO_OWN.indexOf(k)>=0?'':' cd-hue')+'" src="'+src[i]+'.webp" alt="" width="96" height="96" loading="lazy" decoding="async" onerror="this.remove()">').join('');
 }
 /* The pictures of every kind, asked for once in a quiet moment after the app opens and only in the theme that is on, so the list
    opens with them. They came only when the list was opened, and again after every new version (Ivan, 28 Dec: «дуже довго
@@ -115,13 +118,12 @@ function cardioKindSheet(mode,ready){
   const c=document.getElementById('cdkcar'); if(c){c.dataset.at=at;requestAnimationFrame(()=>{c.scrollLeft=at*(c.firstElementChild?c.firstElementChild.offsetWidth:0);cdkMove()})}
 }
 const cdkNow=k=>'<h2>'+esc(cardioName(k))+'</h2>'+(cardioSub(k)?'<p>'+esc(cardioSub(k))+'</p>':'');
-/* the stage takes the big picture where there is one (the sport's mannequin, 640 px), else the drawn machine's cut-out in
-   both themes: the dark tile picture carries its own square of ground, which on the open sheet stood as a box round the
-   machine while the outdoor bike stood free (29 Dec) */
+/* the stage takes the big picture: the sport's mannequin, or the machine's (img/eq/cardio-big, 720 px, cut out, one file for both
+   themes, in its sport's colour already). The 192 px picture of a list, stretched over the stage, was a blur (Ivan, 30 Dec) */
 const cdkImg=k=>{const s=CARDIO_SPORT_PIC[k], big=s&&typeof sportBigSrc==='function'?sportBigSrc(s):'';
   if(big)return'<img class="cdk-img" src="'+big+'" alt="" draggable="false" decoding="async">';
   if(k==='snowboard'||CARDIO_NOPIC[k])return cardioImg(k,'cdk-img');
-  return'<img class="cdk-img cd-hue" src="'+cardioSrc(k)[1]+'.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">'};
+  return'<img class="cdk-img" src="/img/eq/cardio-big/'+k+'.webp" alt="" draggable="false" decoding="async" onerror="this.remove()">'};
 function cdkSlide(i){const c=document.getElementById('cdkcar');if(c&&c.firstElementChild)c.scrollTo({left:i*c.firstElementChild.offsetWidth,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 /* the same motion as gyMove: the card in the middle full size, the others smaller and dim (only dim with reduced motion) */
 function cdkMove(){

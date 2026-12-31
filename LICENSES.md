@@ -254,6 +254,11 @@ evened to one ground, and the lit muscles set to the app's violet. `<name>-l.web
 away, for the light theme. No real person, brand or text is in them. Each file says
 what it is in its XMP (`DigitalSourceType` = `trainedAlgorithmicMedia`). `test/exercise-icons.test.js` holds the folder.
 
+The machines of the «What are you riding today?» slider stand in `public/img/eq/cardio-big` (720 px, cut out, one file for both
+themes): the same illustrations from their originals, in their sport's colour; the smart trainer drawn on 30 Dec 2026 the same way, and `cardio-s`
+holds four of them small (240 px) for lists. `sport-big/bike.webp` was drawn anew the same day.
+Same note in the XMP; `test/cardio-start.test.js` holds both folders.
+
 ## Gym equipment pictures (`public/img/eq/gym`)
 
 One picture per station of `domain/stations.js` (69) six more (plate, no equipment, mat, chair, towel, backpack), and the attachments, small kit and household things of «My gyms» (`domain/gyms.js`), twice: `<id>.webp` for the dark theme and `<id>-l.webp` for the light

@@ -115,6 +115,21 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
     await E(()=>{NAV=[];render()}); await pg.waitForTimeout(300);
     eq(await E(()=>document.querySelector('#sportgo #spdplace').textContent.includes(cardioName('airbike'))),true,'a bike of no place says its own name');
   });
+  await t('every machine slides in with a sharp picture: a 192 px one stretched over the stage was a blur (30 Dec)',async()=>{
+    const fs=require('fs'),D=__dirname+'/../public/img/eq/cardio-big/';
+    const ks=await E(()=>CARDIO.filter(c=>!CARDIO_SPORT_PIC[c.k]&&c.k!=='row').map(c=>c.k).sort());
+    eq(fs.readdirSync(D).sort(),ks.map(k=>k+'.webp'),'one file for every machine that is a slide');
+    for(const k of ks){const b=fs.readFileSync(D+k+'.webp');   // VP8X: the alpha flag, then the canvas, 24 bits each, less one
+      eq([b.toString('latin1',8,16),!!(b[20]&16),b.includes('trainedAlgorithmicMedia'),b.length<80*1024,b.readUIntLE(27,3)+1>=700],['WEBPVP8X',true,true,true,true],k)}
+    eq([fs.readdirSync(D+'../cardio-s').sort(),fs.readdirSync(D+'../cardio-s').every(f=>{const b=fs.readFileSync(D+'../cardio-s/'+f);return b.includes('trainedAlgorithmicMedia')&&b.length<20*1024})],[await E(()=>CARDIO_OWN.flatMap(k=>[k+'.webp',k+'-l.webp']).sort()),true],'the small ones');
+    for(const m of ['bike','run'])eq(await E(async m=>{cardioKindSheet(m);const L=[...document.querySelectorAll('#cdkcar img')];await Promise.all(L.map(i=>i.decode()));
+      const r=L.filter(i=>i.naturalHeight<600||getComputedStyle(i).filter!=='none').map(i=>i.src);closeSheet();return r},m),[],m+': small, or coloured by a filter');
+  });
+  await t('a stationary bike from the watch wears the stationary bike, never the outdoor one (30 Dec); outdoors stays outdoors',async()=>{
+    eq(await E(()=>[{type:'spin',gtype:'indoor_cycling'},{type:'spin',gtype:'virtual_ride'},{type:'treadmill',gtype:'treadmill_running'},{type:'other',gtype:'indoor_rowing'},
+      {type:'other',gtype:'elliptical'},{type:'other',gtype:'stair_climbing'},{type:'spin',mach:'airbike'},{type:'bike',gtype:'road_biking'},{type:'run',gtype:'running'}].map(a=>(actImg(a).match(/src="([^"]+)"/)||[])[1])),
+      ['eq/cardio-s/bike','eq/cardio-s/trainer','eq/cardio-s/treadmill','eq/cardio/row','eq/cardio/elliptical','eq/cardio/stairs','eq/cardio-s/airbike','sport/bike','sport/run'].map(x=>'/img/'+x+'.webp'));
+  });
   await t('Start a run: one tap to the start, outdoors at first; the kind is changed there and that kind is the one that runs',async()=>{
     await clean(); await E(()=>{NAV=[];viewSet('sport.scope','run');setTab('train')}); await tap('#cd_entry');
     eq([await top(),await E(()=>document.querySelector('#cd_kind .k-value, #cd_kind').textContent.indexOf(cardioName('run'))>=0)],['cready',true],'outdoors stands chosen');
