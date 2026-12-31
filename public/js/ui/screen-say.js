@@ -766,7 +766,7 @@ function saySize(){const b=$('#sy_top'), f=$('#sy_t');if(!b||!f)return;
   f.style.height='0';b.classList.toggle('two',b.classList.contains('short')&&f.scrollHeight>60);f.style.height=''}
 function viewSay(){
   const s=sayNow(), l=sayLang();
-  foodMoreLoad();setTimeout(function(){saySize();micRun()},0);
+  foodMoreLoad();queueMicrotask(saySize);setTimeout(micRun,0);   // the size before the first frame, so nothing moves after it
   return'<div class="syscr" data-on="'+s.on+'">'+uiScreen({title:t('say.title'),compact:true,
     right:'<button type="button" class="iconbtn plain" aria-label="'+esc(t('say.howT'))+'" onclick="sayHowSheet()">'+uiInfoGlyph()+'</button><button type="button" class="sylang" aria-label="'+esc(t('say.lang',{lang:SAY_NAME[l]}))+'" onclick="sayLangSheet()"><span lang="'+l+'" translate="no">'+l.toUpperCase()+'</span>'+icon('down',14)+'</button>',
     body:'<div class="sybox'+(sayShort(s)?' short':'')+'" id="sy_top"'+(sayTopOn(s)?'':' hidden')+'>'+uiField({id:'sy_t',rows:2,aria:t('say.field'),place:t('say.fieldPh'),value:s.t,oninput:'sayTyped(this)'})+
