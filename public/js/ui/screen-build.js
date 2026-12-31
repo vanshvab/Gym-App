@@ -45,7 +45,9 @@ const sbTyped=x=>x.name&&x.name!==sbAuto(x.sport,x.steps)&&x.name!==sbAuto(x.spo
 /* A ready workout keeps its own name ("Sweet spot 3 × 12") for as long as its main part is still the one it is named by. */
 const sbTplOf=x=>{const k=calTpl(x);return x.prep?'':!x.name&&CAL_TPL_NAME[k]?k:calTplKeys(x.sport).find(k=>x.name===calTplName(k,x.sport))||''};
 const sbOwn=()=>{const a=sbAuto(SB.sport,SB.steps), k=SB.tpl;return k&&STW_TPL[k]&&a===sbAuto(SB.sport,calTplOnce(k,SB.sport).steps)?calTplName(k,SB.sport):a};
-function sbName(el){SB.name=el.value;const h=$('#sb_w');if(h)h.value=sbPack();uiDirty(el);sbToolsNow()}
+/* A long name goes on to the next line (31 Dec); it is one line of text all the same. */
+function sbNameFit(el){el.style.height='auto';el.style.height=el.scrollHeight+'px'}
+function sbName(el){if(/[\r\n]/.test(el.value))el.value=el.value.replace(/[\r\n]+/g,' ');sbNameFit(el);SB.name=el.value;const h=$('#sb_w');if(h)h.value=sbPack();uiDirty(el);sbToolsNow()}
 /* One place every change goes through: drawn, and kept in the draft at once. A change made with a tap leaves the steps where
    they stand under the finger, however tall what is said above them becomes (sbHold); let_: the tap was on
    what is said, or in a sheet, so no step is under it. */
@@ -264,7 +266,7 @@ function viewCalEdit(p){
   const date=sbDate(), m=sbAim(), out=[];
   if(SB.back&&!p.cal&&!p.id)out.push('<div class="sb-dr"><span><b>'+esc(t('build.draft'))+'</b></span>'+uiBtn(t('build.draftNew'),'sbAnew()','sm')+'</div>');
   if(SB.old)out.push(uiList([uiRow({raw:true,cls:'zn-row',pic:uiPic('undo'),label:esc(t('build.old')),sub:esc(t('build.oldSub')),onclick:'sbOld()'})]));
-  out.push('<div class="sb-head"><input type="text" id="sb_n" class="sb-name" maxlength="60" autocomplete="off" value="'+esc(SB.name)+'" placeholder="'+esc(sbOwn())+'" aria-label="'+esc(t('build.name'))+'" oninput="sbName(this)"><div class="sb-tl"><div id="sb_top">'+sbTop(date)+'</div><div class="sb-tools">'+sbTools()+'</div></div>'+sbHid()+
+  out.push('<div class="sb-head"><textarea rows="1" id="sb_n" class="sb-name" maxlength="60" autocomplete="off" placeholder="'+esc(sbOwn())+'" aria-label="'+esc(t('build.name'))+'" enterkeyhint="done" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur()}" oninput="sbName(this)">'+esc(SB.name)+'</textarea><div class="sb-tl"><div id="sb_top">'+sbTop(date)+'</div><div class="sb-tools">'+sbTools()+'</div></div>'+sbHid()+
     '<div id="sb_ver" aria-live="polite" style="min-height:'+(SB.vh||0)+'px">'+sbVerdict(date)+'</div></div>');
   const isNew=!p.cal&&!p.id, rep=+p.rep||1, tp=isNew?sbTpls():[];
   if(tp.length)out.push(sbTplStrip(tp,date));
@@ -373,6 +375,7 @@ function sbMoreOn(){SB.more=!SB.more;sbSet()}
 /* The strips of zones and templates: the chosen one in sight when they come, then where the finger left them. */
 function sbSettle(){
   if(!SB)return;
+  const n=$('#sb_n'); if(n)sbNameFit(n);
   [['#sb_zs','zx'],['#sb_ts','tx']].forEach(function(q){
     const z=$(q[0]), k=q[1]; if(!z)return;
     if(SB[k]==null){const on=z.querySelector('[aria-checked="true"],[aria-pressed="true"]');SB[k]=on?Math.max(0,on.offsetLeft-z.offsetLeft-(z.clientWidth-on.offsetWidth)/2):0}
@@ -428,7 +431,7 @@ function sbEdit(s){
       '<button type="button" class="sb-pm" aria-label="'+esc(t('build.cadOff'))+'" onclick="sbCadOff('+q+')">'+icon('trash',20)+'</button></div></div>':'',
     /* what an ordinary step does not need: one tap away */
     '<button type="button" class="sb-more" aria-expanded="'+!!SB.more+'" onclick="sbMoreOn()">'+esc(t('build.moreT'))+'<i class="sb-ch" aria-hidden="true">'+icon('down',18)+'</i></button>',
-    SB.more?'<div class="sb-g">'+seg('sbkind','build.kind',s.k,'sbKind('+q+',{v})',STW_KINDS.map(k=>[k,t(SB_K[k])]))+
+    SB.more?'<div class="sb-g">'+'<div class="sb-kd" role="tablist" aria-label="'+esc(t('build.kind'))+'">'+STW_KINDS.map(k=>'<button type="button" role="tab" aria-selected="'+(k===s.k)+'" onclick="sbKind('+q+',\''+k+'\')">'+esc(t(SB_K[k]))+'</button>').join('')+'</div>'+
       uiList([!lap&&(sbThr(zm)>0||s.tgt&&s.tgt.of)?sbCk(!!up,'build.ramp','build.rampSub',{},'sbRamp('+q+')'):'',cu&&!cad?uiRow({raw:true,cls:'zn-row',label:esc(t('build.cad')),sub:esc(t('build.cadSub',{v:cu})),end:'<span class="sb-pl">'+icon('plus',20)+'</span>',onclick:'sbCadOn('+q+')'}):'',
         w.at>0?uiRow({raw:true,pic:uiPic('up'),label:esc(t('build.up')),onclick:'sbHopTo('+q+',-1)'}):'',w.at<w.list.length-1?uiRow({raw:true,pic:uiPic('down'),label:esc(t('build.down')),onclick:'sbHopTo('+q+',1)'}):'',
         uiRow({raw:true,pic:uiPic('plus'),label:esc(t('build.after')),onclick:'sbAfter('+q+')'}),uiRow({raw:true,pic:uiPic('copy'),label:esc(t('build.copy')),onclick:'sbCopy('+q+')'}),can?uiRow({raw:true,pic:uiPic('trash'),label:esc(t('build.del')),onclick:'sbDel('+q+')'}):''].filter(Boolean))+'</div>':''];

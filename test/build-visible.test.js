@@ -9,7 +9,7 @@ let pass=0,fail=0;
 const t=(n,f)=>Promise.resolve().then(f).then(()=>{pass++;console.log('PASS '+n)},e=>{fail++;console.log('FAIL '+n+': '+e.message)});
 const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw new Error((m||'')+' got '+x+' want '+y)};
 const W={en:{build:'Build a workout',ready:'Ready workouts',mine:'My workouts',log:'Log a finished workout',today:'Today',startBike:'Start a ride'},
-  uk:{build:'Скласти тренування',ready:'Готові тренування',mine:'Мої тренування',log:'Записати зроблене тренування',today:'Сьогодні',startBike:'Почати вело'}};
+  uk:{build:'Скласти тренування',ready:'Готові тренування',mine:'Мої тренування',log:'Записати зроблене тренування',today:'Сьогодні',startBike:'Почати поїздку'}};
 (async()=>{
   await Promise.all(['en','uk'].map(async lang=>{
     const P=await boot({lang,seed:'lifter',clock:'2026-12-10T09:00:00+01:00',page:{viewport:{width:390,height:844},timezoneId:'Europe/Oslo'}});

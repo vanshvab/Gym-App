@@ -22,7 +22,7 @@ const {A11Y}=require('./a11y-lint.test.js');
    only where no selector names it). */
 const ON="ST.settings.newDesign=true;NAV=[];";
 const CASES=[
-  {n:'«Почати вело» (Sport · Bike; the main button since 28 Dec, «Скласти тренування» before): the main button keeps its text and loses its fill',
+  {n:'«Почати поїздку» (Sport · Bike; the main button since 28 Dec, «Скласти тренування» before): the main button keeps its text and loses its fill',
    theme:'dark', go:ON+"viewSet('sport.scope','bike');TAB='train'", find:"#sportgo button.primary", fault:'fill'},
   {n:'«+ Додати їжу» (Food): the main button keeps its dark text and loses its fill',
    theme:'dark', go:ON+"viewSet('food.scope','log');TAB='food'",

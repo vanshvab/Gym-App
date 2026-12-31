@@ -26,10 +26,11 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       is(await ev(()=>document.querySelector('.cal-c.sel')?.dataset.d),'2026-12-10');
       await ev(()=>{navBack();calBlockStep(-1)});
     });
-    await t('from Sport to a planned workout in four taps, and it is there after a reload',async()=>{
+    await t('from Sport to a planned workout in five taps, its steps seen first, and it is there after a reload',async()=>{
       await ev(()=>{NAV=[];TAB='train';viewSet('sport.scope','bike');render()});
       await tap('.calb-h .k-btn','Full calendar');is(await ev(()=>[NAV[NAV.length-1].screen,calView(),viewOf('cal.view','w')]),['cal','m','w'],'the month, and the kept week is not overwritten');await ev(()=>calViewTo('w'));await wait();
       await tap('.cal-plus','Fri');await tap('.cal-tpl','Short hard 5 × 3');
+      is((await live()).length,0,'a tap only shows it');must(/Fri 11 Dec/.test(await text('#calw_day')),await text('#calw_day'));await tap('#calw_day');
       is(await live(),[{date:'2026-12-11',sport:'bike',src:'stw',kind:'',dur:null,stw:'tpl:vo2',skip:false}]);
       await p.reload();await p.waitForFunction(()=>typeof ST!=='undefined'&&ST.cal);await wait(600);
       is((await live()).length,1,'after the reload');
@@ -138,7 +139,7 @@ const is=(a,b,m)=>{const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       await tap('.k-row','Not this workout');await tap('.k-row','Look for the workout again');must(/Done/.test(await text('.cal-st')),'not matched again');
     });
     await t('a run added while the calendar shows Bike is seen on its day',async()=>{
-      await reset();await open();await tap('.cal-plus','Sat');await tap('.k-segrow button','Run');await tap('.cal-tpl','Threshold');
+      await reset();await open();await tap('.cal-plus','Sat');await tap('.k-segrow button','Run');await tap('.cal-tpl','Threshold');await tap('#calw_day');
       must(/Sat12.*Threshold 3 × 10/.test(await text('.cal-day')),await text('.cal-day'));
     });
     await t('a ride without power or pulse has an unknown load, not zero, and an unplanned workout fills no bar',async()=>{

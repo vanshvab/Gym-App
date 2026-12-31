@@ -6272,7 +6272,7 @@ html.pad .sheet{max-height:min(88dvh,calc(var(--vvh,100dvh) - var(--padh,0px) - 
 [data-pad],label:has([data-pad]){caret-color:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .fdamt:has([data-pad].padon),[data-pad].padon:not(.fdamt *){box-shadow:inset 0 0 0 2px var(--bm-hi)}
 [data-pad].fresh{color:var(--fg)}
-[data-pad].fresh::selection{background:color-mix(in srgb,var(--bm-hi) 40%,transparent)}
+[data-pad].fresh::selection{background:color-mix(in srgb,var(--sport,var(--bm-hi)) 40%,transparent)}
 /* It slides down and fades as the keyboard rises, and back as it goes —
    transform and opacity only, in step with the iOS keyboard (~250 ms,
    ease-out on the way back); hidden from taps and VoiceOver once away.
@@ -7075,10 +7075,11 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .wt>.k-stack{gap:var(--sp-6)}.wt .k-list{background:none;border-radius:0;overflow:visible}.wt .k-list>.k-row,.wt .k-list>.swrow{padding-left:0;padding-right:0}
 /* building a workout (ui/screen-build.js) */
 .sb{--sb-in:color-mix(in srgb,var(--fg) 9%,transparent)}
-.sb input.sb-name{display:block;min-height:0;box-shadow:none;border-radius:0;width:100%;height:44px;padding:0 2px;border:0;background:none;color:var(--fg);font:700 26px/1.2 var(--font-ui);letter-spacing:-.02em;text-overflow:ellipsis}.sb input.sb-name::placeholder{color:var(--fg);font-weight:700;opacity:1}
+.sb textarea.sb-name{display:block;min-height:0;box-shadow:none;border-radius:0;width:100%;height:44px;padding:0 2px;border:0;background:none;color:var(--fg);font:700 26px/1.2 var(--font-ui);letter-spacing:-.02em;text-overflow:ellipsis}.sb textarea.sb-name::placeholder{color:var(--fg);font-weight:700;opacity:1}
 .sb-sum{display:flex;flex-wrap:wrap;gap:0 var(--sp-4);margin:2px 2px 0;font-size:15px;color:var(--fg-2)}
 .sb-gr{height:70px;margin-top:14px;display:flex;align-items:flex-end}.sb-gr i{display:block;min-width:0;border-radius:min(6px,30%)}.sb-gr i.lap{-webkit-mask:linear-gradient(90deg,#000 25%,transparent);mask:linear-gradient(90deg,#000 25%,transparent)}
 #sb_ver>*{margin-top:var(--sp-4)}
+.sb textarea.sb-name{resize:none;overflow:hidden;min-height:44px}.sb-kd{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--sb-in,var(--ctl))}.sb-kd button{min-height:44px;border:0;border-radius:11px;background:none;color:var(--fg);font-size:14px;font-weight:600}.sb-kd button[aria-selected="true"]{background:var(--fg);color:var(--bg)}
 .sb-dr{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border-radius:18px;background:var(--tile)}.sb-dr span{flex:1;min-width:0}.sb-dr b{display:block;font-size:15px;font-weight:600}
 .sb-ok{display:flex;gap:12px;padding:0 2px}.sb-ok svg,.sb-ad>svg{flex:none;margin-top:1px;color:var(--warn)}.sb-ok svg{color:var(--ok)}.sb-ok b,.sb-ad b{display:block;font-size:16px;font-weight:600}.sb-ok small{display:block;margin-top:2px;font-size:14px;color:var(--fg-2)}
 .sb-ad{display:flex;gap:12px;padding:15px 16px;border-radius:18px;background:var(--tile)}.sb-ad>div{min-width:0}.sb-ad p{margin:4px 0 0;font-size:14.5px;line-height:1.38;color:var(--fg-2)}.sb-ad p:first-child{margin:0;color:var(--fg)}

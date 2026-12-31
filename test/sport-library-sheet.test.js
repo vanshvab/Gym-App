@@ -79,9 +79,12 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       eq(await E(()=>[NAV[NAV.length-1].screen,JSON.stringify(SB.steps.map(s=>s.k))===JSON.stringify(stwFromTpl('vo2','run').steps.map(s=>s.k)),calList().length,($('#sb_n').value||$('#sb_n').placeholder)===calTplName('vo2','run')]),['calEdit',true,0,true]);
       await E(()=>navBack());await pg.waitForTimeout(400);eq(await E(()=>!!document.querySelector('.sheet #calw_now')),true,'Back brings the card again');
     });
-    await t('['+lang+'] from the calendar’s own day a ready workout still goes there at once',async()=>{
+    await t('['+lang+'] from the calendar’s own day a ready workout is looked at like any other, and its first button puts it on that day',async()=>{
       await run('run');await E(()=>go('calAdd',{sport:'run',date:'2026-12-30'}));await pg.click('.cal-tpl:nth-child(1)');
-      eq(await E(()=>[calList().map(x=>x.date),!!document.querySelector('.sheet #calw_pick')]),[['2026-12-30'],false]);
+      eq(await E(()=>[calList().length,!!document.querySelector('.sheet #calw_pick'),!!document.querySelector('.sheet .cal-rep,.sheet .cal-zc')]),[0,true,true],'nothing is added unseen');
+      await pg.click('#calw_day');eq(await E(()=>[calList().map(x=>x.date),!!document.querySelector('.sheet #calw_pick')]),[['2026-12-30'],false]);
+      await E(()=>{NAV=[];render();go('calAdd',{sport:'run',date:'2026-12-30'})});await pg.click('.cal-tpl:nth-child(1)');
+      eq(await E(()=>[document.querySelector('#calw_day').tagName,!!document.querySelector('#calw_day .cal-on'),calList().length]),['BUTTON',true,1],'the same day twice');await E(()=>closeSheet());
     });
     await t('['+lang+'] Other can be started too: every machine and outdoors to choose from',async()=>{
       await run('other');await pg.click('#cd_entry');eq(await top(),'cstart');
@@ -96,7 +99,7 @@ function eq(a,b,m){const x=JSON.stringify(a),y=JSON.stringify(b);if(x!==y)throw 
       eq(await E(()=>NAV[NAV.length-1].params.plan===calList()[0].id),true);await E(()=>{NAV=[];render()});
     });
     await t('['+lang+'] Start is never offered for a plan done, waiting to be matched, skipped, of tomorrow, or while a session runs',async()=>{
-      const gen=lang==='en'?'Start a ride':'Почати вело';
+      const gen=lang==='en'?'Start a ride':'Почати поїздку';
       const look=async(make,why)=>{await run('bike');const id=await E(make);await pg.waitForTimeout(150);
         const b=await pg.textContent('#cd_entry');if(!b.startsWith(gen)&&!/·/.test(b))throw new Error(why+': page Start reads '+b);
         if(id){await E(id=>{go('calItem',{id})},id);if(await E(()=>!!document.querySelector('#calitem_go')))throw new Error(why+': its page offers Start')}
