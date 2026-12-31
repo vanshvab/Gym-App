@@ -24,7 +24,7 @@ function swyStepTx(s,x,i,n){
 function swyStepsCard(p,s,x){
   const open=spdPlace('swim')==='open', l=swySteps(s,open?0:swimPool()); if(l.length<2)return'';
   return'<div class="card" id="swysteps"><div class="spw-hd"><b>'+esc(t('swday.stepsT'))+'</b></div>'+l.map((y,i)=>{const a=swyStepTx(s,y,i,l.length), hot=y.k==='main'&&(s.hard>0||s.f==='steady')&&!(s.f==='test'&&y.n>1), k=y.dr&&swdShown({dr:y.dr}), tag=k?'button type="button"':'div';
-    return'<'+tag+' class="swy-s'+(hot?' hot':'')+'"'+(k?' onclick="swdInfo(\''+k+'\','+calArg(x.id)+')"':'')+'><span><b>'+esc(a.b)+'</b><small>'+esc(a.s)+'</small></span><span class="v"><b>'+esc(y.n>1?t('swfree.set',{n:y.n,m:swfMet(y.m)}):swfMet(y.m))+'</b>'+(y.len?'<small>'+esc(t('swday.lensS',{n:y.len}))+'</small>':'')+'</span></'+(k?'button':'div')+'>'}).join('')+'</div>';
+    return'<'+tag+' class="swy-s"'+(hot?' data-hot':'')+(k?' onclick="swdInfo(\''+k+'\','+calArg(x.id)+')"':'')+'><span><b>'+esc(a.b)+'</b><small>'+esc(a.s)+'</small></span><span class="v"><b>'+esc(y.n>1?t('swfree.set',{n:y.n,m:swfMet(y.m)}):swfMet(y.m))+'</b>'+(y.len?'<small>'+esc(t('swday.lensS',{n:y.len}))+'</small>':'')+'</span></'+(k?'button':'div')+'>'}).join('')+'</div>';
 }
 function swyCards(p,x,done){
   const s=x.sport==='swim'&&spdSlot(p,x), w=s&&p.weeks.find(y=>y.w===x.prep.w); if(!w)return'';

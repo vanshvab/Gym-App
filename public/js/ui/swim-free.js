@@ -109,7 +109,7 @@ const swfKmSl=(v,tick,put)=>splSlider({id:'swfkm',label:t('swfree.dist'),unit:t(
 const swfThr=()=>{const r=thrRec('css','swim',today());return r?r.v:0};
 const swfThrCard=()=>{const v=swfThr();return'<div class="card">'+swfHd(t('swfree.thrT'),v?t('swfree.thrV',{v:fmtDur(Math.round(100/v))}):'')+swfP(t(v?'swfree.thrP':'swfree.thrNo'))+(v?'':'<div class="bkd-b">'+uiBtn(t('swfree.thrGo'),"go('thrTest',{kind:'css',sc:'swim'})")+'</div>')+'</div>'};
 /* One line of a list of weeks: when, what, how. */
-const swfTx=(w,a,b,now)=>'<div class="swf-t'+(now?' now':'')+'"'+(now?' aria-current="true"':'')+'><span>'+esc(w)+'</span><div><b>'+esc(a)+'</b>'+(b?'<small>'+esc(b)+'</small>':'')+'</div></div>';
+const swfTx=(w,a,b,now)=>'<div class="swf-t"'+(now?' aria-current="true"':'')+'><span>'+esc(w)+'</span><div><b>'+esc(a)+'</b>'+(b?'<small>'+esc(b)+'</small>':'')+'</div></div>';
 const SWF_TT=['swfree.t1','swfree.t2','swfree.t3','swfree.t4','swfree.t5','swfree.t6'];
 const swfTechList=(now)=>'<div class="card">'+swfHd(t('swfree.techList'),'')+SWF_TECH.map((l,i)=>swfTx(t('spown.wk',{n:i+1}),t(SWF_TT[i]),l.map((k,j)=>j?swfLow(t(SWD_TX[k][0])):t(SWD_TX[k][0])).join(', '),i+1===now)).join('')+'</div>';
 function swfOpenCards(W,amt,own){
