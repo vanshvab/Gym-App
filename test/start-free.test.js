@@ -94,7 +94,7 @@ const without=(name,from,to,f)=>t('put back: '+name+' is caught',()=>{
   finally{X=keep}});
 without('no warm-up walk',"st=[['warm',sec(STF_C25K.WARM)]]","st=[]",'every run of the nine weeks');
 without('a week of NHS with a walk left out','[[3,1.5,5,2.5,3,1.5,5]]','[[3,1.5,5,3,1.5,5]]','every run of the nine weeks');
-without('a climb not counted','km+(up>0?up/STF_TRAIL.PER:0)','km','a trail start is its distance');
+without('a climb not counted','km+(up>0?up/stfPer(sp):0)','km','a trail start is its distance');
 without('a trail long run left flat',"if(s.k!=='long')return s;","return s;",'a long run of 11 flat');
 without('a plan with no start that asks for it','if(stfRaced(p)){','if(1){','running regularly');
 

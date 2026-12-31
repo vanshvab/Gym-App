@@ -78,7 +78,7 @@ function splFirmSub(p,s,date){
    Save shows the coming weeks first. */
 const splTuneId=p=>'splanTune:'+p.sports[0]+':'+p.id+'-'+p.rev;
 const splOwnTx=o=>JSON.stringify(stpOwn({own:o}));
-const splTuneWas=p=>({st_days:p.days.join(','),st_long:p.longOn==null?'auto':String(p.longOn),st_fast:p.fast==null?'auto':String(p.fast),st_size:p.size,st_date:p.to,st_goal:p.goal.sec?splClock(p.goal.sec):'',st_own:splOwnTx(p.own),st_amt:p.amt||'',st_ground:p.ground||''});
+const splTuneWas=p=>({st_days:p.days.join(','),st_long:p.longOn==null?'auto':String(p.longOn),st_fast:p.fast==null?'auto':String(p.fast),st_size:p.size,st_date:p.to,st_goal:p.goal.sec?splClock(p.goal.sec):'',st_own:splOwnTx(p.own),st_amt:String(p.amt||''),st_ground:p.ground||''});
 function splTuneNow(p){
   const w=splTuneWas(p), d=(formDraftOf(splTuneId(p))||{}).f, f=d?Object.assign({},w,{st_goal:''},d):w, days=String(f.st_days).split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
   const longOn=/^[0-6]$/.test(f.st_long)&&days.indexOf(+f.st_long)>=0?+f.st_long:null, fast=/^[0-2]$/.test(f.st_fast)?+f.st_fast:null, size=STP_SIZES.indexOf(f.st_size)>=0?f.st_size:p.size;
@@ -126,7 +126,7 @@ function viewSplanTune(q){
     splRtCard(T,'<div class="spw-hd"><b>'+esc(t('spown.plan'))+'</b><span class="'+v[1]+'">'+esc(v[0])+'</span></div>',
       '<div class="spw-ax"><span>'+esc(t('spown.wk',{n:1}))+'</span>'+(N.moved&&T.a?'<span>'+esc(t('spown.dashed'))+'</span>':'')+'<span>'+esc(t('spown.wk',{n:T.weeks[T.weeks.length-1].w}))+'</span></div><div class="spw-f">'+fig(splN(Math.max(...l)),'spown.peakKm')+fig(splN(stpFarOf(T.weeks)),'spown.farKm')+fig(splHM(time),'spown.topTime')+'</div>')+
     (N.moved&&!T.a?'<p class="spl-p">'+esc(t('splan.againNone'))+'</p>':T.a&&!T.a.b.ok?'<p class="spl-p">'+esc(t('splan.againNo',{date:splDay(T.a.patch.to)}))+'</p>':'')+
-    (stmMode(p)?stmTune(sc,p,c):splGroup(t(splS(sc,'spown.howMuch','spown.howMuchB','spown.howMuchS')),uiSeg({id:'splsize',label:t('spown.howMuch'),cur:c.size,fit:true,act:"splSizePut('"+sc+"',{v})",items:[['easy',t('spown.less')],['mid',t('spown.middle')],['hard',t('spown.moreV')]]})))+(p.ground?stmGroundTiles(c.ground,"splTunePut('"+sc+"',{st_ground:{v}})"):'')+
+    (stmMode(p)?stmTune(sc,p,c):splGroup(t(splS(sc,'spown.howMuch','spown.howMuchB','spown.howMuchS')),uiSeg({id:'splsize',label:t('spown.howMuch'),cur:c.size,fit:true,act:"splSizePut('"+sc+"',{v})",items:[['easy',t('spown.less')],['mid',t('spown.middle')],['hard',t('spown.moreV')]]})))+(p.ground?(sc==='bike'?bkfGround:stmGroundTiles)(c.ground,"splTunePut('"+sc+"',{st_ground:{v}})"):'')+
     splGroup(t('spown.howHard'),uiSeg({id:'spldiff',label:t('spown.howHard'),cur:own.diff||c.size,fit:true,act:"splDiffPut('"+sc+"',{v})",items:[['easy',t('spown.soft')],['mid',t('spown.even')],['hard',t('spown.dare')]]}))+
     splGroup(t('spown.yourWeek'),uiList([row('calendar',t(splS(sc,'spown.runsN','spown.ridesN','spown.swimsN'),{n:c.days.length}),t('spown.weekSub',{days:splDaysTx(c.days),day:splWdN(ld)}),"go('splanWeek',{sc:'"+sc+"'})"),
       row(sc,t('splan.fastT'),fast?t('splan.fastN',{n:fast})+'. '+kinds:t('splan.fast0'),"splProGo('"+sc+"','fast')"),
@@ -360,7 +360,7 @@ function splEvPut(sc,k){
 
 /* ---------- the whole plan by days ---------- */
 function splWhole(p){
-  const sp=p.sports[0], l=p.weeks.map((_,i)=>splWkKm(p,i)), now=splNow(p), gym=stpGym().days, n=v=>splN(v).replace(/[.,]5$/,'½'), begun=today()>=p.from;
+  const sp=p.sports[0], hrs=sp==='bike', l=p.weeks.map((w,i)=>hrs?bkfMin(w)/60:splWkKm(p,i)), now=splNow(p), gym=stpGym().days, n=v=>splN(v).replace(/[.,]5$/,'½'), begun=today()>=p.from;
   const cell=(w,i,d)=>{
     const s=(w.slots||[]).find(y=>y.d===d), race=i===p.weeks.length-1&&d===wdOf(p.to), say=x=>' aria-label="'+esc(t('spown.cell',{w:w.w,day:splWdN(d),what:x}))+'" role="img"';
     if(race)return'<i class="lg" style="--m:var(--fg)"'+say(t('splan.race')+' '+splKm(p.goal.km))+'>'+n(Math.round(p.goal.km))+'</i>';
@@ -368,9 +368,9 @@ function splWhole(p){
     return gym.indexOf(d)>=0&&i>=now?'<i style="--m:var(--mode-gym)"'+say(t('splan.gym'))+'></i>':'<i aria-hidden="true"></i>';
   };
   const key=(c,k)=>'<span><i style="background:'+c+'"></i>'+esc(t(k))+'</span>';
-  return'<div class="spw"><div class="card"><div class="spw-hd"><b>'+esc(splPlanName(p))+'</b><span>'+esc(splDay(p.to))+'</span></div>'+splRoute(l,{now:begun?now:0,h:140,ic:sp,id:'all',label:splRtAria(l)})+'</div>'+
+  return'<div class="spw"><div class="card"><div class="spw-hd"><b>'+esc(splPlanName(p))+'</b><span>'+esc(splDay(p.to))+'</span></div>'+splRoute(l,{now:begun?now:0,h:140,ic:sp,id:'all',label:hrs?t('bkfree.hours',{a:bkfHM(l[0]*60),b:bkfHM(Math.max(...l)*60)}):splRtAria(l)})+(hrs?'<div class="spw-ax"><span>'+esc(t('bkfree.perWeek'))+'</span><span>'+(stfRaced(p)?esc(t('bkfree.start')):'')+'</span></div>':'')+'</div>'+
     '<div class="card"><div class="spw-x"><span class="h"></span>'+[0,1,2,3,4,5,6].map(d=>'<span class="h">'+esc(splWdN(d))+'</span>').join('')+'<span class="h k">'+esc(t('spown.km'))+'</span>'+
-      p.weeks.map((w,i)=>'<span class="w'+(begun&&i===now?' now':'')+'">'+esc(t('spown.wk',{n:w.w}))+'</span>'+[0,1,2,3,4,5,6].map(d=>cell(w,i,d)).join('')+'<span class="k">'+esc(splN(l[i]))+'</span>').join('')+'</div>'+
+      p.weeks.map((w,i)=>'<span class="w'+(begun&&i===now?' now':'')+'">'+esc(t('spown.wk',{n:w.w}))+'</span>'+[0,1,2,3,4,5,6].map(d=>cell(w,i,d)).join('')+'<span class="k">'+esc(splN(splWkKm(p,i)))+'</span>').join('')+'</div>'+
       '<div class="spw-lg">'+key('var(--sport)','spown.lgHard')+key('color-mix(in srgb,var(--sport) 45%,var(--tile))','spown.lgEasy')+(gym.length?key('var(--mode-gym)','spown.lgGym'):'')+key('var(--fg)','spown.lgRace')+'</div></div></div>';
 }
 
