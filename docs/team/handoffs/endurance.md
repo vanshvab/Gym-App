@@ -416,3 +416,16 @@ Branch `wave2/health`, cut from `fix/garmin-stats` (b1ca64ff, PR #98). Ivan, 15 
 - Sources S1120–S1122 (all level D: the weeks, reps and the ramp's shape are our own). Test `test/start-more.test.js`.
 - Open: sliders not tried on a real iPhone; bike and swim have only what #680 and #689 gave; the live clock does not lead
   through the steps yet.
+
+## 30 Dec 2026 — cycling programs with no start, a mountain start, a ride explained and cut, a threshold moved (Ivan, of the picture velo-programy: «Так, будуй усі»)
+
+- `domain/bike-free.js`, `domain/bike-day.js`, `ui/bike-free.js`, `ui/bike-day.js`, strings `bkfree`, `bkday`, on top of
+  start-free.js, start-more.js and bike-plan.js; nothing that was there is gone.
+- No start: Raise your threshold, Stronger uphill (they grow, a test in week 8), Little time, Keep your form (they hold the hours
+  of `p.amt`), Start riding (eight weeks from 65 to 150 min, `free:'c25k'` for the bike). `p.where` `mix` puts the firm rides on
+  the trainer and the rest outside; a place chosen for today wins (`viewSet('bike.placeDay')`).
+- Mountain start: `goal.up` and `ground` for the bike, 45 m climbed = 1 flat km (S809, worked out from the power equation).
+- Today's card: why this ride, and the same one in 40 (the long one in 90) minutes, undone by Undo. After the test, or a ride with
+  a better 20 minutes, the threshold is offered (`bikeThr`): Apply or Keep; the plan's targets are percents and follow.
+- A bike plan's weeks show in hours. Sources S806–S809. Tests `test/bike-free.test.js`, `test/bike-free-screen.test.js`.
+- Open: sliders not tried on a real iPhone; more ready bike workouts; the same ride read back from Zwift.

@@ -78,6 +78,14 @@ const ULTRA_BIKE="stpMake({sport:'bike',km:480,n:3,date:addDays(weekStart(today(
 const COURSE=km=>"{const a=Array.from({length:Math.round("+km+"*10)+1},(_,i)=>Math.round((120+45*Math.sin(i/22)+18*Math.sin(i/7))*10)/10);let u=0,d=0;for(let i=1;i<a.length;i++){const z=a[i]-a[i-1];if(z>0)u+=z;else d-=z}"+
   "window.__rpc={name:'',km:"+km+",step:.1,alt:a,up:Math.round(u),down:Math.round(d)}};";
 const RACE=(sp,k)=>"{const p=stpOn('"+sp+"'),id=p.race.slice(2);"+(k?"calSet(id,{course:window.__rpc});":"")+"NAV=[{screen:'"+(k==='km'?'racePaceKm':'racePace')+"',params:{id}}]};";
+/* four rides a week in the hills of autumn: 40, 40, 40 and 61 km, 1:36 and 2:26; the program to raise the threshold; the first ride
+   like this one on today; its test done two days ago at 243 W for 20 minutes */
+const BIKES=FILL+';'+ZERO+"ST.activities=ST.activities.filter(a=>!/^spb/.test(a.id));for(let w=0;w<14;w++)[[1,40],[3,40],[5,40],[6,61]].forEach(([d,km],i)=>ST.activities.push({id:'spb'+w+i,type:'bike',date:addDays(weekStart(today()),d-7*(w+1)),t:'17:30',dist:km,dur:km*2.4,hr:135,source:'manual'}));ST.activities.sort((a,b)=>a.date<b.date?1:-1);save();";
+const LIFT="stmMake({sport:'bike',mode:'lift',days:[1,3,5,6],pain:false,where:'out'});";
+const MOUNT="stpMake({sport:'bike',km:100,up:1500,ground:'hills',date:addDays(weekStart(today()),139),days:[1,3,5,6],size:'easy',name:''});";
+const BIKEOF=f=>"{const l=calList().filter(x=>x.prep&&x.sport==='bike'&&x.date>=today()),x=l.find(x=>"+f+"),o=l.find(y=>y.date===today()&&y!==x);if(o)calSet(o.id,{date:x.date});calSet(x.id,{date:today()})};";
+const TESTED="{const p=stpOn('bike'),w=p.weeks[7],s=w.slots.find(s=>s.f==='test'),n=dayGap(addDays(w.from,s.d),today())-2;p.v-=n*864e5;p.weeks.forEach(w=>{w.from=addDays(w.from,n)});p.from=p.weeks[0].from;p.to=addDays(p.to,n);ST.cal={};const x=prepEntry(p,w,s);ST.cal[x.id]=x;normalizePrep();ST.activities.unshift({id:'spbtest',type:'bike',date:x.date,t:'17:30',dist:s.km,dur:s.min,hr:160,pw:200,best:{1200:243},source:'fit'});save()};";
+const bset=(f,step)=>"formDraftPut('splan:bike',"+JSON.stringify(f).replace('"2027-04-04"','addDays(weekStart(today()),139)')+');'+at('splanSet',{sc:'bike',step});
 const SCREENS=[
   {id:'nd-sport-run-day',go:day(TODAY('int'))},{id:'nd-sport-run-off',go:day(NONE)},{id:'nd-sport-run-done',go:day(TODAY('int')+WAS)},
   {id:'splan',go:FILL+';'+ZERO+RUN+at('splan',{sc:'run'})},
@@ -173,5 +181,18 @@ const SCREENS=[
   {id:'raceTime',go:FILL+';'+ZERO+RUN+"{const p=stpOn('run');NAV=[{screen:'raceTime',params:{id:p.race.slice(2)}}]};"},
   {id:'raceTime bike',go:FILL+';'+ZERO+"if(!(ST.profile.bw||[]).length){ST.profile.bw=[{date:addDays(today(),-3),kg:75}];save()}viewSet('rtime.sport','bike');viewSet('rtime.km.bike','90');NAV=[{screen:'raceTime',params:{}}];"},
   {id:'raceTime swim',go:FILL+';'+ZERO+"viewSet('rtime.open','open');NAV=[{screen:'raceTime',params:{sport:'swim'}}];"},
+  /* cycling programs with no start, a start in the mountains, a ride explained, the advice after a test (Ivan, 30 Dec) */
+  {id:'splanSet bike lift',go:BIKES+bset({sp_free:'base',sp_mode:'lift',sp_days:'1,3,5,6'},'size')},
+  {id:'splanSet bike time',go:BIKES+bset({sp_free:'base',sp_mode:'time',sp_days:'1,3,5',sp_amt:'3',sp_pain:'yes'},'size')},
+  {id:'splanSet bike mount',go:BIKES+bset({sp_km:'100',sp_up:'1500',sp_date:'2027-04-04',sp_days:'1,3,5,6',sp_pain:'no'},'trail')},
+  {id:'splanSet bike zero',go:BIKES+bset({sp_free:'c25k',sp_km:'15',sp_days:'1,3,5'},'days')},
+  {id:'splan bike zero',go:BIKES+"stfC25kMake([1,3,5],'bike');"+at('splan',{sc:'bike'})},
+  {id:'splan bike lift',go:BIKES+LIFT+at('splan',{sc:'bike'})},
+  {id:'splan bike mount',go:BIKES+MOUNT+at('splan',{sc:'bike'})},
+  {id:'splanTune bike mount',go:BIKES+MOUNT+at('splanTune',{sc:'bike'})},
+  {id:'splanTune bike time',go:BIKES+"stmMake({sport:'bike',mode:'time',amt:5,days:[1,3,5],pain:false,where:'mix'});"+at('splanTune',{sc:'bike'})},
+  {id:'splanWeeks bike',go:BIKES+LIFT+at('splanWeeks',{sc:'bike'})},
+  {id:'nd-sport-bike-why',go:BIKES+LIFT+BIKEOF("x.kind==='tempo'")+"NAV=[];TAB='train';viewSet('sport.scope','bike');"},
+  {id:'bikeThr',go:BIKES+LIFT+TESTED+at('bikeThr',{})},
   {id:'splan few',go:FILL+';'+ZERO+SPS_UNDO+';'+at('splan',{sc:'run'})}];
-module.exports={KEEP,CLIMB,DAYOF,ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};
+module.exports={BIKES,LIFT,MOUNT,BIKEOF,TESTED,bset,KEEP,CLIMB,DAYOF,ULTRAF,ULTRA_RUN,ULTRA_BIKE,SEASON,TRI,TRI_Q,SWIM,SWIMF,SWIMDAY,BIKEDAY,C25K,TRAIL,BASE,WEEK6,TODAY,NONE,HOME,LAID,KEPT,TIRED,MORE,day,SCREENS,OWN,FELT,FILL,SPS_UNDO,ZERO,RUN,BIKE,HALF,at,set};

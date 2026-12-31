@@ -7230,6 +7230,7 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .spl-sizes{display:flex;flex-direction:column;gap:var(--sp-2)}.spl-size{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;color:var(--fg)}.spl-size .t{display:flex;align-items:center;gap:10px;min-height:24px}.spl-size .t b{font-size:18px;font-weight:600}.spl-size .t>svg{margin-left:auto}
 .spl-size em{font-style:normal;font-size:14px;color:var(--fg-2)}.spl-size small{font-size:14.5px;line-height:1.4;color:var(--fg-2)}.spl-size[aria-checked="true"]{box-shadow:inset 0 0 0 2px var(--fg)}.spl-size.shut b{color:var(--fg-2)}
 @media (max-width:389px){.spl-r{grid-template-columns:31px 50px minmax(0,1fr) auto;gap:8px}.spl-g{width:50px;height:27px}}
+@media (max-width:389px){.spl-k3 b{font-size:19px}}
 @media (max-width:359px){.spl-hero{padding-right:140px}.spl-hero img{width:134px}.spl-hero h2{font-size:25px}.spl-r{grid-template-columns:28px 44px minmax(0,1fr) auto;gap:8px}.spl-g{width:44px;height:24px}.spl-k3>div{padding:0 9px}.spl-k3 b{font-size:17px}.spl-k3 small{font-size:13px}.spl-days button{font-size:14px}}
 /* the plan set up (ui/screen-start-set.js): surfaces stay neutral, the sport's hue is on a line, an icon or what is chosen */
 /* with no start, a trail (ui/screen-free.js) */
@@ -7240,6 +7241,13 @@ html.rt-on body.sheet-open main{transform:none;filter:none;border-radius:0;overf
 .stm-w,.stm-n{display:grid;align-items:center;gap:8px;min-height:30px;font-size:14px;color:var(--fg-2);font-variant-numeric:tabular-nums}.stm-w{grid-template-columns:32px minmax(0,1fr) 40px 62px}.stm-n{grid-template-columns:32px minmax(0,1fr) 104px;min-height:38px}.stm-w b{font-weight:600;color:var(--fg);text-align:right}.stm-w.now>span:first-child{font-weight:700;color:var(--fg)}.stm-w .r,.stm-n .r{text-align:right;white-space:nowrap}
 .stm-w .q{display:flex;flex-direction:column;gap:2px}.stm-w .q i{height:5px;border-radius:2px;background:var(--sport)}.stm-n .b{display:flex;align-items:flex-end;gap:0;height:20px}.stm-n .b i{height:20px;border-radius:3px;background:var(--sport);box-shadow:inset -2px 0 var(--tile)}.stm-n .b i.u{height:9px}
 .stm-k i.u,.stm-w .q i.u,.stm-n .b i.u{background:color-mix(in srgb,var(--fg) 45%,var(--tile))}.stf-pic{display:none}
+/* cycling programs with no start, the weeks in hours, a ride explained (ui/bike-free.js, ui/bike-day.js) */
+.bkf-w{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;width:100%;min-height:var(--tap);padding:6px 0;border-top:1px solid var(--line);color:var(--fg-2);text-align:left;font-size:14px;font-variant-numeric:tabular-nums}.stm-k+.bkf-w{border-top:0}.bkf-w .q{display:flex;flex-direction:column;gap:5px;min-width:0}.bkf-w .q>span:first-child{font-size:15px;line-height:1.3;color:var(--fg);overflow-wrap:anywhere}.bkf-w .q small{font-size:13px;color:var(--fg-2)}.bkf-w>b{min-width:40px;font-size:15px;font-weight:600;color:var(--fg);text-align:right}.bkf-w.now .n{font-weight:700;color:var(--fg)}
+.bkf-w .b{display:flex;gap:2px;height:5px}.bkf-w .b i{height:5px;min-width:3px;border-radius:2px;background:var(--sport)}.bkf-w .b i.u{background:color-mix(in srgb,var(--fg) 45%,var(--tile))}
+.bkf-d{display:grid;grid-template-columns:30px 62px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:54px;border-top:1px solid var(--line);font-size:15px}.spw-hd+.bkf-d{border-top:0}.bkf-d b{font-weight:600;color:var(--fg-2)}.bkf-d span{min-width:0;overflow-wrap:anywhere}.bkf-d small{font-size:14.5px;color:var(--fg-2)}
+.bkf-0{display:flex;align-items:flex-end;gap:6px}.bkf-0 span{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;font-size:13px;color:var(--fg-2);font-variant-numeric:tabular-nums}.bkf-0 b{font-size:13px;font-weight:600;color:var(--fg)}.bkf-0 i{width:100%;max-width:26px;border-radius:5px;background:color-mix(in srgb,var(--sport) 55%,var(--tile))}.bkf-0 .now{font-weight:700;color:var(--fg)}.bkf-0 .now i{background:var(--sport)}
+#bkflift.spw-top h3{max-width:62%}.bkd-b{margin-top:var(--sp-3)}.spw-hd .ok{white-space:nowrap}.spw-f.bkd-2{grid-template-columns:1fr 1fr}.bkd-2+.spl-p{margin-top:var(--sp-3)}.bkd-r{display:grid;grid-template-columns:minmax(0,1fr) auto 14px auto;align-items:center;gap:8px;min-height:48px;border-top:1px solid var(--line);font-size:15px;font-variant-numeric:tabular-nums}.spw-hd+.bkd-r{border-top:0}.bkd-r small{font-size:14px;color:var(--fg-2)}.bkd-r svg{color:var(--fg-2)}.bkd-r b{min-width:92px;font-weight:600;color:var(--sport);text-align:right}.bkd-r+.spl-p{margin-top:var(--sp-2)}
+@media (max-width:359px){.bkf-d{gap:8px;grid-template-columns:28px 50px minmax(0,1fr) auto}.bkd-r{gap:6px;font-size:14px;padding:6px 0}.bkd-r b{min-width:80px}.bkd-r small{font-size:13px}.bkd-r span{overflow-wrap:anywhere}}
 .spw{display:flex;flex-direction:column;gap:22px;padding-bottom:var(--sp-5)}.spw>*{min-width:0}.spw .k-segrow>button{min-height:var(--tap)}
 .spl .k-segrow>button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:5px;width:18px;height:3px;margin-left:-9px;border-radius:1px;background:var(--sport)}.spl .k-segrow>button{position:relative}.spl .k-segpill,.spl .k-segstrip:not(.moving) .k-segrow>button[aria-selected="true"]{background:color-mix(in srgb,var(--fg) 15%,var(--tile))}.spl .k-segrow>button[aria-selected="true"]{color:var(--fg)}
 .spw-l{display:flex;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-2);padding:0 2px;font-size:14.5px;line-height:1.35;color:var(--fg-2)}
@@ -9756,6 +9764,8 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/data/strings/age.js"></script>
 <script src="js/data/strings/ai.js"></script>
 <script src="js/data/strings/avoid.js"></script>
+<script src="js/data/strings/bkday.js"></script>
+<script src="js/data/strings/bkfree.js"></script>
 <script src="js/data/strings/bkplan.js"></script>
 <script src="js/data/strings/body.js"></script>
 <script src="js/data/strings/bodyplace.js"></script>
@@ -9997,10 +10007,12 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/domain/start-own.js"></script>
 <script src="js/domain/start-free.js"></script>
 <script src="js/domain/start-more.js"></script>
+<script src="js/domain/bike-free.js"></script>
 <script src="js/domain/multi-prep.js"></script>
 <script src="js/domain/race-pace.js"></script>
 <script src="js/domain/race-time.js"></script>
 <script src="js/domain/start-adapt.js"></script>
+<script src="js/domain/bike-day.js"></script>
 <script src="js/domain/one-week.js"></script>
 <script src="js/domain/run-strength.js"></script>
 <script src="js/domain/weather.js"></script>
@@ -10267,11 +10279,13 @@ html:has(#view .dct) nav.tabbar{display:none}
 <script src="js/ui/run-strength.js"></script>
 <script src="js/ui/screen-start-set.js"></script>
 <script src="js/ui/bike-plan.js"></script>
+<script src="js/ui/bike-day.js"></script>
 <script src="js/ui/screen-season.js"></script>
 <script src="js/ui/screen-ultra.js"></script>
 <script src="js/ui/sport-day-card.js"></script>
 <script src="js/ui/screen-free.js"></script>
 <script src="js/ui/screen-more.js"></script>
+<script src="js/ui/bike-free.js"></script>
 <script src="js/ui/screen-multi.js"></script>
 <script src="js/ui/screen-race-pace.js"></script>
 <script src="js/ui/screen-store.js"></script>

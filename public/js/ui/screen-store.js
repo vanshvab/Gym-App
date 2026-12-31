@@ -53,7 +53,11 @@ function storeEndur(sc){
       route:r&&r.l,go:()=>splDist(sc,km),km});
   });
   if(sc==='run')L.push({id:'run:trail',sc,goal:'race',name:t('sfree.trail'),what:t('sfree.trailSub'),meta:'',go:()=>stfGo('run','trail')});
-  if(!bk)L.push({id:sc+':c25k',sc,goal:'fit',name:t(sw?'sfree.swim0':'sfree.c25k'),what:t(sw?'sfree.swim0Sub2':'sfree.c25kSub2'),meta:t(sw?'sfree.swim0Sub':'sfree.c25kSub'),
+  if(bk){
+    L.push({id:'bike:mount',sc,goal:'race',name:t('bkfree.mount'),what:t('bkfree.mountSub'),meta:'',go:bkfMountGo});
+    BKF_MODES.forEach(m=>L.push({id:'bike:'+m,sc,goal:'fit',name:stmName(m),what:t({lift:'bkfree.liftSub',climb:'bkfree.climbSub',time:'bkfree.timeSub',form:'bkfree.formSub'}[m]),meta:'',tag:stpStop(sc)?t('sfree.baseFew'):'',wks:BKF[m].WEEKS,go:()=>stfGo(sc,m)}));
+    L.push({id:'bike:c25k',sc,goal:'fit',name:t('bkfree.zero'),what:t('bkfree.zeroSub2'),meta:t('bkfree.zeroSub'),tag:t('bkfree.zeroTag'),per:BKF_ZERO.DAYS,wks:BKF_ZERO.WEEKS.length,go:()=>stfGo(sc,'c25k')});
+  }else L.push({id:sc+':c25k',sc,goal:'fit',name:t(sw?'sfree.swim0':'sfree.c25k'),what:t(sw?'sfree.swim0Sub2':'sfree.c25kSub2'),meta:t(sw?'sfree.swim0Sub':'sfree.c25kSub'),
     tag:stpBase(sc).level==='new'||stpStop(sc)?t(sw?'sfree.swim0Tag':'sfree.c25kTag'):'',per:sw?STF_SWIM0.DAYS:STF_C25K.DAYS,wks:(sw?STF_SWIM0:STF_C25K).WEEKS.length,go:()=>stfGo(sc,'c25k')});
   L.push({id:sc+':base',sc,goal:'fit',name:t(splS(sc,'sfree.base','sfree.base_bike','sfree.base_swim')),what:t('sfree.baseSub'),meta:'',
     tag:sc==='run'&&stpStop(sc)?t('sfree.baseFew'):'',go:()=>stfGo(sc,'base')});

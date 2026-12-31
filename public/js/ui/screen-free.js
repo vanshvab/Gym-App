@@ -15,10 +15,10 @@
 function splPlanName(p){
   if(!p||!p.goal)return'';
   const sp=p.sports[0];
-  if(p.free==='c25k')return t(sp==='swim'?'sfree.swim0':'sfree.c25k');
+  if(p.free==='c25k')return t(splS(sp,'sfree.c25k','bkfree.zero','sfree.swim0'));
   if(stmMode(p))return stmName(p.mode);
   if(p.free==='base')return t(splS(sp,'sfree.base','sfree.base_bike','sfree.base_swim'));
-  if(p.goal.up>0)return t('sfree.trailN',{km:splKm(p.goal.km)});
+  if(p.goal.up>0)return t(sp==='bike'?'bkfree.mountN':'sfree.trailN',{km:splKm(p.goal.km)});
   if(p.free==='solo')return t(splS(sp,'sfree.solo','sfree.solo_bike','sfree.solo_swim'),{what:splWhat(p.goal.km)});
   return splWhat(p.goal.km);
 }
@@ -43,7 +43,7 @@ function stfLearnSub(s){
 const stfWks=(km,sc)=>sc==='bike'?(km<=50?8:km<=100?10:12):sc==='swim'?(km<=1?8:km<=2?10:12):km<=5?8:km<=10?10:12, STF_SOLO={run:[5,10],bike:[50,100],swim:[1,2]};
 function splFree(sc){
   const B=stpBase(sc), few=!!stpStop(sc), go=f=>uiAttr(f);
-  const bk=sc==='bike', sw=sc==='swim', lead=bk?'':'<button type="button" class="card spw-top" id="stfc25k" onclick="'+go("stfGo('"+sc+"','c25k')")+'"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async">'+
+  const bk=sc==='bike', sw=sc==='swim', lead=bk?bkfLead():'<button type="button" class="card spw-top" id="stfc25k" onclick="'+go("stfGo('"+sc+"','c25k')")+'"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async">'+
     (few||B.level==='new'?'<span class="spw-tag">'+esc(t(sw?'sfree.swim0Tag':'sfree.c25kTag'))+'</span>':'')+'<h3>'+esc(t(sw?'sfree.swim0':'sfree.c25k'))+'</h3><p>'+esc(t(sw?'sfree.swim0Sub':'sfree.c25kSub'))+'<br>'+esc(t(sw?'sfree.swim0Sub2':'sfree.c25kSub2'))+'</p></button>';
   const tile=(h,s,tag,on,id)=>'<button type="button" class="spw-p"'+(id?' id="'+id+'"':'')+' onclick="'+go(on)+'"><b>'+esc(h)+'</b><small>'+esc(s)+'</small>'+(tag?'<span class="spw-tag">'+esc(tag)+'</span>':'')+'</button>';
   const solo=km=>{const r=splProg(sc,km);return tile(t(splS(sc,'sfree.solo','sfree.solo_bike','sfree.solo_swim'),{what:splWhat(km).replace(' ','\u00a0')}),t('sfree.soloSub',{n:stfWks(km,sc)}),!r||r.need?'':t('spown.ready'),"stfSolo('"+sc+"',"+km+')')};
@@ -54,6 +54,7 @@ function splFree(sc){
     '<div class="card spl-own">'+uiField({id:'sp_km',label:t('sfree.ownKm'),mode:'decimal',value:''})+uiBtn(t('splan.next'),"stfOwn('"+sc+"')")+'</div>';
 }
 function splTrailTile(sc){
+  if(sc==='bike')return bkfMountTile();
   if(sc!=='run')return'';
   return'<button type="button" class="spw-p" id="stftrail" onclick="stfGo(\'run\',\'trail\')"><span class="stf-pic" aria-hidden="true">'+sportImg(SPORT_IMG.indexOf('trail')>=0?'trail':'run')+'</span><b>'+esc(t('sfree.trail'))+'</b><small>'+esc(t('sfree.trailSub'))+'</small></button>';
 }
@@ -61,8 +62,8 @@ function stfOwnGo(){const e=document.getElementById('sp_km');if(e){e.scrollIntoV
 /* Each way in clears what another way left in the draft. */
 function stfGo(sc,k){
   haptic('tap');
-  if(STM_MODES.indexOf(k)>=0){splPut(sc,{free:'base',mode:k,fk:'',amt:'',km:'',date:'',race:'',up:'',size:''});splStep(sc,'days');return}
-  if(k==='c25k'){splPut(sc,{free:'c25k',km:sc==='swim'?STF_SWIM0.KM:5,date:'',race:'',up:'',size:''});splStep(sc,'days');return}
+  if(STM_MODES.indexOf(k)>=0){splPut(sc,Object.assign({free:'base',mode:k,fk:'',amt:'',km:'',date:'',race:'',up:'',size:''},sc==='bike'?{days:bkfDaysFor().join(',')}:{}));splStep(sc,sc==='bike'?'size':'days');return}
+  if(k==='c25k'){splPut(sc,{free:'c25k',mode:'',km:sc==='swim'?STF_SWIM0.KM:sc==='bike'?BKF_ZERO.KM:5,date:'',race:'',up:'',size:''});splStep(sc,'days');return}
   if(k==='base'){splPut(sc,{free:'base',mode:'',km:'',date:'',race:'',up:'',size:''});splStep(sc,'days');return}
   if(k==='trail'){splPut(sc,{free:'',race:'',size:''});splStep(sc,'trail')}
 }
@@ -106,12 +107,14 @@ function splMadeGo(sc){
 /* ---------- a trail plan ---------- */
 function stfTrailTiles(p){
   const L=[].concat(...p.weeks.map(w=>(w.slots||[]).filter(s=>s.k==='long'))), far=L.reduce((a,s)=>!a||s.km>a.km?s:a,null), now=p.weeks[splNow(p)];
+  if(p.sports[0]==='bike')return stfTiles3([['sfree.upStart',t('sfree.upM',{n:fmtNum(p.goal.up)}),t('sfree.upPerKm',{n:fmtNum(Math.round(p.goal.up/p.goal.km))})],['bkfree.upLong',far?splKm(far.km):'—',far?t('sfree.upLongSub',{up:fmtNum(far.up||0),time:splHM(far.min)}):''],bkfUpTile(p)]);
   const hills=(now.slots||[]).filter(s=>s.f==='hill').length;
   const l=[['sfree.upStart',t('sfree.upM',{n:fmtNum(p.goal.up)}),t('sfree.upPerKm',{n:fmtNum(Math.round(p.goal.up/p.goal.km))})],
     ['sfree.upLong',far?splKm(far.km):'—',far?t('sfree.upLongSub',{up:fmtNum(far.up||0),time:splHM(far.min)}):''],
     ['sfree.hills',hills?t('sfree.hillsN',{n:hills}):t('sfree.hills0'),t('sfree.hillsSub')]];
-  return'<div class="card spl-k3">'+l.map(([k,v,s])=>'<div><small>'+esc(t(k))+'</small><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>').join('')+'</div>';
+  return stfTiles3(l);
 }
+const stfTiles3=l=>'<div class="card spl-k3">'+l.map(([k,v,s])=>'<div><small>'+esc(t(k))+'</small><b>'+esc(v)+'</b><small>'+esc(s)+'</small></div>').join('')+'</div>';
 
 /* ---------- from nothing ---------- */
 const stfWkMin=w=>(w.slots||[]).reduce((a,s)=>a+s.min,0);
@@ -171,6 +174,7 @@ function viewStfSwim0(p){
 }
 function viewStfC25k(p){
   if(p.sports[0]==='swim')return viewStfSwim0(p);
+  if(p.sports[0]==='bike')return viewBkf0(p);
   const sc=p.sports[0], over=p.to<today(), left=Math.max(0,Math.ceil((dayGap(today(),p.to)+1)/7)), now=p.weeks[splNow(p)];
   const hero='<div class="spl-hero"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(t('sfree.c25k'))+'</h2><p>'+esc(t('sfree.heroSub',{days:t('spown.daysWk',{n:p.days.length})}))+'</p>'+
     (over?'<p class="spl-big">'+esc(t('sfree.doneT'))+'</p>':'<b>'+left+'</b><p>'+esc(t('sfree.heroN',{n:left}).replace(/^\d+\s*/,''))+'</p>')+'</div>';
@@ -192,4 +196,4 @@ function stfMoreDo(sc){
   delete splTop().w;haptic('ok');render();toast(stmMoreDone(n),{kind:'ok'});
 }
 /* Too few runs for any plan: from nothing is the one that needs none. */
-function stfFew(sc){closeSheet();if(!splRoom(sc)){proOpen('start');return}splPut(sc,{free:'c25k',km:sc==='swim'?STF_SWIM0.KM:5,date:'',race:'',up:'',size:''});go('splanSet',{sc,step:'days'})}
+function stfFew(sc){closeSheet();if(!splRoom(sc)){proOpen('start');return}splPut(sc,{free:'c25k',mode:'',km:sc==='swim'?STF_SWIM0.KM:sc==='bike'?BKF_ZERO.KM:5,date:'',race:'',up:'',size:''});go('splanSet',{sc,step:'days'})}

@@ -69,7 +69,7 @@ const SPL_NAME={easy:['splan.easy_run','splan.easy_bike','splan.easy_swim'],long
 const splName=(k,sp)=>t((SPL_NAME[k]||SPL_NAME.easy)[sp==='bike'?1:sp==='swim'?2:0]);
 /* The same with hills, a fartlek and the race's pace told apart (ui/screen-start-set.js). */
 /* An ultra's second long day and the long one that ends after dark say so (domain/ultra.js). */
-const splSlotName=(s,sp)=>s.b2b?t('ultra.b2b'):s.k==='long'&&s.up>0&&!s.st?t('smore.longTrail'):SPL_FNAME[s.f]?splFName(s.f):splName(s.k,sp);
+const splSlotName=(s,sp)=>s.b2b?t('ultra.b2b'):sp!=='bike'&&s.k==='long'&&s.up>0&&!s.st?t('smore.longTrail'):SPL_FNAME[s.f]?splFName(s.f):splName(s.k,sp);
 /* A workout as bars: width is time, height how hard. */
 function splBars(l,hue,fit){
   const T=l.reduce((a,x)=>a+x[0],0); let x=0;
@@ -103,7 +103,7 @@ function splTiles(p){
 }
 function splHero(p){
   const sp=p.sports[0], n=dayGap(today(),p.to), x=stpRace(p), name=x&&x.name||p.goal.name||'', w=n>=14, v=w?Math.round(n/7):n, trail=p.goal.up>0;
-  const img=trail?sportBigSrc('trail')||sportBigSrc(sp):sportBigSrc(sp), when=name?t('splan.place',{date:esc(splDate(p.to)),name:'<span translate="no">'+esc(name)+'</span>'}):esc(splDate(p.to));
+  const img=trail&&sp!=='bike'?sportBigSrc('trail')||sportBigSrc(sp):sportBigSrc(sp), when=name?t('splan.place',{date:esc(splDate(p.to)),name:'<span translate="no">'+esc(name)+'</span>'}):esc(splDate(p.to));
   if(stfIs(p,'base')){const k=Math.max(0,Math.ceil((n+1)/7));
     return'<div class="spl-hero"><img src="'+img+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splPlanName(p))+'</h2><p>'+esc(t('sfree.heroSub',{days:t('spown.daysWk',{n:p.days.length})}))+'</p><b>'+k+'</b><p>'+esc(stmMode(p)?stmHero(p,k):t('sfree.baseHero',{n:k}).replace(/^\d+\s*/,''))+'</p></div>'}
   return'<div class="spl-hero"><img src="'+img+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(splPlanName(p))+'</h2><p>'+(trail?t('sfree.upIn',{date:when,up:fmtNum(p.goal.up)}):when)+'</p>'+
@@ -248,7 +248,7 @@ function splEmpty(sc){
   if(splShut(sc))return splShutView(sc);
   const B=stpBase(sc), stop=stpStop(sc), b=sc==='bike', f=(k,v)=>'<div class="spl-f"><span>'+esc(t(k))+'</span><b>'+esc(v)+'</b></div>';
   return splWrap(sc,{title:t('splan.title'),body:'<div class="spl-hero mt"><img src="'+sportBigSrc(sc)+'" alt="" decoding="async" width="168" height="206"><h2>'+esc(t('splan.emptyT'))+'</h2></div>'+
-    (stop?splStopCard(sc,stop)+(stop.code==='few'&&sc!=='bike'?'<div class="k-stack">'+uiBtn(t('sfree.fewGo'),"stfFew('"+sc+"')",'primary')+'</div>':''):'<div class="card spl-md"><p class="spl-p">'+esc(t(splS(sc,'splan.empty_run','splan.empty_bike','splan.empty_swim')))+'</p>'+f('splan.factWeek',splKm(B.week))+f(splS(sc,'splan.factLong_run','splan.factLong_bike','splan.factLong_swim'),splKm(B.long))+f('splan.factHeld',String(B.held))+'</div>'),
+    (stop?splStopCard(sc,stop)+(stop.code==='few'?'<div class="k-stack">'+uiBtn(t('sfree.fewGo'),"stfFew('"+sc+"')",'primary')+'</div>':''):'<div class="card spl-md"><p class="spl-p">'+esc(t(splS(sc,'splan.empty_run','splan.empty_bike','splan.empty_swim')))+'</p>'+f('splan.factWeek',splKm(B.week))+f(splS(sc,'splan.factLong_run','splan.factLong_bike','splan.factLong_swim'),splKm(B.long))+f('splan.factHeld',String(B.held))+'</div>'),
     bar:stop?'':uiBtn(t('splan.begin'),"splNew('"+sc+"')",'primary grow')});
 }
 const splCard=(h,s,b)=>'<div class="card spl-ask"><h3>'+esc(h)+'</h3><p>'+esc(s)+'</p>'+(b||'')+'</div>';
@@ -310,8 +310,8 @@ function splApply(sc){
 function viewSplanWeeks(q){
   const sc=splSc(q), p=stpOn(sc); if(!p)return splEmpty(sc);
   const T=today(), now=splNow(p);
-  return splWrap(sc,{title:t('spown.whole'),body:splWhole(p)+stmTimeUp(p)+uiList(p.weeks.map((w,i)=>{const end=addDays(w.from,6), km=stpKm(w), far=splLong(p,i)||Math.max(0,...(w.slots||[]).map(s=>s.km));
-    return uiRow({raw:true,cls:'zn-row'+(i===now&&T>=w.from?' spl-on':''),label:esc(t('splan.week',{n:w.w,phase:splPhase(w)})),sub:esc(t('splan.dates',{a:calDate(w.from),b:calDate(end)}))+'<br>'+esc(end<T?t('splan.allDone',{done:splN(stpDone(sc,w.from,end)),km:splN(km)}):t('splan.allSub',{km:splN(splWkKm(p,i)),l:splKm(far)})),chev:true,onclick:"splShow("+i+')'})}))});
+  return splWrap(sc,{title:t('spown.whole'),body:splWhole(p)+(sc==='bike'?bkfPlanWeeks(p):stmTimeUp(p)+uiList(p.weeks.map((w,i)=>{const end=addDays(w.from,6), km=stpKm(w), far=splLong(p,i)||Math.max(0,...(w.slots||[]).map(s=>s.km));
+    return uiRow({raw:true,cls:'zn-row'+(i===now&&T>=w.from?' spl-on':''),label:esc(t('splan.week',{n:w.w,phase:splPhase(w)})),sub:esc(t('splan.dates',{a:calDate(w.from),b:calDate(end)}))+'<br>'+esc(end<T?t('splan.allDone',{done:splN(stpDone(sc,w.from,end)),km:splN(km)}):t('splan.allSub',{km:splN(splWkKm(p,i)),l:splKm(far)})),chev:true,onclick:"splShow("+i+')'})})))});
 }
 function splShow(i){navBack();splTop().w=i;render()}
 
@@ -322,7 +322,7 @@ const splId=sc=>'splan:'+sc;
 function splDraft(sc){
   const f=Object.assign({},(formDraftOf(splId(sc))||{}).f), num=v=>decNum(v)||0, days=String(f.sp_days||'').split(',').filter(x=>/^[0-6]$/.test(x)).map(Number);
   return{f,km:num(f.sp_km),date:calDay(f.sp_date)?f.sp_date:'',name:f.sp_name||'',days:f.sp_days?days:splUsual(sc),pain:f.sp_pain||'',race:f.sp_race||'',sec:f.sp_goal||'',size:f.sp_size||'',longOn:/^[0-6]$/.test(f.sp_long||'')&&days.indexOf(+f.sp_long)>=0?+f.sp_long:null,
-    free:STF_FREE.indexOf(f.sp_free)>=0?f.sp_free:'',mode:f.sp_free==='base'&&STM_MODES.indexOf(f.sp_mode)>=0?f.sp_mode:'',amt:stmAmt(f.sp_amt),fk:f.sp_fk||'',ground:stmGround(f.sp_ground)||'hills',up:num(f.sp_up),n:clamp(Math.round(num(f.sp_n))||1,1,7),hours:num(f.sp_h)};
+    free:STF_FREE.indexOf(f.sp_free)>=0?f.sp_free:'',mode:f.sp_free==='base'&&STM_MODES.indexOf(f.sp_mode)>=0?f.sp_mode:'',amt:stmAmt(f.sp_amt),fk:f.sp_fk||'',ground:stmGround(f.sp_ground)||'hills',where:bkfWhere(f.sp_where),up:num(f.sp_up),n:clamp(Math.round(num(f.sp_n))||1,1,7),hours:num(f.sp_h)};
 }
 /* The weekdays used most in the last weeks, two to four of them. */
 function splUsual(sc){
@@ -330,7 +330,7 @@ function splUsual(sc){
   const k=clamp(Math.round(new Set(l.map(a=>a.date)).size/6),2,4), d=[0,1,2,3,4,5,6].sort((a,b)=>n[b]-n[a]||[6,2,4,1,3,5,0].indexOf(a)-[6,2,4,1,3,5,0].indexOf(b)).slice(0,k);
   return d.sort((a,b)=>a-b);
 }
-const SPL_F={km:'sp_km',date:'sp_date',name:'sp_name',days:'sp_days',pain:'sp_pain',race:'sp_race',sec:'sp_goal',size:'sp_size',longOn:'sp_long',free:'sp_free',up:'sp_up',n:'sp_n',hours:'sp_h',mode:'sp_mode',amt:'sp_amt',fk:'sp_fk',ground:'sp_ground'};
+const SPL_F={km:'sp_km',date:'sp_date',name:'sp_name',days:'sp_days',pain:'sp_pain',race:'sp_race',sec:'sp_goal',size:'sp_size',longOn:'sp_long',free:'sp_free',up:'sp_up',n:'sp_n',hours:'sp_h',mode:'sp_mode',amt:'sp_amt',fk:'sp_fk',ground:'sp_ground',where:'sp_where'};
 /* An answer goes into the draft at once, with whatever is typed beside it. */
 function splPut(sc,o){
   const f=Object.assign({},(formDraftOf(splId(sc))||{}).f,(uiFormFields('#splform')||{}).f);
@@ -362,7 +362,7 @@ function splDateGo(sc){
   const v=(document.getElementById('sp_date')||{}).value; if(!calDay(v)||v<=today()){toast(t('splan.qDate'),{kind:'warn'});return}
   const hv=decNum((document.getElementById('sp_h')||{}).value||'');
   if(hv&&!(hv>=ULTRA.H&&hv<=72)){toast(t('ultra.hoursBad'),{kind:'warn'});return}
-  const D=splDraft(sc), x=D.race&&calGet(D.race);splPut(sc,x&&x.date!==v?{date:v,race:''}:{date:v});splStep(sc,'days');
+  const D=splDraft(sc), x=D.race&&calGet(D.race);splPut(sc,x&&x.date!==v?{date:v,race:''}:{date:v});splStep(sc,sc==='bike'&&bkfMount(D)?'trail':'days');
 }
 /* On both screens with days: the hidden field holds them, and a change offers Save where there is one. */
 function splDayTap(d,b){
@@ -398,8 +398,9 @@ function viewSplanSet(q){
   /* someone with too few runs may still start from nothing (ui/screen-free.js) */
   const stop=stpStop(sc); if(stop&&!(stop.code==='few'&&fr&&step!=='dist'))return splEmpty(sc);
   /* the app opened again on a later question with no answers before it */
-  if(fr){if(step==='dist'||step==='trail'||step==='date')step='days';else if(D.free==='c25k')step='days';else if(step==='size'&&!D.pain)step='pain'}
-  else if(step==='trail'&&sc!=='run')step='dist';
+  if(fr){if(step==='dist'||step==='trail'||step==='date')step='days';else if(D.free==='c25k')step='days';else if(bkfIs(D.mode)&&step!=='days')step='size';else if(step==='size'&&!D.pain&&!bkfIs(D.mode))step='pain'}
+  else if(step==='trail'&&sc==='swim')step='dist';
+  else if(sc==='bike'&&bkfMount(D)&&(step==='pain'||step==='size'))step='trail';
   else if(step!=='dist'&&step!=='trail'&&!(D.km>0))step='dist';else if(['days','pain','size'].indexOf(step)>=0&&!D.date)step='date';else if(step==='size'&&!D.pain)step='pain';
   let h='', body='', bar='', shown=[];
   if(step==='dist'){
@@ -408,6 +409,8 @@ function viewSplanSet(q){
     const tab=splProgTab(), mine=tab==='mine', cal=(l.length?uiList(l.map(x=>uiRow({raw:true,pic:uiPic('target'),label:x.name?'<span translate="no">'+esc(x.name)+'</span>':esc(splWhat(x.dist)),sub:esc((x.name?splWhat(x.dist)+', ':'')+splDate(x.date)),chev:true,onclick:"splRace('"+sc+"',"+calArg(x.id)+')'})),t('splan.inCal')):'')+(ev?uiList([ev]):'');
     body=splProgTabs()+(tab==='free'?splFree(sc):mine?splMine(sc):splProgs(sc,D)+cal+uiList([mspRow()]))+
       (tab==='free'?'':'<div class="card spl-own">'+uiField({id:'sp_km',label:t('splan.other'),mode:'decimal',value:own||''})+uiBtn(t('splan.next'),"splDistOwn('"+sc+"')")+'</div>');
+  }else if(step==='trail'&&sc==='bike'){
+    const M=bkfMountBody(D);h='';body=M.body;bar=M.bar;
   }else if(step==='trail'){
     h=t('sfree.qTrail');shown=['km','up'];body=stfTrailBody(D);
     bar=uiBtn(t('splan.next'),"stfTrailGo('"+sc+"')",'primary grow');
@@ -419,19 +422,19 @@ function viewSplanSet(q){
     bar=uiBtn(t('splan.next'),"splDateGo('"+sc+"')",'primary grow');
   }else if(step==='days'&&D.free==='c25k'){
     h=t('sfree.qDays');const d=D.days.length>=3?D.days:[1,3,5];
-    body='<p class="spl-p">'+esc(t(sc==='swim'?'sfree.swDaysP':'sfree.daysP'))+'</p>'+splDaysBox(d)+'<p class="spl-p">'+esc(t(sc==='swim'?'sfree.learnNote':'sfree.walkNote'))+'</p>'+(sc==='run'?stmC25k():'');shown=['days'];body=uiHidden('sp_days',d.join(','))+body;
+    body='<p class="spl-p">'+esc(t(splS(sc,'sfree.daysP','bkfree.zeroDays','sfree.swDaysP')))+'</p>'+splDaysBox(d)+(sc==='bike'?bkf0Set(d):'<p class="spl-p">'+esc(t(sc==='swim'?'sfree.learnNote':'sfree.walkNote'))+'</p>')+(sc==='run'?stmC25k():'');shown=['days'];body=uiHidden('sp_days',d.join(','))+body;
     if(stpOn(sc)&&stpOn(sc).to>=today())body+='<p class="spl-p">'+esc(t('splan.replaces'))+'</p>';
     bar=uiBtn(t('sfree.make'),"stfMakeC25k('"+sc+"')",'primary grow',' id="sp_go" data-min="3"'+(d.length<3?' disabled':''));
   }else if(step==='days'){
     h=t(splS(sc,'splan.qDays_run','splan.qDays_bike','splan.qDays_swim'));body=splDaysBody(sc,D.days);
-    bar=uiBtn(t('splan.next'),"splStep('"+sc+"','pain')",'primary grow',' id="sp_go"'+(D.days.length<2?' disabled':''));
+    bar=uiBtn(t('splan.next'),"splStep('"+sc+"','"+(sc!=='bike'?'pain':bkfIs(D.mode)?'size':bkfMount(D)?'trail':'pain')+"')",'primary grow',' id="sp_go"'+(D.days.length<2?' disabled':''));
   }else if(step==='pain'){
     h=t(splS(sc,'splan.qPain_run','splan.qPain_bike','splan.qPain_swim'));
     const o=(v,k)=>uiRow({raw:true,label:esc(t(k)),end:D.pain===v?icon('check',18):'',onclick:"splPain('"+sc+"','"+v+"')"});
     body='<p class="spl-p">'+esc(t('splan.painSub'))+'</p>'+uiList([o('no','splan.no'),o('yes','splan.yes'),o('now','splan.hurts')])+(D.pain==='now'?splCard(t('splan.hurts'),t('splan.hurtsP')):'');
   }else{
     h=t('splan.qSize');shown=sc!=='run'?[]:['sec'];
-    if(D.pain==='now')body=splCard(t('splan.hurts'),t('splan.hurtsP'));
+    if(D.pain==='now'&&!bkfIs(D.mode))body=splCard(t('splan.hurts'),t('splan.hurtsP'));
     else if(D.mode){const M=stmBody(sc,D);h='';body=M.body;bar=M.bar}
     else{
       const S=D.free==='base'?stfBaseSizes(Object.assign({sport:sc},splQ(D))):stpSizes(Object.assign({sport:sc},splQ(D)));
@@ -449,7 +452,7 @@ function viewSplanSet(q){
       }
     }
   }
-  return splWrap(sc,{title:t(step==='dist'?(splS(sc,'splan.progsT','splan.progsT_bike','splan.progsT_swim')):'splan.setT'),body:'<div id="splform" class="spl-set">'+(h?'<h2 class="spl-qh">'+esc(h)+'</h2>':'')+splHid(D,shown)+body+'</div>',bar});
+  return splWrap(sc,{title:step==='trail'&&sc==='bike'?t('bkfree.mount'):step==='size'&&bkfIs(D.mode)?stmName(D.mode):t(step==='dist'?(splS(sc,'splan.progsT','splan.progsT_bike','splan.progsT_swim')):'splan.setT'),body:'<div id="splform" class="spl-set">'+(h?'<h2 class="spl-qh">'+esc(h)+'</h2>':'')+splHid(D,shown)+body+'</div>',bar});
 }
 const SPL_RISK=['splan.risk0','splan.risk1','splan.risk2'], SPL_SIZE={easy:'splan.easy',mid:'splan.mid',hard:'splan.hard'};
 function splSizeCard(sc,r,cur,pick){
